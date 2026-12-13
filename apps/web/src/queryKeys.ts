@@ -121,4 +121,9 @@ export const invalidationTargets = {
    * 다시 받으면 방금 팔로우를 취소한 사람이 목록에서 사라져, 잘못 눌렀을 때 되돌릴 수 없다.
    */
   followChanged: (): QueryKey[] => [profileKeys.details(), userKeys.all, feedKeys.all],
+  /**
+   * 프로필(닉네임·소개)을 고쳤을 때. 닉네임이 작성자로 보이는 게시글 상세와 댓글, 피드 카드, 프로필 게시물 피드,
+   * 팔로우 목록, 검색 결과. 고친 사람의 프로필 정보와 로그인 사용자 캐시는 훅이 직접 고친다(queries/profile.ts).
+   */
+  profileChanged: (): QueryKey[] => [postKeys.all, feedKeys.all, profileKeys.postsFeeds(), profileKeys.followLists(), userKeys.all],
 };

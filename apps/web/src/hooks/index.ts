@@ -12,7 +12,6 @@ export * from './search';
 export * from './playlist';
 export * from './feed';
 export * from './post';
-export * from './profile';
 export * from './privacy';
 export * from './useSwipeToDismiss';
 export * from './useResizable';

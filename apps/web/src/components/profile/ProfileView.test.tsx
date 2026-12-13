@@ -13,12 +13,11 @@ jest.mock('react-intersection-observer', () => ({
 
 const mockUseInView = useInView as jest.Mock;
 
-jest.mock('@/api', () => ({
+jest.mock('@/api/internal/post', () => ({
   getUserProfilePosts: jest.fn(),
 }));
 
-// useProfile(#199)이 getUser를 '@/api/internal'에서 직접 가져오므로 별도로 모킹한다.
-jest.mock('@/api/internal', () => ({
+jest.mock('@/api/internal/user', () => ({
   getUser: jest.fn(),
 }));
 
@@ -43,8 +42,8 @@ jest.mock('./ProfilePosts', () => ({
   ),
 }));
 
-const { getUserProfilePosts } = jest.requireMock('@/api') as { getUserProfilePosts: jest.Mock };
-const { getUser } = jest.requireMock('@/api/internal') as { getUser: jest.Mock };
+const { getUserProfilePosts } = jest.requireMock('@/api/internal/post') as { getUserProfilePosts: jest.Mock };
+const { getUser } = jest.requireMock('@/api/internal/user') as { getUser: jest.Mock };
 
 const mockProfile = (overrides: Partial<Profile> = {}): Profile => ({
   id: 'user-1',

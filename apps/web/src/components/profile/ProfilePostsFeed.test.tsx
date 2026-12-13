@@ -23,7 +23,7 @@ jest.mock('@/hooks/useIsMobile', () => ({
   default: () => false,
 }));
 
-jest.mock('@/api', () => ({
+jest.mock('@/api/internal/post', () => ({
   getUserProfilePosts: jest.fn(),
   getPostDetail: jest.fn(),
 }));
@@ -39,7 +39,10 @@ jest.mock('@/components/post', () => ({
   ),
 }));
 
-const { getUserProfilePosts, getPostDetail } = jest.requireMock('@/api') as { getUserProfilePosts: jest.Mock; getPostDetail: jest.Mock };
+const { getUserProfilePosts, getPostDetail } = jest.requireMock('@/api/internal/post') as {
+  getUserProfilePosts: jest.Mock;
+  getPostDetail: jest.Mock;
+};
 
 const mockPost = (overrides: Partial<Post> = {}): Post => ({
   id: 'post-1',

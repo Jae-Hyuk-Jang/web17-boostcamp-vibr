@@ -2,19 +2,15 @@
 
 import { useState } from 'react';
 import Image from 'next/image';
-import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { Pencil, Check, X } from 'lucide-react';
 import ProfileActionButton from './ProfileActionButton';
 import FollowStats from './FollowStats';
 import { DEFAULT_IMAGES } from '@/constants/defaultImages';
-import { profileKeys } from '@/queryKeys';
 import { GetUserDto as Profile } from '@repo/dto';
 import { EditTextarea, EditInput } from './ProfileInputs';
-import { updateProfile } from '@/api';
+import { useUpdateProfile } from '@/queries/profile';
 
 export default function ProfileInfo({ profile, loggedInUserId }: { profile: Profile; loggedInUserId: string | null }) {
-  const queryClient = useQueryClient();
-
   const isOwner = loggedInUserId === profile.id;
   const [isEditing, setIsEditing] = useState(false);
   const [editForm, setEditForm] = useState({
@@ -22,20 +18,11 @@ export default function ProfileInfo({ profile, loggedInUserId }: { profile: Prof
     bio: profile.bio || '',
   });
 
-  // 현재도 낙관적 업데이트가 아니다 — updateProfile 성공 이후에만 캐시를 바꾼다.
-  // PATCH /user 응답이 갱신된 Profile 전체가 아니라 { success: true }뿐이라(실제 API 응답으로 확인한 Fact),
-  // 응답 본문을 신뢰하지 않고 방금 저장을 요청한 값(variables)을 이전 캐시에 병합한다 — 기존 zustand
-  // updateProfileInfo의 부분 병합과 동일한 방식.
-  const updateProfileMutation = useMutation({
-    mutationFn: (updates: { nickname: string; bio: string }) => updateProfile(updates),
-    onSuccess: (_data, updates) => {
-      queryClient.setQueryData(profileKeys.detail(profile.id), (prev: Profile | undefined) => (prev ? { ...prev, ...updates } : prev));
-      setIsEditing(false);
-    },
-  });
+  // 캐시를 고치고 다른 화면을 갱신하는 일은 훅이 한다. 이 화면은 성공하면 편집 상태만 닫는다
+  const { mutate: updateProfile } = useUpdateProfile();
 
   const handleSave = () => {
-    updateProfileMutation.mutate({ nickname: editForm.nickname, bio: editForm.bio });
+    updateProfile({ userId: profile.id, nickname: editForm.nickname, bio: editForm.bio }, { onSuccess: () => setIsEditing(false) });
   };
 
   const handleCancel = () => {

@@ -62,6 +62,18 @@ describe('invalidationTargets — 변경별로 갱신되는 캐시', () => {
     expect(await invalidatedCachesBy(invalidationTargets.followChanged())).toEqual(['피드 선반', '피드 이어 불러오기', '프로필 정보', '사용자 검색']);
   });
 
+  it('프로필을 고치면: 닉네임이 보이는 게시글 상세·댓글, 피드, 프로필 게시물 피드, 팔로우 목록, 사용자 검색(고친 프로필은 훅이 직접 고친다)', async () => {
+    expect(await invalidatedCachesBy(invalidationTargets.profileChanged())).toEqual([
+      '게시글 상세',
+      '댓글',
+      '피드 선반',
+      '피드 이어 불러오기',
+      '프로필 게시물 피드',
+      '팔로우 목록',
+      '사용자 검색',
+    ]);
+  });
+
   it('어느 변경도 알림·저장된 재생 큐·로그인 사용자 캐시는 건드리지 않는다', async () => {
     const allTargets = Object.values(invalidationTargets).flatMap((toTargets) => toTargets());
     const invalidated = await invalidatedCachesBy(allTargets);
