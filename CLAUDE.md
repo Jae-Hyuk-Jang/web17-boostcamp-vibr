@@ -125,7 +125,7 @@ pnpm test:cov
 pnpm test:e2e                     # jest --config ./test/jest-e2e.json
 ```
 
-커밋 시 Husky + lint-staged가 staged 파일에 prettier/eslint를 실행하고, commitlint(`commitlint.config.js`)가 커밋 메시지에 Conventional Commits 규칙을 강제합니다. `type`은 `feat|fix|docs|style|refactor|test|chore|revert|perf|ci|design` 중 하나여야 하고(표준 세트에 UI/디자인 전용 `design` 추가), `scope`를 쓸 경우 소문자여야 합니다(`scope-case: lower-case`). 예: `feat(post): 좋아요 낙관적 업데이트 추가`.
+커밋 시 Husky + lint-staged가 staged 파일에 prettier/eslint를 실행하고, commitlint(`commitlint.config.js`)가 커밋 메시지에 Conventional Commits 규칙을 강제합니다. `type`은 `feat|fix|docs|style|refactor|test|chore|revert|perf|ci|design` 중 하나여야 하고(표준 세트에 UI/디자인 전용 `design` 추가), `scope`를 쓸 경우 소문자여야 합니다(`scope-case: lower-case`). 커밋 메시지는 제목과 본문 모두 영어로 씁니다(이슈·PR은 템플릿대로 한국어). 예: `feat(post): add optimistic update for likes`.
 
 AI 도구가 도운 커밋에는 `Co-Authored-By` 대신 `Assisted-by: 도구:모델` 트레일러를 붙입니다(예: `Assisted-by: Claude Code:claude-opus-5-5`). `Co-Authored-By`는 사람 공동 저자용입니다. PR을 만들 때는 본문의 "AI 사용" 섹션에 도구와 사용 범위를 적습니다.
 
