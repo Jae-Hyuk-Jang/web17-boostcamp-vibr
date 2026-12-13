@@ -80,6 +80,7 @@ src
 │   ├── auth/{client,config,server}   # 클라이언트/서버 인증 훅 분리
 │   ├── noti/ player/(youtube) playlist/ post/ privacy/ queue/ search/
 ├── mappers            # itunes/youtube 트랙 → 내부 Music 타입 정규화
+├── queries            # 서버 데이터를 읽고 바꾸는 훅, 엔터티별 한 파일(playlist.ts)
 ├── queryClient.ts     # TanStack Query 클라이언트 생성과 공용 정책(쿼리 기본값, mutation 실패 알림)
 ├── queryKeys.ts       # TanStack Query 쿼리 키 (엔터티별 키 객체를 한 파일에 모음)
 ├── stores             # Zustand: player, modal, notiOverlay
@@ -180,9 +181,10 @@ Next.js App Router 구조로, `app/`에는 라우트/레이아웃과 레이아�
 ### 서버 상태 관리 (TanStack Query)
 
 - `@tanstack/react-query`가 도입되어 있습니다. `QueryClientProvider`는 `app/Providers.tsx`에서 앱 전체에 하나만 마운트됩니다(레이아웃은 서버 컴포넌트라 `QueryClient`를 직접 넘길 수 없어 이 클라이언트 파일을 거친다). 쿼리 기본값(`staleTime`)과 mutation 실패 알림 정책은 `src/queryClient.ts`의 `createQueryClient`에 있고, 테스트도 같은 함수로 클라이언트를 만듭니다. mutation 실패 토스트는 이곳에서 한 번만 띄우므로, 훅에서는 문구만 `meta.errorMessage`로 정하고(사용자가 직접 하지 않은 요청은 `meta.silent`) 컴포넌트에서 따로 실패 토스트를 띄우지 마세요.
+- 서버 데이터를 읽고 바꾸는 훅(`useQuery`·`useMutation`)은 `src/queries/{entity}.ts`에 엔터티별로 한 파일씩 모읍니다(지금은 `playlist.ts`, 다른 엔터티는 옮기는 중). 화면은 이 훅을 쓰고 쓰기 API를 직접 부르지 않으며, `src/hooks/`에는 화면 상태를 다루는 훅을 둡니다. 요청 함수(`src/api/internal/*`)는 React 없이 두어 서버 쪽 코드에서도 쓸 수 있게 합니다.
 - 서버 데이터를 바꾼 뒤 갱신할 캐시는 `src/queryKeys.ts`의 `invalidationTargets`에 변경별로 모아 두고, mutation 훅이 `src/utils/invalidateTargets.ts`로 실행합니다. 새 캐시를 추가하면 어떤 변경 뒤에 갱신돼야 하는지도 이 목록에서 함께 정하세요.
 - 쿼리 키는 엔터티별 키 객체(`playlistKeys`, `postKeys`, `feedKeys`, `profileKeys` 등)로 `src/queryKeys.ts` 한 파일에 모으고, 새 키도 이 파일에 추가합니다 — 문자열 배열을 훅 안에 직접 하드코딩하지 마세요. 키 객체마다 엔터티 전체를 가리키는 `all`과 구체적인 키 함수(`detail(id)` 등)를 두고, 배열은 `[엔터티, 종류, ...인자]` 순서로 만듭니다. 그래서 `all`이나 `[엔터티, 종류]` 접두사 하나로 관련 캐시를 한꺼번에 무효화할 수 있습니다.
-- auth/noti/playlist/post/profile/feed/queue 도메인은 이미 `useQuery`/`useMutation`/`useInfiniteQuery` 기반입니다(`hooks/post/usePostDetail.ts`, `hooks/playlist/usePlaylists.ts`, `hooks/noti/useNotifications.ts` 등 참고). 새 백엔드(`apps/api`) 엔드포인트를 연동하는 데이터 페칭 훅을 추가할 때는 이 패턴을 기본으로 따르세요 — `useState`+`useEffect` 수동 페칭을 새로 추가하지 마세요.
+- auth/noti/playlist/post/profile/feed/queue 도메인은 이미 `useQuery`/`useMutation`/`useInfiniteQuery` 기반입니다(`hooks/post/usePostDetail.ts`, `queries/playlist.ts`, `hooks/noti/useNotifications.ts` 등 참고). 새 백엔드(`apps/api`) 엔드포인트를 연동하는 데이터 페칭 훅을 추가할 때는 이 패턴을 기본으로 따르세요 — `useState`+`useEffect` 수동 페칭을 새로 추가하지 마세요.
 - 아직 마이그레이션되지 않고 수동 패턴(`useState`+`useEffect`로 직접 페칭)이 남아있는 곳: `hooks/search/useItunesSearch.ts`/`useYoutubeSearch.ts`(서드파티 검색 API, `useYoutubeSearch`는 컴포넌트 로컬 `Map` 캐시도 별도로 구현), `hooks/post/useLikedUsers.ts`, `components/setting/PrivacyConsentView.tsx`. 이 파일들을 다른 작업 중에 건드리게 되면 React Query 전환 여부를 먼저 판단하세요(자동 전환 대상은 아님 — 관련 이슈 #260/#261).
 - `PlaylistDetailModal.tsx`처럼 쿼리 캐시(`usePlaylistDetail`)와 로컬 `useState`가 렌더링의 이중 소스로 공존하는 곳도 있습니다(관련 이슈 #253) — 신규 코드에서 이 이중 구조를 따라 하지 말고, 가능하면 쿼리 캐시를 렌더링의 단일 소스로 쓰세요(`usePostDetail`이 그 예시).
 

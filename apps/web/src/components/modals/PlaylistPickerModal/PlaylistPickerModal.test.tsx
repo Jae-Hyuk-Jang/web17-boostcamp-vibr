@@ -11,20 +11,17 @@ jest.mock('react-toastify', () => ({
   toast: { success: jest.fn(), error: jest.fn(), info: jest.fn() },
 }));
 
-jest.mock('@/api', () => ({
+jest.mock('@/api/internal/playlist', () => ({
   addMusicsToPlaylist: jest.fn(),
   createNewPlaylist: jest.fn(),
-}));
-
-jest.mock('@/api/internal', () => ({
   getAllPlaylists: jest.fn(),
 }));
 
-const { addMusicsToPlaylist, createNewPlaylist } = jest.requireMock('@/api') as {
+const { addMusicsToPlaylist, createNewPlaylist } = jest.requireMock('@/api/internal/playlist') as {
   addMusicsToPlaylist: jest.Mock;
   createNewPlaylist: jest.Mock;
 };
-const { getAllPlaylists } = jest.requireMock('@/api/internal') as { getAllPlaylists: jest.Mock };
+const { getAllPlaylists } = jest.requireMock('@/api/internal/playlist') as { getAllPlaylists: jest.Mock };
 const { toast } = jest.requireMock('react-toastify') as { toast: { success: jest.Mock; error: jest.Mock; info: jest.Mock } };
 
 const mockMusic: Music = {
@@ -122,14 +119,15 @@ describe('PlaylistPickerModal — 저장/생성 경로 특성화 (playlist-picke
     await waitFor(() => expect(toast.info).toHaveBeenCalledWith('이미 플레이리스트에 있는 곡이에요.'));
   });
 
-  it('저장 실패: 에러 toast를 띄우고 모달을 유지한다', async () => {
+  it('저장 실패: 에러 toast를 한 번만 띄우고(공용 오류 처리) 모달을 유지한다', async () => {
     addMusicsToPlaylist.mockRejectedValue(new Error('fail'));
     render(<PlaylistPickerModal />, { wrapper: createQueryClientWrapper() });
     await screen.findByRole('button', { name: /내 플레이리스트/ });
 
     fireEvent.click(screen.getByRole('button', { name: /내 플레이리스트/ }));
 
-    await waitFor(() => expect(toast.error).toHaveBeenCalledWith('저장에 실패했습니다.'));
+    await waitFor(() => expect(toast.error).toHaveBeenCalledWith('플레이리스트에 곡을 저장하지 못했습니다.'));
+    expect(toast.error).toHaveBeenCalledTimes(1);
     expect(useModalStore.getState().isOpen).toBe(true);
   });
 
@@ -154,7 +152,8 @@ describe('PlaylistPickerModal — 저장/생성 경로 특성화 (playlist-picke
 
     fireEvent.click(screen.getByText('새 플레이리스트 만들고 저장'));
 
-    await waitFor(() => expect(toast.error).toHaveBeenCalledWith('플레이리스트 생성에 실패했습니다.'));
+    await waitFor(() => expect(toast.error).toHaveBeenCalledWith('플레이리스트를 만들지 못했습니다.'));
+    expect(toast.error).toHaveBeenCalledTimes(1);
     expect(addMusicsToPlaylist).not.toHaveBeenCalled();
   });
 

@@ -93,10 +93,13 @@ export const authKeys = {
  * 실행은 각 mutation 훅이 invalidateTargets(utils/invalidateTargets.ts)로 한다.
  */
 export const invalidationTargets = {
-  /** 플레이리스트의 제목·곡·소개 글·공개 상태가 바뀌었을 때. 클라이언트는 반응 기록 id를 모르므로 게시글 상세는 전부 갱신한다 */
-  playlistChanged: (): QueryKey[] => [playlistKeys.all, postKeys.details(), feedKeys.all, profileKeys.grids(), profileKeys.postsFeeds()],
-  /** 플레이리스트를 지웠을 때. 지운 플레이리스트의 상세는 다시 받지 않는다(열려 있는 화면이 404를 받지 않게) */
-  playlistDeleted: (): QueryKey[] => [playlistKeys.mine(), postKeys.details(), feedKeys.all, profileKeys.grids(), profileKeys.postsFeeds()],
+  /**
+   * 플레이리스트의 제목·곡·소개 글·공개 상태가 바뀌거나 플레이리스트를 지웠을 때.
+   * 클라이언트는 반응 기록 id를 모르므로 게시글 상세는 전부 갱신한다.
+   * 바뀐 플레이리스트 자신의 상세는 여기서 다시 받지 않고 각 훅이 직접 고친다. 열린 화면이 연달아 고칠 때
+   * 이전 순서로 되돌아가 보이거나, 지운 플레이리스트를 다시 받아 404가 나지 않게 하려는 것이다.
+   */
+  playlistChanged: (): QueryKey[] => [playlistKeys.mine(), postKeys.details(), feedKeys.all, profileKeys.grids(), profileKeys.postsFeeds()],
   /** 새 비공개 플레이리스트를 만들었을 때. 피드와 프로필에는 나오지 않는다 */
   playlistCreated: (): QueryKey[] => [playlistKeys.mine()],
   /** 좋아요가 바뀌었을 때. 게시글 상세는 낙관적 업데이트로 먼저 고치고, 숫자를 보여 주는 프로필 그리드를 갱신한다 */

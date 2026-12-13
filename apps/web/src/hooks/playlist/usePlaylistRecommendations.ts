@@ -4,11 +4,8 @@ import { useCallback, useState } from 'react';
 import { useQueryClient } from '@tanstack/react-query';
 
 import type { GetAllPlaylistsResDto, GetPlaylistDetailResDto } from '@repo/dto';
-import { getPlaylistDetail } from '@/api/internal';
 import { MOCK_PLAYLIST_BRIEFS, MOCK_PLAYLIST_DETAILS } from '@/constants';
-import { usePlaylists } from './usePlaylists';
-import { PLAYLIST_DETAIL_STALE_TIME_MS } from './usePlaylistDetail';
-import { playlistKeys } from '@/queryKeys';
+import { playlistDetailQuery, usePlaylists } from '@/queries/playlist';
 
 export type PlaylistBrief = GetAllPlaylistsResDto['playlists'][number];
 export type PlaylistDetail = Pick<GetPlaylistDetailResDto, 'id' | 'title' | 'musics'>;
@@ -67,11 +64,7 @@ export const usePlaylistRecommendations = ({ enabled }: Options): State => {
       setSelectedPlaylistId(playlistId);
 
       try {
-        const detail = await queryClient.ensureQueryData({
-          queryKey: playlistKeys.detail(playlistId),
-          queryFn: () => getPlaylistDetail(playlistId),
-          staleTime: PLAYLIST_DETAIL_STALE_TIME_MS,
-        });
+        const detail = await queryClient.ensureQueryData(playlistDetailQuery(playlistId));
         return { id: detail.id, title: detail.title, musics: detail.musics };
       } catch {
         /**

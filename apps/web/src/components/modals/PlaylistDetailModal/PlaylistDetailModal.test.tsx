@@ -13,15 +13,11 @@ jest.mock('react-toastify', () => ({
   toast: { success: jest.fn(), error: jest.fn() },
 }));
 
-jest.mock('@/api', () => ({
+jest.mock('@/api/internal/playlist', () => ({
   changeMusicOrderOfPlaylist: jest.fn(),
   addMusicsToPlaylist: jest.fn(),
   deletePlaylist: jest.fn(),
   editTitleOfPlaylist: jest.fn(),
-}));
-
-// usePlaylistDetail(#188)이 getPlaylistDetail을 '@/api/internal'에서 직접 가져오므로 별도로 모킹한다.
-jest.mock('@/api/internal', () => ({
   getPlaylistDetail: jest.fn(),
 }));
 
@@ -46,13 +42,13 @@ jest.mock('@/components/search/picker/MusicPickerSearch', () => ({
   ),
 }));
 
-const { changeMusicOrderOfPlaylist, addMusicsToPlaylist, deletePlaylist, editTitleOfPlaylist } = jest.requireMock('@/api') as {
+const { changeMusicOrderOfPlaylist, addMusicsToPlaylist, deletePlaylist, editTitleOfPlaylist } = jest.requireMock('@/api/internal/playlist') as {
   changeMusicOrderOfPlaylist: jest.Mock;
   addMusicsToPlaylist: jest.Mock;
   deletePlaylist: jest.Mock;
   editTitleOfPlaylist: jest.Mock;
 };
-const { getPlaylistDetail } = jest.requireMock('@/api/internal') as { getPlaylistDetail: jest.Mock };
+const { getPlaylistDetail } = jest.requireMock('@/api/internal/playlist') as { getPlaylistDetail: jest.Mock };
 const { toast } = jest.requireMock('react-toastify') as { toast: { error: jest.Mock } };
 
 const song = (id: string, title: string): MusicResponseDto => ({
@@ -175,7 +171,8 @@ describe('PlaylistDetailModal — 특성화 테스트 (playlist-detail-caching #
     fireEvent.change(screen.getByRole('textbox'), { target: { value: '새 제목' } });
     fireEvent.click(screen.getByLabelText('Confirm rename'));
 
-    await waitFor(() => expect(toast.error).toHaveBeenCalledWith('요청 처리에 실패했습니다.'));
+    await waitFor(() => expect(toast.error).toHaveBeenCalledWith('플레이리스트 이름을 바꾸지 못했습니다.'));
+    expect(toast.error).toHaveBeenCalledTimes(1);
     expect(screen.getByRole('textbox')).toBeInTheDocument();
   });
 
@@ -196,8 +193,9 @@ describe('PlaylistDetailModal — 특성화 테스트 (playlist-detail-caching #
     await waitFor(() => expect(changeMusicOrderOfPlaylist).toHaveBeenCalledWith('pl-1', ['s2', 's1', 's3']));
   });
 
-  it('곡 순서 변경: onMutate에서 즉시 playlistDetail 캐시도 낙관적으로 반영된다 (playlist-detail-caching #191)', async () => {
-    changeMusicOrderOfPlaylist.mockResolvedValue(undefined);
+  it('곡 순서 변경: 서버 응답 전에 playlistDetail 캐시에 낙관적으로 반영된다 (playlist-detail-caching #191)', async () => {
+    // 서버 응답이 오기 전에 반영되는지 보려고 응답을 붙잡아 둔다
+    changeMusicOrderOfPlaylist.mockReturnValue(new Promise(() => undefined));
     const queryClient = createTestQueryClient();
     render(<PlaylistDetailModal playlistId="pl-1" />, { wrapper: createQueryClientWrapper(queryClient) });
     await screen.findByText('내 플레이리스트');
@@ -206,7 +204,10 @@ describe('PlaylistDetailModal — 특성화 테스트 (playlist-detail-caching #
     const secondItemButtons = within(items[1]!).getAllByRole('button');
     fireEvent.click(secondItemButtons[1]!); // Song2의 ChevronUp
 
-    expect(queryClient.getQueryData<GetPlaylistDetailResDto>(playlistKeys.detail('pl-1'))?.musics.map((m) => m.id)).toEqual(['s2', 's1', 's3']);
+    // 진행 중인 상세 조회를 먼저 취소한 뒤 반영하므로 한 박자 뒤에 반영된다(늦게 온 옛 응답이 덮지 않게)
+    await waitFor(() =>
+      expect(queryClient.getQueryData<GetPlaylistDetailResDto>(playlistKeys.detail('pl-1'))?.musics.map((m) => m.id)).toEqual(['s2', 's1', 's3']),
+    );
   });
 
   it('곡 순서 변경 실패 시 에러 toast를 띄우지만, 낙관적으로 바뀐 로컬 순서는 롤백하지 않는다 (현재 동작)', async () => {
@@ -218,7 +219,8 @@ describe('PlaylistDetailModal — 특성화 테스트 (playlist-detail-caching #
     const secondItemButtons = within(items[1]!).getAllByRole('button');
     fireEvent.click(secondItemButtons[1]!); // Song2의 ChevronUp
 
-    await waitFor(() => expect(toast.error).toHaveBeenCalledWith('요청 처리에 실패했습니다.'));
+    await waitFor(() => expect(toast.error).toHaveBeenCalledWith('곡 목록을 바꾸지 못했습니다.'));
+    expect(toast.error).toHaveBeenCalledTimes(1);
     // 롤백이 없다 — Song2가 여전히 맨 앞에 남아있다
     expect(screen.getAllByRole('listitem')[0]).toHaveTextContent('Song2');
   });
@@ -236,8 +238,9 @@ describe('PlaylistDetailModal — 특성화 테스트 (playlist-detail-caching #
     await waitFor(() => expect(changeMusicOrderOfPlaylist).toHaveBeenCalledWith('pl-1', ['s2', 's3', 's1']));
   });
 
-  it('곡 선택 후 삭제하면(deleteSelectedSongs) 즉시 목록에서 사라지고 API를 호출한다', async () => {
-    changeMusicOrderOfPlaylist.mockResolvedValue(undefined);
+  it('곡 선택 후 삭제하면(deleteSelectedSongs) 서버 응답 전에 목록에서 사라지고 API를 호출한다', async () => {
+    // 서버 응답이 오기 전에 반영되는지 보려고 응답을 붙잡아 둔다
+    changeMusicOrderOfPlaylist.mockReturnValue(new Promise(() => undefined));
     renderModal();
     await screen.findByText('내 플레이리스트');
 
@@ -247,7 +250,7 @@ describe('PlaylistDetailModal — 특성화 테스트 (playlist-detail-caching #
 
     fireEvent.click(screen.getByText('삭제하기'));
 
-    expect(screen.getAllByRole('listitem')).toHaveLength(2);
+    await waitFor(() => expect(screen.getAllByRole('listitem')).toHaveLength(2));
     await waitFor(() => expect(changeMusicOrderOfPlaylist).toHaveBeenCalledWith('pl-1', ['s2', 's3']));
   });
 
@@ -289,7 +292,8 @@ describe('PlaylistDetailModal — 특성화 테스트 (playlist-detail-caching #
 
     fireEvent.click(screen.getByText('곡 추가 트리거'));
 
-    await waitFor(() => expect(toast.error).toHaveBeenCalledWith('요청 처리에 실패했습니다.'));
+    await waitFor(() => expect(toast.error).toHaveBeenCalledWith('플레이리스트에 곡을 저장하지 못했습니다.'));
+    expect(toast.error).toHaveBeenCalledTimes(1);
     expect(screen.getAllByRole('listitem')).toHaveLength(3);
   });
 
@@ -339,7 +343,8 @@ describe('PlaylistDetailModal — 특성화 테스트 (playlist-detail-caching #
     fireEvent.click(screen.getByLabelText('Delete playlist'));
     fireEvent.click(await screen.findByText('삭제'));
 
-    await waitFor(() => expect(toast.error).toHaveBeenCalledWith('요청 처리에 실패했습니다.'));
+    await waitFor(() => expect(toast.error).toHaveBeenCalledWith('플레이리스트를 삭제하지 못했습니다.'));
+    expect(toast.error).toHaveBeenCalledTimes(1);
     expect(useModalStore.getState().isOpen).toBe(true);
   });
 

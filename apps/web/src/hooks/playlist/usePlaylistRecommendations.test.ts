@@ -6,12 +6,15 @@ import { MOCK_PLAYLIST_BRIEFS, MOCK_PLAYLIST_DETAILS } from '@/constants';
 import { createTestQueryClient, createQueryClientWrapper } from '@/test-utils/QueryClientWrapper';
 import { playlistKeys } from '@/queryKeys';
 
-jest.mock('@/api/internal', () => ({
+jest.mock('@/api/internal/playlist', () => ({
   getAllPlaylists: jest.fn(),
   getPlaylistDetail: jest.fn(),
 }));
 
-const { getAllPlaylists, getPlaylistDetail } = jest.requireMock('@/api/internal') as { getAllPlaylists: jest.Mock; getPlaylistDetail: jest.Mock };
+const { getAllPlaylists, getPlaylistDetail } = jest.requireMock('@/api/internal/playlist') as {
+  getAllPlaylists: jest.Mock;
+  getPlaylistDetail: jest.Mock;
+};
 
 describe('usePlaylistRecommendations — 플레이리스트 추천 위젯 특성화·계약 테스트 (#139)', () => {
   beforeEach(() => {

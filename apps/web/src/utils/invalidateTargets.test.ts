@@ -35,20 +35,8 @@ const invalidatedCachesBy = async (targets: QueryKey[]) => {
 };
 
 describe('invalidationTargets — 변경별로 갱신되는 캐시', () => {
-  it('플레이리스트가 바뀌면: 보관함·플레이리스트 상세, 모든 게시글 상세, 피드, 프로필 그리드·게시물 피드', async () => {
+  it('플레이리스트가 바뀌거나 지워지면: 보관함, 모든 게시글 상세, 피드, 프로필 그리드·게시물 피드(플레이리스트 상세는 훅이 직접 고친다)', async () => {
     expect(await invalidatedCachesBy(invalidationTargets.playlistChanged())).toEqual([
-      '보관함 목록',
-      '플레이리스트 상세',
-      '게시글 상세',
-      '피드 선반',
-      '피드 이어 불러오기',
-      '프로필 그리드',
-      '프로필 게시물 피드',
-    ]);
-  });
-
-  it('플레이리스트를 지우면: 위와 같되 플레이리스트 상세는 다시 받지 않는다', async () => {
-    expect(await invalidatedCachesBy(invalidationTargets.playlistDeleted())).toEqual([
       '보관함 목록',
       '게시글 상세',
       '피드 선반',

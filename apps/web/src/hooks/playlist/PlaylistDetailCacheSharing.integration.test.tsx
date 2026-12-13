@@ -13,14 +13,11 @@ jest.mock('react-toastify', () => ({
   toast: { success: jest.fn(), error: jest.fn() },
 }));
 
-jest.mock('@/api', () => ({
+jest.mock('@/api/internal/playlist', () => ({
   changeMusicOrderOfPlaylist: jest.fn(),
   addMusicsToPlaylist: jest.fn(),
   deletePlaylist: jest.fn(),
   editTitleOfPlaylist: jest.fn(),
-}));
-
-jest.mock('@/api/internal', () => ({
   getAllPlaylists: jest.fn(),
   getPlaylistDetail: jest.fn(),
 }));
@@ -30,7 +27,10 @@ jest.mock('@/components/search/picker/MusicPickerSearch', () => ({
   default: () => null,
 }));
 
-const { getAllPlaylists, getPlaylistDetail } = jest.requireMock('@/api/internal') as { getAllPlaylists: jest.Mock; getPlaylistDetail: jest.Mock };
+const { getAllPlaylists, getPlaylistDetail } = jest.requireMock('@/api/internal/playlist') as {
+  getAllPlaylists: jest.Mock;
+  getPlaylistDetail: jest.Mock;
+};
 
 const detail: GetPlaylistDetailResDto = {
   id: 'pl-1',
