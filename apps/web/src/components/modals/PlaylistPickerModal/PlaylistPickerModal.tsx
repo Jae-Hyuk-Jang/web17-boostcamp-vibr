@@ -5,7 +5,7 @@ import Image from 'next/image';
 import { Plus } from 'lucide-react';
 import { toast } from 'react-toastify';
 
-import { useModalStore } from '@/stores/useModalStore';
+import { MODAL_TYPES, useModalProps, useModalStore } from '@/stores/useModalStore';
 import { useAddPlaylistMusics, useCreatePlaylist, usePlaylists } from '@/queries/playlist';
 import { DEFAULT_IMAGES } from '@/constants';
 import { coalesceImageSrc } from '@/utils';
@@ -39,12 +39,13 @@ const dedupeById = (musics: Music[]): Music[] => {
 };
 
 export default function PlaylistPickerModal() {
-  const { isOpen, modalType, modalProps, closeModal } = useModalStore();
-  const isEnabled = isOpen && modalType === 'PLAYLIST_PICKER';
+  const closeModal = useModalStore((s) => s.closeModal);
+  const modalProps = useModalProps(MODAL_TYPES.PLAYLIST_PICKER);
+  const isEnabled = modalProps !== null;
   const createPlaylist = useCreatePlaylist();
   const addMusics = useAddPlaylistMusics();
 
-  const musics = isEnabled ? (modalProps?.musics as Music[] | undefined) : undefined;
+  const musics = modalProps?.musics;
   const hasMusics = Boolean(musics && musics.length > 0);
 
   const { data: playlists = [], isLoading, isError } = usePlaylists(isEnabled && hasMusics);

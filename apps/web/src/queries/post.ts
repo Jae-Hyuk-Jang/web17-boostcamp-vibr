@@ -3,9 +3,9 @@
 import { useCallback } from 'react';
 import { isAxiosError } from 'axios';
 import { queryOptions, useIsMutating, useMutation, useQuery, useQueryClient, type QueryClient, type UseQueryResult } from '@tanstack/react-query';
-import type { GetCommentsResDto, LikeStateResDto, PostResponseDto as Post, UserDto } from '@repo/dto';
+import type { GetCommentsResDto, LikedUserDto, LikeStateResDto, PostResponseDto as Post, UserDto } from '@repo/dto';
 import { createPost, deletePost, getPostDetail, updatePost } from '@/api/internal/post';
-import { addLike, removeLike } from '@/api/internal/like';
+import { addLike, getLikedUsers, removeLike } from '@/api/internal/like';
 import { createComment, getComments } from '@/api/internal/comment';
 import { invalidationTargets, playlistKeys, postKeys } from '@/queryKeys';
 import { invalidateTargets } from '@/utils/invalidateTargets';
@@ -35,7 +35,6 @@ const postDetailQuery = (postId: string) =>
 type PostDetailParams = {
   enabled: boolean;
   postId?: string;
-  passedPost?: Post;
 };
 
 type PostDetailResult = {
@@ -44,10 +43,11 @@ type PostDetailResult = {
   error: string | null;
 };
 
-/** 게시글 상세. 목록에서 넘겨받은 게시글(passedPost)이 같은 게시글이면 받아 오지 않고 그 값으로 캐시를 채운다 */
-export const usePostDetail = ({ enabled, postId, passedPost }: PostDetailParams): PostDetailResult => {
-  const matchedPost = postId && passedPost && passedPost.id === postId ? passedPost : undefined;
-
+/**
+ * 게시글 상세. 카드나 목록이 이미 채워 둔 캐시가 있으면 그 값을 바로 보여 주고, 없거나 오래됐으면 받아 온다.
+ * 게시글 객체를 따로 넘겨받지 않는다(넘겨받은 복사본은 캐시와 어긋날 수 있다).
+ */
+export const usePostDetail = ({ enabled, postId }: PostDetailParams): PostDetailResult => {
   const {
     data,
     isPending,
@@ -55,13 +55,11 @@ export const usePostDetail = ({ enabled, postId, passedPost }: PostDetailParams)
     error: queryError,
   } = useQuery({
     ...postDetailQuery(postId ?? ''),
-    // 넘겨받은 게시글이 같으면 받아 오지 않는다(initialData가 받아 오지 않고도 캐시를 채운다)
-    enabled: enabled && Boolean(postId) && !matchedPost,
-    initialData: matchedPost,
+    enabled: enabled && Boolean(postId),
   });
 
   const post = enabled && postId ? (data ?? null) : null;
-  const isLoading = enabled && Boolean(postId) && !matchedPost && isPending;
+  const isLoading = enabled && Boolean(postId) && isPending;
   const error = !enabled
     ? null
     : !postId
@@ -201,6 +199,35 @@ export const useTogglePostLike = (postId: string) => {
   }, [queryClient, postId, mutate]);
 
   return { toggleLike, isPending };
+};
+
+const EMPTY_LIKED_USERS: LikedUserDto[] = [];
+
+type LikedUsersResult = {
+  users: LikedUserDto[];
+  isLoading: boolean;
+  errorMsg: string | null;
+  refetch: () => void;
+};
+
+/**
+ * 좋아요한 사람 목록. 목록을 열 때(enabled)마다 새로 받는다(staleTime: 0). 다른 사람의 좋아요는 이 화면이 알 수
+ * 없기 때문이다. 전에 받은 목록이 있으면 새로 받는 동안 그 목록을 보여 주고, 다시 받기가 실패해도 그대로 둔다.
+ */
+export const useLikedUsers = (postId: string, enabled: boolean): LikedUsersResult => {
+  const { data, isLoading, isError, refetch } = useQuery({
+    queryKey: postKeys.likedUsers(postId),
+    queryFn: () => getLikedUsers(postId),
+    enabled: enabled && Boolean(postId),
+    staleTime: 0,
+  });
+
+  return {
+    users: data ?? EMPTY_LIKED_USERS,
+    isLoading,
+    errorMsg: isError && data === undefined ? '좋아요 목록을 불러오지 못했습니다.' : null,
+    refetch: () => void refetch(),
+  };
 };
 
 /** 댓글 하나. dto가 이 모양에 이름을 붙여 내보내지 않아 여기서 이름을 붙인다 */

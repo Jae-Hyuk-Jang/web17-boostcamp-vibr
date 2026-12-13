@@ -6,7 +6,7 @@ import ModalPanel from '@/components/ui/ModalPanel';
 import ModalCloseButton from '@/components/ui/ModalCloseButton';
 import { ProfileActionButton } from '@/components/profile';
 import { DEFAULT_IMAGES } from '@/constants';
-import { useModalStore } from '@/stores';
+import { MODAL_TYPES, useModalProps, useModalStore } from '@/stores';
 import { useAuthMe } from '@/hooks/auth/client';
 import Image from 'next/image';
 import { useRouter } from 'next/navigation';
@@ -20,10 +20,11 @@ interface UserListModalProps {
 }
 
 const TITLES = { follower: '팔로워 목록', following: '팔로잉 목록' } as const satisfies Record<FollowListType, string>;
+const MODAL_TYPE_OF = { follower: MODAL_TYPES.FOLLOWER_USER, following: MODAL_TYPES.FOLLOWING_USER } as const;
 
 export const UserListModal = ({ type }: UserListModalProps) => {
-  const { modalProps, closeModal } = useModalStore();
-  const { profileUserId } = modalProps as { profileUserId: string };
+  const closeModal = useModalStore((s) => s.closeModal);
+  const profileUserId = useModalProps(MODAL_TYPE_OF[type])?.profileUserId ?? '';
   const title = TITLES[type];
 
   const router = useRouter();

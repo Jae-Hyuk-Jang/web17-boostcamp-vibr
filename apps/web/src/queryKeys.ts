@@ -28,6 +28,10 @@ export const postKeys = {
   detail: (postId: string) => [...postKeys.details(), postId] as const,
   /** 댓글 목록 */
   comments: (postId: string) => [...postKeys.all, 'comments', postId] as const,
+  /** 모든 좋아요한 사람 목록(무효화용 접두사) */
+  likedUserLists: () => [...postKeys.all, 'likedUsers'] as const,
+  /** 좋아요한 사람 목록 */
+  likedUsers: (postId: string) => [...postKeys.likedUserLists(), postId] as const,
   /** 좋아요 요청(mutation) 키. 캐시가 아니라, 같은 게시글의 좋아요 요청이 진행 중인지 확인하는 데 쓴다 */
   like: (postId: string) => [...postKeys.all, 'like', postId] as const,
 };
@@ -89,6 +93,13 @@ export const nowPlaylistKeys = {
   mine: () => [...nowPlaylistKeys.all, 'mine'] as const,
 };
 
+/** 약관 동의 */
+export const privacyKeys = {
+  all: ['privacy'] as const,
+  /** 약관별 가장 최근 동의 내역 */
+  recentConsents: () => [...privacyKeys.all, 'recentConsents'] as const,
+};
+
 /** 로그인 사용자 */
 export const authKeys = {
   all: ['auth'] as const,
@@ -111,8 +122,8 @@ export const invalidationTargets = {
   playlistChanged: (): QueryKey[] => [playlistKeys.mine(), postKeys.details(), feedKeys.all, profileKeys.grids(), profileKeys.postsFeeds()],
   /** 새 비공개 플레이리스트를 만들었을 때. 피드와 프로필에는 나오지 않는다 */
   playlistCreated: (): QueryKey[] => [playlistKeys.mine()],
-  /** 좋아요가 바뀌었을 때. 게시글 상세는 낙관적 업데이트로 먼저 고치고, 숫자를 보여 주는 프로필 그리드를 갱신한다 */
-  likeChanged: (): QueryKey[] => [profileKeys.grids()],
+  /** 좋아요가 바뀌었을 때. 게시글 상세는 낙관적 업데이트로 먼저 고치고, 숫자를 보여 주는 프로필 그리드와 좋아요한 사람 목록을 갱신한다 */
+  likeChanged: (): QueryKey[] => [profileKeys.grids(), postKeys.likedUserLists()],
   /** 댓글을 달았을 때. 댓글 목록은 낙관적 업데이트로 먼저 고치고, 숫자를 보여 주는 프로필 그리드를 갱신한다 */
   commentAdded: (): QueryKey[] => [profileKeys.grids()],
   /**
@@ -126,4 +137,6 @@ export const invalidationTargets = {
    * 팔로우 목록, 검색 결과. 고친 사람의 프로필 정보와 로그인 사용자 캐시는 훅이 직접 고친다(queries/profile.ts).
    */
   profileChanged: (): QueryKey[] => [postKeys.all, feedKeys.all, profileKeys.postsFeeds(), profileKeys.followLists(), userKeys.all],
+  /** 약관 동의를 저장했을 때. 저장한 값은 훅이 먼저 캐시에 넣고(queries/privacy.ts), 서버 값으로 다시 맞춘다 */
+  consentChanged: (): QueryKey[] => [privacyKeys.all],
 };

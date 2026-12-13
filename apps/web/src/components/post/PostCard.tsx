@@ -35,8 +35,8 @@ export default function PostCard({ post, onPlay, onPlayAll, onUserClick, onOpenD
   }, [isAuthenticated, toggleLike]);
 
   const openEditPostModal = useCallback(() => {
-    openModal(MODAL_TYPES.POST_DETAIL, { postId: post.id, initialIsEditing: true, initialEditingContent: cachedPost.content });
-  }, [openModal, post.id, cachedPost.content]);
+    openModal(MODAL_TYPES.POST_DETAIL, { postId: post.id, initialIsEditing: true });
+  }, [openModal, post.id]);
 
   return (
     <article onClick={handleOpenDetail} className="bg-white py-6 cursor-pointer">

@@ -1,9 +1,8 @@
 'use client';
 
 import { createContext, useContext, type ReactNode } from 'react';
-import type { MusicResponseDto as Music } from '@repo/dto';
 import { useContentWrite, type UseContentWriteResult } from '@/hooks';
-import { useModalStore } from '@/stores';
+import { MODAL_TYPES, useModalProps } from '@/stores';
 
 const ContentWriteContext = createContext<UseContentWriteResult | null>(null);
 
@@ -29,8 +28,7 @@ type ProviderProps = {
  * modalProps에서 직접 읽어, ContentWriteModal이 ModalContainer로부터 zero-prop으로 마운트될 수 있게 한다.
  */
 export function ContentWriteProvider({ onSuccess, children }: ProviderProps) {
-  const { modalProps } = useModalStore();
-  const initialMusics = modalProps?.initialMusics as Music[] | undefined;
+  const initialMusics = useModalProps(MODAL_TYPES.WRITE)?.initialMusics;
   const value = useContentWrite({ initialMusics, onSuccess });
   return <ContentWriteValueProvider value={value}>{children}</ContentWriteValueProvider>;
 }

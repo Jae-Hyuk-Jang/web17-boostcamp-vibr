@@ -1,20 +1,16 @@
 'use client';
 
 import React from 'react';
-import { useModalStore } from '@/stores/useModalStore';
+import { MODAL_TYPES, useModalProps, useModalStore } from '@/stores/useModalStore';
 import { getAuthErrorMessage } from '@/hooks/auth/client/authErrorMessage';
 import { GoogleLoginButton, TmpLoginButton } from './loginButtons';
 import ModalShell from '@/components/ui/ModalShell';
 import ModalPanel from '@/components/ui/ModalPanel';
 import ModalCloseButton from '@/components/ui/ModalCloseButton';
 
-type LoginModalProps = {
-  authError?: string;
-};
-
 export const LoginModal = () => {
-  const { closeModal, modalProps } = useModalStore();
-  const { authError } = (modalProps ?? {}) as LoginModalProps;
+  const closeModal = useModalStore((s) => s.closeModal);
+  const authError = useModalProps(MODAL_TYPES.LOGIN)?.authError;
   const errorMessage = authError ? getAuthErrorMessage(authError) : undefined;
 
   return (

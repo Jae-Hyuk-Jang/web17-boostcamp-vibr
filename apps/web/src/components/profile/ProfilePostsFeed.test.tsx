@@ -6,6 +6,7 @@ import { MusicProvider } from '@repo/dto/values';
 import ProfilePostsFeed from './ProfilePostsFeed';
 import { postKeys } from '@/queryKeys';
 import { usePlayerStore } from '@/stores/usePlayerStore';
+import { MODAL_TYPES, useModalStore } from '@/stores/useModalStore';
 import { createTestQueryClient, createQueryClientWrapper } from '@/test-utils/QueryClientWrapper';
 
 jest.mock('react-intersection-observer', () => ({
@@ -29,11 +30,14 @@ jest.mock('@/api/internal/post', () => ({
 }));
 
 jest.mock('@/components/post', () => ({
-  PostCard: ({ post, onPlayAll }: { post: Post; onPlayAll: () => void }) => (
+  PostCard: ({ post, onPlayAll, onOpenDetail }: { post: Post; onPlayAll: () => void; onOpenDetail: (post: Post) => void }) => (
     <div data-testid={`post-${post.id}`}>
       {post.id}
       <button type="button" onClick={onPlayAll}>
         전체 재생 {post.id}
+      </button>
+      <button type="button" onClick={() => onOpenDetail(post)}>
+        상세 열기 {post.id}
       </button>
     </div>
   ),
@@ -79,6 +83,18 @@ describe('ProfilePostsFeed — N+1 상세조회 + 캐시 시딩 특성화(#166)'
     expect(getPostDetail).toHaveBeenCalledWith('b');
     expect(queryClient.getQueryData(postKeys.detail('a'))).toMatchObject({ id: 'a' });
     expect(queryClient.getQueryData(postKeys.detail('b'))).toMatchObject({ id: 'b' });
+  });
+
+  it('카드에서 상세를 열 때 게시글 id만 넘긴다(게시글은 모달이 캐시에서 읽는다)', async () => {
+    useModalStore.setState({ isOpen: false, modalType: null, modalProps: {} });
+    getUserProfilePosts.mockResolvedValue({ items: [{ postId: 'a' }], hasNext: false, nextCursor: undefined });
+    getPostDetail.mockResolvedValue(mockPost({ id: 'a' }));
+
+    render(<ProfilePostsFeed userId="user-1" />, { wrapper: createQueryClientWrapper(createTestQueryClient()) });
+    fireEvent.click(await screen.findByRole('button', { name: '상세 열기 a' }));
+
+    expect(useModalStore.getState().modalType).toBe(MODAL_TYPES.POST_DETAIL);
+    expect(useModalStore.getState().modalProps).toEqual({ postId: 'a' });
   });
 
   it('게시글의 전체 재생은 그 곡 목록으로 playAll을 부른다', async () => {

@@ -125,6 +125,8 @@ export const useContentWrite = ({ initialMusics, onSuccess }: Options): UseConte
 
   const onAddMusic = async (music: Music) => {
     const savedMusic = await ensureMusicInDb(music);
+    // 등록하지 못했으면 검색을 그대로 둬, 같은 곡을 다시 고를 수 있게 한다
+    if (!savedMusic) return;
     setSelectedMusics((prev) => {
       if (prev.some((m) => m.id === savedMusic.id)) return prev;
       return [...prev, savedMusic];

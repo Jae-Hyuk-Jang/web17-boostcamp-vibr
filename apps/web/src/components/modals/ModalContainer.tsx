@@ -1,7 +1,7 @@
 'use client';
 
 import { useEffect, useRef } from 'react';
-import { useModalStore, MODAL_TYPES } from '@/stores/useModalStore';
+import { useModalProps, useModalStore, MODAL_TYPES } from '@/stores/useModalStore';
 import { ContentWriteModal } from './ContentWriteModal';
 import { PostCardDetailModal } from './PostCardDetailModal';
 import { LoginModal } from './LoginModal';
@@ -11,7 +11,8 @@ import { PlaylistPickerModal } from './PlaylistPickerModal';
 import { PrivacyConsentModal } from './PrivacyConsentModal';
 
 export default function ModalContainer() {
-  const { isOpen, modalType, modalProps, closeModal } = useModalStore();
+  const { isOpen, modalType, closeModal } = useModalStore();
+  const playlistDetailProps = useModalProps(MODAL_TYPES.PLAYLIST_DETAIL);
   const closeModalRef = useRef(closeModal);
   closeModalRef.current = closeModal;
 
@@ -58,7 +59,7 @@ export default function ModalContainer() {
       {modalType === MODAL_TYPES.FOLLOWING_USER && <UserListModal type="following" />}
 
       {/* 6. 플레이리스트 상세 모달 */}
-      {modalType === MODAL_TYPES.PLAYLIST_DETAIL && <PlaylistDetailModal playlistId={modalProps.playlistId as string} />}
+      {playlistDetailProps && <PlaylistDetailModal playlistId={playlistDetailProps.playlistId} />}
 
       {/* 7. 보관함 저장(플레이리스트 선택) 모달 */}
       {modalType === MODAL_TYPES.PLAYLIST_PICKER && <PlaylistPickerModal />}

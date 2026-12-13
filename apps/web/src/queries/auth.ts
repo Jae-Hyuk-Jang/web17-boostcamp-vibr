@@ -1,0 +1,29 @@
+'use client';
+
+import { useMutation, useQuery } from '@tanstack/react-query';
+import { authMe, tmpLogin } from '@/api/internal/auth';
+import { authKeys } from '@/queryKeys';
+
+// staleTime을 두지 않으면(기본값 0) usePostReactions가 게시글 상세를 열 때마다, 혹은 여러 컴포넌트가
+// useAuthMe()를 마운트할 때마다 쿼리 옵저버가 새로 재요청한다 — 이미 캐시된 값을 히트하게 하려면 필요.
+const AUTH_ME_STALE_TIME_MS = 5 * 60 * 1000;
+
+/** 로그인한 사용자(/user/me). 로그인 여부만 필요하면 hooks/auth/client의 useAuthMe를 쓴다 */
+export const useAuthMeQuery = (enabled: boolean = true) =>
+  useQuery({
+    queryKey: authKeys.me(),
+    queryFn: authMe,
+    enabled,
+    retry: false,
+    staleTime: AUTH_ME_STALE_TIME_MS,
+  });
+
+/**
+ * 개발용 임시 로그인. 시드 사용자의 토큰을 받아 온다.
+ * 받은 토큰을 저장하고 화면을 다시 여는 것은 부르는 쪽(로그인 버튼)이 한다(Google 로그인과 같은 흐름).
+ */
+export const useTmpLogin = () =>
+  useMutation({
+    mutationFn: (userId: string) => tmpLogin(userId),
+    meta: { errorMessage: '임시 로그인에 실패했습니다.' },
+  });

@@ -3,15 +3,15 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useRouter, usePathname } from 'next/navigation';
 import { toast } from 'react-toastify';
-import type { MusicResponseDto as Music, PostResponseDto as Post } from '@repo/dto';
+import type { LikedUserDto, MusicResponseDto as Music, PostResponseDto as Post } from '@repo/dto';
 
-import { useModalStore, MODAL_TYPES, usePlayerStore } from '@/stores';
+import { useModalStore, useModalProps, MODAL_TYPES, usePlayerStore } from '@/stores';
 import { useAuthMe } from '@/hooks/auth/client';
 import useIsMobile from '@/hooks/useIsMobile';
-import { useScrollLock, useLikedUsers, usePostReactions, usePostDetailUxLog, useInlineEditField } from '@/hooks';
+import { useScrollLock, usePostReactions, usePostDetailUxLog, useInlineEditField } from '@/hooks';
 import { EMPTY_POST, DEFAULT_IMAGES } from '@/constants';
 import { coalesceImageSrc } from '@/utils';
-import { usePostDetail, useUpdatePostContent } from '@/queries/post';
+import { useLikedUsers, usePostDetail, useUpdatePostContent } from '@/queries/post';
 
 export interface UsePostDetailModalResult {
   isEnabled: boolean;
@@ -27,7 +27,7 @@ export interface UsePostDetailModalResult {
     isOpen: boolean;
     open: () => void;
     close: () => void;
-    users: ReturnType<typeof useLikedUsers>['users'];
+    users: LikedUserDto[];
     isLoading: boolean;
     errorMsg: string | null;
     refetch: () => void;
@@ -53,30 +53,31 @@ export interface UsePostDetailModalResult {
 export function usePostDetailModal(): UsePostDetailModalResult {
   const { userId } = useAuthMe();
   const router = useRouter();
-  const { isOpen, modalType, modalProps, closeModal } = useModalStore();
-  const isEnabled = isOpen && modalType === MODAL_TYPES.POST_DETAIL;
+  const closeModal = useModalStore((s) => s.closeModal);
+  const modalProps = useModalProps(MODAL_TYPES.POST_DETAIL);
+  const isEnabled = modalProps !== null;
 
   useScrollLock(isEnabled);
 
-  const postId = isEnabled ? (modalProps?.postId as string | undefined) : undefined;
-  const passedPost = isEnabled ? ((modalProps?.post as Post | undefined) ?? undefined) : undefined;
+  // 모달은 id만 받는다. 게시글은 카드·목록이 채워 둔 게시글 상세 캐시에서 읽고, 없거나 오래됐으면 받아 온다
+  const postId = modalProps?.postId;
 
   useEffect(() => {
     if (!isEnabled) return;
     if (!postId) closeModal();
   }, [isEnabled, postId, closeModal]);
 
-  const { post, isLoading, error } = usePostDetail({ enabled: isEnabled, postId, passedPost });
+  const { post, isLoading, error } = usePostDetail({ enabled: isEnabled, postId });
   const updatePostContent = useUpdatePostContent();
   const isOwner = userId === post?.author.id;
-  const safePost = post ?? passedPost ?? EMPTY_POST;
+  const safePost = post ?? EMPTY_POST;
 
   // post는 usePostDetail이 구독하는 게시글 상세 캐시의 값이다. 카드 등 다른 곳에서 좋아요를 바꿔도 여기에 그대로 보인다
   const reactions = usePostReactions({
     enabled: Boolean(isEnabled && postId),
     postId: postId ?? '',
-    isLiked: post?.isLiked ?? passedPost?.isLiked ?? false,
-    likeCount: post?.likeCount ?? passedPost?.likeCount ?? 0,
+    isLiked: post?.isLiked ?? false,
+    likeCount: post?.likeCount ?? 0,
   });
 
   const [isLikedUsersOpen, setIsLikedUsersOpen] = useState(false);
@@ -85,10 +86,7 @@ export function usePostDetailModal(): UsePostDetailModalResult {
     setIsLikedUsersOpen(false);
   }, [isEnabled, postId]);
 
-  const likedUsersState = useLikedUsers({
-    enabled: Boolean(isEnabled && postId && isLikedUsersOpen),
-    postId: postId ?? '',
-  });
+  const likedUsersState = useLikedUsers(postId ?? '', Boolean(isEnabled && postId && isLikedUsersOpen));
 
   const playMusic = usePlayerStore((s) => s.playMusic);
   const playAll = usePlayerStore((s) => s.playAll);
@@ -120,8 +118,8 @@ export function usePostDetailModal(): UsePostDetailModalResult {
     }
   }, [isMobile, isEnabled, pathname, postId, router, closeModal]);
 
-  // 게시글 수정 — PostCard.tsx가 modalProps.initialIsEditing으로 곧바로 편집 모드 진입을 요청할 수 있다
-  const initialEditSeed = modalProps?.initialIsEditing === true ? ((modalProps?.initialEditingContent as string | undefined) ?? '') : undefined;
+  // 게시글 수정 — PostCard.tsx가 initialIsEditing으로 곧바로 편집 모드 진입을 요청할 수 있다. 편집할 본문은 캐시의 값이다
+  const initialEditSeed = modalProps?.initialIsEditing === true ? (post?.content ?? '') : undefined;
   const editing = useInlineEditField<string>({
     initialSeed: initialEditSeed,
     // 캐시 반영과 실패 알림은 useUpdatePostContent가 맡는다. 실패하면 편집 모드를 유지한다
