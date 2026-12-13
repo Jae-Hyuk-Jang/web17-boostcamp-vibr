@@ -70,9 +70,10 @@ export default function LikedUsersOverlay() {
     );
   };
 
+  // 게시글 상세 모달(z-[10001], 모바일 시트 z-[10002]) 위에 떠야 한다. 그보다 낮으면 모달에 가려 보이지 않는다
   return (
     <div
-      className="fixed inset-0 z-80 flex items-center justify-center bg-primary/40 backdrop-blur-sm p-4 animate-fade-in"
+      className="fixed inset-0 z-[10003] flex items-center justify-center bg-primary/40 backdrop-blur-sm p-4 animate-fade-in"
       onMouseDown={(e) => {
         if (e.target === e.currentTarget) onClose();
       }}
