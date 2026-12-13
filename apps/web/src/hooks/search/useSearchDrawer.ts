@@ -2,7 +2,7 @@
 
 import { useMemo, useState } from 'react';
 import { useItunesSearch, useUserSearch, useYoutubeSearch } from '@/hooks';
-import { SearchMode } from '@/types';
+import { SearchMode } from '@/hooks/search/search.types';
 
 export default function useSearchDrawer({ enabled }: { enabled: boolean }) {
   const [query, setQuery] = useState('');

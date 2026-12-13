@@ -5,7 +5,7 @@ import { useMemo, useState, lazy, useEffect, useRef, useCallback } from 'react';
 import { LogIn, LogOut, Menu, Plus } from 'lucide-react';
 
 import { menuItems, SIDEBAR_WIDTH_EXPANDED, SIDEBAR_WIDTH_SHRINKED } from '@/constants';
-import { drawerTypes, SidebarItemType, type SidebarItemTypeValues } from '@/types';
+import { drawerTypes, SidebarItemType, type SidebarItemTypeValues } from '@/constants';
 import { useModalStore, MODAL_TYPES } from '@/stores';
 import { useAuthMe } from '@/hooks/auth/client';
 import { useResizable } from '@/hooks';

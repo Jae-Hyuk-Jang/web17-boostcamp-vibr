@@ -2,7 +2,7 @@
 
 import React, { createContext, useContext, useMemo } from 'react';
 import { usePlayerStore } from '@/stores';
-import type { PlaybackEngine } from '@/types';
+import type { PlaybackEngine } from '@/hooks/player/player.types';
 import { ENGINE_REGISTRY, DEFAULT_ENGINE_PROVIDER } from './engineRegistry';
 
 type PlaybackRefsValue = Pick<PlaybackEngine, 'containerRef' | 'seekToMs'>;

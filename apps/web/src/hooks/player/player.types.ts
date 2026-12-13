@@ -1,15 +1,4 @@
-import type { MusicResponseDto as Music } from '@repo/dto';
 import type { RefObject } from 'react';
-
-export interface NowPlayingState {
-  currentMusic: Music | null;
-  isPlaying: boolean;
-}
-
-export interface QueueItem {
-  music: Music;
-  orderIndex: number;
-}
 
 export type PlayerProgress = {
   positionMs: number;

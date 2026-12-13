@@ -5,7 +5,7 @@ import Image from 'next/image';
 
 import { useModalStore, MODAL_TYPES } from '@/stores';
 import { useMusicActions } from '@/hooks';
-import { ContentSearchMode } from '@/types';
+import { ContentSearchMode } from '@/hooks/search/search.types';
 import type { MusicResponseDto as Music } from '@repo/dto';
 import TickerText from '@/components/ui/TickerText';
 

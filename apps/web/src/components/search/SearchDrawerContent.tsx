@@ -10,7 +10,7 @@ import UserSearchResults from './UserSearchResults';
 
 import { getHintMessage } from '@/utils';
 import { useSearchDrawer } from '@/hooks';
-import { SearchMode } from '@/types';
+import { SearchMode } from '@/hooks/search/search.types';
 import { useAuthMe } from '@/hooks/auth/client';
 
 const SEARCH_TAB_TITLES = {

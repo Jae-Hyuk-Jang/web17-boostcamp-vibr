@@ -3,7 +3,7 @@
 import { memo } from 'react';
 import type { MusicResponseDto as Music } from '@repo/dto';
 import TrackItem from './TrackItem';
-import { ContentSearchMode } from '@/types';
+import { ContentSearchMode } from '@/hooks/search/search.types';
 
 type Props = {
   mode: ContentSearchMode;

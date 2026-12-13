@@ -7,7 +7,7 @@ import { UserListModal } from './UserListModal';
 import { useModalStore, MODAL_TYPES } from '@/stores/useModalStore';
 import { seedAuthMe } from '@/test-utils/authMeTestUtils';
 import { profileKeys } from '@/queryKeys';
-import type { FollowListType } from '@/types/follow';
+import type { FollowListType } from '@/queries/follow';
 import { createTestQueryClient, createQueryClientWrapper } from '@/test-utils/QueryClientWrapper';
 
 jest.mock('react-intersection-observer', () => ({

@@ -12,7 +12,7 @@ import Image from 'next/image';
 import { useRouter } from 'next/navigation';
 import { useInfiniteScrollTrigger } from '@/hooks';
 import { useFollowList } from '@/queries/follow';
-import type { FollowListType } from '@/types/follow';
+import type { FollowListType } from '@/queries/follow';
 
 interface UserListModalProps {
   /** 팔로워 목록인지 팔로잉 목록인지 */

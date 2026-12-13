@@ -1,6 +1,6 @@
 'use client';
 
-import { PlayerProgress } from '@/types';
+import { PlayerProgress } from '@/hooks/player/player.types';
 import { clampMs } from '@/utils';
 import { useCallback } from 'react';
 

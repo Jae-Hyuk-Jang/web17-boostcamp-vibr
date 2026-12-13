@@ -1,5 +1,17 @@
 import { Bell, Box, Home, Search, Settings, User } from 'lucide-react';
-import { SidebarItemType } from '@/types';
+export const SidebarItemType = {
+  PROFILE: 'profile',
+  SEARCH: 'search',
+  NOTIFICATION: 'notification',
+  ARCHIVE: 'archive',
+  HOME: 'home',
+  SETTING: 'setting',
+  CREATE: 'create',
+} as const;
+
+export type SidebarItemTypeValues = (typeof SidebarItemType)[keyof typeof SidebarItemType];
+
+export const drawerTypes = [SidebarItemType.SEARCH, SidebarItemType.NOTIFICATION] as const;
 
 export const menuItems = [
   { type: SidebarItemType.HOME, icon: Home, label: '홈' },

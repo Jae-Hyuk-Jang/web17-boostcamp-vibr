@@ -6,7 +6,7 @@ import { useInfiniteQuery } from '@tanstack/react-query';
 import { useInfiniteScrollTrigger, useDebouncedValue } from '@/hooks';
 import { ITUNES_SEARCH } from '@/constants';
 import { searchUsers } from '@/api';
-import { SearchStatus } from '@/types';
+import { SearchStatus } from '@/hooks/search/search.types';
 import { userKeys } from '@/queryKeys';
 import type { SearchUsersResDto } from '@repo/dto';
 

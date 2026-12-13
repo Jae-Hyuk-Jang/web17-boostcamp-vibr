@@ -3,9 +3,11 @@ import { useInfiniteQuery, useIsMutating, useMutation, useQueryClient, type Infi
 import type { GetUserDto as Profile, UserDto, UserWithFollowStatusDto } from '@repo/dto';
 
 import { addFollow, getFollowerUsers, getFollowingUsers, removeFollow } from '@/api/internal/follow';
-import { authKeys, invalidationTargets, profileKeys, userKeys } from '@/queryKeys';
-import type { FollowListType } from '@/types/follow';
+import { authKeys, invalidationTargets, profileKeys, userKeys, type FollowListType } from '@/queryKeys';
 import { invalidateTargets } from '@/utils/invalidateTargets';
+
+/** 화면은 팔로우 목록의 종류를 여기서 가져온다(정의는 키를 만드는 queryKeys.ts에 있다) */
+export type { FollowListType };
 
 /*
  * 팔로우를 읽고 바꾸는 훅.
