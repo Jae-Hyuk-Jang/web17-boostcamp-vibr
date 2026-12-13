@@ -71,7 +71,7 @@ function ContentWriteModalPanel() {
           <Button
             className="px-8 hover:shadow-[4px_4px_0px_0px_var(--color-accent-cyan)] disabled:shadow-none"
             disabled={isSubmitDisabled}
-            onClick={() => void onSubmit()}
+            onClick={onSubmit}
           >
             등록
           </Button>

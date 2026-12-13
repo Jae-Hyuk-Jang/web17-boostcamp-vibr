@@ -7,6 +7,7 @@ import type { QueryClient } from '@tanstack/react-query';
 import { usePostDetailModal } from './usePostDetailModal';
 import { useModalStore, MODAL_TYPES } from '@/stores/useModalStore';
 import { usePlayerStore } from '@/stores/usePlayerStore';
+import { postKeys } from '@/queryKeys';
 import { seedAuthMe } from '@/test-utils/authMeTestUtils';
 import { createTestQueryClient, createQueryClientWrapper } from '@/test-utils/QueryClientWrapper';
 
@@ -21,7 +22,7 @@ jest.mock('react-toastify', () => ({
   toast: { success: jest.fn(), error: jest.fn() },
 }));
 
-jest.mock('@/api', () => ({
+jest.mock('@/api/internal/post', () => ({
   updatePost: jest.fn(),
 }));
 
@@ -59,7 +60,7 @@ const music = (id: string): MusicResponseDto => ({
   provider: MusicProvider.ITUNES,
   durationMs: 1000,
 });
-const { updatePost } = jest.requireMock('@/api') as { updatePost: jest.Mock };
+const { updatePost } = jest.requireMock('@/api/internal/post') as { updatePost: jest.Mock };
 
 const mockPost = (overrides: Partial<Post> = {}): Post => ({
   id: 'post-1',
@@ -88,7 +89,7 @@ describe('usePostDetailModal', () => {
     queryClient = createTestQueryClient();
     seedAuthMe(queryClient, { userId: 'me', isAuthenticated: true });
 
-    usePostDetail.mockReturnValue({ post: mockPost(), isLoading: false, error: null, updatePostContent: jest.fn() });
+    usePostDetail.mockReturnValue({ post: mockPost(), isLoading: false, error: null });
     useLikedUsers.mockReturnValue({ users: [], isLoading: false, errorMsg: null, refetch: jest.fn() });
     usePostReactions.mockReturnValue({
       isAuthenticated: true,
@@ -119,7 +120,7 @@ describe('usePostDetailModal', () => {
     const playAll = jest.fn();
     usePlayerStore.setState({ playAll });
     const post = mockPost({ musics: [music('a'), music('b')] });
-    usePostDetail.mockReturnValue({ post, isLoading: false, error: null, updatePostContent: jest.fn() });
+    usePostDetail.mockReturnValue({ post, isLoading: false, error: null });
     openModalFor(post);
 
     const { result } = renderHook(() => usePostDetailModal(), { wrapper: createQueryClientWrapper(queryClient) });
@@ -135,7 +136,7 @@ describe('usePostDetailModal', () => {
     const playAll = jest.fn();
     usePlayerStore.setState({ playAll });
     const post = mockPost({ musics: [] });
-    usePostDetail.mockReturnValue({ post, isLoading: false, error: null, updatePostContent: jest.fn() });
+    usePostDetail.mockReturnValue({ post, isLoading: false, error: null });
     openModalFor(post);
 
     const { result } = renderHook(() => usePostDetailModal(), { wrapper: createQueryClientWrapper(queryClient) });
@@ -151,7 +152,7 @@ describe('usePostDetailModal', () => {
     // post는 usePostDetail(postKeys.detail 캐시)에서 온 값이라, 다른 소비처(PostCard 등)가
     // 좋아요를 바꾸면 캐시가 갱신되고 usePostDetail의 post도 그 값을 그대로 반영한다.
     const post = mockPost({ isLiked: false, likeCount: 1 });
-    usePostDetail.mockReturnValue({ post, isLoading: false, error: null, updatePostContent: jest.fn() });
+    usePostDetail.mockReturnValue({ post, isLoading: false, error: null });
     openModalFor(post);
 
     renderHook(() => usePostDetailModal(), { wrapper: createQueryClientWrapper(queryClient) });
@@ -163,7 +164,7 @@ describe('usePostDetailModal', () => {
 
   it('좋아요한 사용자 목록을 열면 useLikedUsers가 enabled: true로 재호출된다', () => {
     const post = mockPost();
-    usePostDetail.mockReturnValue({ post, isLoading: false, error: null, updatePostContent: jest.fn() });
+    usePostDetail.mockReturnValue({ post, isLoading: false, error: null });
     openModalFor(post);
 
     const { result, rerender } = renderHook(() => usePostDetailModal(), { wrapper: createQueryClientWrapper(queryClient) });
@@ -180,7 +181,7 @@ describe('usePostDetailModal', () => {
 
   it('modalProps.initialIsEditing이 true면 editing이 초기 렌더부터 편집 모드로 시작한다', () => {
     const post = mockPost({ content: 'original' });
-    usePostDetail.mockReturnValue({ post, isLoading: false, error: null, updatePostContent: jest.fn() });
+    usePostDetail.mockReturnValue({ post, isLoading: false, error: null });
     openModalFor(post, { initialIsEditing: true, initialEditingContent: 'draft from feed' });
 
     const { result } = renderHook(() => usePostDetailModal(), { wrapper: createQueryClientWrapper(queryClient) });
@@ -189,10 +190,10 @@ describe('usePostDetailModal', () => {
     expect(result.current.editing.draft).toBe('draft from feed');
   });
 
-  it('editing.commit 성공 시 updatePost·updatePostContent가 호출된다(캐시 쓰기 한 곳으로 단일화, 이중 쓰기 없음)', async () => {
+  it('editing.commit 성공 시 updatePost를 호출하고 게시글 상세 캐시의 본문을 고친다', async () => {
     const post = mockPost({ content: 'original' });
-    const updatePostContent = jest.fn();
-    usePostDetail.mockReturnValue({ post, isLoading: false, error: null, updatePostContent });
+    usePostDetail.mockReturnValue({ post, isLoading: false, error: null });
+    queryClient.setQueryData(postKeys.detail(post.id), post);
     updatePost.mockResolvedValue(undefined);
     openModalFor(post);
 
@@ -209,12 +210,12 @@ describe('usePostDetailModal', () => {
     });
 
     expect(updatePost).toHaveBeenCalledWith('post-1', { content: 'updated' });
-    expect(updatePostContent).toHaveBeenCalledWith('updated');
+    expect(queryClient.getQueryData<Post>(postKeys.detail(post.id))?.content).toBe('updated');
   });
 
   it('handleClose는 모달을 닫는다', () => {
     const post = mockPost();
-    usePostDetail.mockReturnValue({ post, isLoading: false, error: null, updatePostContent: jest.fn() });
+    usePostDetail.mockReturnValue({ post, isLoading: false, error: null });
     openModalFor(post);
 
     const { result } = renderHook(() => usePostDetailModal(), { wrapper: createQueryClientWrapper(queryClient) });
@@ -228,7 +229,7 @@ describe('usePostDetailModal', () => {
 
   it('handleUserClick은 해당 사용자 프로필로 이동한다', () => {
     const post = mockPost();
-    usePostDetail.mockReturnValue({ post, isLoading: false, error: null, updatePostContent: jest.fn() });
+    usePostDetail.mockReturnValue({ post, isLoading: false, error: null });
     openModalFor(post);
 
     const { result } = renderHook(() => usePostDetailModal(), { wrapper: createQueryClientWrapper(queryClient) });
