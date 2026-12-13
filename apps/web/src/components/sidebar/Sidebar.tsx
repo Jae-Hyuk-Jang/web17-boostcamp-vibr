@@ -27,7 +27,7 @@ export default function Sidebar() {
   const router = useRouter();
   const pathname = usePathname();
 
-  const { openModal } = useModalStore();
+  const openModal = useModalStore((s) => s.openModal);
   const { userId, isAuthenticated, isLoading } = useAuthMe();
 
   const { unreadCount: unreadNotiCount } = useNotifications();

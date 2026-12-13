@@ -14,7 +14,7 @@ import { toast } from 'react-toastify';
 import { ContentWriteProvider, useContentWriteContext } from './ContentWriteContext';
 
 export const ContentWriteModal = () => {
-  const { closeModal } = useModalStore();
+  const closeModal = useModalStore((s) => s.closeModal);
 
   const handleWriteSuccess = () => {
     toast.success('새 글이 등록되었습니다.');
@@ -29,7 +29,7 @@ export const ContentWriteModal = () => {
 };
 
 function ContentWriteModalPanel() {
-  const { closeModal } = useModalStore();
+  const closeModal = useModalStore((s) => s.closeModal);
   const { content, setContent, isSubmitDisabled, onSubmit } = useContentWriteContext();
 
   return (

@@ -28,7 +28,7 @@ export default function QueueList() {
   const isEmpty = queue.length === 0;
 
   const { isAuthenticated } = useAuthMe();
-  const { openModal } = useModalStore();
+  const openModal = useModalStore((s) => s.openModal);
 
   const { openWriteModalWithQueue, addQueueToArchive } = useMusicActions();
   const [dragIndex, setDragIndex] = useState<number | null>(null);

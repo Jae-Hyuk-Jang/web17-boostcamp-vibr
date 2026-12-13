@@ -20,8 +20,6 @@ export default function AuthLoginQueryHandler() {
   const pathname = usePathname();
   const searchParams = useSearchParams();
 
-  const { openModal, isOpen, modalType } = useModalStore();
-
   useEffect(() => {
     const hash = window.location.hash;
     if (!hash) return;
@@ -41,14 +39,15 @@ export default function AuthLoginQueryHandler() {
 
     const authError = searchParams.get(QUERY_KEYS.AUTH_ERROR) ?? undefined;
 
-    // 이미 로그인 모달이 열려있으면 중복 오픈 방지
+    // 이미 로그인 모달이 열려있으면 중복 오픈 방지. 이 순간의 값만 필요해 구독하지 않고 읽는다.
+    const { isOpen, modalType, openModal } = useModalStore.getState();
     if (!(isOpen && modalType === MODAL_TYPES.LOGIN)) {
       openModal(MODAL_TYPES.LOGIN, { authError });
     }
 
     // 쿼리 제거 (반복 오픈 방지)
     router.replace(stripLoginQuery(pathname));
-  }, [isOpen, modalType, openModal, pathname, router, searchParams]);
+  }, [pathname, router, searchParams]);
 
   return null;
 }

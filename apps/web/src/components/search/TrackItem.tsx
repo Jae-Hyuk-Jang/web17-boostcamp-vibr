@@ -16,7 +16,7 @@ interface TrackItemProps {
 }
 
 export default function TrackItem({ mode, item, isAuthenticated }: TrackItemProps) {
-  const { openModal } = useModalStore();
+  const openModal = useModalStore((s) => s.openModal);
 
   /** 재생 / 작성 모달 / 보관함 선택 */
   const { addMusicToPlayer, openWriteModalWithMusic, addMusicToArchive } = useMusicActions();

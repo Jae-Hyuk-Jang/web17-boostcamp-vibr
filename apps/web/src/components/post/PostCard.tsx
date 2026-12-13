@@ -20,7 +20,7 @@ interface PostCardProps {
 
 export default function PostCard({ post, onPlay, onPlayAll, onUserClick, onOpenDetail }: PostCardProps) {
   const { userId, isAuthenticated } = useAuthMe();
-  const { openModal } = useModalStore();
+  const openModal = useModalStore((s) => s.openModal);
 
   // 좋아요·댓글 수·본문은 게시글 상세 캐시를 그대로 보여 준다. 상세 모달 등 다른 곳에서 바꿔도 같은 값을 본다
   const { post: cachedPost } = usePostCacheSync(post.id, post);

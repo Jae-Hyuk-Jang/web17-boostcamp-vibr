@@ -30,7 +30,7 @@ const navItems: NavItem[] = [
 export default function MobileBottomNav() {
   const router = useRouter();
   const pathname = usePathname();
-  const { openModal } = useModalStore();
+  const openModal = useModalStore((s) => s.openModal);
   const { isAuthenticated, userId } = useAuthMe();
 
   const [isSearchOpen, setIsSearchOpen] = useState(false);

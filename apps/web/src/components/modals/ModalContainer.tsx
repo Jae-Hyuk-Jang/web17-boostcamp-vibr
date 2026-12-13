@@ -11,7 +11,9 @@ import { PlaylistPickerModal } from './PlaylistPickerModal';
 import { PrivacyConsentModal } from './PrivacyConsentModal';
 
 export default function ModalContainer() {
-  const { isOpen, modalType, closeModal } = useModalStore();
+  const isOpen = useModalStore((s) => s.isOpen);
+  const modalType = useModalStore((s) => s.modalType);
+  const closeModal = useModalStore((s) => s.closeModal);
   const playlistDetailProps = useModalProps(MODAL_TYPES.PLAYLIST_DETAIL);
   const closeModalRef = useRef(closeModal);
   closeModalRef.current = closeModal;
