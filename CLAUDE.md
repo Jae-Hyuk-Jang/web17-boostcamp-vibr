@@ -191,14 +191,14 @@ Next.js App Router 구조로, `app/`에는 라우트/레이아웃과 레이아�
   3. 요청이 끝나면 서버 값으로 맞춥니다. 방법은 셋 중 하나입니다: 응답에 담긴 반영 직후의 값으로 덮기(좋아요, `LikeStateResDto`), 다시 받기(팔로우, 무효화), 폴링(댓글, 알림). 다시 받는 방식에서 같은 종류의 요청이 여럿 진행 중이면 마지막 요청이 끝날 때 한 번만 받습니다.
   4. 같은 대상에 대한 요청이 겹치지 않게 막습니다. mutation에 `mutationKey`를 주고, 보내기 전에 `queryClient.isMutating`으로 확인합니다. 진행 중 여부는 요청을 보내는 순간 기록되므로 같은 틱의 연타와 다른 화면에서 누른 것까지 막고, 버튼의 진행 중 표시는 `useIsMutating`으로 여러 화면이 함께 봅니다.
 - **테스트**: `src/test-utils/QueryClientWrapper.tsx`의 `createTestQueryClient`로 앱과 같은 정책의 클라이언트를 만듭니다. 캐시가 바뀐 뒤 화면이 다시 그려지는 것은 한 틱 뒤라서, 누른 직후의 값은 `waitFor`로 확인합니다. 변경 훅의 테스트는 "어떤 캐시가 갱신 대상이 되는가"를 캐시 이름 목록으로 확인합니다(`queries/post.test.ts`의 `invalidatedCaches`).
-- **아직 `queries`로 옮기지 않은 곳**: 사용자 검색(`hooks/search/useUserSearch.ts`), 로그인 사용자(`hooks/auth/client/useAuthMeQuery.ts`), 저장된 재생 큐(`hooks/queue/useQueueSync.ts`), 추천 플레이리스트(`hooks/playlist/usePlaylistRecommendations.ts`). 모두 TanStack Query 기반이라 동작은 맞고 위치만 다릅니다. 이 파일들을 고칠 일이 생기면 `queries`로 옮기는 것을 먼저 판단하세요.
+- **아직 `queries`로 옮기지 않은 곳**: 사용자 검색(`hooks/search/useUserSearch.ts`), 로그인 사용자(`hooks/auth/client/useAuthMeQuery.ts`), 저장된 재생 큐(`hooks/queue/useQueueSync.ts`). 모두 TanStack Query 기반이라 동작은 맞고 위치만 다릅니다. 이 파일들을 고칠 일이 생기면 `queries`로 옮기는 것을 먼저 판단하세요.
 - **수동 패턴이 남은 곳**(`useState`+`useEffect`로 직접 조회): `hooks/search/useItunesSearch.ts`/`useYoutubeSearch.ts`(서드파티 검색 API, `useYoutubeSearch`는 컴포넌트 로컬 `Map` 캐시도 별도로 구현). 새 조회를 이 방식으로 추가하지 마세요. 이 파일들을 다른 작업 중에 건드리게 되면 React Query 전환 여부를 먼저 판단하세요(자동 전환 대상은 아님 — 관련 이슈 #260/#261).
 
 ### API 호출 패턴
 
 - `src/api/internal/{domain}.ts`마다 `internalClient`(`api/internal/client.ts`의 axios 인스턴스)를 감싼 함수를 export합니다. 함수명은 `get/create/update/delete/add/remove` 등 동사 접두사 + 도메인 명사(`getFeedShelves`, `createPost`, `addFollow`, `removeFollow`)로 짓고, 요청/응답 타입은 항상 `@repo/dto`에서 import하세요. 새 백엔드 엔드포인트를 연동할 때 이 패턴을 그대로 따르면 됩니다.
 - 이 함수를 부르는 `useQuery`·`useMutation` 훅은 `src/queries/{entity}.ts`에 둡니다(위 "서버 상태 관리" 절). 좋아요 토글처럼 단순한 쓰기도 컴포넌트가 `api/internal` 함수를 직접 부르지 않고 그 훅을 씁니다(`components/post/PostCard.tsx`의 `useTogglePostLike`).
-- 외부 API 실패 시 그레이스풀 폴백이 필요하면 mock 데이터로 대체하는 패턴을 씁니다(`hooks/playlist/usePlaylistRecommendations.ts`의 `MOCK_PLAYLIST_BRIEFS` 폴백 참고).
+- 조회가 실패했을 때 mock 데이터로 대체하지 않습니다. 실제 오류가 가려집니다. 오류 문구와 다시 시도를 보여 주고, 이미 받은 데이터가 있으면 그 데이터를 그대로 둡니다(`hooks/playlist/usePlaylistRecommendations.ts`, `queries/post.ts`의 `useLikedUsers`).
 
 ### ⚠️ 일관성 없는 패턴 (강제 규칙 아님, 참고용)
 

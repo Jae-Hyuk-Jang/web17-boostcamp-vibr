@@ -2,7 +2,6 @@ import { act } from 'react';
 import { renderHook, waitFor } from '@testing-library/react';
 
 import { usePlaylistRecommendations } from './usePlaylistRecommendations';
-import { MOCK_PLAYLIST_BRIEFS, MOCK_PLAYLIST_DETAILS } from '@/constants';
 import { createTestQueryClient, createQueryClientWrapper } from '@/test-utils/QueryClientWrapper';
 import { playlistKeys } from '@/queryKeys';
 
@@ -32,14 +31,51 @@ describe('usePlaylistRecommendations — 플레이리스트 추천 위젯 특성
     expect(result.current.errorMessage).toBeNull();
   });
 
-  it('getAllPlaylists 실패 시 MOCK_PLAYLIST_BRIEFS로 폴백하고 안내 메시지를 채운다', async () => {
+  it('[#224] 목록을 받아 오지 못하면 목업으로 대체하지 않고 오류 상태와 문구를 준다', async () => {
     getAllPlaylists.mockRejectedValue(new Error('network error'));
 
     const { result } = renderHook(() => usePlaylistRecommendations({ enabled: true }), { wrapper: createQueryClientWrapper() });
 
+    await waitFor(() => expect(result.current.status).toBe('error'));
+    expect(result.current.briefs).toEqual([]);
+    expect(result.current.errorMessage).toBe('플레이리스트를 불러오지 못했습니다.');
+  });
+
+  it('오류 상태에서 다시 시도해 성공하면 목록을 보여 주고 오류 문구를 지운다', async () => {
+    getAllPlaylists.mockRejectedValueOnce(new Error('network error'));
+    const { result } = renderHook(() => usePlaylistRecommendations({ enabled: true }), { wrapper: createQueryClientWrapper() });
+    await waitFor(() => expect(result.current.status).toBe('error'));
+
+    getAllPlaylists.mockResolvedValue([{ id: 'p1', title: 'p1', tracksCount: 1, firstAlbumCoverUrl: '' }]);
+    await act(async () => {
+      await result.current.refetch();
+    });
+
+    expect(result.current.status).toBe('success');
+    expect(result.current.briefs).toHaveLength(1);
+    expect(result.current.errorMessage).toBeNull();
+  });
+
+  it('이미 보여 주던 목록이 있으면, 다시 받기가 실패해도 오류로 바꾸지 않고 그 목록을 보여 준다', async () => {
+    const queryClient = createTestQueryClient();
+    getAllPlaylists.mockResolvedValueOnce([{ id: 'p1', title: 'p1', tracksCount: 1, firstAlbumCoverUrl: '' }]);
+    const { result } = renderHook(() => usePlaylistRecommendations({ enabled: true }), {
+      wrapper: createQueryClientWrapper(queryClient),
+    });
     await waitFor(() => expect(result.current.status).toBe('success'));
-    expect(result.current.briefs).toEqual(MOCK_PLAYLIST_BRIEFS);
-    expect(result.current.errorMessage).toContain('목업 데이터로 대체');
+
+    getAllPlaylists.mockRejectedValue(new Error('network error'));
+    await act(async () => {
+      await queryClient.invalidateQueries({ queryKey: playlistKeys.mine() });
+    });
+
+    expect(getAllPlaylists).toHaveBeenCalledTimes(2);
+    // 실패가 캐시에 기록되고 화면이 다시 그려진 뒤에 확인한다
+    expect(queryClient.getQueryState(playlistKeys.mine())?.status).toBe('error');
+    await act(async () => new Promise((resolve) => setTimeout(resolve, 20)));
+    expect(result.current.status).toBe('success');
+    expect(result.current.briefs).toHaveLength(1);
+    expect(result.current.errorMessage).toBeNull();
   });
 
   it('[이슈 1 재현 테스트 통과 전환 — #139] 다른 화면(ArchiveView 등)이 플레이리스트 캐시를 무효화하면 자동으로 재조회된다', async () => {
@@ -95,7 +131,7 @@ describe('usePlaylistRecommendations.selectPlaylist — 특성화 테스트 (pla
     expect(getPlaylistDetail).toHaveBeenCalledWith('pl-1');
   });
 
-  it('실패 시 MOCK_PLAYLIST_DETAILS에 있는 id면 폴백 데이터를 반환하고 안내 메시지를 채운다', async () => {
+  it('[#224] 상세를 받아 오지 못하면 목업으로 대체하지 않고 null을 돌려주며 오류 문구를 준다(목록은 그대로 둔다)', async () => {
     getPlaylistDetail.mockRejectedValue(new Error('network error'));
 
     const { result } = renderHook(() => usePlaylistRecommendations({ enabled: true }), { wrapper: createQueryClientWrapper() });
@@ -106,28 +142,27 @@ describe('usePlaylistRecommendations.selectPlaylist — 특성화 테스트 (pla
       detail = await result.current.selectPlaylist('p1');
     });
 
-    expect(detail).toEqual({
-      id: MOCK_PLAYLIST_DETAILS.p1.id,
-      title: MOCK_PLAYLIST_DETAILS.p1.title,
-      musics: MOCK_PLAYLIST_DETAILS.p1.musics,
-    });
-    expect(result.current.errorMessage).toContain('목업 데이터로 대체');
+    expect(detail).toBeNull();
+    expect(result.current.errorMessage).toBe('플레이리스트 상세를 불러오지 못했습니다.');
+    expect(result.current.status).toBe('success');
     expect(result.current.selectedPlaylistId).toBeNull();
   });
 
-  it('실패 시 MOCK_PLAYLIST_DETAILS에 없는 id면 null을 반환한다', async () => {
-    getPlaylistDetail.mockRejectedValue(new Error('network error'));
-
+  it('상세 조회가 실패한 뒤 다른 플레이리스트를 골라 성공하면 오류 문구를 지운다', async () => {
+    getPlaylistDetail.mockRejectedValueOnce(new Error('network error'));
     const { result } = renderHook(() => usePlaylistRecommendations({ enabled: true }), { wrapper: createQueryClientWrapper() });
     await waitFor(() => expect(result.current.status).toBe('success'));
-
-    let detail: unknown;
     await act(async () => {
-      detail = await result.current.selectPlaylist('unknown-id');
+      await result.current.selectPlaylist('p1');
+    });
+    expect(result.current.errorMessage).toBe('플레이리스트 상세를 불러오지 못했습니다.');
+
+    getPlaylistDetail.mockResolvedValue({ id: 'p2', title: '제목', musics: [] });
+    await act(async () => {
+      await result.current.selectPlaylist('p2');
     });
 
-    expect(detail).toBeNull();
-    expect(result.current.errorMessage).toContain('목업 데이터로 대체');
+    expect(result.current.errorMessage).toBeNull();
   });
 
   it('refetch를 호출하면 detailErrorMessage가 초기화된다', async () => {
@@ -138,7 +173,7 @@ describe('usePlaylistRecommendations.selectPlaylist — 특성화 테스트 (pla
     await act(async () => {
       await result.current.selectPlaylist('unknown-id');
     });
-    expect(result.current.errorMessage).toContain('목업 데이터로 대체');
+    expect(result.current.errorMessage).toBe('플레이리스트 상세를 불러오지 못했습니다.');
 
     getAllPlaylists.mockResolvedValue([]);
     await act(async () => {
