@@ -64,6 +64,7 @@ app
 ├── setting/terms/, setting/
 ├── offline/                   # PWA 오프라인 페이지
 ├── layout.tsx / error.tsx / manifest.ts / globals.css
+├── Providers.tsx              # 레이아웃이 쓰는 클라이언트 Provider(QueryClientProvider)
 
 src
 ├── api
@@ -73,12 +74,13 @@ src
 │   ├── archive/ feed/ layout/ noti/ player/(nowPlaying) playlist/
 │   ├── modals/       # ContentWriteModal, LoginModal, PlaylistDetailModal, PlaylistPickerModal,
 │   │                 # PostCardDetailModal, PrivacyConsentModal, UserListModal, ModalContainer
-│   ├── post/ profile/(ProfileInfo) providers/(QueryProvider) search/ setting/ sidebar/ skeleton/
+│   ├── post/ profile/(ProfileInfo) search/ setting/ sidebar/ skeleton/
 ├── constants          # auth, player, playlist, search, sidebar, terms, mock/
 ├── hooks
 │   ├── auth/{client,config,server}   # 클라이언트/서버 인증 훅 분리
 │   ├── noti/ player/(youtube) playlist/ post/ privacy/ queue/ search/
 ├── mappers            # itunes/youtube 트랙 → 내부 Music 타입 정규화
+├── queryClient.ts     # TanStack Query 클라이언트 생성과 공용 정책(쿼리 기본값, mutation 실패 알림)
 ├── queryKeys.ts       # TanStack Query 쿼리 키 (엔터티별 키 객체를 한 파일에 모음)
 ├── stores             # Zustand: player, modal, notiOverlay
 ├── types / utils
@@ -149,7 +151,7 @@ NestJS, `src/modules/*` 아래 도메인별 모듈 구조 (auth, user, post, com
 
 ## 프론트엔드 아키텍처 (`apps/web`)
 
-Next.js App Router 구조로, `app/`에는 라우트/레이아웃만 두고 나머지(`components`, `hooks`, `stores`, `api`, `mappers`, `constants`, `types`, `utils`)는 모두 `src/`에 둡니다. import alias `@/*` → `src/*`.
+Next.js App Router 구조로, `app/`에는 라우트/레이아웃과 레이아웃만 쓰는 클라이언트 Provider(`app/Providers.tsx`)만 두고 나머지(`components`, `hooks`, `stores`, `api`, `mappers`, `constants`, `types`, `utils`)는 모두 `src/`에 둡니다. import alias `@/*` → `src/*`.
 
 - **상태 관리**: 전역 UI 상태(재생/모달/알림 오버레이)는 `src/stores`의 Zustand 스토어(player, modal, notiOverlay)에 두고, 서버 상태는 TanStack Query(쿼리 키는 `src/queryKeys.ts` 한 파일에 모음)로 관리합니다. 자세한 도입 범위는 아래 "서버 상태 관리(TanStack Query)" 절 참고.
 - **API 레이어** (`src/api`):
@@ -177,7 +179,8 @@ Next.js App Router 구조로, `app/`에는 라우트/레이아웃만 두고 나�
 
 ### 서버 상태 관리 (TanStack Query)
 
-- `@tanstack/react-query`가 도입되어 있습니다. `QueryClientProvider`(`src/components/providers/QueryProvider.tsx`)가 `app/layout.tsx`에서 앱 전체에 단 하나만 마운트되며, `defaultOptions.queries.staleTime`과 공용 `MutationCache`(mutation 실패 시 토스트 표시) 정책이 여기 있습니다.
+- `@tanstack/react-query`가 도입되어 있습니다. `QueryClientProvider`는 `app/Providers.tsx`에서 앱 전체에 하나만 마운트됩니다(레이아웃은 서버 컴포넌트라 `QueryClient`를 직접 넘길 수 없어 이 클라이언트 파일을 거친다). 쿼리 기본값(`staleTime`)과 mutation 실패 알림 정책은 `src/queryClient.ts`의 `createQueryClient`에 있고, 테스트도 같은 함수로 클라이언트를 만듭니다. mutation 실패 토스트는 이곳에서 한 번만 띄우므로, 훅에서는 문구만 `meta.errorMessage`로 정하고(사용자가 직접 하지 않은 요청은 `meta.silent`) 컴포넌트에서 따로 실패 토스트를 띄우지 마세요.
+- 서버 데이터를 바꾼 뒤 갱신할 캐시는 `src/queryKeys.ts`의 `invalidationTargets`에 변경별로 모아 두고, mutation 훅이 `src/utils/invalidateTargets.ts`로 실행합니다. 새 캐시를 추가하면 어떤 변경 뒤에 갱신돼야 하는지도 이 목록에서 함께 정하세요.
 - 쿼리 키는 엔터티별 키 객체(`playlistKeys`, `postKeys`, `feedKeys`, `profileKeys` 등)로 `src/queryKeys.ts` 한 파일에 모으고, 새 키도 이 파일에 추가합니다 — 문자열 배열을 훅 안에 직접 하드코딩하지 마세요. 키 객체마다 엔터티 전체를 가리키는 `all`과 구체적인 키 함수(`detail(id)` 등)를 두고, 배열은 `[엔터티, 종류, ...인자]` 순서로 만듭니다. 그래서 `all`이나 `[엔터티, 종류]` 접두사 하나로 관련 캐시를 한꺼번에 무효화할 수 있습니다.
 - auth/noti/playlist/post/profile/feed/queue 도메인은 이미 `useQuery`/`useMutation`/`useInfiniteQuery` 기반입니다(`hooks/post/usePostDetail.ts`, `hooks/playlist/usePlaylists.ts`, `hooks/noti/useNotifications.ts` 등 참고). 새 백엔드(`apps/api`) 엔드포인트를 연동하는 데이터 페칭 훅을 추가할 때는 이 패턴을 기본으로 따르세요 — `useState`+`useEffect` 수동 페칭을 새로 추가하지 마세요.
 - 아직 마이그레이션되지 않고 수동 패턴(`useState`+`useEffect`로 직접 페칭)이 남아있는 곳: `hooks/search/useItunesSearch.ts`/`useYoutubeSearch.ts`(서드파티 검색 API, `useYoutubeSearch`는 컴포넌트 로컬 `Map` 캐시도 별도로 구현), `hooks/post/useLikedUsers.ts`, `components/setting/PrivacyConsentView.tsx`. 이 파일들을 다른 작업 중에 건드리게 되면 React Query 전환 여부를 먼저 판단하세요(자동 전환 대상은 아님 — 관련 이슈 #260/#261).

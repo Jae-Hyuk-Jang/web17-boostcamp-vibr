@@ -11,7 +11,7 @@ import NotiPollingGate from '@/components/noti/NotiPollingGate';
 import PwaInstallBanner from '@/components/ui/PwaInstallBanner';
 import PwaRegister from '@/components/ui/PwaRegister';
 import ToastProvider from '@/components/ui/ToastContainer';
-import QueryProvider from '@/components/providers/QueryProvider';
+import Providers from './Providers';
 import { PrivacyConsentGate } from '@/hooks/privacy/PrivacyConsentGate';
 import AuthLoginQueryHandler from '@/hooks/auth/client/AuthLoginQueryHandler';
 
@@ -49,7 +49,7 @@ export default function RootLayout({
         />
       </head>
       <body>
-        <QueryProvider>
+        <Providers>
           <PwaRegister />
           <PwaInstallBanner />
           <Suspense fallback={<LoadingSpinner />}>
@@ -85,7 +85,7 @@ export default function RootLayout({
             {/* 모바일 알림 오버레이 (스와이프 제스처 포함) */}
             <MobileNotiOverlay />
           </ToastProvider>
-        </QueryProvider>
+        </Providers>
       </body>
     </html>
   );

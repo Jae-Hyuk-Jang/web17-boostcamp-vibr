@@ -1,19 +1,9 @@
 import type { ReactNode } from 'react';
-import { MutationCache, QueryClient, QueryClientProvider } from '@tanstack/react-query';
-import { toast } from 'react-toastify';
+import { QueryClientProvider, type QueryClient } from '@tanstack/react-query';
+import { createQueryClient } from '@/queryClient';
 
-export const createTestQueryClient = () =>
-  new QueryClient({
-    defaultOptions: {
-      queries: { retry: false, gcTime: Infinity },
-    },
-    mutationCache: new MutationCache({
-      onError: (_error, _variables, _context, mutation) => {
-        if (mutation.options.meta?.silent) return;
-        toast.error('요청 처리에 실패했습니다.');
-      },
-    }),
-  });
+/** 앱과 같은 QueryClient(공용 오류 토스트 포함)에서 재시도와 캐시 만료만 끈 테스트용 */
+export const createTestQueryClient = () => createQueryClient({ retry: false, gcTime: Infinity });
 
 export const createQueryClientWrapper = (queryClient: QueryClient = createTestQueryClient()) => {
   function Wrapper({ children }: { children: ReactNode }) {
