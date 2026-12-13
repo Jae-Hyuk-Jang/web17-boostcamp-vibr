@@ -30,6 +30,18 @@ export class PostRepository {
 
     await repo.decrement({ id: postId }, 'likeCount', 1);
   }
+
+  /** 좋아요 수. 숫자를 바꾼 트랜잭션의 manager로 읽으면 그 변경이 반영된 값을 얻는다. 게시글이 없으면 null */
+  async findLikeCount(
+    postId: string,
+    manager: EntityManager,
+  ): Promise<number | null> {
+    const post = await manager.getRepository(Post).findOne({
+      where: { id: postId },
+      select: { id: true, likeCount: true },
+    });
+    return post ? post.likeCount : null;
+  }
   // 게시글 존재 여부 확인
   async findPostById(
     postId: string,

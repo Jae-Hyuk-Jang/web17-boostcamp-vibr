@@ -14,7 +14,7 @@ import {
 import { AuthGuard } from 'src/common/guards/auth.guard';
 import { UserId } from 'src/common/decorators/user-id.decorator';
 import { LikeService } from './like.service';
-import { CreateLikeDto, LikedUserDto } from '@repo/dto';
+import { CreateLikeDto, LikedUserDto, LikeStateResDto } from '@repo/dto';
 import { LikeStreamLogInterceptor } from 'src/common/interceptors/like-stream-log.interceptor';
 
 @Controller('like')
@@ -28,7 +28,7 @@ export class LikeController {
   async addLike(
     @UserId() userId: string,
     @Body() createLikeDto: CreateLikeDto,
-  ) {
+  ): Promise<LikeStateResDto> {
     return await this.likeService.addLike(userId, createLikeDto);
   }
 
@@ -39,7 +39,7 @@ export class LikeController {
   async removeLike(
     @UserId() userId: string,
     @Param('postId', ParseUUIDPipe) postId: string,
-  ) {
+  ): Promise<LikeStateResDto> {
     return await this.likeService.removeLike(userId, postId);
   }
 
