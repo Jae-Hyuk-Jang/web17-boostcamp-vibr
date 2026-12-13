@@ -6,47 +6,30 @@ import ModalPanel from '@/components/ui/ModalPanel';
 import ModalCloseButton from '@/components/ui/ModalCloseButton';
 import { ProfileActionButton } from '@/components/profile';
 import { DEFAULT_IMAGES } from '@/constants';
-import type { GetUserDto as Profile, GetUserFollowDto, UserWithFollowStatusDto } from '@repo/dto';
 import { useModalStore } from '@/stores';
 import { useAuthMe } from '@/hooks/auth/client';
 import Image from 'next/image';
 import { useRouter } from 'next/navigation';
-import { useInfiniteQuery, useQueryClient, type InfiniteData } from '@tanstack/react-query';
 import { useInfiniteScrollTrigger } from '@/hooks';
-import { profileKeys } from '@/queryKeys';
+import { useFollowList } from '@/queries/follow';
+import type { FollowListType } from '@/types/follow';
 
 interface UserListModalProps {
-  title: string;
-  fetchFn: (userId: string, cursor?: string | undefined, limit?: number) => Promise<GetUserFollowDto>;
+  /** 팔로워 목록인지 팔로잉 목록인지 */
+  type: FollowListType;
 }
 
-type Page = {
-  items: UserWithFollowStatusDto[];
-  hasNext: boolean;
-  nextCursor?: string;
-};
+const TITLES = { follower: '팔로워 목록', following: '팔로잉 목록' } as const satisfies Record<FollowListType, string>;
 
-export const UserListModal = ({ title, fetchFn }: UserListModalProps) => {
+export const UserListModal = ({ type }: UserListModalProps) => {
   const { modalProps, closeModal } = useModalStore();
   const { profileUserId } = modalProps as { profileUserId: string };
+  const title = TITLES[type];
 
   const router = useRouter();
   const { userId: loggedInUserId } = useAuthMe();
-  const queryClient = useQueryClient();
 
-  const queryKey = profileKeys.followList(profileUserId, title);
-
-  const { data, isPending, isError, fetchNextPage, hasNextPage, isFetchingNextPage } = useInfiniteQuery({
-    queryKey,
-    queryFn: async ({ pageParam }: { pageParam: string | undefined }): Promise<Page> => {
-      if (pageParam !== undefined) await new Promise((resolve) => setTimeout(resolve, 300)); // 로딩 스피너 짧게 노출
-
-      const data = await fetchFn(profileUserId, pageParam);
-      return { items: data.users, hasNext: data.hasNext, nextCursor: data.nextCursor };
-    },
-    initialPageParam: undefined as string | undefined,
-    getNextPageParam: (lastPage) => (lastPage.hasNext ? lastPage.nextCursor : undefined),
-  });
+  const { data, isPending, isError, fetchNextPage, hasNextPage, isFetchingNextPage } = useFollowList(profileUserId, type);
 
   const ref = useInfiniteScrollTrigger({
     hasNextPage: Boolean(hasNextPage),
@@ -59,29 +42,6 @@ export const UserListModal = ({ title, fetchFn }: UserListModalProps) => {
   const items = data?.pages.flatMap((p) => p.items) ?? [];
   const isInitialLoading = isPending;
   const errorMsg = isError ? '오류가 발생했습니다.' : null;
-
-  /** 팔로우/언팔로우 후 사용자 목록 및 프로필 정보(팔로잉 수) 상태 업데이트 함수 */
-  const handleFollowActionComplete = (updatedUserId: string, prevIsFollowing: boolean) => {
-    // 모달의 사용자 목록 쿼리 캐시 업데이트
-    queryClient.setQueryData(queryKey, (old: InfiniteData<Page> | undefined) => {
-      if (!old) return old;
-      return {
-        ...old,
-        pages: old.pages.map((page) => ({
-          ...page,
-          items: page.items.map((user) => (user.id === updatedUserId ? { ...user, isFollowing: !user.isFollowing } : user)),
-        })),
-      };
-    });
-
-    // 내가 내 프로필에서 다른 사람을 팔로우/언팔로우 하는 경우, 내 프로필의 팔로잉 수 캐시도 갱신
-    if (profileUserId === loggedInUserId) {
-      queryClient.setQueryData(profileKeys.detail(loggedInUserId), (prev: Profile | undefined) => {
-        if (!prev) return prev;
-        return { ...prev, followingCount: prevIsFollowing ? prev.followingCount - 1 : prev.followingCount + 1 };
-      });
-    }
-  };
 
   /** 프로필 클릭 시 해당 프로필 페이지 내비게이션 함수 */
   const handleProfileClick = (profileUserId: string) => {
@@ -132,14 +92,8 @@ export const UserListModal = ({ title, fetchFn }: UserListModalProps) => {
                         <p className="ml-3 min-w-0 font-bold text-md text-primary truncate">{user.nickname}</p>
                       </div>
 
-                      {/* 사용자별 액션 버튼 */}
-                      <ProfileActionButton
-                        loggedInUserId={loggedInUserId}
-                        profileUserId={user.id}
-                        isFollowing={user.isFollowing}
-                        renderIn="modal"
-                        onFollowActionComplete={() => handleFollowActionComplete(user.id, user.isFollowing)}
-                      />
+                      {/* 사용자별 액션 버튼. 팔로우 여부는 훅이 이 목록의 캐시에서 고친다 */}
+                      <ProfileActionButton loggedInUserId={loggedInUserId} profileUserId={user.id} isFollowing={user.isFollowing} renderIn="modal" />
                     </li>
                   );
                 })}

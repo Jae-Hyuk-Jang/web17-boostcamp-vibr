@@ -80,7 +80,7 @@ src
 │   ├── auth/{client,config,server}   # 클라이언트/서버 인증 훅 분리
 │   ├── noti/ player/(youtube) playlist/ post/ privacy/ queue/ search/
 ├── mappers            # itunes/youtube 트랙 → 내부 Music 타입 정규화
-├── queries            # 서버 데이터를 읽고 바꾸는 훅, 엔터티별 한 파일(playlist.ts, post.ts)
+├── queries            # 서버 데이터를 읽고 바꾸는 훅, 엔터티별 한 파일(playlist.ts, post.ts, follow.ts)
 ├── queryClient.ts     # TanStack Query 클라이언트 생성과 공용 정책(쿼리 기본값, mutation 실패 알림)
 ├── queryKeys.ts       # TanStack Query 쿼리 키 (엔터티별 키 객체를 한 파일에 모음)
 ├── stores             # Zustand: player, modal, notiOverlay
@@ -181,7 +181,7 @@ Next.js App Router 구조로, `app/`에는 라우트/레이아웃과 레이아�
 ### 서버 상태 관리 (TanStack Query)
 
 - `@tanstack/react-query`가 도입되어 있습니다. `QueryClientProvider`는 `app/Providers.tsx`에서 앱 전체에 하나만 마운트됩니다(레이아웃은 서버 컴포넌트라 `QueryClient`를 직접 넘길 수 없어 이 클라이언트 파일을 거친다). 쿼리 기본값(`staleTime`)과 mutation 실패 알림 정책은 `src/queryClient.ts`의 `createQueryClient`에 있고, 테스트도 같은 함수로 클라이언트를 만듭니다. mutation 실패 토스트는 이곳에서 한 번만 띄우므로, 훅에서는 문구만 `meta.errorMessage`로 정하고(사용자가 직접 하지 않은 요청은 `meta.silent`) 컴포넌트에서 따로 실패 토스트를 띄우지 마세요.
-- 서버 데이터를 읽고 바꾸는 훅(`useQuery`·`useMutation`)은 `src/queries/{entity}.ts`에 엔터티별로 한 파일씩 모읍니다(지금은 `playlist.ts`, `post.ts`, 나머지는 옮기는 중). 화면은 이 훅을 쓰고 쓰기 API를 직접 부르지 않으며, `src/hooks/`에는 화면 상태를 다루는 훅을 둡니다. 요청 함수(`src/api/internal/*`)는 React 없이 두어 서버 쪽 코드에서도 쓸 수 있게 합니다.
+- 서버 데이터를 읽고 바꾸는 훅(`useQuery`·`useMutation`)은 `src/queries/{entity}.ts`에 엔터티별로 한 파일씩 모읍니다(지금은 `playlist.ts`, `post.ts`, `follow.ts`, 나머지는 옮기는 중). 화면은 이 훅을 쓰고 쓰기 API를 직접 부르지 않으며, `src/hooks/`에는 화면 상태를 다루는 훅을 둡니다. 요청 함수(`src/api/internal/*`)는 React 없이 두어 서버 쪽 코드에서도 쓸 수 있게 합니다.
 - 서버 데이터를 바꾼 뒤 갱신할 캐시는 `src/queryKeys.ts`의 `invalidationTargets`에 변경별로 모아 두고, mutation 훅이 `src/utils/invalidateTargets.ts`로 실행합니다. 새 캐시를 추가하면 어떤 변경 뒤에 갱신돼야 하는지도 이 목록에서 함께 정하세요.
 - 쿼리 키는 엔터티별 키 객체(`playlistKeys`, `postKeys`, `feedKeys`, `profileKeys` 등)로 `src/queryKeys.ts` 한 파일에 모으고, 새 키도 이 파일에 추가합니다 — 문자열 배열을 훅 안에 직접 하드코딩하지 마세요. 키 객체마다 엔터티 전체를 가리키는 `all`과 구체적인 키 함수(`detail(id)` 등)를 두고, 배열은 `[엔터티, 종류, ...인자]` 순서로 만듭니다. 그래서 `all`이나 `[엔터티, 종류]` 접두사 하나로 관련 캐시를 한꺼번에 무효화할 수 있습니다.
 - auth/noti/playlist/post/profile/feed/queue 도메인은 이미 `useQuery`/`useMutation`/`useInfiniteQuery` 기반입니다(`queries/post.ts`, `queries/playlist.ts`, `hooks/noti/useNotifications.ts` 등 참고). 새 백엔드(`apps/api`) 엔드포인트를 연동하는 데이터 페칭 훅을 추가할 때는 이 패턴을 기본으로 따르세요 — `useState`+`useEffect` 수동 페칭을 새로 추가하지 마세요.
@@ -200,7 +200,7 @@ Next.js App Router 구조로, `app/`에는 라우트/레이아웃과 레이아�
 
 - **Props 타입 선언**: `interface {ComponentName}Props`(약 30개 파일)와 `type Props = {...}`(약 21개 파일)가 혼용됩니다. 최상위 export 컴포넌트는 `interface`, 내부 보조 컴포넌트는 `type`을 쓰는 경향이 있지만 엄격히 지켜지진 않습니다.
 - **컴포넌트 분리 방식**: 같은 저장소 안에서 `partials/` 하위 폴더에 보조 컴포넌트를 모으는 방식(`components/post/partials/`)과, 폴더명을 그대로 쓰고 그 안에 개별 파일을 나열하는 방식(`components/profile/ProfileInfo/`)이 둘 다 쓰입니다. 어느 도메인이 어떤 방식을 쓸지에 대한 명시적 기준은 없습니다.
-- **API 호출 경로**: "데이터 페칭은 훅을 통해서" 원칙이 있지만 아직 일부 컴포넌트(프로필·팔로우 등)가 `api/internal/*` 함수를 훅 없이 직접 import해서 호출합니다. `src/queries/`로 옮기는 중입니다.
+- **API 호출 경로**: "데이터 페칭은 훅을 통해서" 원칙이 있지만 아직 일부 컴포넌트(프로필 수정, 약관 동의 등)가 `api/internal/*` 함수를 훅 없이 직접 import해서 호출합니다. `src/queries/`로 옮기는 중입니다.
 - **타입 정의 위치**: 전역 `src/types/{domain}.ts`와 컴포넌트 옆 로컬 `{domain}.types.ts`가 공존하며, "여러 곳에서 공유되면 전역, 아니면 로컬"이라는 경향만 있을 뿐 두 위치 사이를 가르는 강제된 기준은 없습니다.
 - **서버 상태 페칭 전략**: 대부분 도메인은 TanStack Query로 마이그레이션됐지만 일부(서드파티 검색, `useLikedUsers`, `PrivacyConsentView`)는 아직 `useState`+`useEffect` 수동 패턴입니다. 자세한 목록은 위 "서버 상태 관리(TanStack Query)" 절 참고.
 

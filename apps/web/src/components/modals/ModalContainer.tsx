@@ -9,7 +9,6 @@ import { UserListModal } from './UserListModal';
 import { PlaylistDetailModal } from './PlaylistDetailModal';
 import { PlaylistPickerModal } from './PlaylistPickerModal';
 import { PrivacyConsentModal } from './PrivacyConsentModal';
-import { getFollowerUsers, getFollowingUsers } from '@/api';
 
 export default function ModalContainer() {
   const { isOpen, modalType, modalProps, closeModal } = useModalStore();
@@ -53,10 +52,10 @@ export default function ModalContainer() {
       {modalType === MODAL_TYPES.POST_DETAIL && <PostCardDetailModal />}
 
       {/* 4. 팔로워 사용자 목록 모달 */}
-      {modalType === MODAL_TYPES.FOLLOWER_USER && <UserListModal title="팔로워 목록" fetchFn={getFollowerUsers} />}
+      {modalType === MODAL_TYPES.FOLLOWER_USER && <UserListModal type="follower" />}
 
       {/* 5. 팔로잉 사용자 목록 모달 */}
-      {modalType === MODAL_TYPES.FOLLOWING_USER && <UserListModal title="팔로잉 목록" fetchFn={getFollowingUsers} />}
+      {modalType === MODAL_TYPES.FOLLOWING_USER && <UserListModal type="following" />}
 
       {/* 6. 플레이리스트 상세 모달 */}
       {modalType === MODAL_TYPES.PLAYLIST_DETAIL && <PlaylistDetailModal playlistId={modalProps.playlistId as string} />}

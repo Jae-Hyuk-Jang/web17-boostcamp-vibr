@@ -1,11 +1,13 @@
 import { render, screen, fireEvent, waitFor } from '@testing-library/react';
 import { useInView } from 'react-intersection-observer';
-import type { GetUserFollowDto, UserWithFollowStatusDto } from '@repo/dto';
+import type { InfiniteData } from '@tanstack/react-query';
+import type { UserWithFollowStatusDto } from '@repo/dto';
 
 import { UserListModal } from './UserListModal';
 import { useModalStore, MODAL_TYPES } from '@/stores/useModalStore';
 import { seedAuthMe } from '@/test-utils/authMeTestUtils';
 import { profileKeys } from '@/queryKeys';
+import type { FollowListType } from '@/types/follow';
 import { createTestQueryClient, createQueryClientWrapper } from '@/test-utils/QueryClientWrapper';
 
 jest.mock('react-intersection-observer', () => ({
@@ -16,13 +18,23 @@ const mockUseInView = useInView as jest.Mock;
 
 jest.mock('next/navigation', () => ({ useRouter: () => ({ push: jest.fn() }) }));
 
-jest.mock('@/components/profile', () => ({
-  ProfileActionButton: ({ profileUserId, onFollowActionComplete }: { profileUserId: string; onFollowActionComplete: () => void }) => (
-    <button data-testid={`follow-btn-${profileUserId}`} onClick={onFollowActionComplete}>
-      follow
-    </button>
-  ),
+jest.mock('react-toastify', () => ({
+  toast: { error: jest.fn() },
 }));
+
+jest.mock('@/api/internal/follow', () => ({
+  addFollow: jest.fn(),
+  removeFollow: jest.fn(),
+  getFollowerUsers: jest.fn(),
+  getFollowingUsers: jest.fn(),
+}));
+
+const followApi = jest.requireMock('@/api/internal/follow') as {
+  addFollow: jest.Mock;
+  removeFollow: jest.Mock;
+  getFollowerUsers: jest.Mock;
+  getFollowingUsers: jest.Mock;
+};
 
 const mockUser = (overrides: Partial<UserWithFollowStatusDto> = {}): UserWithFollowStatusDto => ({
   id: 'user-a',
@@ -32,24 +44,26 @@ const mockUser = (overrides: Partial<UserWithFollowStatusDto> = {}): UserWithFol
   ...overrides,
 });
 
-const emptyFetchFn = jest.fn<Promise<GetUserFollowDto>, [string, string | undefined, number | undefined]>().mockResolvedValue({
-  users: [],
-  hasNext: false,
-  nextCursor: undefined,
-});
+const listOf = (users: UserWithFollowStatusDto[]) => ({ users, hasNext: false, nextCursor: undefined });
 
-const renderModal = (fetchFn: jest.Mock = emptyFetchFn, profileUserId = 'user-1', queryClient = createTestQueryClient(), loggedInUserId = 'me') => {
+const myProfile = { id: 'my-id', nickname: 'me', profileImgUrl: null, bio: '', followerCount: 0, followingCount: 5, isFollowing: false };
+
+const renderModal = ({
+  type = 'follower' as FollowListType,
+  profileUserId = 'user-1',
+  queryClient = createTestQueryClient(),
+  loggedInUserId = 'me',
+} = {}) => {
   useModalStore.setState({ isOpen: true, modalType: MODAL_TYPES.FOLLOWER_USER, modalProps: { profileUserId } });
   seedAuthMe(queryClient, { userId: loggedInUserId, isAuthenticated: true });
-  return render(<UserListModal title="팔로워" fetchFn={fetchFn} />, { wrapper: createQueryClientWrapper(queryClient) });
+  return render(<UserListModal type={type} />, { wrapper: createQueryClientWrapper(queryClient) });
 };
 
 describe('UserListModal — 배경 클릭/닫기 버튼 특성화 테스트 (#66)', () => {
   beforeEach(() => {
     jest.clearAllMocks();
     mockUseInView.mockReturnValue({ ref: jest.fn(), inView: false });
-    emptyFetchFn.mockClear();
-    emptyFetchFn.mockResolvedValue({ users: [], hasNext: false, nextCursor: undefined });
+    followApi.getFollowerUsers.mockResolvedValue(listOf([]));
   });
 
   it('배경을 클릭하면 모달이 닫힌다', () => {
@@ -74,92 +88,79 @@ describe('UserListModal — 무한스크롤/팔로우 토글 특성화(#166)', (
   beforeEach(() => {
     jest.clearAllMocks();
     mockUseInView.mockReturnValue({ ref: jest.fn(), inView: false });
+    followApi.getFollowerUsers.mockResolvedValue(listOf([]));
+    followApi.getFollowingUsers.mockResolvedValue(listOf([]));
+    // 응답 전에 반영되는지 보려고 응답을 붙잡아 둔다
+    followApi.addFollow.mockReturnValue(new Promise(() => undefined));
   });
 
-  it('초기 로드 시 목록을 렌더링한다', async () => {
-    const fetchFn = jest.fn<Promise<GetUserFollowDto>, [string, string | undefined, number | undefined]>().mockResolvedValue({
-      users: [mockUser({ id: 'user-a' })],
-      hasNext: false,
-      nextCursor: undefined,
-    });
+  it('팔로워 목록이면 제목과 함께 팔로워를 받아 와 렌더링한다', async () => {
+    followApi.getFollowerUsers.mockResolvedValue(listOf([mockUser({ id: 'user-a' })]));
 
-    renderModal(fetchFn, 'profile-owner');
+    renderModal({ type: 'follower', profileUserId: 'profile-owner' });
 
     await waitFor(() => expect(screen.getByText('userA')).toBeInTheDocument());
-    expect(fetchFn).toHaveBeenCalledWith('profile-owner', undefined);
+    expect(screen.getByText('팔로워 목록')).toBeInTheDocument();
+    expect(followApi.getFollowerUsers).toHaveBeenCalledWith('profile-owner', undefined);
+    expect(followApi.getFollowingUsers).not.toHaveBeenCalled();
   });
 
-  it('팔로우 토글 완료 시 로컬 목록 항목의 isFollowing이 즉시 갱신된다(에러 없이 재렌더링됨)', async () => {
-    const fetchFn = jest.fn<Promise<GetUserFollowDto>, [string, string | undefined, number | undefined]>().mockResolvedValue({
-      users: [mockUser({ id: 'user-a', isFollowing: false })],
-      hasNext: false,
-      nextCursor: undefined,
-    });
+  it('팔로잉 목록이면 제목과 함께 팔로잉을 받아 온다', async () => {
+    followApi.getFollowingUsers.mockResolvedValue(listOf([mockUser({ id: 'user-a', isFollowing: true })]));
 
-    renderModal(fetchFn);
-    await waitFor(() => expect(screen.getByTestId('follow-btn-user-a')).toBeInTheDocument());
+    renderModal({ type: 'following', profileUserId: 'profile-owner' });
 
-    fireEvent.click(screen.getByTestId('follow-btn-user-a'));
+    await waitFor(() => expect(screen.getByText('userA')).toBeInTheDocument());
+    expect(screen.getByText('팔로잉 목록')).toBeInTheDocument();
+    expect(followApi.getFollowingUsers).toHaveBeenCalledWith('profile-owner', undefined);
+    expect(followApi.getFollowerUsers).not.toHaveBeenCalled();
+  });
 
-    expect(screen.getByTestId('follow-btn-user-a')).toBeInTheDocument();
+  it('팔로우 버튼을 누르면 목록 항목의 팔로우 여부가 응답 전에 바뀌고, 그 값은 팔로우 목록 캐시에 있다', async () => {
+    followApi.getFollowerUsers.mockResolvedValue(listOf([mockUser({ id: 'user-a', isFollowing: false })]));
+    const queryClient = createTestQueryClient();
+
+    renderModal({ queryClient });
+    await waitFor(() => expect(screen.getByTitle('팔로우')).toBeInTheDocument());
+
+    fireEvent.click(screen.getByTitle('팔로우'));
+
+    await waitFor(() => expect(screen.getByTitle('팔로우 취소')).toBeInTheDocument());
+    expect(followApi.addFollow).toHaveBeenCalledWith('user-a');
+    const cached = queryClient.getQueryData<InfiniteData<{ items: UserWithFollowStatusDto[] }>>(profileKeys.followList('user-1', 'follower'));
+    expect(cached?.pages[0]?.items[0]).toMatchObject({ id: 'user-a', isFollowing: true });
   });
 
   it('내 프로필에서 팔로우 토글 시 profile 캐시(팔로잉 수)가 증가한다 (profile-info-caching #204)', async () => {
     const queryClient = createTestQueryClient();
-    queryClient.setQueryData(profileKeys.detail('my-id'), {
-      id: 'my-id',
-      nickname: 'me',
-      profileImgUrl: null,
-      bio: '',
-      followerCount: 0,
-      followingCount: 5,
-      isFollowing: false,
-    });
+    queryClient.setQueryData(profileKeys.detail('my-id'), myProfile);
+    followApi.getFollowerUsers.mockResolvedValue(listOf([mockUser({ id: 'user-a', isFollowing: false })]));
 
-    const fetchFn = jest.fn<Promise<GetUserFollowDto>, [string, string | undefined, number | undefined]>().mockResolvedValue({
-      users: [mockUser({ id: 'user-a', isFollowing: false })],
-      hasNext: false,
-      nextCursor: undefined,
-    });
+    renderModal({ profileUserId: 'my-id', queryClient, loggedInUserId: 'my-id' });
+    await waitFor(() => expect(screen.getByTitle('팔로우')).toBeInTheDocument());
 
-    renderModal(fetchFn, 'my-id', queryClient, 'my-id');
-    await waitFor(() => expect(screen.getByTestId('follow-btn-user-a')).toBeInTheDocument());
+    fireEvent.click(screen.getByTitle('팔로우'));
 
-    fireEvent.click(screen.getByTestId('follow-btn-user-a'));
-
-    expect(queryClient.getQueryData<{ followingCount: number }>(profileKeys.detail('my-id'))?.followingCount).toBe(6);
+    await waitFor(() => expect(queryClient.getQueryData<{ followingCount: number }>(profileKeys.detail('my-id'))?.followingCount).toBe(6));
   });
 
-  it('내 프로필이 아닌 목록에서 팔로우 토글해도 내 프로필 캐시에는 영향이 없다', async () => {
+  it('남의 프로필 목록에서 팔로우해도 내 팔로잉 수가 오른다(예전에는 내 목록에서 팔로우할 때만 올랐다)', async () => {
     const queryClient = createTestQueryClient();
-    queryClient.setQueryData(profileKeys.detail('my-id'), {
-      id: 'my-id',
-      nickname: 'me',
-      profileImgUrl: null,
-      bio: '',
-      followerCount: 0,
-      followingCount: 5,
-      isFollowing: false,
-    });
+    queryClient.setQueryData(profileKeys.detail('my-id'), myProfile);
+    followApi.getFollowerUsers.mockResolvedValue(listOf([mockUser({ id: 'user-a', isFollowing: false })]));
 
-    const fetchFn = jest.fn<Promise<GetUserFollowDto>, [string, string | undefined, number | undefined]>().mockResolvedValue({
-      users: [mockUser({ id: 'user-a', isFollowing: false })],
-      hasNext: false,
-      nextCursor: undefined,
-    });
+    renderModal({ profileUserId: 'someone-elses-profile', queryClient, loggedInUserId: 'my-id' });
+    await waitFor(() => expect(screen.getByTitle('팔로우')).toBeInTheDocument());
 
-    renderModal(fetchFn, 'someone-elses-profile', queryClient, 'my-id');
-    await waitFor(() => expect(screen.getByTestId('follow-btn-user-a')).toBeInTheDocument());
+    fireEvent.click(screen.getByTitle('팔로우'));
 
-    fireEvent.click(screen.getByTestId('follow-btn-user-a'));
-
-    expect(queryClient.getQueryData<{ followingCount: number }>(profileKeys.detail('my-id'))?.followingCount).toBe(5);
+    await waitFor(() => expect(queryClient.getQueryData<{ followingCount: number }>(profileKeys.detail('my-id'))?.followingCount).toBe(6));
   });
 
   it('에러 발생 시 에러 메시지를 표시한다', async () => {
-    const fetchFn = jest.fn<Promise<GetUserFollowDto>, [string, string | undefined, number | undefined]>().mockRejectedValue(new Error('fail'));
+    followApi.getFollowerUsers.mockRejectedValue(new Error('fail'));
 
-    renderModal(fetchFn);
+    renderModal();
 
     await waitFor(() => expect(screen.getByText('오류가 발생했습니다.')).toBeInTheDocument());
   });

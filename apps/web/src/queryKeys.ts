@@ -1,5 +1,6 @@
 import type { QueryKey } from '@tanstack/react-query';
 import type { FeedShelfKey } from '@repo/dto/values';
+import type { FollowListType } from '@/types/follow';
 
 /*
  * TanStack Query 쿼리 키. 새 키도 이 파일에 추가한다.
@@ -57,15 +58,21 @@ export const profileKeys = {
   postsFeed: (userId: string) => [...profileKeys.postsFeeds(), userId] as const,
   /** 모든 팔로워·팔로잉 목록(무효화용 접두사) */
   followLists: () => [...profileKeys.all, 'follow-list'] as const,
-  /** 팔로워·팔로잉 사용자 목록(title로 둘을 구분한다) */
-  followList: (profileUserId: string, title: string) => [...profileKeys.followLists(), profileUserId, title] as const,
+  /** 한 사용자의 팔로워 목록 또는 팔로잉 목록 */
+  followList: (profileUserId: string, type: FollowListType) => [...profileKeys.followLists(), profileUserId, type] as const,
 };
 
 /** 사용자 */
 export const userKeys = {
   all: ['user'] as const,
+  /** 모든 닉네임 검색 결과(접두사) */
+  searches: () => [...userKeys.all, 'search'] as const,
   /** 닉네임 검색 결과 */
-  search: (trimmedQuery: string) => [...userKeys.all, 'search', trimmedQuery] as const,
+  search: (trimmedQuery: string) => [...userKeys.searches(), trimmedQuery] as const,
+  /** 모든 팔로우 요청(mutation) 키의 접두사. 진행 중인 팔로우 요청이 있는지 확인하는 데 쓴다 */
+  follows: () => [...userKeys.all, 'follow'] as const,
+  /** 팔로우 요청(mutation) 키. 캐시가 아니라, 같은 사용자에 대한 팔로우 요청이 진행 중인지 확인하는 데 쓴다 */
+  follow: (userId: string) => [...userKeys.follows(), userId] as const,
 };
 
 /** 알림 */
@@ -108,6 +115,10 @@ export const invalidationTargets = {
   likeChanged: (): QueryKey[] => [profileKeys.grids()],
   /** 댓글을 달았을 때. 댓글 목록은 낙관적 업데이트로 먼저 고치고, 숫자를 보여 주는 프로필 그리드를 갱신한다 */
   commentAdded: (): QueryKey[] => [profileKeys.grids()],
-  /** 팔로우가 바뀌었을 때. 팔로워·팔로잉 수, 팔로우 목록, 검색 결과의 팔로우 여부, "팔로우한 사람" 선반 */
-  followChanged: (): QueryKey[] => [profileKeys.details(), profileKeys.followLists(), userKeys.all, feedKeys.all],
+  /**
+   * 팔로우가 바뀌었을 때. 팔로워·팔로잉 수, 검색 결과의 팔로우 여부, "팔로우한 사람" 선반.
+   * 팔로우 목록은 여기서 다시 받지 않고 훅이 오래된 것으로만 표시한다(queries/follow.ts). 열려 있는 목록을 바로
+   * 다시 받으면 방금 팔로우를 취소한 사람이 목록에서 사라져, 잘못 눌렀을 때 되돌릴 수 없다.
+   */
+  followChanged: (): QueryKey[] => [profileKeys.details(), userKeys.all, feedKeys.all],
 };

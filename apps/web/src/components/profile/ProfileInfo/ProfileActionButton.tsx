@@ -1,8 +1,7 @@
 'use client';
 
-import { useMutation } from '@tanstack/react-query';
-import { addFollow, removeFollow } from '@/api';
 import { useCallback, useState } from 'react';
+import { useToggleFollow } from '@/queries/follow';
 
 const SmallSpinner = () => <div className="h-5 w-5 mx-2.5 my-0.5 animate-spin rounded-full border-2 border-gray-300 border-t-black" />;
 
@@ -11,16 +10,9 @@ interface ProfileActionButtonProps {
   profileUserId: string;
   isFollowing: boolean;
   renderIn: 'page' | 'modal';
-  onFollowActionComplete: () => void; // 팔로우 상태 업데이트 함수
 }
 
-export default function ProfileActionButton({
-  loggedInUserId,
-  profileUserId,
-  isFollowing,
-  renderIn = 'page',
-  onFollowActionComplete,
-}: ProfileActionButtonProps) {
+export default function ProfileActionButton({ loggedInUserId, profileUserId, isFollowing, renderIn = 'page' }: ProfileActionButtonProps) {
   // ⚠️ 리캡 기능 구현 이후 삭제 예정 - '준비중' 안내 임시 처리
   const [isShowingRecapHint, setIsShowingRecapHint] = useState(false);
   const handleRecapClick = useCallback(() => {
@@ -33,17 +25,10 @@ export default function ProfileActionButton({
 
   const BUTTON_TEXT = isFollowing ? '팔로잉' : '팔로우';
 
-  // 현재도 낙관적 업데이트가 아니다 — 성공 이후에만 onFollowActionComplete를 호출한다.
-  const followMutation = useMutation({
-    mutationFn: () => (isFollowing ? removeFollow(profileUserId) : addFollow(profileUserId)),
-    onSuccess: () => {
-      onFollowActionComplete();
-    },
-  });
-
-  const isLoading = followMutation.isPending;
+  // 팔로우 여부와 팔로워·팔로잉 수는 훅이 캐시에서 고친다. 이 버튼은 넘겨받은 값을 보여 주기만 한다
+  const { toggleFollow, isPending: isLoading } = useToggleFollow(profileUserId);
   const handleFollowAction = () => {
-    followMutation.mutate();
+    toggleFollow(isFollowing);
   };
 
   // 내 프로필이면 -> 프로필 페이지에서는 리캡 생성 버튼, 모달에서는 버튼 필요 x

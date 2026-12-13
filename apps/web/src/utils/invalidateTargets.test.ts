@@ -15,7 +15,7 @@ const SAMPLE_CACHES: Record<string, QueryKey> = {
   '프로필 정보': profileKeys.detail('user-1'),
   '프로필 그리드': profileKeys.grid('user-1'),
   '프로필 게시물 피드': profileKeys.postsFeed('user-1'),
-  '팔로우 목록': profileKeys.followList('user-1', '팔로워 목록'),
+  '팔로우 목록': profileKeys.followList('user-1', 'follower'),
   '사용자 검색': userKeys.search('kim'),
   알림: notiKeys.list(),
   '저장된 재생 큐': nowPlaylistKeys.mine(),
@@ -58,14 +58,8 @@ describe('invalidationTargets — 변경별로 갱신되는 캐시', () => {
     expect(await invalidatedCachesBy(invalidationTargets.commentAdded())).toEqual(['프로필 그리드']);
   });
 
-  it('팔로우가 바뀌면: 프로필 정보, 팔로우 목록, 사용자 검색, 피드', async () => {
-    expect(await invalidatedCachesBy(invalidationTargets.followChanged())).toEqual([
-      '피드 선반',
-      '피드 이어 불러오기',
-      '프로필 정보',
-      '팔로우 목록',
-      '사용자 검색',
-    ]);
+  it('팔로우가 바뀌면: 프로필 정보, 사용자 검색, 피드(팔로우 목록은 훅이 오래된 것으로만 표시한다)', async () => {
+    expect(await invalidatedCachesBy(invalidationTargets.followChanged())).toEqual(['피드 선반', '피드 이어 불러오기', '프로필 정보', '사용자 검색']);
   });
 
   it('어느 변경도 알림·저장된 재생 큐·로그인 사용자 캐시는 건드리지 않는다', async () => {

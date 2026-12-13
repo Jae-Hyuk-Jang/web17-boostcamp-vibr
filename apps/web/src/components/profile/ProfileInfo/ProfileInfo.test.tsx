@@ -13,15 +13,12 @@ jest.mock('react-toastify', () => ({
   toast: { error: jest.fn() },
 }));
 
-jest.mock('./ProfileActionButton', () => ({
-  __esModule: true,
-  default: ({ onFollowActionComplete }: { onFollowActionComplete: () => void }) => (
-    <button data-testid="follow-action" onClick={onFollowActionComplete}>
-      follow-action
-    </button>
-  ),
+jest.mock('@/api/internal/follow', () => ({
+  addFollow: jest.fn(),
+  removeFollow: jest.fn(),
 }));
 
+const { addFollow } = jest.requireMock('@/api/internal/follow') as { addFollow: jest.Mock };
 const { updateProfile } = jest.requireMock('@/api') as { updateProfile: jest.Mock };
 const { toast } = jest.requireMock('react-toastify') as { toast: { error: jest.Mock } };
 
@@ -106,14 +103,17 @@ describe('ProfileInfo — 특성화 테스트 (profile-info-caching #198)', () =
     expect(screen.queryByLabelText('저장')).not.toBeInTheDocument();
   });
 
-  it('ProfileActionButton의 onFollowActionComplete 완료 시 profile 캐시의 isFollowing/followerCount가 갱신된다 (profile-info-caching #203)', () => {
+  it('팔로우 버튼을 누르면 응답 전에 profile 캐시의 isFollowing/followerCount가 갱신된다 (profile-info-caching #203)', async () => {
+    // 응답 전에 반영되는지 보려고 응답을 붙잡아 둔다
+    addFollow.mockReturnValue(new Promise(() => undefined));
     const queryClient = createTestQueryClient();
     queryClient.setQueryData(profileKeys.detail('user-1'), mockProfile({ isFollowing: false, followerCount: 3 }));
 
     renderProfileInfo({ loggedInUserId: 'other-user' }, queryClient);
 
-    fireEvent.click(screen.getByTestId('follow-action'));
+    fireEvent.click(screen.getByTitle('팔로우'));
 
-    expect(queryClient.getQueryData(profileKeys.detail('user-1'))).toMatchObject({ isFollowing: true, followerCount: 4 });
+    await waitFor(() => expect(queryClient.getQueryData(profileKeys.detail('user-1'))).toMatchObject({ isFollowing: true, followerCount: 4 }));
+    expect(addFollow).toHaveBeenCalledWith('user-1');
   });
 });

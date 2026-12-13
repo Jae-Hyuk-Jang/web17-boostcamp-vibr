@@ -15,23 +15,14 @@ type Props = {
 
   meId: string | null;
   isAuthenticated: boolean;
-
-  /** userId -> isFollowing override */
-  followOverrides: Map<string, boolean>;
-  onFollowChange: (userId: string, next: boolean) => void;
 };
 
-function UserSearchResults({ users, hasNext, isLoadingMore, loadMoreRef, meId, isAuthenticated, followOverrides, onFollowChange }: Props) {
+function UserSearchResults({ users, hasNext, isLoadingMore, loadMoreRef, meId, isAuthenticated }: Props) {
   return (
     <div className="space-y-1">
-      {users.map((u) => {
-        const isFollowingOverride = followOverrides.get(u.id);
-        const isFollowing = isFollowingOverride ?? u.isFollowing;
-
-        return (
-          <UserItem key={u.id} user={{ ...u, isFollowing }} isMe={u.id === meId} disabledFollow={!isAuthenticated} onFollowChange={onFollowChange} />
-        );
-      })}
+      {users.map((u) => (
+        <UserItem key={u.id} user={u} isMe={u.id === meId} disabledFollow={!isAuthenticated} />
+      ))}
 
       {hasNext ? <div ref={loadMoreRef} /> : null}
 
