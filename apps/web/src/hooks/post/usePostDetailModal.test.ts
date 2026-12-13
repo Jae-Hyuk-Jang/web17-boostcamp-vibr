@@ -31,19 +31,24 @@ jest.mock('@/hooks/useIsMobile', () => ({
   default: () => false,
 }));
 
+// usePostDetail만 가짜로 두고, 같은 파일의 쓰기 훅(useUpdatePostContent)은 실제 구현을 쓴다(API만 위에서 mock)
+jest.mock('@/queries/post', () => ({
+  ...jest.requireActual('@/queries/post'),
+  usePostDetail: jest.fn(),
+}));
+
 jest.mock('@/hooks', () => {
   const actual = jest.requireActual('@/hooks');
   return {
     ...actual,
-    usePostDetail: jest.fn(),
     useLikedUsers: jest.fn(),
     usePostReactions: jest.fn(),
     usePostDetailUxLog: jest.fn(),
   };
 });
 
-const { usePostDetail, useLikedUsers, usePostReactions, usePostDetailUxLog } = jest.requireMock('@/hooks') as {
-  usePostDetail: jest.Mock;
+const { usePostDetail } = jest.requireMock('@/queries/post') as { usePostDetail: jest.Mock };
+const { useLikedUsers, usePostReactions, usePostDetailUxLog } = jest.requireMock('@/hooks') as {
   useLikedUsers: jest.Mock;
   usePostReactions: jest.Mock;
   usePostDetailUxLog: jest.Mock;
@@ -148,7 +153,7 @@ describe('usePostDetailModal', () => {
     expect(mockRecordPlayedMusic).not.toHaveBeenCalled();
   });
 
-  it('usePostReactions에 post(캐시 반영값) > passedPost 순으로 우선한 초기 좋아요 상태를 넘긴다', () => {
+  it('usePostReactions에 post(캐시 반영값) > passedPost 순으로 우선한 좋아요 상태를 넘긴다', () => {
     // post는 usePostDetail(postKeys.detail 캐시)에서 온 값이라, 다른 소비처(PostCard 등)가
     // 좋아요를 바꾸면 캐시가 갱신되고 usePostDetail의 post도 그 값을 그대로 반영한다.
     const post = mockPost({ isLiked: false, likeCount: 1 });
@@ -157,9 +162,7 @@ describe('usePostDetailModal', () => {
 
     renderHook(() => usePostDetailModal(), { wrapper: createQueryClientWrapper(queryClient) });
 
-    expect(usePostReactions).toHaveBeenCalledWith(
-      expect.objectContaining({ enabled: true, postId: 'post-1', initialIsLiked: false, initialLikeCount: 1 }),
-    );
+    expect(usePostReactions).toHaveBeenCalledWith(expect.objectContaining({ enabled: true, postId: 'post-1', isLiked: false, likeCount: 1 }));
   });
 
   it('좋아요한 사용자 목록을 열면 useLikedUsers가 enabled: true로 재호출된다', () => {

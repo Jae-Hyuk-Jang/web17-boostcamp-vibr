@@ -8,7 +8,6 @@ export * from './player';
 export * from './post/usePostMedia';
 export * from './queue/useQueueSync';
 export * from './queue/useGuestQueueSession';
-export * from './post/usePostDetail';
 export * from './search';
 export * from './playlist';
 export * from './feed';

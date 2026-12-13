@@ -37,12 +37,17 @@ jest.mock('@/hooks/useIsMobile', () => ({
 // PostCardDetailModal.tsx는 이 훅들을 '@/hooks' 루트 배럴에서 가져온다.
 // usePostDetailUxLog는 실제 구현을 그대로 쓴다 — 이 파일의 관찰 지점(enqueueLog)이
 // 컴포넌트가 아니라 그 훅 내부에 있으므로, 훅까지 mock하면 특성화 테스트의 의미가 사라진다.
+// usePostDetail만 가짜로 두고, 같은 파일의 쓰기 훅(useUpdatePostContent)은 실제 구현을 쓴다(API만 위에서 mock)
+jest.mock('@/queries/post', () => ({
+  ...jest.requireActual('@/queries/post'),
+  usePostDetail: jest.fn(),
+}));
+
 jest.mock('@/hooks', () => {
   const actual = jest.requireActual('@/hooks');
   return {
     ...actual,
     useScrollLock: () => {},
-    usePostDetail: jest.fn(),
     useLikedUsers: () => ({ users: [], isLoading: false, errorMsg: null, refetch: jest.fn() }),
     usePostReactions: jest.fn(),
     useSwipeToDismiss: (onClose: () => void) => ({
@@ -130,10 +135,8 @@ jest.mock('../../post', () => ({
   ),
 }));
 
-const { usePostDetail, usePostReactions } = jest.requireMock('@/hooks') as {
-  usePostDetail: jest.Mock;
-  usePostReactions: jest.Mock;
-};
+const { usePostDetail } = jest.requireMock('@/queries/post') as { usePostDetail: jest.Mock };
+const { usePostReactions } = jest.requireMock('@/hooks') as { usePostReactions: jest.Mock };
 const { enqueueLog } = jest.requireMock('@/utils/logQueue') as { enqueueLog: jest.Mock };
 const { updatePost } = jest.requireMock('@/api/internal/post') as { updatePost: jest.Mock };
 const { toast } = jest.requireMock('react-toastify') as { toast: { success: jest.Mock; error: jest.Mock } };

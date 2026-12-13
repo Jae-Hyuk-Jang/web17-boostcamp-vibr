@@ -1,11 +1,11 @@
 'use client';
 
-import { useCallback, useMemo } from 'react';
+import { useCallback } from 'react';
 
 import { PostHeader, PostMedia, PostActions, PostContentPreview } from './index';
 import type { MusicResponseDto as Music, PostResponseDto as Post } from '@repo/dto';
 
-import { usePostLikeToggle, usePostCacheSync } from '@/hooks';
+import { usePostCacheSync, useTogglePostLike } from '@/queries/post';
 import { useAuthMe } from '@/hooks/auth/client';
 import { useModalStore, MODAL_TYPES } from '@/stores';
 
@@ -22,37 +22,17 @@ export default function PostCard({ post, onPlay, onPlayAll, onUserClick, onOpenD
   const { userId, isAuthenticated } = useAuthMe();
   const { openModal } = useModalStore();
 
-  // postKeys.detail 캐시를 구독한다 — usePostLikeToggle/usePostReactions/usePostDetailModal가
-  // 이 캐시에 좋아요/댓글수/본문을 쓰면 그 값을 그대로 반영한다(옛 usePostReactionOverridesStore의 값 동기화 대체).
+  // 좋아요·댓글 수·본문은 게시글 상세 캐시를 그대로 보여 준다. 상세 모달 등 다른 곳에서 바꿔도 같은 값을 본다
   const { post: cachedPost } = usePostCacheSync(post.id, post);
-
-  const {
-    isLiked: isOptimisticLiked,
-    likeCount: optimisticLikeCount,
-    isSubmitting: isLikeSubmitting,
-    toggleLike: handleToggleLike,
-  } = usePostLikeToggle({
-    postId: post.id,
-    initialIsLiked: Boolean(cachedPost.isLiked),
-    initialLikeCount: cachedPost.likeCount,
-    isAuthenticated,
-    // 캐시 반영 값(예: 상세 모달에서 눌러서 캐시가 바뀜) 변경 시 로컬 optimistic을 곧바로
-    // 동기화하는 기존 동작을 그대로 보존한다 — 캐시를 직접 구독하는 소비처의 기존 관례.
-    resetSubmittingOnSync: true,
-  });
+  const { toggleLike, isPending: isLikePending } = useTogglePostLike(post.id);
 
   const isOwner = post.author.id === userId;
 
-  const postForActions: Post = useMemo(
-    () => ({
-      ...cachedPost,
-      isLiked: isOptimisticLiked,
-      likeCount: optimisticLikeCount,
-    }),
-    [cachedPost, isOptimisticLiked, optimisticLikeCount],
-  );
+  const handleOpenDetail = useCallback(() => onOpenDetail(cachedPost), [onOpenDetail, cachedPost]);
 
-  const handleOpenDetail = useCallback(() => onOpenDetail(postForActions), [onOpenDetail, postForActions]);
+  const handleToggleLike = useCallback(() => {
+    if (isAuthenticated) toggleLike();
+  }, [isAuthenticated, toggleLike]);
 
   const openEditPostModal = useCallback(() => {
     openModal(MODAL_TYPES.POST_DETAIL, { postId: post.id, initialIsEditing: true, initialEditingContent: cachedPost.content });
@@ -71,10 +51,10 @@ export default function PostCard({ post, onPlay, onPlayAll, onUserClick, onOpenD
 
       <div className="px-4 sm:px-6">
         <PostActions
-          post={postForActions}
+          post={cachedPost}
           onClickLike={handleToggleLike}
           onClickComment={handleOpenDetail}
-          disabledLike={!isAuthenticated || isLikeSubmitting}
+          disabledLike={!isAuthenticated || isLikePending}
         />
 
         <PostContentPreview content={cachedPost.content} onClickMore={handleOpenDetail} />
