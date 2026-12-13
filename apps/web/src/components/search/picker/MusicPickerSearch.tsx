@@ -7,7 +7,7 @@ import { Search, XCircle } from 'lucide-react';
 import { useItunesSearch, useYoutubeSearch } from '@/hooks';
 import { getHintMessage } from '@/utils';
 import TickerText from '@/components/ui/TickerText';
-import type { ContentSearchMode } from '@/types';
+import type { ContentSearchMode } from '@/hooks/search/search.types';
 import type { MusicResponseDto as Music } from '@repo/dto';
 
 const SEARCH_TAB_TITLES: Record<ContentSearchMode, string> = {

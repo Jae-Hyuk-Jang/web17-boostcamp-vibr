@@ -2,7 +2,7 @@
 
 import { YOUTUBE_IFRAME_ID, YOUTUBE_IFRAME_SCRIPT_SRC } from '@/constants';
 import { usePlayerStore } from '@/stores';
-import { PlayerProgress } from '@/types';
+import { PlayerProgress } from '@/hooks/player/player.types';
 import { useCallback, useEffect, useRef, useState } from 'react';
 
 declare global {

@@ -1,6 +1,6 @@
 import type { ComponentType, ReactNode } from 'react';
 import { MusicProvider } from '@repo/dto/values';
-import type { PlaybackEngine } from '@/types';
+import type { PlaybackEngine } from '@/hooks/player/player.types';
 import ItunesEngine from './ItunesEngine';
 import YouTubeEngine from './YouTubeEngine';
 

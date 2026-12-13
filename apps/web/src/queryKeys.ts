@@ -1,6 +1,5 @@
 import type { QueryKey } from '@tanstack/react-query';
 import type { FeedShelfKey } from '@repo/dto/values';
-import type { FollowListType } from '@/types/follow';
 
 /*
  * TanStack Query 쿼리 키. 새 키도 이 파일에 추가한다.
@@ -46,6 +45,9 @@ export const feedKeys = {
 };
 
 /** 사용자 프로필 화면 */
+/** 팔로우 목록의 종류. follower는 그 사용자를 팔로우하는 사람들, following은 그 사용자가 팔로우하는 사람들 */
+export type FollowListType = 'follower' | 'following';
+
 export const profileKeys = {
   all: ['profile'] as const,
   /** 모든 사용자의 프로필 정보(무효화용 접두사) */

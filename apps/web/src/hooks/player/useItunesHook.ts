@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { usePlayerStore } from '@/stores';
-import { Playback, PlayerProgress } from '@/types';
+import { Playback, PlayerProgress } from '@/hooks/player/player.types';
 import { clamp01, clampMs } from '@/utils';
 import { DEFAULT_VOLUME } from '@/constants';
 import { MusicProvider } from '@repo/dto/values';

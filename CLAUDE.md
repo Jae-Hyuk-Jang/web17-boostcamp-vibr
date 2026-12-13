@@ -12,7 +12,7 @@ pnpm workspaces + Turborepo. `apps/*`는 배포 대상, `packages/*`는 `workspa
 
 - `apps/web` — Next.js 16 (App Router) 프론트엔드, 3000번 포트
 - `apps/api` — NestJS 백엔드, 3002번 포트, prefix `/api`
-- `packages/dto` — **API 계약의 단일 진실 공급원(source of truth).** class-validator/class-transformer 기반 DTO, 공유 enum, 도메인별(`src/<domain>/{req,res}`) 요청/응답 타입을 담고 있음. `apps/api`, `apps/web`이 `@repo/dto`를 resolve하려면 먼저 빌드(`pnpm dto`)돼야 하므로, DTO를 수정하면 반드시 다시 빌드할 것.
+- `packages/dto` — **API 계약의 단일 진실 공급원(source of truth).** class-validator/class-transformer 기반 DTO, 공유 enum, 도메인별 요청/응답 타입을 담고 있음(`src/<domain>.dto.ts` 한 파일에 그 도메인의 요청·응답, enum과 상수는 `src/<domain>.values.ts`). `apps/api`, `apps/web`이 `@repo/dto`를 resolve하려면 먼저 빌드(`pnpm dto`)돼야 하므로, DTO를 수정하면 반드시 다시 빌드할 것.
 - `packages/ui`, `packages/eslint-config`, `packages/typescript-config` — 공유 UI 킷 및 lint/tsconfig 베이스
 
 ## 디렉터리 구조
@@ -84,15 +84,19 @@ src
 ├── queryClient.ts     # TanStack Query 클라이언트 생성과 공용 정책(쿼리 기본값, mutation 실패 알림)
 ├── queryKeys.ts       # TanStack Query 쿼리 키 (엔터티별 키 객체를 한 파일에 모음)
 ├── stores             # Zustand: player, modal, notiOverlay
-├── types / utils
+├── utils
 ```
 
 ### `packages`
 
 ```
 packages
-├── dto/src/{comment,feed,follow,like,log,music,noti,now-playlist,
-│            playlist,post,privacy,user}/{req,res}   # 도메인별 요청/응답 DTO + enum
+├── dto/src
+│   ├── {comment,feed,follow,like,log,music,noti,now-playlist,
+│   │    playlist,post,privacy,user}.dto.ts    # 도메인마다 한 파일: 그 도메인의 요청·응답 DTO
+│   ├── {feed,music,noti,playlist,privacy}.values.ts   # enum과 상수(데코레이터 클래스와 분리)
+│   ├── index.ts      # @repo/dto: 전부 내보냄
+│   └── values.ts     # @repo/dto/values: 값만 내보냄(웹이 값을 가져올 때 데코레이터 클래스가 딸려 오지 않게)
 ├── ui/src            # 공유 UI 컴포넌트 (@repo/ui)
 ├── eslint-config      # base.mjs, next.js, react-internal.js
 └── typescript-config   # base.json, nextjs.json, react-library.json
@@ -152,7 +156,7 @@ NestJS, `src/modules/*` 아래 도메인별 모듈 구조 (auth, user, post, com
 
 ## 프론트엔드 아키텍처 (`apps/web`)
 
-Next.js App Router 구조로, `app/`에는 라우트/레이아웃과 레이아웃만 쓰는 클라이언트 Provider(`app/Providers.tsx`)만 두고 나머지(`components`, `hooks`, `stores`, `api`, `mappers`, `constants`, `types`, `utils`)는 모두 `src/`에 둡니다. import alias `@/*` → `src/*`.
+Next.js App Router 구조로, `app/`에는 라우트/레이아웃과 레이아웃만 쓰는 클라이언트 Provider(`app/Providers.tsx`)만 두고 나머지(`components`, `hooks`, `stores`, `api`, `mappers`, `constants`, `utils`)는 모두 `src/`에 둡니다. import alias `@/*` → `src/*`.
 
 - **상태 관리**: 전역 UI 상태(재생/모달/알림 오버레이)는 `src/stores`의 Zustand 스토어(player, modal, notiOverlay)에 두고, 서버 상태는 TanStack Query(쿼리 키는 `src/queryKeys.ts` 한 파일에 모음)로 관리합니다. 자세한 도입 범위는 아래 "서버 상태 관리(TanStack Query)" 절 참고.
 - **API 레이어** (`src/api`):
@@ -208,7 +212,6 @@ Next.js App Router 구조로, `app/`에는 라우트/레이아웃과 레이아�
 - **Props 타입 선언**: `interface {ComponentName}Props`(약 30개 파일)와 `type Props = {...}`(약 21개 파일)가 혼용됩니다. 최상위 export 컴포넌트는 `interface`, 내부 보조 컴포넌트는 `type`을 쓰는 경향이 있지만 엄격히 지켜지진 않습니다.
 - **컴포넌트 분리 방식**: 같은 저장소 안에서 `partials/` 하위 폴더에 보조 컴포넌트를 모으는 방식(`components/post/partials/`)과, 폴더명을 그대로 쓰고 그 안에 개별 파일을 나열하는 방식(`components/profile/ProfileInfo/`)이 둘 다 쓰입니다. 어느 도메인이 어떤 방식을 쓸지에 대한 명시적 기준은 없습니다.
 - **API 호출 경로**: 서버 데이터는 `src/queries/`의 훅을 거치는 것이 원칙이지만, 사용자 검색 등 일부 조회는 아직 `hooks/`에서 `api/internal/*` 함수를 직접 부릅니다. 목록은 위 "서버 상태 관리(TanStack Query)" 절 참고.
-- **타입 정의 위치**: 전역 `src/types/{domain}.ts`와 컴포넌트 옆 로컬 `{domain}.types.ts`가 공존하며, "여러 곳에서 공유되면 전역, 아니면 로컬"이라는 경향만 있을 뿐 두 위치 사이를 가르는 강제된 기준은 없습니다.
 - **서버 상태 페칭 전략**: 대부분 도메인은 TanStack Query로 마이그레이션됐지만 서드파티 검색은 아직 `useState`+`useEffect` 수동 패턴입니다. 자세한 목록은 위 "서버 상태 관리(TanStack Query)" 절 참고.
 
 ## 컨벤션
@@ -216,6 +219,6 @@ Next.js App Router 구조로, `app/`에는 라우트/레이아웃과 레이아�
 - **파일명과 폴더명은 kebab-case**입니다 (`check-file/filename-naming-convention`, `folder-naming-convention` lint 규칙이 error로 강제), 예: `user.controller.ts`, `feed-source.interface.ts`. Next.js 예약 파일(`app/**/{page,layout,loading,error,...}.tsx`)은 예외입니다. 단, 이 kebab-case 규칙은 `packages/eslint-config/base.mjs`에서 `"**/*.{ts,js,json}"`에만 적용되고 **`.tsx` 파일은 대상에서 빠져 있어** `apps/web/src/components` 아래 컴포넌트 파일은 `PostCard.tsx`, `FeedShelf.tsx`처럼 컴포넌트명 그대로 PascalCase로 짓는 것이 실제 관례입니다.
 - TypeScript 네이밍은 `packages/eslint-config/base.mjs`의 `@typescript-eslint/naming-convention`으로 강제됩니다: 변수는 `camelCase`/`PascalCase`/`UPPER_CASE`, 타입/클래스/인터페이스는 `PascalCase`(`I` 접두사 금지), boolean 변수는 `is`/`has`/`should` 접두사 필수.
 - 화면 상태를 다루는 커스텀 훅은 `use{도메인}{동작}.ts`로 명명하고 `hooks/{domain}/` 아래 둡니다(`hooks/post/usePostDetailModal.ts`, `hooks/feed/useFeedShelfItems.ts`, `hooks/queue/useQueueSync.ts`). 서버 데이터를 읽고 바꾸는 훅은 파일을 나누지 않고 `queries/{entity}.ts` 한 파일에 이름 붙인 export로 모읍니다(`useTogglePostLike`, `useFollowList`). 이벤트 핸들러는 예외 없이 `handleXxx` 접두사를 씁니다(`handleToggleLike`, `handleOpenDetail` 등).
-- 타입은 여러 컴포넌트가 공유하면 전역 `src/types/{domain}.ts`에(`types/sidebar.ts`, `types/player.ts`), 특정 도메인 컴포넌트 묶음 전용이면 그 옆에 `{domain}.types.ts`로 둡니다(`components/noti/noti.types.ts`). 상수는 `UPPER_SNAKE_CASE`로 `constants/{domain}.ts` + `constants/index.ts` 배럴에 두고, mock 데이터는 `constants/mock/` 하위에 별도로 둡니다.
-- DTO 변경은 `apps/api`나 `apps/web`에 임의로 중복 작성하지 말고 `packages/dto`에서 하세요 — 두 앱 모두 요청/응답/enum 타입을 `@repo/dto`에서 import합니다.
+- 타입을 모아 두는 전역 폴더(`src/types`)는 없습니다. 타입은 그 값을 만들거나 쓰는 코드 옆에 둡니다. 서버와 주고받는 모양은 `@repo/dto`, 한 파일만 쓰면 그 파일 안, 한 도메인의 여러 파일이 쓰면 그 폴더의 `{domain}.types.ts`(`hooks/player/player.types.ts`, `hooks/search/search.types.ts`, `components/noti/noti.types.ts`), 값과 함께 정의되는 타입은 그 값 옆입니다(`constants/sidebar.ts`의 `SidebarItemType`, `queryKeys.ts`의 `FollowListType`). 상수는 `UPPER_SNAKE_CASE`로 `constants/{domain}.ts` + `constants/index.ts` 배럴에 두고, mock 데이터는 `constants/mock/` 하위에 별도로 둡니다.
+- DTO 변경은 `apps/api`나 `apps/web`에 임의로 중복 작성하지 말고 `packages/dto`에서 하세요 — 두 앱 모두 요청/응답/enum 타입을 `@repo/dto`에서 import합니다. DTO는 그 도메인의 `<domain>.dto.ts`에 더하고(DTO마다 파일을 만들지 않습니다), enum과 상수는 `<domain>.values.ts`에 둡니다. `*.values.ts`는 `*.dto.ts`를 import하지 않습니다. 새 파일을 만들면 `src/index.ts`에(값 파일은 `src/values.ts`에도) 한 줄을 더하세요.
 - `AuthGuard` vs `AuthOptionalGuard`: 엔드포인트가 비로그인 요청을 반드시 거부해야 하는지, 아니면 로그인 시에만 개인화되는 식으로 자연스럽게 동작해야 하는지에 따라 선택하세요(예: 로그인 시 개인화되는 공개 피드).

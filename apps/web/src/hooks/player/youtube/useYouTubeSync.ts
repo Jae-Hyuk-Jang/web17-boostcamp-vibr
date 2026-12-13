@@ -2,7 +2,7 @@
 
 import { DEFAULT_VOLUME } from '@/constants';
 import { usePlayerStore } from '@/stores';
-import { PlayerProgress } from '@/types';
+import { PlayerProgress } from '@/hooks/player/player.types';
 import { clamp01 } from '@/utils';
 import { MusicProvider } from '@repo/dto/values';
 import { useEffect } from 'react';

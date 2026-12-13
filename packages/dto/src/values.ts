@@ -1,8 +1,7 @@
-export { MusicProvider } from './music/music-provider.enum';
-export { NotiRelatedType } from './noti/noti-related.enum';
-export { NotiThumbnailShapeType } from './noti/noti-thumbnail-shape.enum';
-export { NotiType } from './noti/noti-type.enum';
-export { ConsentType } from './privacy/consent-type.enum';
-export { PlaylistVisibility } from './playlist/playlist-visibility.enum';
-export { FeedShelfKey } from './feed/feed-shelf-key.enum';
-export { PLAYLIST_TITLE_MAX_LENGTH, PLAYLIST_DESCRIPTION_MAX_LENGTH, PLAYLIST_COVER_MOSAIC_COUNT } from './playlist/playlist.constants';
+// 값(enum, 상수)만 내보내는 진입점(@repo/dto/values). 웹이 값을 가져올 때 class-validator 데코레이터가 붙은
+// 클래스가 딸려 오지 않게 한다. 그래서 *.values.ts는 *.dto.ts를 import하지 않는다.
+export * from './feed.values';
+export * from './music.values';
+export * from './noti.values';
+export * from './playlist.values';
+export * from './privacy.values';

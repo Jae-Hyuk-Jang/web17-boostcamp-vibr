@@ -1,7 +1,7 @@
 ﻿'use client';
 
 import { useState } from 'react';
-import { PlayerProgress } from '@/types';
+import { PlayerProgress } from '@/hooks/player/player.types';
 import { YOUTUBE_PLAYER_TICK_INTERVAL_MS } from '@/constants';
 import { usePlayerTick, useYouTubePlayer, useYouTubeProgress, useYouTubeSync } from './youtube';
 

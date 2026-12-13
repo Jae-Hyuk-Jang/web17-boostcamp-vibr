@@ -1,7 +1,7 @@
 'use client';
 
 import type { ReactNode } from 'react';
-import type { PlaybackEngine } from '@/types';
+import type { PlaybackEngine } from '@/hooks/player/player.types';
 import { useItunesHook } from '@/hooks/player/useItunesHook';
 
 type Props = {
