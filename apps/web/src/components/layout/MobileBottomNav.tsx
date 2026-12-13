@@ -7,6 +7,7 @@ import { Home, Box, Plus, Search, User } from 'lucide-react';
 import { SidebarItemType } from '@/constants';
 import { useModalStore, MODAL_TYPES } from '@/stores';
 import { useAuthMe } from '@/hooks/auth/client';
+import { useCloseOnBackOrEscape } from '@/hooks/useCloseOnBackOrEscape';
 import LoadingSpinner from '@/components/ui/LoadingSpinner';
 import MobileBottomSheet from './MobileBottomSheet';
 
@@ -40,28 +41,8 @@ export default function MobileBottomNav() {
     setIsSearchOpen(false);
   }, [pathname]);
 
-  // 열릴 때 히스토리 항목 추가 → 뒤로가기로 닫기 지원
-  useEffect(() => {
-    if (isSearchOpen) {
-      history.pushState({ panel: 'search' }, '');
-    }
-  }, [isSearchOpen]);
-
-  useEffect(() => {
-    const onPopState = () => {
-      if (isSearchOpen) setIsSearchOpen(false);
-    };
-    window.addEventListener('popstate', onPopState);
-    return () => window.removeEventListener('popstate', onPopState);
-  }, [isSearchOpen]);
-
-  useEffect(() => {
-    const onKeyDown = (e: KeyboardEvent) => {
-      if (e.key === 'Escape' && isSearchOpen) setIsSearchOpen(false);
-    };
-    window.addEventListener('keydown', onKeyDown);
-    return () => window.removeEventListener('keydown', onKeyDown);
-  }, [isSearchOpen]);
+  const handleCloseSearch = useCallback(() => setIsSearchOpen(false), []);
+  useCloseOnBackOrEscape({ isOpen: isSearchOpen, onClose: handleCloseSearch, layer: 'search' });
 
   const activeItem = pathname === '/' ? SidebarItemType.HOME : (pathname.split('/')[1] as string);
 
@@ -106,7 +87,7 @@ export default function MobileBottomNav() {
 
   return (
     <>
-      <MobileBottomSheet isOpen={isSearchOpen} title="검색" onClose={() => setIsSearchOpen(false)} className="h-[90vh]">
+      <MobileBottomSheet isOpen={isSearchOpen} title="검색" onClose={handleCloseSearch} className="h-[90vh]">
         <Suspense fallback={<LoadingSpinner />}>
           <SearchDrawerContent enabled={isSearchOpen} />
         </Suspense>

@@ -6,6 +6,7 @@ import { ArrowLeft } from 'lucide-react';
 import { usePathname } from 'next/navigation';
 
 import { useNotiOverlayStore } from '@/stores/useNotiOverlayStore';
+import { useCloseOnBackOrEscape } from '@/hooks/useCloseOnBackOrEscape';
 import { NotiDrawerContent } from '@/components/noti';
 import LoadingSpinner from '@/components/ui/LoadingSpinner';
 
@@ -49,21 +50,7 @@ export default function MobileNotiOverlay() {
     if (isVisibleRef.current) snapCloseRef.current();
   }, [pathname]);
 
-  useEffect(() => {
-    const onPopState = () => {
-      if (isVisibleRef.current) snapCloseRef.current();
-    };
-    window.addEventListener('popstate', onPopState);
-    return () => window.removeEventListener('popstate', onPopState);
-  }, []);
-
-  useEffect(() => {
-    const onKeyDown = (e: KeyboardEvent) => {
-      if (e.key === 'Escape' && isVisibleRef.current) snapCloseRef.current();
-    };
-    window.addEventListener('keydown', onKeyDown);
-    return () => window.removeEventListener('keydown', onKeyDown);
-  }, []);
+  useCloseOnBackOrEscape({ isOpen, onClose: snapClose, layer: 'noti' });
 
   // 스토어에서 isOpen = true가 되면 (벨 버튼 클릭) 패널 애니메이션 열기
   useEffect(() => {
