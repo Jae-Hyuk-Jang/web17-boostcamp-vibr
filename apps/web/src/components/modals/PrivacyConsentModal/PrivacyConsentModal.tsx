@@ -7,7 +7,7 @@ import { useModalStore } from '@/stores/useModalStore';
 import { PrivacyConsentForm } from './PrivacyConsentForm';
 
 export const PrivacyConsentModal = () => {
-  const { closeModal } = useModalStore();
+  const closeModal = useModalStore((s) => s.closeModal);
 
   return (
     <ModalShell

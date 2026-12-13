@@ -19,7 +19,7 @@ export default function NowPlaying() {
   const setPlayError = usePlayerStore((s) => s.setPlayError);
 
   const { isAuthenticated } = useAuthMe();
-  const { openModal } = useModalStore();
+  const openModal = useModalStore((s) => s.openModal);
   const { openWriteModalWithMusic, addMusicToArchive } = useMusicActions();
 
   const isPlayable = Boolean(currentMusic);

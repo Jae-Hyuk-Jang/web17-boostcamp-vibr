@@ -4,7 +4,7 @@ import { useRef, useCallback, useState, useEffect } from 'react';
 import { X } from 'lucide-react';
 
 import { QueueList, MiniPlayerBar, NowPlaying } from './index';
-import { useQueueSync, useGuestQueueSession, useYouTubeVisiblePlayback } from '@/hooks';
+import { useQueueSync, useGuestQueueSession, useYouTubeVisiblePlayback, useCloseOnBackOrEscape } from '@/hooks';
 import { useAuthMe } from '@/hooks/auth/client';
 
 export default function RightPanel() {
@@ -59,26 +59,7 @@ export default function RightPanel() {
     return () => window.removeEventListener('resize', onResize);
   }, []);
 
-  // 뒤로가기 / ESC 로 닫기
-  useEffect(() => {
-    if (isFullPlayerOpen) history.pushState({ vibrFullPlayer: true }, '');
-  }, [isFullPlayerOpen]);
-
-  useEffect(() => {
-    const onPopState = () => {
-      if (isFullPlayerOpenRef.current) handleCloseFullPlayer();
-    };
-    window.addEventListener('popstate', onPopState);
-    return () => window.removeEventListener('popstate', onPopState);
-  }, [handleCloseFullPlayer]);
-
-  useEffect(() => {
-    const onKeyDown = (e: KeyboardEvent) => {
-      if (e.key === 'Escape' && isFullPlayerOpenRef.current) handleCloseFullPlayer();
-    };
-    window.addEventListener('keydown', onKeyDown);
-    return () => window.removeEventListener('keydown', onKeyDown);
-  }, [handleCloseFullPlayer]);
+  useCloseOnBackOrEscape({ isOpen: isFullPlayerOpen, onClose: handleCloseFullPlayer, layer: 'fullPlayer' });
 
   // 스와이프 다운으로 닫기
   const touchStartY = useRef(0);

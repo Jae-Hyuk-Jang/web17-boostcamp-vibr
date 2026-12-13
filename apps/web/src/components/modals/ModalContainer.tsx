@@ -1,7 +1,7 @@
 'use client';
 
-import { useEffect, useRef } from 'react';
 import { useModalProps, useModalStore, MODAL_TYPES } from '@/stores/useModalStore';
+import { useCloseOnBackOrEscape } from '@/hooks/useCloseOnBackOrEscape';
 import { ContentWriteModal } from './ContentWriteModal';
 import { PostCardDetailModal } from './PostCardDetailModal';
 import { LoginModal } from './LoginModal';
@@ -11,33 +11,12 @@ import { PlaylistPickerModal } from './PlaylistPickerModal';
 import { PrivacyConsentModal } from './PrivacyConsentModal';
 
 export default function ModalContainer() {
-  const { isOpen, modalType, closeModal } = useModalStore();
+  const isOpen = useModalStore((s) => s.isOpen);
+  const modalType = useModalStore((s) => s.modalType);
+  const closeModal = useModalStore((s) => s.closeModal);
   const playlistDetailProps = useModalProps(MODAL_TYPES.PLAYLIST_DETAIL);
-  const closeModalRef = useRef(closeModal);
-  closeModalRef.current = closeModal;
 
-  // 모달 열릴 때 히스토리 항목 추가 → 뒤로가기로 닫기 지원
-  useEffect(() => {
-    if (isOpen) {
-      history.pushState({ vibrModal: modalType }, '');
-    }
-  }, [isOpen, modalType]);
-
-  useEffect(() => {
-    const onPopState = () => {
-      if (useModalStore.getState().isOpen) closeModalRef.current();
-    };
-    window.addEventListener('popstate', onPopState);
-    return () => window.removeEventListener('popstate', onPopState);
-  }, []);
-
-  useEffect(() => {
-    const onKeyDown = (e: KeyboardEvent) => {
-      if (e.key === 'Escape' && useModalStore.getState().isOpen) closeModalRef.current();
-    };
-    window.addEventListener('keydown', onKeyDown);
-    return () => window.removeEventListener('keydown', onKeyDown);
-  }, []);
+  useCloseOnBackOrEscape({ isOpen, onClose: closeModal, layer: `modal:${modalType}` });
 
   if (!isOpen) return null;
 

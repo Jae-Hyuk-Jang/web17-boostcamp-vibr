@@ -16,3 +16,4 @@ export * from './privacy';
 export * from './useSwipeToDismiss';
 export * from './useResizable';
 export * from './useInlineEditField';
+export * from './useCloseOnBackOrEscape';

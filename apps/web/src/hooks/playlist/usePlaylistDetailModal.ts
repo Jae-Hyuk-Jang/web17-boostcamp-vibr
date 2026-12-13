@@ -55,7 +55,7 @@ export interface UsePlaylistDetailModalResult {
  * 여기서는 편집 모드·선택·삭제 확인 같은 화면 상태만 다룬다(playlist-detail-orchestration #281).
  */
 export function usePlaylistDetailModal(playlistId: string): UsePlaylistDetailModalResult {
-  const { closeModal } = useModalStore();
+  const closeModal = useModalStore((s) => s.closeModal);
 
   const playAll = usePlayerStore((s) => s.playAll);
   const updateMusics = useUpdatePlaylistMusics();

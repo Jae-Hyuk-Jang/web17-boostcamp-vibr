@@ -38,6 +38,21 @@ export default [
     },
   },
 
+  // zustand 스토어는 선택자로 필요한 값만 구독한다. 선택자 없이 부르면 스토어의 어떤 값이 바뀌어도 다시 그려진다.
+  {
+    files: ['src/**/*.{ts,tsx}', 'app/**/*.{ts,tsx}'],
+    rules: {
+      'no-restricted-syntax': [
+        'error',
+        {
+          selector: 'CallExpression[callee.name=/^use[A-Z]\\w*Store$/][arguments.length=0]',
+          message:
+            '스토어 전체를 구독하지 마세요. useXxxStore((s) => s.value)처럼 선택자로 필요한 값만 구독합니다. 구독 없이 읽을 때는 useXxxStore.getState()를 씁니다.',
+        },
+      ],
+    },
+  },
+
   // next.config.js는 브라우저가 아니라 Node(빌드 타임)에서 실행되므로 process 전역이 필요
   {
     files: ['next.config.js'],
