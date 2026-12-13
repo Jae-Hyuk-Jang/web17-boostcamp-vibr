@@ -1,21 +1,12 @@
-import { useQueryClient } from '@tanstack/react-query';
-
-import { createNewPlaylist } from '@/api';
-import { PLAYLISTS_QUERY_KEY } from '@/query-keys';
+import { useCreatePlaylist } from '@/queries/playlist';
 import { Plus } from 'lucide-react';
-import { toast } from 'react-toastify';
 
 export default function ArchiveViewHeader() {
-  const queryClient = useQueryClient();
+  const createPlaylist = useCreatePlaylist();
 
-  const onCreateNewPlaylist = async () => {
-    try {
-      await createNewPlaylist();
-      await queryClient.invalidateQueries({ queryKey: PLAYLISTS_QUERY_KEY });
-    } catch (e) {
-      toast.error('플레이리스트 생성에 실패했습니다.');
-      console.error(e);
-    }
+  // 실패 알림은 공용 오류 처리가 띄운다
+  const handleCreatePlaylist = () => {
+    createPlaylist.mutate();
   };
 
   return (
@@ -26,8 +17,9 @@ export default function ArchiveViewHeader() {
       </div>
 
       <button
-        className="mt-4 md:mt-0 flex items-center bg-primary text-white px-6 py-3 rounded-xl font-bold hover:bg-accent-pink hover:shadow-[4px_4px_0px_0px_#00EBC7] transition-all border-2 border-transparent hover:border-black"
-        onClick={onCreateNewPlaylist}
+        className="mt-4 md:mt-0 flex items-center bg-primary text-white px-6 py-3 rounded-xl font-bold hover:bg-accent-pink hover:shadow-[4px_4px_0px_0px_#00EBC7] transition-all border-2 border-transparent hover:border-black disabled:opacity-60"
+        onClick={handleCreatePlaylist}
+        disabled={createPlaylist.isPending}
       >
         <Plus className="w-5 h-5 mr-2" />
         <span>플레이리스트 추가</span>

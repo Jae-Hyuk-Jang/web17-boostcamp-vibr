@@ -1,16 +1,15 @@
 'use client';
 
 import { useState } from 'react';
-import { useInfiniteQuery } from '@tanstack/react-query';
 import type { FeedShelfDto, FeedShelfItemDto } from '@repo/dto';
-import { getFeedShelfPage } from '@/api';
-import { feedShelfMoreQueryKey } from '@/query-keys';
+import { useFeedShelfMore } from '@/queries/feed';
 
 const dedupeByReactionId = (items: FeedShelfItemDto[]) => Array.from(new Map(items.map((item) => [item.reactionId, item])).values());
 
 /**
  * 선반 카드 목록. 첫 페이지는 선반 목록 응답을 그대로 쓰고,
  * 끝까지 넘겼을 때만 그 다음 페이지부터 이어 불러온다(같은 카드를 두 캐시에 두지 않는다).
+ * 이 훅은 "이어 불러오기를 요청했는지"라는 화면 상태만 들고, 페이지는 queries/feed.ts의 useFeedShelfMore가 받는다.
  */
 export const useFeedShelfItems = (shelf: FeedShelfDto) => {
   // 첫 페이지 다음을 가리키는 커서. 없으면 첫 페이지가 전부다
@@ -21,13 +20,7 @@ export const useFeedShelfItems = (shelf: FeedShelfDto) => {
   const [requestedAfterCursor, setRequestedAfterCursor] = useState<string>();
   const isLoadMoreRequested = hasPagesAfterFirst && requestedAfterCursor === firstPageNextCursor;
 
-  const more = useInfiniteQuery({
-    queryKey: feedShelfMoreQueryKey(shelf.key, firstPageNextCursor),
-    queryFn: ({ pageParam }) => getFeedShelfPage(shelf.key, pageParam),
-    initialPageParam: firstPageNextCursor,
-    getNextPageParam: (lastPage) => lastPage.nextCursor,
-    enabled: isLoadMoreRequested,
-  });
+  const more = useFeedShelfMore(shelf.key, firstPageNextCursor, isLoadMoreRequested);
 
   const loadedMorePages = isLoadMoreRequested ? (more.data?.pages ?? []) : [];
   const items = dedupeByReactionId([...shelf.items, ...loadedMorePages.flatMap((page) => page.items)]);

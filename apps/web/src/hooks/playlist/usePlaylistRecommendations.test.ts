@@ -4,14 +4,17 @@ import { renderHook, waitFor } from '@testing-library/react';
 import { usePlaylistRecommendations } from './usePlaylistRecommendations';
 import { MOCK_PLAYLIST_BRIEFS, MOCK_PLAYLIST_DETAILS } from '@/constants';
 import { createTestQueryClient, createQueryClientWrapper } from '@/test-utils/QueryClientWrapper';
-import { PLAYLISTS_QUERY_KEY, playlistDetailQueryKey } from '@/query-keys';
+import { playlistKeys } from '@/queryKeys';
 
-jest.mock('@/api/internal', () => ({
+jest.mock('@/api/internal/playlist', () => ({
   getAllPlaylists: jest.fn(),
   getPlaylistDetail: jest.fn(),
 }));
 
-const { getAllPlaylists, getPlaylistDetail } = jest.requireMock('@/api/internal') as { getAllPlaylists: jest.Mock; getPlaylistDetail: jest.Mock };
+const { getAllPlaylists, getPlaylistDetail } = jest.requireMock('@/api/internal/playlist') as {
+  getAllPlaylists: jest.Mock;
+  getPlaylistDetail: jest.Mock;
+};
 
 describe('usePlaylistRecommendations — 플레이리스트 추천 위젯 특성화·계약 테스트 (#139)', () => {
   beforeEach(() => {
@@ -52,7 +55,7 @@ describe('usePlaylistRecommendations — 플레이리스트 추천 위젯 특성
     getAllPlaylists.mockResolvedValue([{ id: 'p2', title: 'p2', tracksCount: 2, firstAlbumCoverUrl: '' }]);
 
     // ArchiveView/ArchiveViewHeader/PlaylistDetailModal이 변경 후 실제로 호출하는 것과 동일한 무효화 신호
-    await queryClient.invalidateQueries({ queryKey: PLAYLISTS_QUERY_KEY });
+    await queryClient.invalidateQueries({ queryKey: playlistKeys.mine() });
 
     await waitFor(() => expect(getAllPlaylists).toHaveBeenCalledTimes(2));
     await waitFor(() => expect(result.current.briefs).toEqual([{ id: 'p2', title: 'p2', tracksCount: 2, firstAlbumCoverUrl: '' }]));
@@ -151,7 +154,7 @@ describe('usePlaylistRecommendations.selectPlaylist — playlistDetail 캐시 �
     getAllPlaylists.mockResolvedValue([]);
   });
 
-  it('성공하면 playlistDetailQueryKey 캐시를 채운다 — PlaylistDetailModal과 같은 캐시를 공유', async () => {
+  it('성공하면 playlistKeys.detail 캐시를 채운다 — PlaylistDetailModal과 같은 캐시를 공유', async () => {
     const detail = { id: 'pl-1', title: '제목', musics: [] };
     getPlaylistDetail.mockResolvedValue(detail);
     const queryClient = createTestQueryClient();
@@ -163,13 +166,13 @@ describe('usePlaylistRecommendations.selectPlaylist — playlistDetail 캐시 �
       await result.current.selectPlaylist('pl-1');
     });
 
-    expect(queryClient.getQueryData(playlistDetailQueryKey('pl-1'))).toEqual(detail);
+    expect(queryClient.getQueryData(playlistKeys.detail('pl-1'))).toEqual(detail);
   });
 
   it('이미 캐시에 있는 playlistId를 다시 선택하면(staleTime 내) getPlaylistDetail을 재호출하지 않는다', async () => {
     const detail = { id: 'pl-1', title: '캐시된 제목', musics: [] };
     const queryClient = createTestQueryClient();
-    queryClient.setQueryData(playlistDetailQueryKey('pl-1'), detail);
+    queryClient.setQueryData(playlistKeys.detail('pl-1'), detail);
 
     const { result } = renderHook(() => usePlaylistRecommendations({ enabled: true }), { wrapper: createQueryClientWrapper(queryClient) });
     await waitFor(() => expect(result.current.status).toBe('success'));

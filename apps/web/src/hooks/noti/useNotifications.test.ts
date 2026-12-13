@@ -2,11 +2,11 @@ import { renderHook, waitFor, act } from '@testing-library/react';
 import type { NotiResponseDto } from '@repo/dto';
 
 import useNotifications from './useNotifications';
-import { notiQueryKey } from '@/query-keys';
+import { notiKeys } from '@/queryKeys';
 import { seedAuthMe } from '@/test-utils/authMeTestUtils';
 import { createTestQueryClient, createQueryClientWrapper } from '@/test-utils/QueryClientWrapper';
 
-jest.mock('@/api', () => ({
+jest.mock('@/api/internal/noti', () => ({
   fetchNotis: jest.fn(),
   markNotiRead: jest.fn(),
   markAllNotiRead: jest.fn(),
@@ -21,7 +21,7 @@ jest.mock('react-toastify', () => ({
   toast: { error: jest.fn() },
 }));
 
-const { fetchNotis, markNotiRead, markAllNotiRead, deleteAllNotis } = jest.requireMock('@/api') as {
+const { fetchNotis, markNotiRead, markAllNotiRead, deleteAllNotis } = jest.requireMock('@/api/internal/noti') as {
   fetchNotis: jest.Mock;
   markNotiRead: jest.Mock;
   markAllNotiRead: jest.Mock;
@@ -88,7 +88,7 @@ describe('useNotifications — 알림 폴링/낙관적 갱신 특성화 테스�
     markNotiRead.mockResolvedValue(undefined);
     const queryClient = createTestQueryClient();
     seedAuthMe(queryClient, { userId: 'me', isAuthenticated: true });
-    queryClient.setQueryData(notiQueryKey, [mockNoti({ id: 'a', isRead: false }), mockNoti({ id: 'b', isRead: false })]);
+    queryClient.setQueryData(notiKeys.list(), [mockNoti({ id: 'a', isRead: false }), mockNoti({ id: 'b', isRead: false })]);
 
     const { result } = renderHook(() => useNotifications(), { wrapper: createQueryClientWrapper(queryClient) });
 
@@ -106,7 +106,7 @@ describe('useNotifications — 알림 폴링/낙관적 갱신 특성화 테스�
     markNotiRead.mockRejectedValue(new Error('network error'));
     const queryClient = createTestQueryClient();
     seedAuthMe(queryClient, { userId: 'me', isAuthenticated: true });
-    queryClient.setQueryData(notiQueryKey, [mockNoti({ id: 'a', isRead: false })]);
+    queryClient.setQueryData(notiKeys.list(), [mockNoti({ id: 'a', isRead: false })]);
 
     const { result } = renderHook(() => useNotifications(), { wrapper: createQueryClientWrapper(queryClient) });
 
@@ -124,7 +124,7 @@ describe('useNotifications — 알림 폴링/낙관적 갱신 특성화 테스�
     markAllNotiRead.mockResolvedValue(undefined);
     const queryClient = createTestQueryClient();
     seedAuthMe(queryClient, { userId: 'me', isAuthenticated: true });
-    queryClient.setQueryData(notiQueryKey, [mockNoti({ id: 'a', isRead: false }), mockNoti({ id: 'b', isRead: false })]);
+    queryClient.setQueryData(notiKeys.list(), [mockNoti({ id: 'a', isRead: false }), mockNoti({ id: 'b', isRead: false })]);
 
     const { result } = renderHook(() => useNotifications(), { wrapper: createQueryClientWrapper(queryClient) });
 
@@ -140,7 +140,7 @@ describe('useNotifications — 알림 폴링/낙관적 갱신 특성화 테스�
     markAllNotiRead.mockRejectedValue(new Error('network error'));
     const queryClient = createTestQueryClient();
     seedAuthMe(queryClient, { userId: 'me', isAuthenticated: true });
-    queryClient.setQueryData(notiQueryKey, [mockNoti({ id: 'a', isRead: false })]);
+    queryClient.setQueryData(notiKeys.list(), [mockNoti({ id: 'a', isRead: false })]);
 
     const { result } = renderHook(() => useNotifications(), { wrapper: createQueryClientWrapper(queryClient) });
 
@@ -155,7 +155,7 @@ describe('useNotifications — 알림 폴링/낙관적 갱신 특성화 테스�
   it('알림이 이미 모두 읽음 상태면 readAllNotis가 API를 호출하지 않는다', async () => {
     const queryClient = createTestQueryClient();
     seedAuthMe(queryClient, { userId: 'me', isAuthenticated: true });
-    queryClient.setQueryData(notiQueryKey, [mockNoti({ id: 'a', isRead: true })]);
+    queryClient.setQueryData(notiKeys.list(), [mockNoti({ id: 'a', isRead: true })]);
 
     const { result } = renderHook(() => useNotifications(), { wrapper: createQueryClientWrapper(queryClient) });
 
@@ -170,7 +170,7 @@ describe('useNotifications — 알림 폴링/낙관적 갱신 특성화 테스�
     deleteAllNotis.mockResolvedValue(undefined);
     const queryClient = createTestQueryClient();
     seedAuthMe(queryClient, { userId: 'me', isAuthenticated: true });
-    queryClient.setQueryData(notiQueryKey, [mockNoti({ id: 'a', isRead: false })]);
+    queryClient.setQueryData(notiKeys.list(), [mockNoti({ id: 'a', isRead: false })]);
 
     const { result } = renderHook(() => useNotifications(), { wrapper: createQueryClientWrapper(queryClient) });
 
@@ -186,7 +186,7 @@ describe('useNotifications — 알림 폴링/낙관적 갱신 특성화 테스�
     deleteAllNotis.mockRejectedValue(new Error('network error'));
     const queryClient = createTestQueryClient();
     seedAuthMe(queryClient, { userId: 'me', isAuthenticated: true });
-    queryClient.setQueryData(notiQueryKey, [mockNoti({ id: 'a', isRead: false })]);
+    queryClient.setQueryData(notiKeys.list(), [mockNoti({ id: 'a', isRead: false })]);
 
     const { result } = renderHook(() => useNotifications(), { wrapper: createQueryClientWrapper(queryClient) });
 
@@ -201,7 +201,7 @@ describe('useNotifications — 알림 폴링/낙관적 갱신 특성화 테스�
   it('알림이 없으면 deleteAllNotis가 API를 호출하지 않는다', () => {
     const queryClient = createTestQueryClient();
     seedAuthMe(queryClient, { userId: 'me', isAuthenticated: true });
-    queryClient.setQueryData(notiQueryKey, []);
+    queryClient.setQueryData(notiKeys.list(), []);
 
     const { result } = renderHook(() => useNotifications(), { wrapper: createQueryClientWrapper(queryClient) });
 

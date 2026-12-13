@@ -2,10 +2,10 @@ import { render, screen, fireEvent, waitFor } from '@testing-library/react';
 import type { GetUserDto as Profile } from '@repo/dto';
 
 import ProfileInfo from './ProfileInfo';
-import { profileQueryKey } from '@/query-keys';
+import { profileKeys } from '@/queryKeys';
 import { createTestQueryClient, createQueryClientWrapper } from '@/test-utils/QueryClientWrapper';
 
-jest.mock('@/api', () => ({
+jest.mock('@/api/internal/user', () => ({
   updateProfile: jest.fn(),
 }));
 
@@ -13,16 +13,13 @@ jest.mock('react-toastify', () => ({
   toast: { error: jest.fn() },
 }));
 
-jest.mock('./ProfileActionButton', () => ({
-  __esModule: true,
-  default: ({ onFollowActionComplete }: { onFollowActionComplete: () => void }) => (
-    <button data-testid="follow-action" onClick={onFollowActionComplete}>
-      follow-action
-    </button>
-  ),
+jest.mock('@/api/internal/follow', () => ({
+  addFollow: jest.fn(),
+  removeFollow: jest.fn(),
 }));
 
-const { updateProfile } = jest.requireMock('@/api') as { updateProfile: jest.Mock };
+const { addFollow } = jest.requireMock('@/api/internal/follow') as { addFollow: jest.Mock };
+const { updateProfile } = jest.requireMock('@/api/internal/user') as { updateProfile: jest.Mock };
 const { toast } = jest.requireMock('react-toastify') as { toast: { error: jest.Mock } };
 
 const mockProfile = (overrides: Partial<Profile> = {}): Profile => ({
@@ -65,7 +62,7 @@ describe('ProfileInfo — 특성화 테스트 (profile-info-caching #198)', () =
     // 브라우저 실동작 검증에서 발견) — 응답 본문이 아니라 저장을 요청한 값(variables)이 캐시에 반영돼야 한다.
     updateProfile.mockResolvedValue({ success: true });
     const queryClient = createTestQueryClient();
-    queryClient.setQueryData(profileQueryKey('user-1'), mockProfile());
+    queryClient.setQueryData(profileKeys.detail('user-1'), mockProfile());
 
     renderProfileInfo({}, queryClient);
 
@@ -74,22 +71,25 @@ describe('ProfileInfo — 특성화 테스트 (profile-info-caching #198)', () =
     fireEvent.click(screen.getByLabelText('저장'));
 
     await waitFor(() => expect(updateProfile).toHaveBeenCalledWith({ nickname: '새 닉네임', bio: '소개글' }));
-    await waitFor(() => expect(queryClient.getQueryData(profileQueryKey('user-1'))).toEqual(mockProfile({ nickname: '새 닉네임', bio: '소개글' })));
+    await waitFor(() =>
+      expect(queryClient.getQueryData(profileKeys.detail('user-1'))).toEqual(mockProfile({ nickname: '새 닉네임', bio: '소개글' })),
+    );
     expect(screen.queryByLabelText('저장')).not.toBeInTheDocument();
   });
 
-  it('저장 실패 시 전역 MutationCache 핸들러가 공통 에러 토스트를 띄운다 (query-client-policy #221)', async () => {
+  it('저장 실패 시 실패 문구를 한 번 띄우고 편집 상태를 유지한다 (query-client-policy #221)', async () => {
     updateProfile.mockRejectedValue(new Error('network error'));
     const queryClient = createTestQueryClient();
-    queryClient.setQueryData(profileQueryKey('user-1'), mockProfile());
+    queryClient.setQueryData(profileKeys.detail('user-1'), mockProfile());
 
     renderProfileInfo({}, queryClient);
 
     fireEvent.click(screen.getByLabelText('프로필 수정'));
     fireEvent.click(screen.getByLabelText('저장'));
 
-    await waitFor(() => expect(toast.error).toHaveBeenCalledWith('요청 처리에 실패했습니다.'));
-    // updateProfileMutation 자체에는 onError가 없다 — 이전엔 실패해도 아무 피드백이 없었다(#220에서 확인된 사실).
+    await waitFor(() => expect(toast.error).toHaveBeenCalledWith('프로필을 수정하지 못했습니다.'));
+    expect(toast.error).toHaveBeenCalledTimes(1);
+    // 실패하면 편집 상태를 닫지 않아, 입력한 값을 고쳐 다시 저장할 수 있다
     expect(screen.getByLabelText('저장')).toBeInTheDocument();
   });
 
@@ -104,14 +104,17 @@ describe('ProfileInfo — 특성화 테스트 (profile-info-caching #198)', () =
     expect(screen.queryByLabelText('저장')).not.toBeInTheDocument();
   });
 
-  it('ProfileActionButton의 onFollowActionComplete 완료 시 profile 캐시의 isFollowing/followerCount가 갱신된다 (profile-info-caching #203)', () => {
+  it('팔로우 버튼을 누르면 응답 전에 profile 캐시의 isFollowing/followerCount가 갱신된다 (profile-info-caching #203)', async () => {
+    // 응답 전에 반영되는지 보려고 응답을 붙잡아 둔다
+    addFollow.mockReturnValue(new Promise(() => undefined));
     const queryClient = createTestQueryClient();
-    queryClient.setQueryData(profileQueryKey('user-1'), mockProfile({ isFollowing: false, followerCount: 3 }));
+    queryClient.setQueryData(profileKeys.detail('user-1'), mockProfile({ isFollowing: false, followerCount: 3 }));
 
     renderProfileInfo({ loggedInUserId: 'other-user' }, queryClient);
 
-    fireEvent.click(screen.getByTestId('follow-action'));
+    fireEvent.click(screen.getByTitle('팔로우'));
 
-    expect(queryClient.getQueryData(profileQueryKey('user-1'))).toMatchObject({ isFollowing: true, followerCount: 4 });
+    await waitFor(() => expect(queryClient.getQueryData(profileKeys.detail('user-1'))).toMatchObject({ isFollowing: true, followerCount: 4 }));
+    expect(addFollow).toHaveBeenCalledWith('user-1');
   });
 });

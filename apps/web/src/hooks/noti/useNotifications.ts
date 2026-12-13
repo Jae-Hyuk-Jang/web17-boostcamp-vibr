@@ -1,13 +1,9 @@
 'use client';
 
-import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import type { NotiResponseDto } from '@repo/dto';
 
-import { fetchNotis, markNotiRead, markAllNotiRead, deleteAllNotis as deleteAllNotisApi } from '@/api';
 import { useAuthMe } from '@/hooks/auth/client';
-import { notiQueryKey } from '@/query-keys';
-
-const NOTI_POLLING_INTERVAL_MS = 5000;
+import { useDeleteAllNotis, useNotiList, useReadAllNotis, useReadNoti } from '@/queries/noti';
 
 type NotiFetchState = 'idle' | 'loading' | 'success' | 'error' | 'no-login';
 
@@ -21,65 +17,22 @@ type Result = {
   deleteAllNotis: () => void;
 };
 
+/**
+ * 알림 화면이 쓰는 상태. 로그인했을 때만 알림을 받고, 목록에서 읽지 않은 수와 화면 상태를 계산한다.
+ * 알림을 읽고 바꾸는 요청은 queries/noti.ts에 있다.
+ */
 export default function useNotifications(): Result {
-  const queryClient = useQueryClient();
   const { isAuthenticated, isLoading } = useAuthMe();
   const isEnabled = isAuthenticated && !isLoading;
 
-  const {
-    data: notis = [],
-    isLoading: isNotisLoading,
-    isError,
-    error,
-  } = useQuery({
-    queryKey: notiQueryKey,
-    queryFn: async () => (await fetchNotis()) as NotiResponseDto[],
-    enabled: isEnabled,
-    refetchInterval: isEnabled ? NOTI_POLLING_INTERVAL_MS : false,
-  });
+  const { data: notis = [], isLoading: isNotisLoading, isError, error } = useNotiList(isEnabled);
+  const { mutate: readNoti } = useReadNoti();
+  const { mutate: readAllNotis } = useReadAllNotis();
+  const { mutate: deleteAllNotis } = useDeleteAllNotis();
 
   const status: NotiFetchState = !isEnabled ? 'no-login' : isNotisLoading ? 'loading' : isError ? 'error' : 'success';
   const errorMessage = isError ? ((error as Error)?.message ?? '알림을 불러오지 못했습니다.') : null;
   const unreadCount = notis.filter((n) => !n.isRead).length;
-
-  const readNotiMutation = useMutation({
-    mutationFn: (notiId: string) => markNotiRead(notiId),
-    onMutate: async (notiId: string) => {
-      await queryClient.cancelQueries({ queryKey: notiQueryKey });
-      const previous = queryClient.getQueryData<NotiResponseDto[]>(notiQueryKey);
-      queryClient.setQueryData<NotiResponseDto[]>(notiQueryKey, (old = []) => old.map((n) => (n.id === notiId ? { ...n, isRead: true } : n)));
-      return { previous };
-    },
-    onError: (_err, _notiId, context) => {
-      if (context?.previous) queryClient.setQueryData(notiQueryKey, context.previous);
-    },
-  });
-
-  const readAllNotisMutation = useMutation({
-    mutationFn: () => markAllNotiRead(),
-    onMutate: async () => {
-      await queryClient.cancelQueries({ queryKey: notiQueryKey });
-      const previous = queryClient.getQueryData<NotiResponseDto[]>(notiQueryKey);
-      queryClient.setQueryData<NotiResponseDto[]>(notiQueryKey, (old = []) => old.map((n) => (n.isRead ? n : { ...n, isRead: true })));
-      return { previous };
-    },
-    onError: (_err, _vars, context) => {
-      if (context?.previous) queryClient.setQueryData(notiQueryKey, context.previous);
-    },
-  });
-
-  const deleteAllNotisMutation = useMutation({
-    mutationFn: () => deleteAllNotisApi(),
-    onMutate: async () => {
-      await queryClient.cancelQueries({ queryKey: notiQueryKey });
-      const previous = queryClient.getQueryData<NotiResponseDto[]>(notiQueryKey);
-      queryClient.setQueryData<NotiResponseDto[]>(notiQueryKey, []);
-      return { previous };
-    },
-    onError: (_err, _vars, context) => {
-      if (context?.previous) queryClient.setQueryData(notiQueryKey, context.previous);
-    },
-  });
 
   return {
     notis,
@@ -87,15 +40,15 @@ export default function useNotifications(): Result {
     status,
     errorMessage,
     readNoti: (notiId: string) => {
-      readNotiMutation.mutate(notiId);
+      readNoti(notiId);
     },
     readAllNotis: () => {
       if (notis.length === 0 || notis.every((n) => n.isRead)) return;
-      readAllNotisMutation.mutate();
+      readAllNotis();
     },
     deleteAllNotis: () => {
       if (notis.length === 0) return;
-      deleteAllNotisMutation.mutate();
+      deleteAllNotis();
     },
   };
 }

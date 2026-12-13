@@ -6,7 +6,7 @@ import { useQueryClient } from '@tanstack/react-query';
 
 import useNotifications from '@/hooks/noti/useNotifications';
 import { useNotiOverlayStore } from '@/stores/useNotiOverlayStore';
-import { feedQueryKey } from '@/query-keys';
+import { feedKeys } from '@/queryKeys';
 
 export default function Header() {
   const pathname = usePathname();
@@ -17,7 +17,7 @@ export default function Header() {
 
   const handleLogoClick = () => {
     if (pathname === '/') {
-      queryClient.invalidateQueries({ queryKey: feedQueryKey });
+      queryClient.invalidateQueries({ queryKey: feedKeys.all });
     } else {
       router.push('/');
     }

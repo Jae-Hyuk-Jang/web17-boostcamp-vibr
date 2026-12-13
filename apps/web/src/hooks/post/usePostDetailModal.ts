@@ -8,10 +8,10 @@ import type { MusicResponseDto as Music, PostResponseDto as Post } from '@repo/d
 import { useModalStore, MODAL_TYPES, usePlayerStore } from '@/stores';
 import { useAuthMe } from '@/hooks/auth/client';
 import useIsMobile from '@/hooks/useIsMobile';
-import { useScrollLock, usePostDetail, useLikedUsers, usePostReactions, usePostDetailUxLog, useInlineEditField } from '@/hooks';
+import { useScrollLock, useLikedUsers, usePostReactions, usePostDetailUxLog, useInlineEditField } from '@/hooks';
 import { EMPTY_POST, DEFAULT_IMAGES } from '@/constants';
 import { coalesceImageSrc } from '@/utils';
-import { updatePost } from '@/api';
+import { usePostDetail, useUpdatePostContent } from '@/queries/post';
 
 export interface UsePostDetailModalResult {
   isEnabled: boolean;
@@ -66,20 +66,17 @@ export function usePostDetailModal(): UsePostDetailModalResult {
     if (!postId) closeModal();
   }, [isEnabled, postId, closeModal]);
 
-  const { post, isLoading, error, updatePostContent } = usePostDetail({ enabled: isEnabled, postId, passedPost });
+  const { post, isLoading, error } = usePostDetail({ enabled: isEnabled, postId, passedPost });
+  const updatePostContent = useUpdatePostContent();
   const isOwner = userId === post?.author.id;
   const safePost = post ?? passedPost ?? EMPTY_POST;
 
-  // post는 usePostDetail(postDetailQueryKey 캐시)에서 온 값이라, 캐시를 함께 구독하는 다른 소비처
-  // (PostCard 등)가 좋아요를 바꾸면 여기도 그 값을 그대로 반영한다 — 별도 override 조회가 필요 없다.
-  const isLikedInitially = post?.isLiked ?? passedPost?.isLiked ?? false;
-  const initialLikeCount = post?.likeCount ?? passedPost?.likeCount ?? 0;
-
+  // post는 usePostDetail이 구독하는 게시글 상세 캐시의 값이다. 카드 등 다른 곳에서 좋아요를 바꿔도 여기에 그대로 보인다
   const reactions = usePostReactions({
     enabled: Boolean(isEnabled && postId),
     postId: postId ?? '',
-    initialIsLiked: isLikedInitially,
-    initialLikeCount,
+    isLiked: post?.isLiked ?? passedPost?.isLiked ?? false,
+    likeCount: post?.likeCount ?? passedPost?.likeCount ?? 0,
   });
 
   const [isLikedUsersOpen, setIsLikedUsersOpen] = useState(false);
@@ -127,15 +124,11 @@ export function usePostDetailModal(): UsePostDetailModalResult {
   const initialEditSeed = modalProps?.initialIsEditing === true ? ((modalProps?.initialEditingContent as string | undefined) ?? '') : undefined;
   const editing = useInlineEditField<string>({
     initialSeed: initialEditSeed,
+    // 캐시 반영과 실패 알림은 useUpdatePostContent가 맡는다. 실패하면 편집 모드를 유지한다
     onCommit: async (next) => {
-      if (!postId) return;
-      await updatePost(postId, { content: next });
+      if (!postId || !post) return;
+      await updatePostContent.mutateAsync({ postId, playlistId: post.playlist.id, content: next });
       toast.success('게시글을 수정했습니다.');
-      updatePostContent(next);
-    },
-    onCommitError: (err) => {
-      toast.error('게시글 수정에 실패했습니다.');
-      console.error('게시글 수정 실패:', err);
     },
   });
 

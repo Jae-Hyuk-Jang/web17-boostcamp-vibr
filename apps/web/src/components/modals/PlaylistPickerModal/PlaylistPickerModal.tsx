@@ -4,16 +4,13 @@ import { useEffect, useMemo, useState } from 'react';
 import Image from 'next/image';
 import { Plus } from 'lucide-react';
 import { toast } from 'react-toastify';
-import { useMutation, useQueryClient } from '@tanstack/react-query';
 
 import { useModalStore } from '@/stores/useModalStore';
-import { addMusicsToPlaylist, createNewPlaylist } from '@/api';
-import { usePlaylists } from '@/hooks/playlist/usePlaylists';
+import { useAddPlaylistMusics, useCreatePlaylist, usePlaylists } from '@/queries/playlist';
 import { DEFAULT_IMAGES } from '@/constants';
 import { coalesceImageSrc } from '@/utils';
-import { PLAYLISTS_QUERY_KEY, playlistDetailQueryKey } from '@/query-keys';
 
-import type { MusicRequestDto, MusicResponseDto as Music, GetPlaylistDetailResDto, AddMusicsToPlaylistResDto } from '@repo/dto';
+import type { MusicRequestDto, MusicResponseDto as Music } from '@repo/dto';
 import LoadingSpinner from '@/components/ui/LoadingSpinner';
 import ModalShell from '@/components/ui/ModalShell';
 import ModalPanel from '@/components/ui/ModalPanel';
@@ -44,7 +41,8 @@ const dedupeById = (musics: Music[]): Music[] => {
 export default function PlaylistPickerModal() {
   const { isOpen, modalType, modalProps, closeModal } = useModalStore();
   const isEnabled = isOpen && modalType === 'PLAYLIST_PICKER';
-  const queryClient = useQueryClient();
+  const createPlaylist = useCreatePlaylist();
+  const addMusics = useAddPlaylistMusics();
 
   const musics = isEnabled ? (modalProps?.musics as Music[] | undefined) : undefined;
   const hasMusics = Boolean(musics && musics.length > 0);
@@ -68,25 +66,14 @@ export default function PlaylistPickerModal() {
     else toast.success('보관함에 저장했어요.');
   };
 
-  // usePlaylistDetailModal.ts의 addSongMutation과 동일한 캐시 쓰기 패턴(playlist-picker-cache-sync #289) —
-  // 곡 저장 성공 시 이미 열려 있는 PlaylistDetailModal의 상세 캐시와 목록 캐시를 함께 갱신한다.
-  const saveMutation = useMutation({
-    mutationFn: ({ playlistId, req }: { playlistId: string; req: MusicRequestDto[] }) => addMusicsToPlaylist(playlistId, req),
-    onSuccess: (res: AddMusicsToPlaylistResDto, { playlistId }) => {
-      queryClient.setQueryData(playlistDetailQueryKey(playlistId), (prev: GetPlaylistDetailResDto | undefined) =>
-        prev ? { ...prev, musics: [...prev.musics, ...res.addedMusics] } : prev,
-      );
-      queryClient.invalidateQueries({ queryKey: PLAYLISTS_QUERY_KEY });
-    },
-  });
-
   const saveToPlaylist = async (playlistId: string) => {
     if (!musics || musics.length === 0) return;
 
     const unique = dedupeById(musics);
     const req = unique.map(toMusicRequestDto);
 
-    const res = await saveMutation.mutateAsync({ playlistId, req });
+    // 편집 모달과 같은 훅이라, 이미 열려 있는 플레이리스트 상세와 보관함 목록도 함께 갱신된다(#289)
+    const res = await addMusics.mutateAsync({ playlistId, musics: req });
 
     const addedCount = Array.isArray(res.addedMusics) ? res.addedMusics.length : 0;
     handleSaveResultToast(addedCount);
@@ -103,8 +90,8 @@ export default function PlaylistPickerModal() {
     try {
       await saveToPlaylist(playlistId);
     } catch {
+      // 실패 토스트는 공용 오류 처리가 띄우고, 모달 안에는 안내 문구를 남긴다
       setSubmitErrorMsg('플레이리스트에 저장하지 못했습니다. 잠시 후 다시 시도해주세요.');
-      toast.error('저장에 실패했습니다.');
     } finally {
       setSubmittingPlaylistId(null);
     }
@@ -117,11 +104,11 @@ export default function PlaylistPickerModal() {
     setSubmitErrorMsg(null);
 
     try {
-      const created = await createNewPlaylist();
+      const created = await createPlaylist.mutateAsync();
       await saveToPlaylist(created.id);
     } catch {
+      // 실패 토스트는 공용 오류 처리가 띄우고, 모달 안에는 안내 문구를 남긴다
       setSubmitErrorMsg('새 플레이리스트를 만들지 못했습니다.');
-      toast.error('플레이리스트 생성에 실패했습니다.');
     } finally {
       setIsCreating(false);
     }

@@ -4,7 +4,7 @@ import { useAuthMe } from './useAuthMe';
 import usePostReactions from '@/hooks/post/usePostReactions';
 import { createTestQueryClient, createQueryClientWrapper } from '@/test-utils/QueryClientWrapper';
 
-jest.mock('@/api/internal', () => ({
+jest.mock('@/api/internal/comment', () => ({
   getComments: jest.fn(),
   createComment: jest.fn(),
 }));
@@ -13,7 +13,7 @@ jest.mock('@/api/internal/auth', () => ({
   authMe: jest.fn(),
 }));
 
-const { getComments } = jest.requireMock('@/api/internal') as { getComments: jest.Mock };
+const { getComments } = jest.requireMock('@/api/internal/comment') as { getComments: jest.Mock };
 const { authMe } = jest.requireMock('@/api/internal/auth') as { authMe: jest.Mock };
 
 describe('authMe 중복 호출 계약 테스트 (#139) — useAuthMe과 usePostReactions', () => {
@@ -28,15 +28,14 @@ describe('authMe 중복 호출 계약 테스트 (#139) — useAuthMe과 usePostR
     const wrapper = createQueryClientWrapper(queryClient);
 
     const { result: authMeResult } = renderHook(() => useAuthMe(), { wrapper });
-    const { result: reactionsResult } = renderHook(
-      () => usePostReactions({ enabled: true, postId: 'post-1', initialIsLiked: false, initialLikeCount: 0 }),
-      { wrapper },
-    );
+    const { result: reactionsResult } = renderHook(() => usePostReactions({ enabled: true, postId: 'post-1', isLiked: false, likeCount: 0 }), {
+      wrapper,
+    });
 
     await waitFor(() => expect(authMeResult.current.isAuthenticated).toBe(true));
     await waitFor(() => expect(reactionsResult.current.isAuthenticated).toBe(true));
 
-    // useAuthStore 미러 스토어가 제거된 이후에도, 같은 QueryClient·queryKey(['authMe'])를 공유하므로
+    // useAuthStore 미러 스토어가 제거된 이후에도, 같은 QueryClient·queryKey(authKeys.me())를 공유하므로
     // 여러 소비처가 있어도 네트워크 호출은 1회로 유지된다.
     expect(authMe).toHaveBeenCalledTimes(1);
   });

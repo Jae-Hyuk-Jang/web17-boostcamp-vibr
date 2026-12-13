@@ -1,21 +1,12 @@
 'use client';
 
-import { useInfiniteQuery } from '@tanstack/react-query';
-import { getUserProfilePosts } from '@/api';
-import { useInfiniteScrollTrigger, useProfile } from '@/hooks';
+import { useInfiniteScrollTrigger } from '@/hooks';
 import { useAuthMe } from '@/hooks/auth/client';
-import type { PostPreviewDto as PostPreview } from '@repo/dto';
+import { useProfile, useProfileGrid } from '@/queries/profile';
 import { ProfileSkeleton } from '../skeleton';
 import { ProfileInfo } from './ProfileInfo';
 import ProfilePosts from './ProfilePosts';
 import LoadingSpinner from '../ui/LoadingSpinner';
-import { profileGridQueryKey } from '@/query-keys';
-
-type Page = {
-  items: PostPreview[];
-  hasNext: boolean;
-  nextCursor?: string;
-};
 
 export default function ProfileView({ userId }: { userId: string }) {
   const { userId: loggedInUserId } = useAuthMe();
@@ -24,15 +15,7 @@ export default function ProfileView({ userId }: { userId: string }) {
 
   const { data: profile, isPending: isProfilePending, isError: isProfileError, error: profileError } = useProfile(userId);
 
-  const { data, isPending, isError, fetchNextPage, hasNextPage, isFetchingNextPage } = useInfiniteQuery({
-    queryKey: profileGridQueryKey(userId),
-    queryFn: async ({ pageParam }: { pageParam: string | undefined }): Promise<Page> => {
-      if (pageParam !== undefined) await new Promise((resolve) => setTimeout(resolve, 300)); // 로딩 스피너 짧게 노출
-      return getUserProfilePosts(userId, pageParam);
-    },
-    initialPageParam: undefined as string | undefined,
-    getNextPageParam: (lastPage) => (lastPage.hasNext ? lastPage.nextCursor : undefined),
-  });
+  const { data, isPending, isError, fetchNextPage, hasNextPage, isFetchingNextPage } = useProfileGrid(userId);
 
   const ref = useInfiniteScrollTrigger({
     hasNextPage: Boolean(hasNextPage),

@@ -64,6 +64,7 @@ app
 ├── setting/terms/, setting/
 ├── offline/                   # PWA 오프라인 페이지
 ├── layout.tsx / error.tsx / manifest.ts / globals.css
+├── Providers.tsx              # 레이아웃이 쓰는 클라이언트 Provider(QueryClientProvider)
 
 src
 ├── api
@@ -73,13 +74,15 @@ src
 │   ├── archive/ feed/ layout/ noti/ player/(nowPlaying) playlist/
 │   ├── modals/       # ContentWriteModal, LoginModal, PlaylistDetailModal, PlaylistPickerModal,
 │   │                 # PostCardDetailModal, PrivacyConsentModal, UserListModal, ModalContainer
-│   ├── post/ profile/(ProfileInfo) providers/(QueryProvider) search/ setting/ sidebar/ skeleton/
+│   ├── post/ profile/(ProfileInfo) search/ setting/ sidebar/ skeleton/
 ├── constants          # auth, player, playlist, search, sidebar, terms, mock/
 ├── hooks
 │   ├── auth/{client,config,server}   # 클라이언트/서버 인증 훅 분리
-│   ├── noti/ player/(youtube) playlist/ post/ privacy/ queue/ search/
+│   ├── feed/ noti/ player/(youtube) playlist/ post/ privacy/ queue/ search/   # 화면 상태를 다루는 훅
 ├── mappers            # itunes/youtube 트랙 → 내부 Music 타입 정규화
-├── query-keys         # TanStack Query 쿼리 키 도메인별 중앙화 (auth/feed/noti/nowPlaylist/playlist/post/profile/search)
+├── queries            # 서버 데이터를 읽고 바꾸는 훅, 엔터티별 한 파일(playlist, post, follow, profile, feed, noti)
+├── queryClient.ts     # TanStack Query 클라이언트 생성과 공용 정책(쿼리 기본값, mutation 실패 알림)
+├── queryKeys.ts       # TanStack Query 쿼리 키 (엔터티별 키 객체를 한 파일에 모음)
 ├── stores             # Zustand: player, modal, notiOverlay
 ├── types / utils
 ```
@@ -125,7 +128,7 @@ pnpm test:cov
 pnpm test:e2e                     # jest --config ./test/jest-e2e.json
 ```
 
-커밋 시 Husky + lint-staged가 staged 파일에 prettier/eslint를 실행하고, commitlint(`commitlint.config.js`)가 커밋 메시지에 Conventional Commits 규칙을 강제합니다. `type`은 `feat|fix|docs|style|refactor|test|chore|revert|perf|ci|design` 중 하나여야 하고(표준 세트에 UI/디자인 전용 `design` 추가), `scope`를 쓸 경우 소문자여야 합니다(`scope-case: lower-case`). 예: `feat(post): 좋아요 낙관적 업데이트 추가`.
+커밋 시 Husky + lint-staged가 staged 파일에 prettier/eslint를 실행하고, commitlint(`commitlint.config.js`)가 커밋 메시지에 Conventional Commits 규칙을 강제합니다. `type`은 `feat|fix|docs|style|refactor|test|chore|revert|perf|ci|design` 중 하나여야 하고(표준 세트에 UI/디자인 전용 `design` 추가), `scope`를 쓸 경우 소문자여야 합니다(`scope-case: lower-case`). 커밋 메시지는 제목과 본문 모두 영어로 씁니다(이슈·PR은 템플릿대로 한국어). 예: `feat(post): add optimistic update for likes`.
 
 AI 도구가 도운 커밋에는 `Co-Authored-By` 대신 `Assisted-by: 도구:모델` 트레일러를 붙입니다(예: `Assisted-by: Claude Code:claude-opus-5-5`). `Co-Authored-By`는 사람 공동 저자용입니다. PR을 만들 때는 본문의 "AI 사용" 섹션에 도구와 사용 범위를 적습니다.
 
@@ -149,9 +152,9 @@ NestJS, `src/modules/*` 아래 도메인별 모듈 구조 (auth, user, post, com
 
 ## 프론트엔드 아키텍처 (`apps/web`)
 
-Next.js App Router 구조로, `app/`에는 라우트/레이아웃만 두고 나머지(`components`, `hooks`, `stores`, `api`, `mappers`, `constants`, `types`, `utils`)는 모두 `src/`에 둡니다. import alias `@/*` → `src/*`.
+Next.js App Router 구조로, `app/`에는 라우트/레이아웃과 레이아웃만 쓰는 클라이언트 Provider(`app/Providers.tsx`)만 두고 나머지(`components`, `hooks`, `stores`, `api`, `mappers`, `constants`, `types`, `utils`)는 모두 `src/`에 둡니다. import alias `@/*` → `src/*`.
 
-- **상태 관리**: 전역 UI 상태(재생/모달/알림 오버레이)는 `src/stores`의 Zustand 스토어(player, modal, notiOverlay)에 두고, 서버 상태는 TanStack Query(`src/query-keys`에 도메인별 쿼리 키 중앙화)로 관리합니다. 자세한 도입 범위는 아래 "서버 상태 관리(TanStack Query)" 절 참고.
+- **상태 관리**: 전역 UI 상태(재생/모달/알림 오버레이)는 `src/stores`의 Zustand 스토어(player, modal, notiOverlay)에 두고, 서버 상태는 TanStack Query(쿼리 키는 `src/queryKeys.ts` 한 파일에 모음)로 관리합니다. 자세한 도입 범위는 아래 "서버 상태 관리(TanStack Query)" 절 참고.
 - **API 레이어** (`src/api`):
   - `internal/client.ts` — `apps/api` 호출용 공용 axios 인스턴스(`baseURL: /api`). `sessionStorage`의 bearer 토큰을 주입하며, `/user/me` 요청에서 401이 발생했을 때만(다른 요청의 401은 무시) 인증 관련 스토어를 정리하고 로그인 모달을 다시 엽니다 — 모든 요청 실패마다 전역 로그아웃되는 것을 막기 위한 의도된 좁은 범위입니다.
   - `internal/*.ts` — 백엔드 도메인당 하나씩, `@repo/dto` 타입을 사용하는 `internalClient`의 얇은 래퍼.
@@ -173,20 +176,28 @@ Next.js App Router 구조로, `app/`에는 라우트/레이아웃만 두고 나�
 
 - 파일당 스토어 1개, `stores/use{Domain}Store.ts` 네이밍. `State`/`Actions` 인터페이스를 분리 정의한 뒤 교집합 타입(`type XxxStore = XxxState & XxxActions`)으로 합쳐 `create<XxxStore>((set, get) => ({...}))`를 호출하는 형태를 따르세요 (`stores/usePlayerStore.ts` 참고).
 - `persist`/`devtools` 등 zustand 미들웨어는 사용하지 않습니다 — 새 스토어를 추가할 때도 미들웨어 없이 순수 `create()`만 쓰세요.
-- zustand는 **전역 UI 상태(모달/드로어/재생), 인증 상태, 여러 컴포넌트에 걸쳐 동기화가 필요하지만 TanStack Query 캐시로 정규화하기엔 성격이 다른 이벤트성 신호**(예: `usePostDeletionSignalStore`로 게시글 삭제를 목록 컴포넌트에 알림)에만 사용합니다. 좋아요/댓글수/본문처럼 "같은 서버 데이터의 값 동기화"가 필요한 경우는 `postDetailQueryKey` 쿼리 캐시(`queryClient.setQueryData`)로 정규화하세요(`usePostCacheSync`, `usePostLikeToggle`이 이 패턴의 예시) — zustand 오버라이드 맵으로 중복 구현하지 않습니다. 폼 입력값 등 컴포넌트 로컬 상태는 `useState`로 유지하고, 저장 시점에만 스토어에 반영하세요(`components/profile/ProfileInfo`가 이 패턴의 예시).
+- zustand는 **전역 UI 상태(모달/드로어/재생), 인증 상태, 여러 컴포넌트에 걸쳐 동기화가 필요하지만 TanStack Query 캐시로 정규화하기엔 성격이 다른 이벤트성 신호**(예: `usePostDeletionSignalStore`로 게시글 삭제를 목록 컴포넌트에 알림)에만 사용합니다. 좋아요/댓글수/본문처럼 "같은 서버 데이터의 값 동기화"가 필요한 경우는 `postKeys.detail` 쿼리 캐시(`queryClient.setQueryData`)로 정규화하세요(`queries/post.ts`의 `usePostCacheSync`, `useTogglePostLike`가 이 패턴의 예시) — zustand 오버라이드 맵으로 중복 구현하지 않습니다. 폼 입력값 등 컴포넌트 로컬 상태는 `useState`로 유지하고, 저장 시점에만 스토어에 반영하세요(`components/profile/ProfileInfo`가 이 패턴의 예시).
 
 ### 서버 상태 관리 (TanStack Query)
 
-- `@tanstack/react-query`가 도입되어 있습니다. `QueryClientProvider`(`src/components/providers/QueryProvider.tsx`)가 `app/layout.tsx`에서 앱 전체에 단 하나만 마운트되며, `defaultOptions.queries.staleTime`과 공용 `MutationCache`(mutation 실패 시 토스트 표시) 정책이 여기 있습니다.
-- 쿼리 키는 도메인별로 `src/query-keys/{domain}.ts`에 중앙화하고 `src/query-keys/index.ts`로 배럴 export합니다 — 문자열 배열을 훅 안에 직접 하드코딩하지 마세요.
-- auth/noti/playlist/post/profile/feed/queue 도메인은 이미 `useQuery`/`useMutation`/`useInfiniteQuery` 기반입니다(`hooks/post/usePostDetail.ts`, `hooks/playlist/usePlaylists.ts`, `hooks/noti/useNotifications.ts` 등 참고). 새 백엔드(`apps/api`) 엔드포인트를 연동하는 데이터 페칭 훅을 추가할 때는 이 패턴을 기본으로 따르세요 — `useState`+`useEffect` 수동 페칭을 새로 추가하지 마세요.
-- 아직 마이그레이션되지 않고 수동 패턴(`useState`+`useEffect`로 직접 페칭)이 남아있는 곳: `hooks/search/useItunesSearch.ts`/`useYoutubeSearch.ts`(서드파티 검색 API, `useYoutubeSearch`는 컴포넌트 로컬 `Map` 캐시도 별도로 구현), `hooks/post/useLikedUsers.ts`, `components/setting/PrivacyConsentView.tsx`. 이 파일들을 다른 작업 중에 건드리게 되면 React Query 전환 여부를 먼저 판단하세요(자동 전환 대상은 아님 — 관련 이슈 #260/#261).
-- `PlaylistDetailModal.tsx`처럼 쿼리 캐시(`usePlaylistDetail`)와 로컬 `useState`가 렌더링의 이중 소스로 공존하는 곳도 있습니다(관련 이슈 #253) — 신규 코드에서 이 이중 구조를 따라 하지 말고, 가능하면 쿼리 캐시를 렌더링의 단일 소스로 쓰세요(`usePostDetail`이 그 예시).
+- `@tanstack/react-query`가 도입되어 있습니다. `QueryClientProvider`는 `app/Providers.tsx`에서 앱 전체에 하나만 마운트됩니다(레이아웃은 서버 컴포넌트라 `QueryClient`를 직접 넘길 수 없어 이 클라이언트 파일을 거친다). 쿼리 기본값(`staleTime`)과 mutation 실패 알림 정책은 `src/queryClient.ts`의 `createQueryClient`에 있고, 테스트도 같은 함수로 클라이언트를 만듭니다. mutation 실패 토스트는 이곳에서 한 번만 띄우므로, 훅에서는 문구만 `meta.errorMessage`로 정하고(사용자가 직접 하지 않은 요청은 `meta.silent`) 컴포넌트에서 따로 실패 토스트를 띄우지 마세요.
+- **어디에 두나**: 서버 데이터를 읽고 바꾸는 훅(`useQuery`·`useMutation`·`useInfiniteQuery`)은 `src/queries/{entity}.ts`에 엔터티별로 한 파일씩 모읍니다(`playlist.ts`, `post.ts`, `follow.ts`, `profile.ts`, `feed.ts`, `noti.ts`). 화면은 이 훅을 쓰고 쓰기 API를 직접 부르지 않습니다. `src/hooks/`에는 화면 상태를 다루는 훅을 두고(입력 중인 글, 모달 열림, "이어 불러오기를 요청했는지" 등), 그 훅이 `queries`의 훅을 조합합니다(`hooks/noti/useNotifications.ts`, `hooks/feed/useFeedShelfItems.ts`, `hooks/post/usePostReactions.ts`). `queries`가 `hooks`를 import하지는 않습니다. 요청 함수(`src/api/internal/*`)는 React 없이 두어 서버 쪽 코드에서도 쓸 수 있게 합니다.
+- **쿼리 키**: 엔터티별 키 객체(`playlistKeys`, `postKeys`, `feedKeys`, `profileKeys` 등)로 `src/queryKeys.ts` 한 파일에 모으고, 새 키도 이 파일에 추가합니다 — 문자열 배열을 훅 안에 직접 하드코딩하지 마세요. 키 객체마다 엔터티 전체를 가리키는 `all`과 구체적인 키 함수(`detail(id)` 등)를 두고, 배열은 `[엔터티, 종류, ...인자]` 순서로 만듭니다. 그래서 `all`이나 `[엔터티, 종류]` 접두사 하나로 관련 캐시를 한꺼번에 무효화할 수 있습니다. 같은 대상의 요청이 진행 중인지 확인하는 데 쓰는 mutation 키(`postKeys.like(postId)`, `userKeys.follow(userId)`)도 같은 파일에 둡니다.
+- **변경 뒤 갱신**: 서버 데이터를 바꾼 뒤 갱신할 캐시는 `src/queryKeys.ts`의 `invalidationTargets`에 변경별로 모아 두고, mutation 훅이 `src/utils/invalidateTargets.ts`로 실행합니다. 새 캐시를 추가하면 어떤 변경 뒤에 갱신돼야 하는지도 이 목록에서 함께 정하세요. 목록에서 빼고 훅이 따로 다루는 캐시는 그 이유를 목록의 주석에 적습니다(바뀐 플레이리스트 자신의 상세, 열려 있는 팔로우 목록, 고친 사람의 프로필과 로그인 사용자 캐시). 무효화는 화면에 떠 있고 조회가 켜진 쿼리만 바로 다시 받습니다. `enabled: false`로 구독만 하는 캐시(카드가 보는 게시글 상세, `usePostCacheSync`)는 무효화해도 다시 받지 않으므로, 응답에 담긴 값으로 고치거나 `fetchQuery`로 직접 받습니다.
+- **단일 소스**: 서버에서 온 값은 쿼리 캐시가 렌더링의 유일한 소스입니다. `useState`로 복사해 두고 `useEffect`로 맞추지 마세요. 여러 화면이 같은 값을 보여 주면 같은 캐시를 보게 합니다(카드와 상세 모달은 `postKeys.detail`). 한 값이 여러 캐시에 들어 있을 수밖에 없으면(팔로우 여부: 프로필, 팔로우 목록, 검색 결과) 변경 훅이 그 캐시들을 함께 고칩니다(`queries/follow.ts`).
+- **낙관적 업데이트**: 누르는 즉시 반응해야 하는 곳에만 씁니다(좋아요, 댓글, 팔로우, 곡 순서, 알림 읽음·삭제). 나머지 변경은 성공한 뒤 무효화합니다. 쓸 때는 아래 순서를 지킵니다(`queries/post.ts`의 `useTogglePostLike`, `queries/follow.ts`의 `useToggleFollow`가 예시).
+  1. `onMutate`에서 고칠 캐시의 진행 중인 조회를 먼저 취소하고(`cancelQueries`) 캐시를 고칩니다. 취소하지 않으면 늦게 끝난 조회가 고친 값을 옛 값으로 덮습니다. 아직 데이터가 없는(처음 받는 중인) 조회는 취소하지 마세요. 다시 받지 않아 로딩에서 멈춥니다.
+  2. 실패하면(`onError`) 이 요청이 바꾼 값만 되돌립니다. 캐시 전체를 스냅샷으로 덮으면 그 사이 다른 변경이 고친 값까지 되돌아갑니다.
+  3. 요청이 끝나면 서버 값으로 맞춥니다. 방법은 셋 중 하나입니다: 응답에 담긴 반영 직후의 값으로 덮기(좋아요, `LikeStateResDto`), 다시 받기(팔로우, 무효화), 폴링(댓글, 알림). 다시 받는 방식에서 같은 종류의 요청이 여럿 진행 중이면 마지막 요청이 끝날 때 한 번만 받습니다.
+  4. 같은 대상에 대한 요청이 겹치지 않게 막습니다. mutation에 `mutationKey`를 주고, 보내기 전에 `queryClient.isMutating`으로 확인합니다. 진행 중 여부는 요청을 보내는 순간 기록되므로 같은 틱의 연타와 다른 화면에서 누른 것까지 막고, 버튼의 진행 중 표시는 `useIsMutating`으로 여러 화면이 함께 봅니다.
+- **테스트**: `src/test-utils/QueryClientWrapper.tsx`의 `createTestQueryClient`로 앱과 같은 정책의 클라이언트를 만듭니다. 캐시가 바뀐 뒤 화면이 다시 그려지는 것은 한 틱 뒤라서, 누른 직후의 값은 `waitFor`로 확인합니다. 변경 훅의 테스트는 "어떤 캐시가 갱신 대상이 되는가"를 캐시 이름 목록으로 확인합니다(`queries/post.test.ts`의 `invalidatedCaches`).
+- **아직 `queries`로 옮기지 않은 곳**: 사용자 검색(`hooks/search/useUserSearch.ts`), 로그인 사용자(`hooks/auth/client/useAuthMeQuery.ts`), 저장된 재생 큐(`hooks/queue/useQueueSync.ts`), 추천 플레이리스트(`hooks/playlist/usePlaylistRecommendations.ts`), 약관 동의 쓰기(`components/modals/PrivacyConsentModal/PrivacyConsentForm.tsx`). 모두 TanStack Query 기반이거나 단순 호출이라 동작은 맞고 위치만 다릅니다. 이 파일들을 고칠 일이 생기면 `queries`로 옮기는 것을 먼저 판단하세요.
+- **수동 패턴이 남은 곳**(`useState`+`useEffect`로 직접 조회): `hooks/search/useItunesSearch.ts`/`useYoutubeSearch.ts`(서드파티 검색 API, `useYoutubeSearch`는 컴포넌트 로컬 `Map` 캐시도 별도로 구현), `hooks/post/useLikedUsers.ts`, `components/setting/PrivacyConsentView.tsx`. 새 조회를 이 방식으로 추가하지 마세요. 이 파일들을 다른 작업 중에 건드리게 되면 React Query 전환 여부를 먼저 판단하세요(자동 전환 대상은 아님 — 관련 이슈 #260/#261).
 
 ### API 호출 패턴
 
 - `src/api/internal/{domain}.ts`마다 `internalClient`(`api/internal/client.ts`의 axios 인스턴스)를 감싼 함수를 export합니다. 함수명은 `get/create/update/delete/add/remove` 등 동사 접두사 + 도메인 명사(`getFeedShelves`, `createPost`, `addFollow`, `removeFollow`)로 짓고, 요청/응답 타입은 항상 `@repo/dto`에서 import하세요. 새 백엔드 엔드포인트를 연동할 때 이 패턴을 그대로 따르면 됩니다.
-- 데이터 페칭이 로딩/에러 상태 관리나 여러 컴포넌트 재사용을 필요로 하면 `hooks/{domain}/use{Domain}{Action}.ts` 커스텀 훅으로 감싸세요(예: `hooks/post/usePostDetail.ts`). 다만 단순한 액션 호출(좋아요 토글 등)은 컴포넌트에서 `api/internal` 함수를 직접 호출하는 경우도 많습니다(`components/post/PostCard.tsx`의 `addLike`/`removeLike` 등) — "반드시 훅을 거쳐야 한다"는 강제 규칙은 아닙니다.
+- 이 함수를 부르는 `useQuery`·`useMutation` 훅은 `src/queries/{entity}.ts`에 둡니다(위 "서버 상태 관리" 절). 좋아요 토글처럼 단순한 쓰기도 컴포넌트가 `api/internal` 함수를 직접 부르지 않고 그 훅을 씁니다(`components/post/PostCard.tsx`의 `useTogglePostLike`).
 - 외부 API 실패 시 그레이스풀 폴백이 필요하면 mock 데이터로 대체하는 패턴을 씁니다(`hooks/playlist/usePlaylistRecommendations.ts`의 `MOCK_PLAYLIST_BRIEFS` 폴백 참고).
 
 ### ⚠️ 일관성 없는 패턴 (강제 규칙 아님, 참고용)
@@ -195,7 +206,7 @@ Next.js App Router 구조로, `app/`에는 라우트/레이아웃만 두고 나�
 
 - **Props 타입 선언**: `interface {ComponentName}Props`(약 30개 파일)와 `type Props = {...}`(약 21개 파일)가 혼용됩니다. 최상위 export 컴포넌트는 `interface`, 내부 보조 컴포넌트는 `type`을 쓰는 경향이 있지만 엄격히 지켜지진 않습니다.
 - **컴포넌트 분리 방식**: 같은 저장소 안에서 `partials/` 하위 폴더에 보조 컴포넌트를 모으는 방식(`components/post/partials/`)과, 폴더명을 그대로 쓰고 그 안에 개별 파일을 나열하는 방식(`components/profile/ProfileInfo/`)이 둘 다 쓰입니다. 어느 도메인이 어떤 방식을 쓸지에 대한 명시적 기준은 없습니다.
-- **API 호출 경로**: "데이터 페칭은 훅을 통해서" 원칙이 있지만 실제로는 18개 이상의 컴포넌트가 `api/internal/*` 함수를 훅 없이 직접 import해서 호출합니다(`components/post/PostCard.tsx` 등). 훅 경유 여부가 로딩/에러 상태 관리 필요성과 항상 일치하지는 않습니다.
+- **API 호출 경로**: 서버 데이터는 `src/queries/`의 훅을 거치는 것이 원칙이지만, 사용자 검색·약관 동의 등 일부는 아직 `hooks/`나 컴포넌트에서 `api/internal/*` 함수를 직접 부릅니다. 목록은 위 "서버 상태 관리(TanStack Query)" 절 참고.
 - **타입 정의 위치**: 전역 `src/types/{domain}.ts`와 컴포넌트 옆 로컬 `{domain}.types.ts`가 공존하며, "여러 곳에서 공유되면 전역, 아니면 로컬"이라는 경향만 있을 뿐 두 위치 사이를 가르는 강제된 기준은 없습니다.
 - **서버 상태 페칭 전략**: 대부분 도메인은 TanStack Query로 마이그레이션됐지만 일부(서드파티 검색, `useLikedUsers`, `PrivacyConsentView`)는 아직 `useState`+`useEffect` 수동 패턴입니다. 자세한 목록은 위 "서버 상태 관리(TanStack Query)" 절 참고.
 
@@ -203,7 +214,7 @@ Next.js App Router 구조로, `app/`에는 라우트/레이아웃만 두고 나�
 
 - **파일명과 폴더명은 kebab-case**입니다 (`check-file/filename-naming-convention`, `folder-naming-convention` lint 규칙이 error로 강제), 예: `user.controller.ts`, `feed-source.interface.ts`. Next.js 예약 파일(`app/**/{page,layout,loading,error,...}.tsx`)은 예외입니다. 단, 이 kebab-case 규칙은 `packages/eslint-config/base.mjs`에서 `"**/*.{ts,js,json}"`에만 적용되고 **`.tsx` 파일은 대상에서 빠져 있어** `apps/web/src/components` 아래 컴포넌트 파일은 `PostCard.tsx`, `FeedShelf.tsx`처럼 컴포넌트명 그대로 PascalCase로 짓는 것이 실제 관례입니다.
 - TypeScript 네이밍은 `packages/eslint-config/base.mjs`의 `@typescript-eslint/naming-convention`으로 강제됩니다: 변수는 `camelCase`/`PascalCase`/`UPPER_CASE`, 타입/클래스/인터페이스는 `PascalCase`(`I` 접두사 금지), boolean 변수는 `is`/`has`/`should` 접두사 필수.
-- 커스텀 훅은 `use{도메인}{동작}.ts`로 명명하고 `hooks/{domain}/` 아래 둡니다(`hooks/post/usePostDetail.ts`, `hooks/playlist/usePlaylistRecommendations.ts`, `hooks/queue/useQueueSync.ts`). 이벤트 핸들러는 예외 없이 `handleXxx` 접두사를 씁니다(`handleToggleLike`, `handleOpenDetail` 등).
+- 화면 상태를 다루는 커스텀 훅은 `use{도메인}{동작}.ts`로 명명하고 `hooks/{domain}/` 아래 둡니다(`hooks/post/usePostDetailModal.ts`, `hooks/feed/useFeedShelfItems.ts`, `hooks/queue/useQueueSync.ts`). 서버 데이터를 읽고 바꾸는 훅은 파일을 나누지 않고 `queries/{entity}.ts` 한 파일에 이름 붙인 export로 모읍니다(`useTogglePostLike`, `useFollowList`). 이벤트 핸들러는 예외 없이 `handleXxx` 접두사를 씁니다(`handleToggleLike`, `handleOpenDetail` 등).
 - 타입은 여러 컴포넌트가 공유하면 전역 `src/types/{domain}.ts`에(`types/sidebar.ts`, `types/player.ts`), 특정 도메인 컴포넌트 묶음 전용이면 그 옆에 `{domain}.types.ts`로 둡니다(`components/noti/noti.types.ts`). 상수는 `UPPER_SNAKE_CASE`로 `constants/{domain}.ts` + `constants/index.ts` 배럴에 두고, mock 데이터는 `constants/mock/` 하위에 별도로 둡니다.
 - DTO 변경은 `apps/api`나 `apps/web`에 임의로 중복 작성하지 말고 `packages/dto`에서 하세요 — 두 앱 모두 요청/응답/enum 타입을 `@repo/dto`에서 import합니다.
 - `AuthGuard` vs `AuthOptionalGuard`: 엔드포인트가 비로그인 요청을 반드시 거부해야 하는지, 아니면 로그인 시에만 개인화되는 식으로 자연스럽게 동작해야 하는지에 따라 선택하세요(예: 로그인 시 개인화되는 공개 피드).

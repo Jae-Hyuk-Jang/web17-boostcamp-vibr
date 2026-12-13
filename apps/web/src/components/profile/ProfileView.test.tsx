@@ -4,7 +4,7 @@ import { useInView } from 'react-intersection-observer';
 import type { GetUserDto as Profile, PostPreviewDto as PostPreview } from '@repo/dto';
 
 import ProfileView from './ProfileView';
-import { profileGridQueryKey } from '@/query-keys';
+import { profileKeys } from '@/queryKeys';
 import { createTestQueryClient, createQueryClientWrapper } from '@/test-utils/QueryClientWrapper';
 
 jest.mock('react-intersection-observer', () => ({
@@ -13,12 +13,11 @@ jest.mock('react-intersection-observer', () => ({
 
 const mockUseInView = useInView as jest.Mock;
 
-jest.mock('@/api', () => ({
+jest.mock('@/api/internal/post', () => ({
   getUserProfilePosts: jest.fn(),
 }));
 
-// useProfile(#199)이 getUser를 '@/api/internal'에서 직접 가져오므로 별도로 모킹한다.
-jest.mock('@/api/internal', () => ({
+jest.mock('@/api/internal/user', () => ({
   getUser: jest.fn(),
 }));
 
@@ -43,8 +42,8 @@ jest.mock('./ProfilePosts', () => ({
   ),
 }));
 
-const { getUserProfilePosts } = jest.requireMock('@/api') as { getUserProfilePosts: jest.Mock };
-const { getUser } = jest.requireMock('@/api/internal') as { getUser: jest.Mock };
+const { getUserProfilePosts } = jest.requireMock('@/api/internal/post') as { getUserProfilePosts: jest.Mock };
+const { getUser } = jest.requireMock('@/api/internal/user') as { getUser: jest.Mock };
 
 const mockProfile = (overrides: Partial<Profile> = {}): Profile => ({
   id: 'user-1',
@@ -88,7 +87,7 @@ describe('ProfileView — 무한스크롤/쿼리 무효화 특성화(#166)', () 
     expect(getUserProfilePosts).toHaveBeenCalledWith('user-1', undefined);
   });
 
-  it('profileGridQueryKey(userId)를 invalidateQueries하면 게시글을 재조회한다(글 작성 후 재조회 대체 메커니즘)', async () => {
+  it('profileKeys.grid(userId)를 invalidateQueries하면 게시글을 재조회한다(글 작성 후 재조회 대체 메커니즘)', async () => {
     getUser.mockResolvedValue(mockProfile());
     getUserProfilePosts.mockResolvedValueOnce({ items: [{ postId: 'a' }], hasNext: false, nextCursor: undefined });
 
@@ -98,14 +97,14 @@ describe('ProfileView — 무한스크롤/쿼리 무효화 특성화(#166)', () 
 
     getUserProfilePosts.mockResolvedValueOnce({ items: [{ postId: 'x' }], hasNext: false, nextCursor: undefined });
     await act(async () => {
-      await queryClient.invalidateQueries({ queryKey: profileGridQueryKey('user-1') });
+      await queryClient.invalidateQueries({ queryKey: profileKeys.grid('user-1') });
     });
 
     await waitFor(() => expect(screen.getByTestId('profile-posts')).toHaveTextContent('x'), { timeout: 2000 });
     expect(getUserProfilePosts).toHaveBeenCalledTimes(2);
   });
 
-  it('다른 유저의 profileGridQueryKey를 invalidate해도 이 프로필에는 영향이 없다(쿼리키 자체가 사용자별로 격리됨)', async () => {
+  it('다른 유저의 profileKeys.grid를 invalidate해도 이 프로필에는 영향이 없다(쿼리키 자체가 사용자별로 격리됨)', async () => {
     getUser.mockResolvedValue(mockProfile());
     getUserProfilePosts.mockResolvedValue({ items: [{ postId: 'a' }], hasNext: false, nextCursor: undefined });
 
@@ -114,7 +113,7 @@ describe('ProfileView — 무한스크롤/쿼리 무효화 특성화(#166)', () 
     await waitFor(() => expect(screen.getByTestId('profile-posts')).toHaveTextContent('a'));
 
     await act(async () => {
-      await queryClient.invalidateQueries({ queryKey: profileGridQueryKey('other-user') });
+      await queryClient.invalidateQueries({ queryKey: profileKeys.grid('other-user') });
     });
     await new Promise((resolve) => setTimeout(resolve, 300));
 

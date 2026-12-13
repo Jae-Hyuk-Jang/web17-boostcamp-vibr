@@ -1,11 +1,10 @@
 'use client';
 
-import { useState } from 'react';
 import Image from 'next/image';
 import { useRouter } from 'next/navigation';
 import type { SearchUsersResDto } from '@repo/dto';
 
-import { addFollow, removeFollow } from '@/api';
+import { useToggleFollow } from '@/queries/follow';
 import { coalesceImageSrc } from '@/utils';
 import { DEFAULT_IMAGES } from '@/constants';
 
@@ -17,41 +16,22 @@ type Props = {
 
   /** 현재 로그인 사용자 여부 */
   isMe: boolean;
-
-  /** 상위 상태 동기화(Optimistic UI 포함) */
-  onFollowChange: (userId: string, next: boolean) => void;
 };
 
-export default function UserItem({ user, disabledFollow, isMe, onFollowChange }: Props) {
+export default function UserItem({ user, disabledFollow, isMe }: Props) {
   const router = useRouter();
-  const [isSubmitting, setIsSubmitting] = useState(false);
+  // 팔로우 여부는 검색 결과 캐시의 값이다. 훅이 그 캐시를 먼저 고치므로 스크롤로 항목이 다시 그려져도 유지된다
+  const { toggleFollow, isPending: isSubmitting } = useToggleFollow(user.id);
 
   const handleGoProfile = () => {
     router.push(`/profile/${user.id}`);
   };
 
-  const handleToggleFollow = async () => {
+  const handleToggleFollow = () => {
     if (isMe) return;
     if (disabledFollow) return;
-    if (isSubmitting) return;
 
-    const isNextFollowing = !user.isFollowing;
-
-    // Optimistic: 먼저 UI 반영(스크롤/재렌더에도 유지되도록 상위 상태 갱신)
-    onFollowChange(user.id, isNextFollowing);
-
-    setIsSubmitting(true);
-
-    try {
-      if (isNextFollowing) await addFollow(user.id);
-      else await removeFollow(user.id);
-    } catch {
-      // 실패 시 원복
-      onFollowChange(user.id, !isNextFollowing);
-      // TODO(BE): 토스트/메시지 UX 확정
-    } finally {
-      setIsSubmitting(false);
-    }
+    toggleFollow(user.isFollowing);
   };
 
   const containerClassName = isMe

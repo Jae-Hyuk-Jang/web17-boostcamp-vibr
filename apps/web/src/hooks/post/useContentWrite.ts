@@ -1,15 +1,12 @@
 'use client';
 
 import { useEffect, useMemo, useState } from 'react';
-import { useQueryClient } from '@tanstack/react-query';
 import type { MusicResponseDto as Music } from '@repo/dto';
 
 import { useMusicActions, type PlaylistDetail } from '@/hooks';
-import { createPost } from '@/api';
+import { useCreatePost } from '@/queries/post';
 import { DEFAULT_IMAGES } from '@/constants';
 import { reorder } from '@/utils';
-import { useAuthMe } from '@/hooks/auth/client';
-import { feedQueryKey, profileGridQueryKey } from '@/query-keys';
 
 type Options = {
   /** 초기 선택 곡 */
@@ -37,7 +34,7 @@ export type UseContentWriteResult = {
   onRemoveMusic: (id: string) => void;
   onMoveMusic: (index: number, direction: 'up' | 'down') => void;
 
-  onSubmit: () => Promise<void>;
+  onSubmit: () => void;
 };
 
 const isUuid = (id: string): boolean => /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(id);
@@ -71,8 +68,7 @@ const toMusicPayload = (m: Music) => ({
 
 export const useContentWrite = ({ initialMusics, onSuccess }: Options): UseContentWriteResult => {
   const { ensureMusicInDb } = useMusicActions();
-  const queryClient = useQueryClient();
-  const { userId } = useAuthMe();
+  const createPostMutation = useCreatePost();
 
   const [selectedMusics, setSelectedMusics] = useState<Music[]>(() => toInitialSelected(initialMusics));
   const [content, setContent] = useState('');
@@ -99,7 +95,8 @@ export const useContentWrite = ({ initialMusics, onSuccess }: Options): UseConte
     [customCoverPreview, selectedMusics],
   );
 
-  const isSubmitDisabled = selectedMusics.length === 0;
+  // 등록 요청 중에는 다시 누를 수 없다(연달아 눌러 두 번 등록되지 않게)
+  const isSubmitDisabled = selectedMusics.length === 0 || createPostMutation.isPending;
 
   // blob url revoke (메모리 누수 방지)
   useEffect(() => {
@@ -154,7 +151,7 @@ export const useContentWrite = ({ initialMusics, onSuccess }: Options): UseConte
     setSelectedMusics((prev) => reorder(prev, index, direction));
   };
 
-  const onSubmit = async () => {
+  const onSubmit = () => {
     const trimmed = content.trim();
 
     const fd = new FormData();
@@ -165,13 +162,9 @@ export const useContentWrite = ({ initialMusics, onSuccess }: Options): UseConte
 
     if (customCoverFile) fd.append('coverImgUrl', customCoverFile);
 
-    await createPost(fd);
-
-    // 피드/내 프로필 게시글 목록 재조회
-    await queryClient.invalidateQueries({ queryKey: feedQueryKey });
-    if (userId) await queryClient.invalidateQueries({ queryKey: profileGridQueryKey(userId) });
-
-    onSuccess();
+    // 피드·프로필·보관함 갱신은 useCreatePost가 맡고, 갱신이 끝난 뒤 onSuccess(모달 닫기)가 불린다.
+    // 실패하면 공용 오류 처리가 알리고, 모달과 입력은 그대로 둔다
+    createPostMutation.mutate(fd, { onSuccess });
   };
 
   return {

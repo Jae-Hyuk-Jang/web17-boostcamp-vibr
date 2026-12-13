@@ -5,7 +5,7 @@ import { useMutation, useQuery } from '@tanstack/react-query';
 import { usePlayerStore } from '@/stores';
 import useDebouncedValue from '@/hooks/useDebouncedValue';
 import { getNowPlaylist, updateNowPlaylist } from '@/api/internal/nowPlaylist';
-import { nowPlaylistQueryKey } from '@/query-keys';
+import { nowPlaylistKeys } from '@/queryKeys';
 
 type Options = { enabled: boolean };
 
@@ -20,7 +20,7 @@ export const useQueueSync = ({ enabled }: Options) => {
   const hydratedRef = useRef(false);
 
   const { data: serverQueue, isSuccess: isInitialLoadSuccess } = useQuery({
-    queryKey: nowPlaylistQueryKey,
+    queryKey: nowPlaylistKeys.mine(),
     queryFn: getNowPlaylist,
     enabled,
     // 로그아웃 후 다른 사용자로 재로그인해도 항상 최신 서버 큐를 다시 불러오도록

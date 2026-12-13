@@ -7,26 +7,18 @@ jest.mock('react-toastify', () => ({
   toast: { error: jest.fn() },
 }));
 
-jest.mock('@/api', () => ({
+jest.mock('@/api/internal/follow', () => ({
   addFollow: jest.fn(),
   removeFollow: jest.fn(),
 }));
 
-const { addFollow, removeFollow } = jest.requireMock('@/api') as { addFollow: jest.Mock; removeFollow: jest.Mock };
+const { addFollow, removeFollow } = jest.requireMock('@/api/internal/follow') as { addFollow: jest.Mock; removeFollow: jest.Mock };
 const { toast } = jest.requireMock('react-toastify') as { toast: { error: jest.Mock } };
 
 const renderButton = (props: Partial<React.ComponentProps<typeof ProfileActionButton>> = {}) =>
-  render(
-    <ProfileActionButton
-      loggedInUserId="me"
-      profileUserId="other"
-      isFollowing={false}
-      renderIn="page"
-      onFollowActionComplete={jest.fn()}
-      {...props}
-    />,
-    { wrapper: createQueryClientWrapper() },
-  );
+  render(<ProfileActionButton loggedInUserId="me" profileUserId="other" isFollowing={false} renderIn="page" {...props} />, {
+    wrapper: createQueryClientWrapper(),
+  });
 
 describe('ProfileActionButton — 특성화 테스트 (profile-info-caching #198)', () => {
   beforeEach(() => {
@@ -46,41 +38,37 @@ describe('ProfileActionButton — 특성화 테스트 (profile-info-caching #198
     expect(container).toBeEmptyDOMElement();
   });
 
-  it('팔로우 중이 아니면 [팔로우] 버튼을 누르면 addFollow를 호출하고 성공 시 onFollowActionComplete를 호출한다', async () => {
+  it('팔로우 중이 아니면 [팔로우] 버튼을 누르면 addFollow를 호출한다', async () => {
     addFollow.mockResolvedValue(undefined);
-    const onFollowActionComplete = jest.fn();
 
-    renderButton({ isFollowing: false, onFollowActionComplete });
+    renderButton({ isFollowing: false });
 
     fireEvent.click(screen.getByText('팔로우'));
 
     await waitFor(() => expect(addFollow).toHaveBeenCalledWith('other'));
-    await waitFor(() => expect(onFollowActionComplete).toHaveBeenCalledTimes(1));
     expect(removeFollow).not.toHaveBeenCalled();
   });
 
-  it('팔로우 중이면 [팔로잉] 버튼을 누르면 removeFollow를 호출하고 성공 시 onFollowActionComplete를 호출한다', async () => {
+  it('팔로우 중이면 [팔로잉] 버튼을 누르면 removeFollow를 호출한다', async () => {
     removeFollow.mockResolvedValue(undefined);
-    const onFollowActionComplete = jest.fn();
 
-    renderButton({ isFollowing: true, onFollowActionComplete });
+    renderButton({ isFollowing: true });
 
     fireEvent.click(screen.getByText('팔로잉'));
 
     await waitFor(() => expect(removeFollow).toHaveBeenCalledWith('other'));
-    await waitFor(() => expect(onFollowActionComplete).toHaveBeenCalledTimes(1));
+    expect(addFollow).not.toHaveBeenCalled();
   });
 
-  it('요청 실패 시 에러 toast를 띄우고 onFollowActionComplete는 호출하지 않는다', async () => {
+  it('요청 실패 시 에러 toast를 한 번 띄운다', async () => {
     addFollow.mockRejectedValue(new Error('fail'));
-    const onFollowActionComplete = jest.fn();
 
-    renderButton({ isFollowing: false, onFollowActionComplete });
+    renderButton({ isFollowing: false });
 
     fireEvent.click(screen.getByText('팔로우'));
 
-    await waitFor(() => expect(toast.error).toHaveBeenCalledWith('요청 처리에 실패했습니다.'));
-    expect(onFollowActionComplete).not.toHaveBeenCalled();
+    await waitFor(() => expect(toast.error).toHaveBeenCalledWith('팔로우 상태를 바꾸지 못했습니다.'));
+    expect(toast.error).toHaveBeenCalledTimes(1);
   });
 
   it('요청 처리 중에는 버튼이 disabled 상태(로딩 표시)가 된다', async () => {

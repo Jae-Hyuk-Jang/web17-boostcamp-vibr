@@ -4,7 +4,7 @@ import type { MusicResponseDto, PostResponseDto as Post } from '@repo/dto';
 import { MusicProvider } from '@repo/dto/values';
 
 import ProfilePostsFeed from './ProfilePostsFeed';
-import { postDetailQueryKey } from '@/query-keys';
+import { postKeys } from '@/queryKeys';
 import { usePlayerStore } from '@/stores/usePlayerStore';
 import { createTestQueryClient, createQueryClientWrapper } from '@/test-utils/QueryClientWrapper';
 
@@ -23,7 +23,7 @@ jest.mock('@/hooks/useIsMobile', () => ({
   default: () => false,
 }));
 
-jest.mock('@/api', () => ({
+jest.mock('@/api/internal/post', () => ({
   getUserProfilePosts: jest.fn(),
   getPostDetail: jest.fn(),
 }));
@@ -39,7 +39,10 @@ jest.mock('@/components/post', () => ({
   ),
 }));
 
-const { getUserProfilePosts, getPostDetail } = jest.requireMock('@/api') as { getUserProfilePosts: jest.Mock; getPostDetail: jest.Mock };
+const { getUserProfilePosts, getPostDetail } = jest.requireMock('@/api/internal/post') as {
+  getUserProfilePosts: jest.Mock;
+  getPostDetail: jest.Mock;
+};
 
 const mockPost = (overrides: Partial<Post> = {}): Post => ({
   id: 'post-1',
@@ -62,7 +65,7 @@ describe('ProfilePostsFeed — N+1 상세조회 + 캐시 시딩 특성화(#166)'
     mockUseInView.mockReturnValue({ ref: jest.fn(), inView: false });
   });
 
-  it('프리뷰 목록을 N+1 상세조회해 전체 게시글로 렌더링하고, 각 게시글을 postDetailQueryKey 캐시에 시딩한다', async () => {
+  it('프리뷰 목록을 N+1 상세조회해 전체 게시글로 렌더링하고, 각 게시글을 postKeys.detail 캐시에 시딩한다', async () => {
     const queryClient = createTestQueryClient();
     getUserProfilePosts.mockResolvedValue({ items: [{ postId: 'a' }, { postId: 'b' }], hasNext: false, nextCursor: undefined });
     getPostDetail.mockImplementation(async (postId: string) => mockPost({ id: postId }));
@@ -74,8 +77,8 @@ describe('ProfilePostsFeed — N+1 상세조회 + 캐시 시딩 특성화(#166)'
 
     expect(getPostDetail).toHaveBeenCalledWith('a');
     expect(getPostDetail).toHaveBeenCalledWith('b');
-    expect(queryClient.getQueryData(postDetailQueryKey('a'))).toMatchObject({ id: 'a' });
-    expect(queryClient.getQueryData(postDetailQueryKey('b'))).toMatchObject({ id: 'b' });
+    expect(queryClient.getQueryData(postKeys.detail('a'))).toMatchObject({ id: 'a' });
+    expect(queryClient.getQueryData(postKeys.detail('b'))).toMatchObject({ id: 'b' });
   });
 
   it('게시글의 전체 재생은 그 곡 목록으로 playAll을 부른다', async () => {

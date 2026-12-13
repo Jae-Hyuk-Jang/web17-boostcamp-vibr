@@ -3,13 +3,11 @@
 import { useEffect, useRef, useState } from 'react';
 import Image from 'next/image';
 import { MoreHorizontal } from 'lucide-react';
-import { useQueryClient } from '@tanstack/react-query';
 import { coalesceImageSrc, formatRelativeTime } from '@/utils';
 import type { PostResponseDto } from '@repo/dto';
 import { DEFAULT_IMAGES } from '@/constants';
-import { feedQueryKey } from '@/query-keys';
+import { useDeletePost } from '@/queries/post';
 import { showConfirmToast } from '@/components/ui/ConfirmToast';
-import { deletePost } from '@/api';
 import { toast } from 'react-toastify';
 
 type Props = {
@@ -27,7 +25,7 @@ export default function PostHeader({ post, isOwner, onUserClick, onEditPost, onD
   const menuRef = useRef<HTMLDivElement | null>(null);
   const buttonRef = useRef<HTMLButtonElement | null>(null);
 
-  const queryClient = useQueryClient();
+  const deletePostMutation = useDeletePost();
 
   useEffect(() => {
     const handleClickOutside = (e: MouseEvent) => {
@@ -65,15 +63,14 @@ export default function PostHeader({ post, isOwner, onUserClick, onEditPost, onD
     e.stopPropagation();
     showConfirmToast('정말로 삭제하시겠습니까?', async () => {
       try {
-        await deletePost(post.id);
-        toast.success('삭제했습니다.');
-        onDeletePost?.();
-        // 삭제는 플레이리스트를 비공개로 바꾸므로 피드 선반에서 빠진다. 선반 구성은 서버가 정하니 다시 받아 온다
-        // (프로필 그리드는 기존에도 삭제 신호를 받지 않았음 — 그대로 유지)
-        void queryClient.invalidateQueries({ queryKey: feedQueryKey });
+        // 피드·프로필·보관함 갱신은 useDeletePost가 맡는다. 목록이 갱신되며 이 카드가 먼저 사라질 수 있어,
+        // mutate의 콜백 대신 결과를 기다린 뒤 알린다(콜백은 컴포넌트가 사라지면 불리지 않는다)
+        await deletePostMutation.mutateAsync({ postId: post.id, playlistId: post.playlist.id });
       } catch {
-        toast.error('삭제 실패! 다시 시도해주세요.');
+        return; // 실패 알림은 공용 오류 처리가 띄운다
       }
+      toast.success('삭제했습니다.');
+      onDeletePost?.();
     });
   };
 

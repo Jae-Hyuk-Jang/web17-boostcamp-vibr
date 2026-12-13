@@ -21,7 +21,7 @@ jest.mock('react-toastify', () => ({
   toast: { success: jest.fn(), error: jest.fn() },
 }));
 
-jest.mock('@/api', () => ({
+jest.mock('@/api/internal/post', () => ({
   updatePost: jest.fn(),
 }));
 
@@ -37,12 +37,17 @@ jest.mock('@/hooks/useIsMobile', () => ({
 // PostCardDetailModal.tsx는 이 훅들을 '@/hooks' 루트 배럴에서 가져온다.
 // usePostDetailUxLog는 실제 구현을 그대로 쓴다 — 이 파일의 관찰 지점(enqueueLog)이
 // 컴포넌트가 아니라 그 훅 내부에 있으므로, 훅까지 mock하면 특성화 테스트의 의미가 사라진다.
+// usePostDetail만 가짜로 두고, 같은 파일의 쓰기 훅(useUpdatePostContent)은 실제 구현을 쓴다(API만 위에서 mock)
+jest.mock('@/queries/post', () => ({
+  ...jest.requireActual('@/queries/post'),
+  usePostDetail: jest.fn(),
+}));
+
 jest.mock('@/hooks', () => {
   const actual = jest.requireActual('@/hooks');
   return {
     ...actual,
     useScrollLock: () => {},
-    usePostDetail: jest.fn(),
     useLikedUsers: () => ({ users: [], isLoading: false, errorMsg: null, refetch: jest.fn() }),
     usePostReactions: jest.fn(),
     useSwipeToDismiss: (onClose: () => void) => ({
@@ -130,12 +135,10 @@ jest.mock('../../post', () => ({
   ),
 }));
 
-const { usePostDetail, usePostReactions } = jest.requireMock('@/hooks') as {
-  usePostDetail: jest.Mock;
-  usePostReactions: jest.Mock;
-};
+const { usePostDetail } = jest.requireMock('@/queries/post') as { usePostDetail: jest.Mock };
+const { usePostReactions } = jest.requireMock('@/hooks') as { usePostReactions: jest.Mock };
 const { enqueueLog } = jest.requireMock('@/utils/logQueue') as { enqueueLog: jest.Mock };
-const { updatePost } = jest.requireMock('@/api') as { updatePost: jest.Mock };
+const { updatePost } = jest.requireMock('@/api/internal/post') as { updatePost: jest.Mock };
 const { toast } = jest.requireMock('react-toastify') as { toast: { success: jest.Mock; error: jest.Mock } };
 
 const mockMusic = (overrides: Partial<Music> = {}): Music => ({
@@ -193,14 +196,14 @@ describe('PostCardDetailModal — UX 로그 특성화 테스트 (#56)', () => {
     queryClient = createTestQueryClient();
     seedAuthMe(queryClient, { userId: 'me', isAuthenticated: true });
 
-    usePostDetail.mockReturnValue({ post: mockPost(), isLoading: false, error: null, updatePostContent: jest.fn() });
+    usePostDetail.mockReturnValue({ post: mockPost(), isLoading: false, error: null });
     usePostReactions.mockReturnValue({ ...defaultReactions });
     enqueueLog.mockClear();
   });
 
   it('로그인 사용자가 닫기 버튼으로 모달을 닫으면 enqueueLog가 dwell 정보와 함께 1회 호출된다', () => {
     const post = mockPost();
-    usePostDetail.mockReturnValue({ post, isLoading: false, error: null, updatePostContent: jest.fn() });
+    usePostDetail.mockReturnValue({ post, isLoading: false, error: null });
     openModalFor(post);
 
     render(<PostCardDetailModal />, { wrapper: createQueryClientWrapper(queryClient) });
@@ -216,7 +219,7 @@ describe('PostCardDetailModal — UX 로그 특성화 테스트 (#56)', () => {
 
   it('모달이 닫기 버튼 없이 unmount되면 enqueueLog가 1회 호출된다', () => {
     const post = mockPost();
-    usePostDetail.mockReturnValue({ post, isLoading: false, error: null, updatePostContent: jest.fn() });
+    usePostDetail.mockReturnValue({ post, isLoading: false, error: null });
     openModalFor(post);
 
     const { unmount } = render(<PostCardDetailModal />, { wrapper: createQueryClientWrapper(queryClient) });
@@ -227,7 +230,7 @@ describe('PostCardDetailModal — UX 로그 특성화 테스트 (#56)', () => {
 
   it('닫기 버튼 클릭 직후 unmount되어도 enqueueLog는 정확히 1회만 호출된다(중복 없음)', () => {
     const post = mockPost();
-    usePostDetail.mockReturnValue({ post, isLoading: false, error: null, updatePostContent: jest.fn() });
+    usePostDetail.mockReturnValue({ post, isLoading: false, error: null });
     openModalFor(post);
 
     const { unmount } = render(<PostCardDetailModal />, { wrapper: createQueryClientWrapper(queryClient) });
@@ -240,7 +243,7 @@ describe('PostCardDetailModal — UX 로그 특성화 테스트 (#56)', () => {
   it('비로그인 사용자는 모달을 닫아도 enqueueLog가 호출되지 않는다', () => {
     seedAuthMe(queryClient, { userId: null, isAuthenticated: false });
     const post = mockPost();
-    usePostDetail.mockReturnValue({ post, isLoading: false, error: null, updatePostContent: jest.fn() });
+    usePostDetail.mockReturnValue({ post, isLoading: false, error: null });
     openModalFor(post);
 
     const { unmount } = render(<PostCardDetailModal />, { wrapper: createQueryClientWrapper(queryClient) });
@@ -252,7 +255,7 @@ describe('PostCardDetailModal — UX 로그 특성화 테스트 (#56)', () => {
   it('이 게시글의 음악을 재생 중이면 재생 시간이 listenMsByMusic에 누적된다', async () => {
     const music = mockMusic({ id: 'music-1' });
     const post = mockPost({ musics: [music] });
-    usePostDetail.mockReturnValue({ post, isLoading: false, error: null, updatePostContent: jest.fn() });
+    usePostDetail.mockReturnValue({ post, isLoading: false, error: null });
     openModalFor(post);
 
     const { unmount } = render(<PostCardDetailModal />, { wrapper: createQueryClientWrapper(queryClient) });
@@ -276,7 +279,7 @@ describe('PostCardDetailModal — UX 로그 특성화 테스트 (#56)', () => {
     const thisPostMusic = mockMusic({ id: 'music-1' });
     const otherMusic = mockMusic({ id: 'other-music' });
     const post = mockPost({ musics: [thisPostMusic] });
-    usePostDetail.mockReturnValue({ post, isLoading: false, error: null, updatePostContent: jest.fn() });
+    usePostDetail.mockReturnValue({ post, isLoading: false, error: null });
     openModalFor(post);
 
     const { unmount } = render(<PostCardDetailModal />, { wrapper: createQueryClientWrapper(queryClient) });
@@ -299,7 +302,7 @@ describe('PostCardDetailModal — UX 로그 특성화 테스트 (#56)', () => {
 
   it('모바일(바텀시트) 배경을 클릭해도 enqueueLog가 1회 호출된다 (#66)', () => {
     const post = mockPost();
-    usePostDetail.mockReturnValue({ post, isLoading: false, error: null, updatePostContent: jest.fn() });
+    usePostDetail.mockReturnValue({ post, isLoading: false, error: null });
     openModalFor(post);
 
     const { container } = render(<PostCardDetailModal />, { wrapper: createQueryClientWrapper(queryClient) });
@@ -315,7 +318,7 @@ describe('PostCardDetailModal — UX 로그 특성화 테스트 (#56)', () => {
   it('모달에서 곡을 재생하면 playedMusicCount에 반영된다', () => {
     const music = mockMusic({ id: 'music-1' });
     const post = mockPost({ musics: [music] });
-    usePostDetail.mockReturnValue({ post, isLoading: false, error: null, updatePostContent: jest.fn() });
+    usePostDetail.mockReturnValue({ post, isLoading: false, error: null });
     openModalFor(post);
 
     const { unmount } = render(<PostCardDetailModal />, { wrapper: createQueryClientWrapper(queryClient) });
@@ -347,10 +350,9 @@ describe('PostCardDetailModal — 편집/라우팅전환/좋아요한사용자�
     toast.error.mockClear();
   });
 
-  it('편집 시작 후 저장에 성공하면 updatePostContent가 갱신되고 편집모드가 종료된다', async () => {
+  it('편집 시작 후 저장에 성공하면 본문 수정을 요청하고 편집모드가 종료된다', async () => {
     const post = mockPost({ content: 'original', author: { id: 'author-1', nickname: 'author', profileImgUrl: null } });
-    const updatePostContent = jest.fn();
-    usePostDetail.mockReturnValue({ post, isLoading: false, error: null, updatePostContent });
+    usePostDetail.mockReturnValue({ post, isLoading: false, error: null });
     updatePost.mockResolvedValue(undefined);
     openModalFor(post);
 
@@ -367,13 +369,12 @@ describe('PostCardDetailModal — 편집/라우팅전환/좋아요한사용자�
     });
 
     expect(updatePost).toHaveBeenCalledWith('post-1', { content: 'updated content' });
-    expect(updatePostContent).toHaveBeenCalledWith('updated content');
     expect(toast.success).toHaveBeenCalled();
   });
 
   it('편집 저장이 실패하면 토스트 에러가 뜨고 편집모드가 유지된다', async () => {
     const post = mockPost({ content: 'original', author: { id: 'author-1', nickname: 'author', profileImgUrl: null } });
-    usePostDetail.mockReturnValue({ post, isLoading: false, error: null, updatePostContent: jest.fn() });
+    usePostDetail.mockReturnValue({ post, isLoading: false, error: null });
     updatePost.mockRejectedValue(new Error('fail'));
     openModalFor(post);
 
@@ -384,15 +385,16 @@ describe('PostCardDetailModal — 편집/라우팅전환/좋아요한사용자�
     fireEvent.click(screen.getByText('저장'));
 
     await waitFor(() => {
-      expect(toast.error).toHaveBeenCalled();
+      expect(toast.error).toHaveBeenCalledWith('게시글을 수정하지 못했습니다.');
     });
 
+    expect(toast.error).toHaveBeenCalledTimes(1);
     expect(screen.getByRole('textbox')).toBeInTheDocument();
   });
 
   it('편집을 취소하면 draft가 원본 content로 복귀하고 편집모드가 종료된다', () => {
     const post = mockPost({ content: 'original', author: { id: 'author-1', nickname: 'author', profileImgUrl: null } });
-    usePostDetail.mockReturnValue({ post, isLoading: false, error: null, updatePostContent: jest.fn() });
+    usePostDetail.mockReturnValue({ post, isLoading: false, error: null });
     openModalFor(post);
 
     render(<PostCardDetailModal />, { wrapper: createQueryClientWrapper(queryClient) });
@@ -411,7 +413,7 @@ describe('PostCardDetailModal — 편집/라우팅전환/좋아요한사용자�
     mockUsePathname.mockReturnValue('/profile/author-1');
     mockUseIsMobile.mockReturnValue(false);
     const post = mockPost();
-    usePostDetail.mockReturnValue({ post, isLoading: false, error: null, updatePostContent: jest.fn() });
+    usePostDetail.mockReturnValue({ post, isLoading: false, error: null });
     openModalFor(post);
 
     const { rerender } = render(<PostCardDetailModal />, { wrapper: createQueryClientWrapper(queryClient) });
@@ -425,7 +427,7 @@ describe('PostCardDetailModal — 편집/라우팅전환/좋아요한사용자�
 
   it('좋아요한 사용자 목록을 열면 LikedUsersOverlay가 열린다', () => {
     const post = mockPost();
-    usePostDetail.mockReturnValue({ post, isLoading: false, error: null, updatePostContent: jest.fn() });
+    usePostDetail.mockReturnValue({ post, isLoading: false, error: null });
     openModalFor(post);
 
     render(<PostCardDetailModal />, { wrapper: createQueryClientWrapper(queryClient) });

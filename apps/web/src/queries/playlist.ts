@@ -1,0 +1,138 @@
+'use client';
+
+import { queryOptions, useMutation, useQuery, useQueryClient, type QueryClient } from '@tanstack/react-query';
+import type { GetPlaylistDetailResDto, MusicRequestDto, MusicResponseDto } from '@repo/dto';
+import {
+  addMusicsToPlaylist,
+  changeMusicOrderOfPlaylist,
+  createNewPlaylist,
+  deletePlaylist,
+  editTitleOfPlaylist,
+  getAllPlaylists,
+  getPlaylistDetail,
+} from '@/api/internal/playlist';
+import { invalidationTargets, playlistKeys } from '@/queryKeys';
+import { invalidateTargets } from '@/utils/invalidateTargets';
+
+/*
+ * 플레이리스트 서버 데이터를 읽고 바꾸는 훅. 화면은 이 파일의 훅을 쓰고 플레이리스트 API를 직접 부르지 않는다.
+ * - 바꾸는 훅은 바뀐 플레이리스트 자신의 상세 캐시를 바로 고치고, 열린 화면의 상세를 다시 받지 않는다.
+ * - 그 밖에 영향을 받는 캐시(보관함, 게시글 상세, 피드, 프로필)는 invalidationTargets대로 갱신하고,
+ *   갱신이 끝나야 mutation이 끝난다.
+ * - 실패 알림은 공용 오류 처리(queryClient.ts)가 meta.errorMessage로 한 번 띄운다.
+ */
+
+// 읽기
+
+/** 같은 플레이리스트를 다른 곳(편집 모달, 추천 위젯)에서 다시 열어도 이 시간 안에는 다시 받지 않는다 */
+const PLAYLIST_DETAIL_STALE_TIME_MS = 60 * 1000;
+
+/** 플레이리스트 상세 조회 설정. usePlaylistDetail과 화면 밖 조회(ensureQueryData)가 같이 쓴다 */
+export const playlistDetailQuery = (playlistId: string) =>
+  queryOptions({
+    queryKey: playlistKeys.detail(playlistId),
+    queryFn: () => getPlaylistDetail(playlistId),
+    staleTime: PLAYLIST_DETAIL_STALE_TIME_MS,
+  });
+
+/** 로그인한 사용자의 플레이리스트 목록(보관함) */
+export const usePlaylists = (enabled: boolean = true) =>
+  useQuery({
+    queryKey: playlistKeys.mine(),
+    queryFn: getAllPlaylists,
+    enabled,
+  });
+
+/** 플레이리스트 상세 */
+export const usePlaylistDetail = (playlistId: string, enabled: boolean = true) =>
+  useQuery({
+    ...playlistDetailQuery(playlistId),
+    enabled: enabled && Boolean(playlistId),
+  });
+
+// 바꾸기
+
+/**
+ * 바뀐 플레이리스트 자신의 상세 캐시를 고친다. 진행 중인 상세 조회(창 포커스 때 다시 받기 등)를 먼저 취소해,
+ * 늦게 도착한 옛 응답이 방금 고친 값을 덮지 않게 한다.
+ */
+const updateDetail = async (queryClient: QueryClient, playlistId: string, update: (prev: GetPlaylistDetailResDto) => GetPlaylistDetailResDto) => {
+  const queryKey = playlistKeys.detail(playlistId);
+  await queryClient.cancelQueries({ queryKey });
+  queryClient.setQueryData<GetPlaylistDetailResDto>(queryKey, (prev) => (prev ? update(prev) : prev));
+};
+
+/**
+ * 커버처럼 서버가 곡 목록으로 계산하는 값은 지금 열린 화면에서 다시 받지 않고, 다음에 쓸 때 다시 받도록 표시만 한다.
+ * 바로 다시 받으면 곡 순서를 연달아 바꿀 때 서버에 아직 반영되지 않은 이전 순서로 잠깐 되돌아가 보일 수 있다.
+ */
+const markDetailStale = (queryClient: QueryClient, playlistId: string) =>
+  queryClient.invalidateQueries({ queryKey: playlistKeys.detail(playlistId), refetchType: 'none' });
+
+/** 새 비공개 플레이리스트 만들기 */
+export const useCreatePlaylist = () => {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: () => createNewPlaylist(),
+    meta: { errorMessage: '플레이리스트를 만들지 못했습니다.' },
+    onSuccess: () => invalidateTargets(queryClient, invalidationTargets.playlistCreated()),
+  });
+};
+
+/** 플레이리스트 이름 바꾸기 */
+export const useRenamePlaylist = () => {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: ({ playlistId, title }: { playlistId: string; title: string }) => editTitleOfPlaylist(playlistId, title),
+    meta: { errorMessage: '플레이리스트 이름을 바꾸지 못했습니다.' },
+    onSuccess: async (_data, { playlistId, title }) => {
+      await updateDetail(queryClient, playlistId, (prev) => ({ ...prev, title }));
+      await invalidateTargets(queryClient, invalidationTargets.playlistChanged());
+    },
+  });
+};
+
+/** 플레이리스트 삭제 */
+export const useDeletePlaylist = () => {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: (playlistId: string) => deletePlaylist(playlistId),
+    meta: { errorMessage: '플레이리스트를 삭제하지 못했습니다.' },
+    onSuccess: () => invalidateTargets(queryClient, invalidationTargets.playlistChanged()),
+  });
+};
+
+/** 플레이리스트에 곡 추가. 서버가 저장한 곡(id 포함)을 받아야 해서 낙관적 업데이트를 하지 않는다 */
+export const useAddPlaylistMusics = () => {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: ({ playlistId, musics }: { playlistId: string; musics: MusicRequestDto[] }) => addMusicsToPlaylist(playlistId, musics),
+    meta: { errorMessage: '플레이리스트에 곡을 저장하지 못했습니다.' },
+    onSuccess: async ({ addedMusics }, { playlistId }) => {
+      await updateDetail(queryClient, playlistId, (prev) => ({ ...prev, musics: [...prev.musics, ...addedMusics] }));
+      void markDetailStale(queryClient, playlistId);
+      await invalidateTargets(queryClient, invalidationTargets.playlistChanged());
+    },
+  });
+};
+
+/**
+ * 곡 순서 변경과 곡 삭제. 남길 곡 목록 전체를 순서대로 보낸다.
+ * 화면에 바로 반영하고(낙관적 업데이트), 실패해도 되돌리지 않는다(기존 동작).
+ */
+export const useUpdatePlaylistMusics = () => {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: ({ playlistId, musics }: { playlistId: string; musics: MusicResponseDto[] }) =>
+      changeMusicOrderOfPlaylist(
+        playlistId,
+        musics.map((music) => music.id),
+      ),
+    meta: { errorMessage: '곡 목록을 바꾸지 못했습니다.' },
+    onMutate: ({ playlistId, musics }) => updateDetail(queryClient, playlistId, (prev) => ({ ...prev, musics })),
+    onSuccess: (_data, { playlistId }) => {
+      void markDetailStale(queryClient, playlistId);
+      return invalidateTargets(queryClient, invalidationTargets.playlistChanged());
+    },
+  });
+};
