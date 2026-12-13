@@ -2,7 +2,7 @@ import { renderHook, waitFor } from '@testing-library/react';
 import type { GetUserDto as Profile } from '@repo/dto';
 
 import { useProfile } from './useProfile';
-import { profileQueryKey } from '@/query-keys';
+import { profileKeys } from '@/queryKeys';
 import { createTestQueryClient, createQueryClientWrapper } from '@/test-utils/QueryClientWrapper';
 
 jest.mock('@/api/internal', () => ({
@@ -68,9 +68,9 @@ describe('useProfile — 공용 쿼리 훅 (profile-info-caching #199)', () => {
     expect(getUser).toHaveBeenCalledTimes(1);
   });
 
-  it('profileQueryKey는 userId별로 구분된 키를 만든다', () => {
-    expect(profileQueryKey('user-1')).toEqual(['profile', 'user-1']);
-    expect(profileQueryKey('user-2')).toEqual(['profile', 'user-2']);
+  it('profileKeys.detail는 userId별로 구분된 키를 만든다', () => {
+    expect(profileKeys.detail('user-1')).toEqual(['profile', 'detail', 'user-1']);
+    expect(profileKeys.detail('user-2')).toEqual(['profile', 'detail', 'user-2']);
   });
 
   it('서로 다른 userId를 연속 조회해도 캐시가 섞이지 않는다 — userId 격리 계약 (profile-info-caching #206, Success Criteria)', async () => {
@@ -86,7 +86,7 @@ describe('useProfile — 공용 쿼리 훅 (profile-info-caching #199)', () => {
     await waitFor(() => expect(resultB.current.data).toEqual(profileB));
 
     // 두 캐시가 서로 값을 덮어쓰지 않았는지 재확인
-    expect(queryClient.getQueryData(profileQueryKey('user-a'))).toEqual(profileA);
-    expect(queryClient.getQueryData(profileQueryKey('user-b'))).toEqual(profileB);
+    expect(queryClient.getQueryData(profileKeys.detail('user-a'))).toEqual(profileA);
+    expect(queryClient.getQueryData(profileKeys.detail('user-b'))).toEqual(profileB);
   });
 });

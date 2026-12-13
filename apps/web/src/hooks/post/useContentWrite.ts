@@ -9,7 +9,7 @@ import { createPost } from '@/api';
 import { DEFAULT_IMAGES } from '@/constants';
 import { reorder } from '@/utils';
 import { useAuthMe } from '@/hooks/auth/client';
-import { feedQueryKey, profileGridQueryKey } from '@/query-keys';
+import { feedKeys, profileKeys } from '@/queryKeys';
 
 type Options = {
   /** 초기 선택 곡 */
@@ -168,8 +168,8 @@ export const useContentWrite = ({ initialMusics, onSuccess }: Options): UseConte
     await createPost(fd);
 
     // 피드/내 프로필 게시글 목록 재조회
-    await queryClient.invalidateQueries({ queryKey: feedQueryKey });
-    if (userId) await queryClient.invalidateQueries({ queryKey: profileGridQueryKey(userId) });
+    await queryClient.invalidateQueries({ queryKey: feedKeys.all });
+    if (userId) await queryClient.invalidateQueries({ queryKey: profileKeys.grid(userId) });
 
     onSuccess();
   };

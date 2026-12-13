@@ -13,7 +13,7 @@ import Image from 'next/image';
 import { useRouter } from 'next/navigation';
 import { useInfiniteQuery, useQueryClient, type InfiniteData } from '@tanstack/react-query';
 import { useInfiniteScrollTrigger } from '@/hooks';
-import { profileQueryKey, userListQueryKey } from '@/query-keys';
+import { profileKeys } from '@/queryKeys';
 
 interface UserListModalProps {
   title: string;
@@ -34,7 +34,7 @@ export const UserListModal = ({ title, fetchFn }: UserListModalProps) => {
   const { userId: loggedInUserId } = useAuthMe();
   const queryClient = useQueryClient();
 
-  const queryKey = userListQueryKey(profileUserId, title);
+  const queryKey = profileKeys.followList(profileUserId, title);
 
   const { data, isPending, isError, fetchNextPage, hasNextPage, isFetchingNextPage } = useInfiniteQuery({
     queryKey,
@@ -76,7 +76,7 @@ export const UserListModal = ({ title, fetchFn }: UserListModalProps) => {
 
     // 내가 내 프로필에서 다른 사람을 팔로우/언팔로우 하는 경우, 내 프로필의 팔로잉 수 캐시도 갱신
     if (profileUserId === loggedInUserId) {
-      queryClient.setQueryData(profileQueryKey(loggedInUserId), (prev: Profile | undefined) => {
+      queryClient.setQueryData(profileKeys.detail(loggedInUserId), (prev: Profile | undefined) => {
         if (!prev) return prev;
         return { ...prev, followingCount: prevIsFollowing ? prev.followingCount - 1 : prev.followingCount + 1 };
       });

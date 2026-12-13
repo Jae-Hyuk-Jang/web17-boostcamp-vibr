@@ -1,7 +1,7 @@
 import type { QueryClient } from '@tanstack/react-query';
 import type { UserDto } from '@repo/dto';
 
-import { AUTH_ME_QUERY_KEY } from '@/query-keys';
+import { authKeys } from '@/queryKeys';
 
 /**
  * useAuthMe()가 읽는 authMe 쿼리 캐시를 직접 시딩한다 — 삭제된 useAuthStore.setState(...)를 대체.
@@ -11,5 +11,5 @@ import { AUTH_ME_QUERY_KEY } from '@/query-keys';
 export const seedAuthMe = (queryClient: QueryClient, params: { userId: string | null; isAuthenticated: boolean }) => {
   const data: Pick<UserDto, 'id' | 'nickname' | 'profileImgUrl'> | null =
     params.isAuthenticated && params.userId ? { id: params.userId, nickname: 'me', profileImgUrl: null } : null;
-  queryClient.setQueryData(AUTH_ME_QUERY_KEY, data);
+  queryClient.setQueryData(authKeys.me(), data);
 };

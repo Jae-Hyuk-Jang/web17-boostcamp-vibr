@@ -7,7 +7,7 @@ import { Pencil, Check, X } from 'lucide-react';
 import ProfileActionButton from './ProfileActionButton';
 import FollowStats from './FollowStats';
 import { DEFAULT_IMAGES } from '@/constants/defaultImages';
-import { profileQueryKey } from '@/query-keys';
+import { profileKeys } from '@/queryKeys';
 import { GetUserDto as Profile } from '@repo/dto';
 import { EditTextarea, EditInput } from './ProfileInputs';
 import { updateProfile } from '@/api';
@@ -17,7 +17,7 @@ export default function ProfileInfo({ profile, loggedInUserId }: { profile: Prof
 
   /** 팔로우 토글 완료 시 이 프로필의 캐시(isFollowing/followerCount)를 갱신 */
   const handleFollowActionComplete = () => {
-    queryClient.setQueryData(profileQueryKey(profile.id), (prev: Profile | undefined) => {
+    queryClient.setQueryData(profileKeys.detail(profile.id), (prev: Profile | undefined) => {
       if (!prev) return prev;
       const isFollowingNext = !prev.isFollowing;
       return {
@@ -42,7 +42,7 @@ export default function ProfileInfo({ profile, loggedInUserId }: { profile: Prof
   const updateProfileMutation = useMutation({
     mutationFn: (updates: { nickname: string; bio: string }) => updateProfile(updates),
     onSuccess: (_data, updates) => {
-      queryClient.setQueryData(profileQueryKey(profile.id), (prev: Profile | undefined) => (prev ? { ...prev, ...updates } : prev));
+      queryClient.setQueryData(profileKeys.detail(profile.id), (prev: Profile | undefined) => (prev ? { ...prev, ...updates } : prev));
       setIsEditing(false);
     },
   });

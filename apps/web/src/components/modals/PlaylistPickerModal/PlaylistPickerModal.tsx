@@ -11,7 +11,7 @@ import { addMusicsToPlaylist, createNewPlaylist } from '@/api';
 import { usePlaylists } from '@/hooks/playlist/usePlaylists';
 import { DEFAULT_IMAGES } from '@/constants';
 import { coalesceImageSrc } from '@/utils';
-import { PLAYLISTS_QUERY_KEY, playlistDetailQueryKey } from '@/query-keys';
+import { playlistKeys } from '@/queryKeys';
 
 import type { MusicRequestDto, MusicResponseDto as Music, GetPlaylistDetailResDto, AddMusicsToPlaylistResDto } from '@repo/dto';
 import LoadingSpinner from '@/components/ui/LoadingSpinner';
@@ -73,10 +73,10 @@ export default function PlaylistPickerModal() {
   const saveMutation = useMutation({
     mutationFn: ({ playlistId, req }: { playlistId: string; req: MusicRequestDto[] }) => addMusicsToPlaylist(playlistId, req),
     onSuccess: (res: AddMusicsToPlaylistResDto, { playlistId }) => {
-      queryClient.setQueryData(playlistDetailQueryKey(playlistId), (prev: GetPlaylistDetailResDto | undefined) =>
+      queryClient.setQueryData(playlistKeys.detail(playlistId), (prev: GetPlaylistDetailResDto | undefined) =>
         prev ? { ...prev, musics: [...prev.musics, ...res.addedMusics] } : prev,
       );
-      queryClient.invalidateQueries({ queryKey: PLAYLISTS_QUERY_KEY });
+      queryClient.invalidateQueries({ queryKey: playlistKeys.mine() });
     },
   });
 

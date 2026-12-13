@@ -3,7 +3,7 @@ import type { PostResponseDto as Post } from '@repo/dto';
 
 import PostCard from './PostCard';
 import { seedAuthMe } from '@/test-utils/authMeTestUtils';
-import { postDetailQueryKey } from '@/query-keys';
+import { postKeys } from '@/queryKeys';
 import { createTestQueryClient, createQueryClientWrapper } from '@/test-utils/QueryClientWrapper';
 
 jest.mock('./index', () => ({
@@ -58,7 +58,7 @@ describe('PostCard — 게시글 반응 상태 특성화 테스트', () => {
     jest.clearAllMocks();
   });
 
-  it('로그인 사용자가 좋아요를 누르면 즉시 낙관적으로 반영되고, 성공 시 postDetailQueryKey 캐시에 기록된다', async () => {
+  it('로그인 사용자가 좋아요를 누르면 즉시 낙관적으로 반영되고, 성공 시 postKeys.detail 캐시에 기록된다', async () => {
     addLike.mockResolvedValue({});
     const queryClient = createTestQueryClient();
 
@@ -73,7 +73,7 @@ describe('PostCard — 게시글 반응 상태 특성화 테스트', () => {
     expect(button).toHaveTextContent('like:true:4');
 
     await waitFor(() => expect(addLike).toHaveBeenCalledWith({ postId: 'post-1' }));
-    expect(queryClient.getQueryData(postDetailQueryKey('post-1'))).toMatchObject({ isLiked: true, likeCount: 4 });
+    expect(queryClient.getQueryData(postKeys.detail('post-1'))).toMatchObject({ isLiked: true, likeCount: 4 });
   });
 
   it('좋아요 요청이 실패하면 로컬 상태와 캐시 모두 이전 값으로 롤백된다', async () => {
@@ -88,7 +88,7 @@ describe('PostCard — 게시글 반응 상태 특성화 테스트', () => {
 
     await waitFor(() => expect(removeLike).toHaveBeenCalledWith('post-1'));
     await waitFor(() => expect(button).toHaveTextContent('like:true:5'));
-    expect(queryClient.getQueryData(postDetailQueryKey('post-1'))).toMatchObject({ isLiked: true, likeCount: 5 });
+    expect(queryClient.getQueryData(postKeys.detail('post-1'))).toMatchObject({ isLiked: true, likeCount: 5 });
   });
 
   it('비로그인 사용자는 좋아요 버튼이 비활성화되고, 클릭해도 API가 호출되지 않는다', () => {
@@ -107,7 +107,7 @@ describe('PostCard — 게시글 반응 상태 특성화 테스트', () => {
     // "상세 모달에서 이미 좋아요를 눌러놓은 상태로 피드에 진입"하는 시나리오
     const queryClient = createTestQueryClient();
     const post = mockPost({ isLiked: false, likeCount: 3 });
-    queryClient.setQueryData(postDetailQueryKey('post-1'), { ...post, isLiked: true, likeCount: 4 });
+    queryClient.setQueryData(postKeys.detail('post-1'), { ...post, isLiked: true, likeCount: 4 });
 
     // 카드가 props로 받은 건 캐시 반영 전의 "구" 서버 값 — usePostCacheSync가 캐시를 우선한다
     renderPostCard(post, queryClient);
@@ -118,7 +118,7 @@ describe('PostCard — 게시글 반응 상태 특성화 테스트', () => {
   it('[댓글 수 동기화] 상세 모달에서의 댓글 작성으로 캐시에 남은 commentCount를 카드가 반영한다', () => {
     const queryClient = createTestQueryClient();
     const post = mockPost({ commentCount: 2 });
-    queryClient.setQueryData(postDetailQueryKey('post-1'), { ...post, commentCount: 7 });
+    queryClient.setQueryData(postKeys.detail('post-1'), { ...post, commentCount: 7 });
 
     renderPostCard(post, queryClient);
 

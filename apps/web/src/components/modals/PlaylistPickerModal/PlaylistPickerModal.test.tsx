@@ -3,7 +3,7 @@ import { render, screen, fireEvent, waitFor } from '@testing-library/react';
 
 import PlaylistPickerModal from './PlaylistPickerModal';
 import { useModalStore, MODAL_TYPES } from '@/stores/useModalStore';
-import { PLAYLISTS_QUERY_KEY, playlistDetailQueryKey } from '@/query-keys';
+import { playlistKeys } from '@/queryKeys';
 import { createTestQueryClient, createQueryClientWrapper } from '@/test-utils/QueryClientWrapper';
 import type { MusicResponseDto as Music, PlaylistBriefResDto } from '@repo/dto';
 
@@ -87,7 +87,7 @@ describe('PlaylistPickerModal — usePlaylists(TanStack Query) 구독 계약 테
     render(<PlaylistPickerModal />, { wrapper: createQueryClientWrapper(queryClient) });
     await waitFor(() => expect(getAllPlaylists).toHaveBeenCalledTimes(1));
 
-    await queryClient.invalidateQueries({ queryKey: PLAYLISTS_QUERY_KEY });
+    await queryClient.invalidateQueries({ queryKey: playlistKeys.mine() });
 
     await waitFor(() => expect(getAllPlaylists).toHaveBeenCalledTimes(2));
   });
@@ -184,14 +184,14 @@ describe('PlaylistPickerModal — 저장/생성 경로 특성화 (playlist-picke
     addMusicsToPlaylist.mockResolvedValue({ addedMusics: [mockMusic] });
     const queryClient = createTestQueryClient();
     // 이미 열려 있는 PlaylistDetailModal이 이 캐시를 구독 중인 상황을 시뮬레이션한다.
-    queryClient.setQueryData(playlistDetailQueryKey('pl-1'), { id: 'pl-1', title: '내 플레이리스트', musics: [] });
+    queryClient.setQueryData(playlistKeys.detail('pl-1'), { id: 'pl-1', title: '내 플레이리스트', musics: [] });
     render(<PlaylistPickerModal />, { wrapper: createQueryClientWrapper(queryClient) });
     await screen.findByRole('button', { name: /내 플레이리스트/ });
 
     fireEvent.click(screen.getByRole('button', { name: /내 플레이리스트/ }));
     await waitFor(() => expect(toast.success).toHaveBeenCalled());
 
-    expect(queryClient.getQueryData(playlistDetailQueryKey('pl-1'))).toMatchObject({ musics: [mockMusic] });
+    expect(queryClient.getQueryData(playlistKeys.detail('pl-1'))).toMatchObject({ musics: [mockMusic] });
     await waitFor(() => expect(getAllPlaylists).toHaveBeenCalledTimes(2)); // invalidate로 재조회됨
   });
 });

@@ -5,7 +5,7 @@ import type { GetUserFollowDto, UserWithFollowStatusDto } from '@repo/dto';
 import { UserListModal } from './UserListModal';
 import { useModalStore, MODAL_TYPES } from '@/stores/useModalStore';
 import { seedAuthMe } from '@/test-utils/authMeTestUtils';
-import { profileQueryKey } from '@/query-keys';
+import { profileKeys } from '@/queryKeys';
 import { createTestQueryClient, createQueryClientWrapper } from '@/test-utils/QueryClientWrapper';
 
 jest.mock('react-intersection-observer', () => ({
@@ -106,7 +106,7 @@ describe('UserListModal — 무한스크롤/팔로우 토글 특성화(#166)', (
 
   it('내 프로필에서 팔로우 토글 시 profile 캐시(팔로잉 수)가 증가한다 (profile-info-caching #204)', async () => {
     const queryClient = createTestQueryClient();
-    queryClient.setQueryData(profileQueryKey('my-id'), {
+    queryClient.setQueryData(profileKeys.detail('my-id'), {
       id: 'my-id',
       nickname: 'me',
       profileImgUrl: null,
@@ -127,12 +127,12 @@ describe('UserListModal — 무한스크롤/팔로우 토글 특성화(#166)', (
 
     fireEvent.click(screen.getByTestId('follow-btn-user-a'));
 
-    expect(queryClient.getQueryData<{ followingCount: number }>(profileQueryKey('my-id'))?.followingCount).toBe(6);
+    expect(queryClient.getQueryData<{ followingCount: number }>(profileKeys.detail('my-id'))?.followingCount).toBe(6);
   });
 
   it('내 프로필이 아닌 목록에서 팔로우 토글해도 내 프로필 캐시에는 영향이 없다', async () => {
     const queryClient = createTestQueryClient();
-    queryClient.setQueryData(profileQueryKey('my-id'), {
+    queryClient.setQueryData(profileKeys.detail('my-id'), {
       id: 'my-id',
       nickname: 'me',
       profileImgUrl: null,
@@ -153,7 +153,7 @@ describe('UserListModal — 무한스크롤/팔로우 토글 특성화(#166)', (
 
     fireEvent.click(screen.getByTestId('follow-btn-user-a'));
 
-    expect(queryClient.getQueryData<{ followingCount: number }>(profileQueryKey('my-id'))?.followingCount).toBe(5);
+    expect(queryClient.getQueryData<{ followingCount: number }>(profileKeys.detail('my-id'))?.followingCount).toBe(5);
   });
 
   it('에러 발생 시 에러 메시지를 표시한다', async () => {

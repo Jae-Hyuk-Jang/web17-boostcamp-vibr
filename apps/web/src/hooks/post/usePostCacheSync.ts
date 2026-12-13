@@ -5,7 +5,7 @@ import type { PostResponseDto as Post } from '@repo/dto';
 
 import { getPostDetail } from '@/api/internal/post';
 import { POST_DETAIL_STALE_TIME_MS } from './usePostDetail';
-import { postDetailQueryKey } from '@/query-keys';
+import { postKeys } from '@/queryKeys';
 
 type Result = {
   post: Post;
@@ -19,7 +19,7 @@ type Result = {
  */
 export function usePostCacheSync(postId: string, passedPost: Post): Result {
   const { data } = useQuery({
-    queryKey: postDetailQueryKey(postId),
+    queryKey: postKeys.detail(postId),
     queryFn: () => getPostDetail(postId),
     enabled: false,
     initialData: passedPost,

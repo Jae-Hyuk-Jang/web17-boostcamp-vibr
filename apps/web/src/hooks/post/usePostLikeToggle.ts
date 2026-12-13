@@ -5,7 +5,7 @@ import { useQueryClient } from '@tanstack/react-query';
 import type { PostResponseDto as Post } from '@repo/dto';
 
 import { addLike, removeLike } from '@/api/internal';
-import { postDetailQueryKey } from '@/query-keys';
+import { postKeys } from '@/queryKeys';
 
 type Options = {
   postId: string;
@@ -39,7 +39,7 @@ export default function usePostLikeToggle({ postId, initialIsLiked, initialLikeC
 
   const broadcastLike = useCallback(
     (nextIsLiked: boolean, nextLikeCount: number) => {
-      queryClient.setQueryData(postDetailQueryKey(postId), (prev: Post | undefined) =>
+      queryClient.setQueryData(postKeys.detail(postId), (prev: Post | undefined) =>
         prev ? { ...prev, isLiked: nextIsLiked, likeCount: nextLikeCount } : prev,
       );
     },

@@ -11,7 +11,7 @@ import useIsMobile from '@/hooks/useIsMobile';
 import { useModalStore, MODAL_TYPES, usePlayerStore } from '@/stores';
 import { PostCard } from '@/components/post';
 import LoadingSpinner from '@/components/ui/LoadingSpinner';
-import { profilePostsFeedQueryKey, postDetailQueryKey } from '@/query-keys';
+import { profileKeys, postKeys } from '@/queryKeys';
 import type { PostResponseDto as Post, MusicResponseDto as Music } from '@repo/dto';
 
 interface Props {
@@ -42,7 +42,7 @@ export default function ProfilePostsFeed({ userId, initialPostId }: Props) {
   const swipe = useRef({ startX: 0, startY: 0, isHorizontal: null as boolean | null });
 
   const { data, isPending, isError, fetchNextPage, hasNextPage, isFetchingNextPage } = useInfiniteQuery({
-    queryKey: profilePostsFeedQueryKey(userId),
+    queryKey: profileKeys.postsFeed(userId),
     queryFn: async ({ pageParam }: { pageParam: string | undefined }): Promise<Page> => {
       if (pageParam !== undefined) await new Promise((resolve) => setTimeout(resolve, 300)); // 로딩 스피너 짧게 노출
 
@@ -52,7 +52,7 @@ export default function ProfilePostsFeed({ userId, initialPostId }: Props) {
           const detail = await getPostDetail(p.postId);
           // 다른 진입점(ProfilePosts 그리드, 알림 등)이 postId만으로 같은 게시글을 열 때
           // 이 요청 결과를 캐시로 재사용하도록, usePostDetail과 동일한 queryKey로 시딩한다.
-          queryClient.setQueryData(postDetailQueryKey(p.postId), detail);
+          queryClient.setQueryData(postKeys.detail(p.postId), detail);
           return detail;
         }),
       );

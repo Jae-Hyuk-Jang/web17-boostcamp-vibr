@@ -6,7 +6,7 @@ import { PlaylistItem } from './PlaylistItems';
 import ArchiveViewHeader from './ArchiveViewHeader';
 import { deletePlaylist, editTitleOfPlaylist } from '@/api';
 import { usePlaylists } from '@/hooks/playlist/usePlaylists';
-import { PLAYLISTS_QUERY_KEY } from '@/query-keys';
+import { playlistKeys } from '@/queryKeys';
 import { useEffect, useState } from 'react';
 import { toast } from 'react-toastify';
 
@@ -21,7 +21,7 @@ export default function ArchiveView() {
     console.error(error);
   }, [isError, error]);
 
-  const invalidatePlaylists = () => queryClient.invalidateQueries({ queryKey: PLAYLISTS_QUERY_KEY });
+  const invalidatePlaylists = () => queryClient.invalidateQueries({ queryKey: playlistKeys.mine() });
 
   const handleRename = async (id: string, title: string) => {
     try {

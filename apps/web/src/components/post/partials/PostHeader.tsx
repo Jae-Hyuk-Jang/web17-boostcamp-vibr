@@ -7,7 +7,7 @@ import { useQueryClient } from '@tanstack/react-query';
 import { coalesceImageSrc, formatRelativeTime } from '@/utils';
 import type { PostResponseDto } from '@repo/dto';
 import { DEFAULT_IMAGES } from '@/constants';
-import { feedQueryKey } from '@/query-keys';
+import { feedKeys } from '@/queryKeys';
 import { showConfirmToast } from '@/components/ui/ConfirmToast';
 import { deletePost } from '@/api';
 import { toast } from 'react-toastify';
@@ -70,7 +70,7 @@ export default function PostHeader({ post, isOwner, onUserClick, onEditPost, onD
         onDeletePost?.();
         // 삭제는 플레이리스트를 비공개로 바꾸므로 피드 선반에서 빠진다. 선반 구성은 서버가 정하니 다시 받아 온다
         // (프로필 그리드는 기존에도 삭제 신호를 받지 않았음 — 그대로 유지)
-        void queryClient.invalidateQueries({ queryKey: feedQueryKey });
+        void queryClient.invalidateQueries({ queryKey: feedKeys.all });
       } catch {
         toast.error('삭제 실패! 다시 시도해주세요.');
       }

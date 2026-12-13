@@ -3,7 +3,7 @@
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import type { PostResponseDto as Post } from '@repo/dto';
 import { getPostDetail } from '@/api/internal/post';
-import { postDetailQueryKey } from '@/query-keys';
+import { postKeys } from '@/queryKeys';
 
 type Params = {
   enabled: boolean;
@@ -33,7 +33,7 @@ export function usePostDetail({ enabled, postId, passedPost }: Params): Result {
     isError,
     error: queryError,
   } = useQuery({
-    queryKey: postDetailQueryKey(postId ?? ''),
+    queryKey: postKeys.detail(postId ?? ''),
     queryFn: () => getPostDetail(postId as string),
     // passedPost가 이미 일치하면 fetch 자체를 건너뛴다(initialData는 fetch 없이도 캐시를 시딩함).
     enabled: enabled && Boolean(postId) && !matchedPost,
@@ -55,7 +55,7 @@ export function usePostDetail({ enabled, postId, passedPost }: Params): Result {
 
   const updatePostContent = (newContent: string) => {
     if (!postId) return;
-    queryClient.setQueryData(postDetailQueryKey(postId), (prev: Post | undefined) => (prev ? { ...prev, content: newContent } : prev));
+    queryClient.setQueryData(postKeys.detail(postId), (prev: Post | undefined) => (prev ? { ...prev, content: newContent } : prev));
   };
 
   return { post, isLoading, error, updatePostContent };

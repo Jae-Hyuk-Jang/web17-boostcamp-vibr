@@ -2,7 +2,7 @@ import { renderHook, waitFor, act } from '@testing-library/react';
 import type { PostResponseDto as Post } from '@repo/dto';
 
 import usePostReactions, { getEffectivePollMs } from './usePostReactions';
-import { postDetailQueryKey } from '@/query-keys';
+import { postKeys } from '@/queryKeys';
 import { createTestQueryClient, createQueryClientWrapper } from '@/test-utils/QueryClientWrapper';
 
 jest.mock('@/api/internal', () => ({
@@ -51,10 +51,10 @@ describe('usePostReactions — 게시글 반응 상태 특성화 테스트 (상�
     authMe.mockResolvedValue({ id: 'me', nickname: 'me', profileImgUrl: null });
   });
 
-  it('[카드 ↔ 모달 동기화] toggleLike 성공 시 postDetailQueryKey 캐시를 갱신하고, 이는 카드가 읽는 것과 동일한 키다', async () => {
+  it('[카드 ↔ 모달 동기화] toggleLike 성공 시 postKeys.detail 캐시를 갱신하고, 이는 카드가 읽는 것과 동일한 키다', async () => {
     addLike.mockResolvedValue({});
     const queryClient = createTestQueryClient();
-    queryClient.setQueryData(postDetailQueryKey('post-1'), mockPost({ isLiked: false, likeCount: 3 }));
+    queryClient.setQueryData(postKeys.detail('post-1'), mockPost({ isLiked: false, likeCount: 3 }));
 
     const { result } = renderHook(() => usePostReactions({ enabled: true, postId: 'post-1', initialIsLiked: false, initialLikeCount: 3 }), {
       wrapper: createQueryClientWrapper(queryClient),
@@ -71,13 +71,13 @@ describe('usePostReactions — 게시글 반응 상태 특성화 테스트 (상�
     expect(addLike).toHaveBeenCalledWith({ postId: 'post-1' });
 
     // PostCard.tsx(usePostCacheSync)가 읽는 것과 정확히 같은 캐시 키
-    expect(queryClient.getQueryData(postDetailQueryKey('post-1'))).toMatchObject({ isLiked: true, likeCount: 4 });
+    expect(queryClient.getQueryData(postKeys.detail('post-1'))).toMatchObject({ isLiked: true, likeCount: 4 });
   });
 
   it('toggleLike 실패 시 로컬 상태와 캐시 모두 롤백된다', async () => {
     removeLike.mockRejectedValue(new Error('network error'));
     const queryClient = createTestQueryClient();
-    queryClient.setQueryData(postDetailQueryKey('post-1'), mockPost({ isLiked: true, likeCount: 5 }));
+    queryClient.setQueryData(postKeys.detail('post-1'), mockPost({ isLiked: true, likeCount: 5 }));
 
     const { result } = renderHook(() => usePostReactions({ enabled: true, postId: 'post-1', initialIsLiked: true, initialLikeCount: 5 }), {
       wrapper: createQueryClientWrapper(queryClient),
@@ -90,7 +90,7 @@ describe('usePostReactions — 게시글 반응 상태 특성화 테스트 (상�
 
     expect(result.current.isLiked).toBe(true);
     expect(result.current.likeCount).toBe(5);
-    expect(queryClient.getQueryData(postDetailQueryKey('post-1'))).toMatchObject({ isLiked: true, likeCount: 5 });
+    expect(queryClient.getQueryData(postKeys.detail('post-1'))).toMatchObject({ isLiked: true, likeCount: 5 });
   });
 
   it('[재현·버그 후보] authMe() 응답이 오기 전에 좋아요를 누르면, 실제로는 로그인 사용자여도 조용히 아무 일도 일어나지 않는다', async () => {
@@ -124,10 +124,10 @@ describe('usePostReactions — 게시글 반응 상태 특성화 테스트 (상�
     await waitFor(() => expect(result.current.isAuthenticated).toBe(true));
   });
 
-  it('[카드 ↔ 모달 동기화] 댓글 작성 성공 시(서버가 read-after-write를 보장하는 경우) postDetailQueryKey 캐시의 commentCount를 갱신한다', async () => {
+  it('[카드 ↔ 모달 동기화] 댓글 작성 성공 시(서버가 read-after-write를 보장하는 경우) postKeys.detail 캐시의 commentCount를 갱신한다', async () => {
     createComment.mockResolvedValue({ id: 'server-comment-1' });
     const queryClient = createTestQueryClient();
-    queryClient.setQueryData(postDetailQueryKey('post-1'), mockPost({ commentCount: 0 }));
+    queryClient.setQueryData(postKeys.detail('post-1'), mockPost({ commentCount: 0 }));
 
     const { result } = renderHook(() => usePostReactions({ enabled: true, postId: 'post-1', initialIsLiked: false, initialLikeCount: 0 }), {
       wrapper: createQueryClientWrapper(queryClient),
@@ -156,7 +156,7 @@ describe('usePostReactions — 게시글 반응 상태 특성화 테스트 (상�
       await result.current.submitComment();
     });
 
-    await waitFor(() => expect(queryClient.getQueryData(postDetailQueryKey('post-1'))).toMatchObject({ commentCount: 1 }));
+    await waitFor(() => expect(queryClient.getQueryData(postKeys.detail('post-1'))).toMatchObject({ commentCount: 1 }));
     expect(result.current.commentCount).toBe(1);
   });
 
@@ -168,7 +168,7 @@ describe('usePostReactions — 게시글 반응 상태 특성화 테스트 (상�
     createComment.mockResolvedValue({ id: 'server-comment-1' });
     getComments.mockResolvedValue({ comments: [] });
     const queryClient = createTestQueryClient();
-    queryClient.setQueryData(postDetailQueryKey('post-1'), mockPost({ commentCount: 0 }));
+    queryClient.setQueryData(postKeys.detail('post-1'), mockPost({ commentCount: 0 }));
 
     const { result } = renderHook(() => usePostReactions({ enabled: true, postId: 'post-1', initialIsLiked: false, initialLikeCount: 0 }), {
       wrapper: createQueryClientWrapper(queryClient),
@@ -185,13 +185,13 @@ describe('usePostReactions — 게시글 반응 상태 특성화 테스트 (상�
     await waitFor(() => expect(result.current.comments).toHaveLength(1));
     expect(result.current.comments[0]).toMatchObject({ id: 'server-comment-1', content: '방금 쓴 댓글' });
     expect(result.current.commentCount).toBe(1);
-    expect(queryClient.getQueryData(postDetailQueryKey('post-1'))).toMatchObject({ commentCount: 1 });
+    expect(queryClient.getQueryData(postKeys.detail('post-1'))).toMatchObject({ commentCount: 1 });
   });
 
   it('댓글 작성 실패 시 낙관적으로 추가했던 임시 댓글이 제거되고 캐시의 댓글 수도 되돌아간다', async () => {
     createComment.mockRejectedValue(new Error('network error'));
     const queryClient = createTestQueryClient();
-    queryClient.setQueryData(postDetailQueryKey('post-1'), mockPost({ commentCount: 0 }));
+    queryClient.setQueryData(postKeys.detail('post-1'), mockPost({ commentCount: 0 }));
 
     const { result } = renderHook(() => usePostReactions({ enabled: true, postId: 'post-1', initialIsLiked: false, initialLikeCount: 0 }), {
       wrapper: createQueryClientWrapper(queryClient),
@@ -206,7 +206,7 @@ describe('usePostReactions — 게시글 반응 상태 특성화 테스트 (상�
     });
 
     await waitFor(() => expect(result.current.comments).toHaveLength(0));
-    expect(queryClient.getQueryData(postDetailQueryKey('post-1'))).toMatchObject({ commentCount: 0 });
+    expect(queryClient.getQueryData(postKeys.detail('post-1'))).toMatchObject({ commentCount: 0 });
     // createCommentMutation 자체에는 onError에 토스트가 없다 — 전역 MutationCache 핸들러가 대신 띄운다(query-client-policy #221).
     await waitFor(() => expect(toast.error).toHaveBeenCalledWith('요청 처리에 실패했습니다.'));
   });

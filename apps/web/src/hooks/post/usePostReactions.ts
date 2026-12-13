@@ -7,7 +7,7 @@ import type { GetCommentsResDto, PostResponseDto as Post, UserDto } from '@repo/
 import { getComments, createComment } from '@/api/internal';
 import { useAuthMeQuery } from '@/hooks/auth/client/useAuthMeQuery';
 import usePostLikeToggle from './usePostLikeToggle';
-import { postDetailQueryKey, commentsQueryKey } from '@/query-keys';
+import { postKeys } from '@/queryKeys';
 
 type CommentItem = GetCommentsResDto['comments'][number];
 
@@ -91,7 +91,7 @@ export default function usePostReactions({ enabled, postId, initialIsLiked, init
 
   const setGlobalCommentCount = useCallback(
     (count: number) => {
-      queryClient.setQueryData(postDetailQueryKey(postId), (prev: Post | undefined) => (prev ? { ...prev, commentCount: count } : prev));
+      queryClient.setQueryData(postKeys.detail(postId), (prev: Post | undefined) => (prev ? { ...prev, commentCount: count } : prev));
     },
     [queryClient, postId],
   );
@@ -100,13 +100,13 @@ export default function usePostReactions({ enabled, postId, initialIsLiked, init
     mutationFn: (content: string) => createComment({ postId, content }),
     onMutate: async (content: string) => {
       // 진행 중인 폴링 요청이 낙관적 추가분을 덮어쓰지 않도록 취소
-      await queryClient.cancelQueries({ queryKey: commentsQueryKey(postId) });
+      await queryClient.cancelQueries({ queryKey: postKeys.comments(postId) });
 
       const tmpId = `tmp-${Date.now()}`;
 
       if (meRef.current) {
         const optimistic: CommentItem = { id: tmpId, content, createdAt: nowIso(), author: meRef.current };
-        queryClient.setQueryData<CommentItem[]>(commentsQueryKey(postId), (old = []) => [...old, optimistic]);
+        queryClient.setQueryData<CommentItem[]>(postKeys.comments(postId), (old = []) => [...old, optimistic]);
       }
 
       return { tmpId };
@@ -114,18 +114,18 @@ export default function usePostReactions({ enabled, postId, initialIsLiked, init
     onSuccess: (res, _content, context) => {
       // tmp id -> 서버 id로 캐시 내 치환만 한다 — 여기서 refetch를 다시 부르지 않는 것이
       // "방금 쓴 댓글이 사라지는" #39 race를 구조적으로 없앤다.
-      queryClient.setQueryData<CommentItem[]>(commentsQueryKey(postId), (old = []) =>
+      queryClient.setQueryData<CommentItem[]>(postKeys.comments(postId), (old = []) =>
         old.map((c) => (c.id === context?.tmpId ? { ...c, id: res.id } : c)),
       );
     },
     onError: (_err, _content, context) => {
       // snapshot 전체를 되돌리는 대신, 실패한 낙관적 항목만 제거한다.
-      queryClient.setQueryData<CommentItem[]>(commentsQueryKey(postId), (old = []) => old.filter((c) => c.id !== context?.tmpId));
+      queryClient.setQueryData<CommentItem[]>(postKeys.comments(postId), (old = []) => old.filter((c) => c.id !== context?.tmpId));
     },
   });
 
   const { data: comments = [], isLoading: isCommentsLoading } = useQuery({
-    queryKey: commentsQueryKey(postId),
+    queryKey: postKeys.comments(postId),
     queryFn: async () => safeComments(await getComments(postId)),
     enabled,
     refetchInterval: () => {
@@ -142,7 +142,7 @@ export default function usePostReactions({ enabled, postId, initialIsLiked, init
   }, [commentCount, setGlobalCommentCount]);
 
   const refetchComments = useCallback(async () => {
-    await queryClient.refetchQueries({ queryKey: commentsQueryKey(postId) });
+    await queryClient.refetchQueries({ queryKey: postKeys.comments(postId) });
   }, [queryClient, postId]);
 
   const submitComment = useCallback(async () => {

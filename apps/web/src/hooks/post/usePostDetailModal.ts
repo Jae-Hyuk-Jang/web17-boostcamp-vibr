@@ -70,7 +70,7 @@ export function usePostDetailModal(): UsePostDetailModalResult {
   const isOwner = userId === post?.author.id;
   const safePost = post ?? passedPost ?? EMPTY_POST;
 
-  // post는 usePostDetail(postDetailQueryKey 캐시)에서 온 값이라, 캐시를 함께 구독하는 다른 소비처
+  // post는 usePostDetail(postKeys.detail 캐시)에서 온 값이라, 캐시를 함께 구독하는 다른 소비처
   // (PostCard 등)가 좋아요를 바꾸면 여기도 그 값을 그대로 반영한다 — 별도 override 조회가 필요 없다.
   const isLikedInitially = post?.isLiked ?? passedPost?.isLiked ?? false;
   const initialLikeCount = post?.likeCount ?? passedPost?.likeCount ?? 0;

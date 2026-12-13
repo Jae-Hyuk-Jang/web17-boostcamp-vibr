@@ -4,7 +4,7 @@ import type { FeedShelfDto, FeedShelfItemDto, MusicResponseDto } from '@repo/dto
 import { FeedShelfKey, MusicProvider } from '@repo/dto/values';
 
 import FeedView from './FeedView';
-import { feedQueryKey } from '@/query-keys';
+import { feedKeys } from '@/queryKeys';
 import { MODAL_TYPES, useModalStore, usePlayerStore } from '@/stores';
 import { createTestQueryClient, createQueryClientWrapper } from '@/test-utils/QueryClientWrapper';
 
@@ -183,7 +183,7 @@ describe('FeedView — 출처별 선반', () => {
     expect(await screen.findByText('플리 r1')).toBeInTheDocument();
 
     await act(async () => {
-      await queryClient.invalidateQueries({ queryKey: feedQueryKey });
+      await queryClient.invalidateQueries({ queryKey: feedKeys.all });
     });
 
     expect(await screen.findByText('플리 r2')).toBeInTheDocument();

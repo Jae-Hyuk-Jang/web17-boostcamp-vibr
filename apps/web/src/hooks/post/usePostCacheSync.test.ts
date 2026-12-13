@@ -3,7 +3,7 @@ import { useQueryClient } from '@tanstack/react-query';
 import type { PostResponseDto as Post } from '@repo/dto';
 
 import { usePostCacheSync } from './usePostCacheSync';
-import { postDetailQueryKey } from '@/query-keys';
+import { postKeys } from '@/queryKeys';
 import { createTestQueryClient, createQueryClientWrapper } from '@/test-utils/QueryClientWrapper';
 
 jest.mock('@/api/internal/post', () => ({
@@ -43,7 +43,7 @@ describe('usePostCacheSync — 경량 캐시 구독 훅 계약(#153)', () => {
   it('자체적으로 fetch하지 않는다(enabled:false) — 캐시에 이미 값이 있어도 getPostDetail을 호출하지 않는다', () => {
     const post = mockPost();
     const queryClient = createTestQueryClient();
-    queryClient.setQueryData(postDetailQueryKey(post.id), post);
+    queryClient.setQueryData(postKeys.detail(post.id), post);
 
     renderHook(() => usePostCacheSync(post.id, post), { wrapper: createQueryClientWrapper(queryClient) });
 
@@ -65,7 +65,7 @@ describe('usePostCacheSync — 경량 캐시 구독 훅 계약(#153)', () => {
 
     expect(result.current.sync.post.likeCount).toBe(0);
 
-    queryClient.setQueryData(postDetailQueryKey(post.id), { ...post, likeCount: 5, isLiked: true });
+    queryClient.setQueryData(postKeys.detail(post.id), { ...post, likeCount: 5, isLiked: true });
     rerender();
 
     expect(result.current.sync.post.likeCount).toBe(5);

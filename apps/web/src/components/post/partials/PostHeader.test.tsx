@@ -2,7 +2,7 @@ import { render, screen, fireEvent, waitFor } from '@testing-library/react';
 import type { PostResponseDto as Post } from '@repo/dto';
 
 import PostHeader from './PostHeader';
-import { feedQueryKey } from '@/query-keys';
+import { feedKeys } from '@/queryKeys';
 import { createTestQueryClient, createQueryClientWrapper } from '@/test-utils/QueryClientWrapper';
 
 jest.mock('react-toastify', () => ({
@@ -54,7 +54,7 @@ describe('PostHeader — 삭제 동기화', () => {
     fireEvent.click(screen.getByText('삭제하기'));
 
     await waitFor(() => expect(deletePost).toHaveBeenCalledWith('post-1'));
-    await waitFor(() => expect(invalidateSpy).toHaveBeenCalledWith({ queryKey: feedQueryKey }));
+    await waitFor(() => expect(invalidateSpy).toHaveBeenCalledWith({ queryKey: feedKeys.all }));
     expect(onDeletePost).toHaveBeenCalled();
   });
 

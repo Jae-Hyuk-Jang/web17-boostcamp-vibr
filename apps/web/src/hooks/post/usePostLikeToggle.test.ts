@@ -2,7 +2,7 @@ import { renderHook, act, waitFor } from '@testing-library/react';
 import type { PostResponseDto as Post } from '@repo/dto';
 
 import usePostLikeToggle from './usePostLikeToggle';
-import { postDetailQueryKey } from '@/query-keys';
+import { postKeys } from '@/queryKeys';
 import { createTestQueryClient, createQueryClientWrapper } from '@/test-utils/QueryClientWrapper';
 
 jest.mock('@/api/internal', () => ({
@@ -32,10 +32,10 @@ describe('usePostLikeToggle', () => {
     jest.clearAllMocks();
   });
 
-  it('좋아요 토글 성공 시 낙관적으로 반영하고 addLike를 호출하며 postDetailQueryKey 캐시에 브로드캐스트한다', async () => {
+  it('좋아요 토글 성공 시 낙관적으로 반영하고 addLike를 호출하며 postKeys.detail 캐시에 브로드캐스트한다', async () => {
     addLike.mockResolvedValue({});
     const queryClient = createTestQueryClient();
-    queryClient.setQueryData(postDetailQueryKey('post-1'), mockPost({ isLiked: false, likeCount: 3 }));
+    queryClient.setQueryData(postKeys.detail('post-1'), mockPost({ isLiked: false, likeCount: 3 }));
 
     const { result } = renderHook(
       () => usePostLikeToggle({ postId: 'post-1', initialIsLiked: false, initialLikeCount: 3, isAuthenticated: true, resetSubmittingOnSync: false }),
@@ -50,13 +50,13 @@ describe('usePostLikeToggle', () => {
     expect(result.current.isLiked).toBe(true);
     expect(result.current.likeCount).toBe(4);
     expect(result.current.isSubmitting).toBe(false);
-    expect(queryClient.getQueryData(postDetailQueryKey('post-1'))).toMatchObject({ isLiked: true, likeCount: 4 });
+    expect(queryClient.getQueryData(postKeys.detail('post-1'))).toMatchObject({ isLiked: true, likeCount: 4 });
   });
 
   it('좋아요 취소(이미 좋아요된 상태) 토글 성공 시 removeLike를 호출한다', async () => {
     removeLike.mockResolvedValue({});
     const queryClient = createTestQueryClient();
-    queryClient.setQueryData(postDetailQueryKey('post-1'), mockPost({ isLiked: true, likeCount: 3 }));
+    queryClient.setQueryData(postKeys.detail('post-1'), mockPost({ isLiked: true, likeCount: 3 }));
 
     const { result } = renderHook(
       () => usePostLikeToggle({ postId: 'post-1', initialIsLiked: true, initialLikeCount: 3, isAuthenticated: true, resetSubmittingOnSync: false }),
@@ -75,7 +75,7 @@ describe('usePostLikeToggle', () => {
   it('토글 실패 시 이전 값으로 롤백하고 캐시도 롤백된 값으로 되돌린다', async () => {
     addLike.mockRejectedValue(new Error('network error'));
     const queryClient = createTestQueryClient();
-    queryClient.setQueryData(postDetailQueryKey('post-1'), mockPost({ isLiked: false, likeCount: 3 }));
+    queryClient.setQueryData(postKeys.detail('post-1'), mockPost({ isLiked: false, likeCount: 3 }));
 
     const { result } = renderHook(
       () => usePostLikeToggle({ postId: 'post-1', initialIsLiked: false, initialLikeCount: 3, isAuthenticated: true, resetSubmittingOnSync: false }),
@@ -88,7 +88,7 @@ describe('usePostLikeToggle', () => {
 
     expect(result.current.isLiked).toBe(false);
     expect(result.current.likeCount).toBe(3);
-    expect(queryClient.getQueryData(postDetailQueryKey('post-1'))).toMatchObject({ isLiked: false, likeCount: 3 });
+    expect(queryClient.getQueryData(postKeys.detail('post-1'))).toMatchObject({ isLiked: false, likeCount: 3 });
   });
 
   it('비로그인 상태(isAuthenticated=false)에서는 toggleLike가 API를 호출하지 않는다', async () => {

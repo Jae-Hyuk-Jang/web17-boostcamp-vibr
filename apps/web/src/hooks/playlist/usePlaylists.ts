@@ -3,11 +3,11 @@
 import { useQuery } from '@tanstack/react-query';
 
 import { getAllPlaylists } from '@/api/internal';
-import { PLAYLISTS_QUERY_KEY } from '@/query-keys';
+import { playlistKeys } from '@/queryKeys';
 
 export const usePlaylists = (enabled: boolean = true) =>
   useQuery({
-    queryKey: PLAYLISTS_QUERY_KEY,
+    queryKey: playlistKeys.mine(),
     queryFn: getAllPlaylists,
     enabled,
   });

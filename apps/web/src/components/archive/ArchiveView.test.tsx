@@ -1,7 +1,7 @@
 import { render, waitFor } from '@testing-library/react';
 
 import ArchiveView from './ArchiveView';
-import { PLAYLISTS_QUERY_KEY } from '@/query-keys';
+import { playlistKeys } from '@/queryKeys';
 import { createTestQueryClient, createQueryClientWrapper } from '@/test-utils/QueryClientWrapper';
 
 jest.mock('@/api', () => ({
@@ -32,7 +32,7 @@ describe('ArchiveView — usePlaylists(TanStack Query) 구독 계약 테스트 (
     render(<ArchiveView />, { wrapper: createQueryClientWrapper(queryClient) });
     await waitFor(() => expect(getAllPlaylists).toHaveBeenCalledTimes(1));
 
-    await queryClient.invalidateQueries({ queryKey: PLAYLISTS_QUERY_KEY });
+    await queryClient.invalidateQueries({ queryKey: playlistKeys.mine() });
 
     await waitFor(() => expect(getAllPlaylists).toHaveBeenCalledTimes(2));
   });

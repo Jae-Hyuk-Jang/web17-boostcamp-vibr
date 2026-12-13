@@ -1,7 +1,7 @@
 import { useQueryClient } from '@tanstack/react-query';
 
 import { createNewPlaylist } from '@/api';
-import { PLAYLISTS_QUERY_KEY } from '@/query-keys';
+import { playlistKeys } from '@/queryKeys';
 import { Plus } from 'lucide-react';
 import { toast } from 'react-toastify';
 
@@ -11,7 +11,7 @@ export default function ArchiveViewHeader() {
   const onCreateNewPlaylist = async () => {
     try {
       await createNewPlaylist();
-      await queryClient.invalidateQueries({ queryKey: PLAYLISTS_QUERY_KEY });
+      await queryClient.invalidateQueries({ queryKey: playlistKeys.mine() });
     } catch (e) {
       toast.error('플레이리스트 생성에 실패했습니다.');
       console.error(e);

@@ -8,7 +8,7 @@ import { getPlaylistDetail } from '@/api/internal';
 import { MOCK_PLAYLIST_BRIEFS, MOCK_PLAYLIST_DETAILS } from '@/constants';
 import { usePlaylists } from './usePlaylists';
 import { PLAYLIST_DETAIL_STALE_TIME_MS } from './usePlaylistDetail';
-import { playlistDetailQueryKey } from '@/query-keys';
+import { playlistKeys } from '@/queryKeys';
 
 export type PlaylistBrief = GetAllPlaylistsResDto['playlists'][number];
 export type PlaylistDetail = Pick<GetPlaylistDetailResDto, 'id' | 'title' | 'musics'>;
@@ -60,7 +60,7 @@ export const usePlaylistRecommendations = ({ enabled }: Options): State => {
     await queryRefetch();
   }, [queryRefetch]);
 
-  // PlaylistDetailModal(#189~#193)과 같은 캐시(playlistDetailQueryKey)를 재사용한다 — 컴포넌트 마운트에
+  // PlaylistDetailModal(#189~#193)과 같은 캐시(playlistKeys.detail)를 재사용한다 — 컴포넌트 마운트에
   // 종속되지 않는 사용자 액션(추천 드롭다운 선택)이므로 useQuery 대신 ensureQueryData를 쓴다.
   const selectPlaylist = useCallback(
     async (playlistId: string): Promise<PlaylistDetail | null> => {
@@ -68,7 +68,7 @@ export const usePlaylistRecommendations = ({ enabled }: Options): State => {
 
       try {
         const detail = await queryClient.ensureQueryData({
-          queryKey: playlistDetailQueryKey(playlistId),
+          queryKey: playlistKeys.detail(playlistId),
           queryFn: () => getPlaylistDetail(playlistId),
           staleTime: PLAYLIST_DETAIL_STALE_TIME_MS,
         });

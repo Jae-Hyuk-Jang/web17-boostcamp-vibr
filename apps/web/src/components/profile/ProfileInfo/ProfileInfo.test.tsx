@@ -2,7 +2,7 @@ import { render, screen, fireEvent, waitFor } from '@testing-library/react';
 import type { GetUserDto as Profile } from '@repo/dto';
 
 import ProfileInfo from './ProfileInfo';
-import { profileQueryKey } from '@/query-keys';
+import { profileKeys } from '@/queryKeys';
 import { createTestQueryClient, createQueryClientWrapper } from '@/test-utils/QueryClientWrapper';
 
 jest.mock('@/api', () => ({
@@ -65,7 +65,7 @@ describe('ProfileInfo — 특성화 테스트 (profile-info-caching #198)', () =
     // 브라우저 실동작 검증에서 발견) — 응답 본문이 아니라 저장을 요청한 값(variables)이 캐시에 반영돼야 한다.
     updateProfile.mockResolvedValue({ success: true });
     const queryClient = createTestQueryClient();
-    queryClient.setQueryData(profileQueryKey('user-1'), mockProfile());
+    queryClient.setQueryData(profileKeys.detail('user-1'), mockProfile());
 
     renderProfileInfo({}, queryClient);
 
@@ -74,14 +74,16 @@ describe('ProfileInfo — 특성화 테스트 (profile-info-caching #198)', () =
     fireEvent.click(screen.getByLabelText('저장'));
 
     await waitFor(() => expect(updateProfile).toHaveBeenCalledWith({ nickname: '새 닉네임', bio: '소개글' }));
-    await waitFor(() => expect(queryClient.getQueryData(profileQueryKey('user-1'))).toEqual(mockProfile({ nickname: '새 닉네임', bio: '소개글' })));
+    await waitFor(() =>
+      expect(queryClient.getQueryData(profileKeys.detail('user-1'))).toEqual(mockProfile({ nickname: '새 닉네임', bio: '소개글' })),
+    );
     expect(screen.queryByLabelText('저장')).not.toBeInTheDocument();
   });
 
   it('저장 실패 시 전역 MutationCache 핸들러가 공통 에러 토스트를 띄운다 (query-client-policy #221)', async () => {
     updateProfile.mockRejectedValue(new Error('network error'));
     const queryClient = createTestQueryClient();
-    queryClient.setQueryData(profileQueryKey('user-1'), mockProfile());
+    queryClient.setQueryData(profileKeys.detail('user-1'), mockProfile());
 
     renderProfileInfo({}, queryClient);
 
@@ -106,12 +108,12 @@ describe('ProfileInfo — 특성화 테스트 (profile-info-caching #198)', () =
 
   it('ProfileActionButton의 onFollowActionComplete 완료 시 profile 캐시의 isFollowing/followerCount가 갱신된다 (profile-info-caching #203)', () => {
     const queryClient = createTestQueryClient();
-    queryClient.setQueryData(profileQueryKey('user-1'), mockProfile({ isFollowing: false, followerCount: 3 }));
+    queryClient.setQueryData(profileKeys.detail('user-1'), mockProfile({ isFollowing: false, followerCount: 3 }));
 
     renderProfileInfo({ loggedInUserId: 'other-user' }, queryClient);
 
     fireEvent.click(screen.getByTestId('follow-action'));
 
-    expect(queryClient.getQueryData(profileQueryKey('user-1'))).toMatchObject({ isFollowing: true, followerCount: 4 });
+    expect(queryClient.getQueryData(profileKeys.detail('user-1'))).toMatchObject({ isFollowing: true, followerCount: 4 });
   });
 });

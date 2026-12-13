@@ -9,7 +9,7 @@ import { ProfileSkeleton } from '../skeleton';
 import { ProfileInfo } from './ProfileInfo';
 import ProfilePosts from './ProfilePosts';
 import LoadingSpinner from '../ui/LoadingSpinner';
-import { profileGridQueryKey } from '@/query-keys';
+import { profileKeys } from '@/queryKeys';
 
 type Page = {
   items: PostPreview[];
@@ -25,7 +25,7 @@ export default function ProfileView({ userId }: { userId: string }) {
   const { data: profile, isPending: isProfilePending, isError: isProfileError, error: profileError } = useProfile(userId);
 
   const { data, isPending, isError, fetchNextPage, hasNextPage, isFetchingNextPage } = useInfiniteQuery({
-    queryKey: profileGridQueryKey(userId),
+    queryKey: profileKeys.grid(userId),
     queryFn: async ({ pageParam }: { pageParam: string | undefined }): Promise<Page> => {
       if (pageParam !== undefined) await new Promise((resolve) => setTimeout(resolve, 300)); // 로딩 스피너 짧게 노출
       return getUserProfilePosts(userId, pageParam);

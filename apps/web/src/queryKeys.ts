@@ -1,0 +1,76 @@
+import type { FeedShelfKey } from '@repo/dto/values';
+
+/*
+ * TanStack Query 쿼리 키. 새 키도 이 파일에 추가한다.
+ * - 엔터티마다 키 객체 하나를 두고, 엔터티 전체를 가리키는 all과 구체적인 키 함수를 둔다.
+ * - 배열은 [엔터티, 종류, ...인자] 순서로 만든다. 그래서 all이나 [엔터티, 종류] 접두사 하나로
+ *   관련 캐시를 한꺼번에 무효화할 수 있다.
+ */
+
+/** 플레이리스트. all로 무효화하면 내 목록과 상세가 함께 새로 고쳐진다 */
+export const playlistKeys = {
+  all: ['playlist'] as const,
+  /** 로그인한 사용자의 플레이리스트 목록(보관함) */
+  mine: () => [...playlistKeys.all, 'mine'] as const,
+  /** 플레이리스트 상세 */
+  detail: (playlistId: string) => [...playlistKeys.all, 'detail', playlistId] as const,
+};
+
+/** 반응 기록(게시글). 공개된 플레이리스트에 붙은 좋아요·댓글의 기준이며, 코드에서는 post라는 이름을 유지한다 */
+export const postKeys = {
+  all: ['post'] as const,
+  /** 게시글 상세(플레이리스트 요약, 좋아요·댓글 수, 내가 좋아요했는지) */
+  detail: (postId: string) => [...postKeys.all, 'detail', postId] as const,
+  /** 댓글 목록 */
+  comments: (postId: string) => [...postKeys.all, 'comments', postId] as const,
+};
+
+/** 홈 피드. all로 무효화하면 선반과 이어 불러온 페이지가 함께 새로 고쳐진다 */
+export const feedKeys = {
+  all: ['feed'] as const,
+  /** 홈 선반 목록(선반마다 첫 페이지) */
+  shelves: () => [...feedKeys.all, 'shelves'] as const,
+  /** 선반 하나를 startCursor 다음부터 이어 불러온 페이지들. 첫 페이지가 바뀌면 키도 바뀐다 */
+  shelfMore: (shelf: FeedShelfKey, startCursor?: string) => [...feedKeys.all, 'shelf-more', shelf, startCursor] as const,
+};
+
+/** 사용자 프로필 화면 */
+export const profileKeys = {
+  all: ['profile'] as const,
+  /** 프로필 정보(닉네임, 소개, 팔로워·팔로잉 수 등) */
+  detail: (userId: string) => [...profileKeys.all, 'detail', userId] as const,
+  /** 프로필 게시물 그리드 */
+  grid: (userId: string) => [...profileKeys.all, 'grid', userId] as const,
+  /** 프로필 게시물 세로 피드 */
+  postsFeed: (userId: string) => [...profileKeys.all, 'posts-feed', userId] as const,
+  /** 팔로워·팔로잉 사용자 목록(title로 둘을 구분한다) */
+  followList: (profileUserId: string, title: string) => [...profileKeys.all, 'follow-list', profileUserId, title] as const,
+};
+
+/** 사용자 */
+export const userKeys = {
+  all: ['user'] as const,
+  /** 닉네임 검색 결과 */
+  search: (trimmedQuery: string) => [...userKeys.all, 'search', trimmedQuery] as const,
+};
+
+/** 알림 */
+export const notiKeys = {
+  all: ['noti'] as const,
+  /** 내 알림 목록 */
+  list: () => [...notiKeys.all, 'list'] as const,
+};
+
+/** 서버에 저장되는 재생 큐 */
+export const nowPlaylistKeys = {
+  all: ['now-playlist'] as const,
+  /** 로그인한 사용자의 저장된 재생 큐 */
+  mine: () => [...nowPlaylistKeys.all, 'mine'] as const,
+};
+
+/** 로그인 사용자 */
+export const authKeys = {
+  all: ['auth'] as const,
+  /** 로그인한 사용자 정보(/user/me) */
+  me: () => [...authKeys.all, 'me'] as const,
+};

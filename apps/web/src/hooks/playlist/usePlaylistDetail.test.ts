@@ -3,7 +3,7 @@ import { renderHook, waitFor } from '@testing-library/react';
 import type { GetPlaylistDetailResDto } from '@repo/dto';
 
 import { usePlaylistDetail } from './usePlaylistDetail';
-import { playlistDetailQueryKey } from '@/query-keys';
+import { playlistKeys } from '@/queryKeys';
 import { createTestQueryClient, createQueryClientWrapper } from '@/test-utils/QueryClientWrapper';
 
 jest.mock('@/api/internal', () => ({
@@ -68,8 +68,8 @@ describe('usePlaylistDetail — 공용 쿼리 훅 (playlist-detail-caching #188)
     expect(getPlaylistDetail).toHaveBeenCalledTimes(1);
   });
 
-  it('playlistDetailQueryKey는 playlistId별로 구분된 키를 만든다', () => {
-    expect(playlistDetailQueryKey('pl-1')).toEqual(['playlistDetail', 'pl-1']);
-    expect(playlistDetailQueryKey('pl-2')).toEqual(['playlistDetail', 'pl-2']);
+  it('playlistKeys.detail는 playlistId별로 구분된 키를 만든다', () => {
+    expect(playlistKeys.detail('pl-1')).toEqual(['playlist', 'detail', 'pl-1']);
+    expect(playlistKeys.detail('pl-2')).toEqual(['playlist', 'detail', 'pl-2']);
   });
 });

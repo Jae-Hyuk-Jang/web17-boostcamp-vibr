@@ -79,7 +79,7 @@ describe('usePostDetail — 게시글 상세 재요청 특성화·계약 테스�
     first.unmount();
 
     // 2) ProfilePosts/NotiDrawerContent/PostCard(편집)처럼 postId만으로 같은 게시글을 다시 열어도,
-    //    같은 QueryClient·queryKey(['postDetail', postId])를 공유하므로 캐시를 즉시 재사용한다.
+    //    같은 QueryClient·queryKey(postKeys.detail(postId))를 공유하므로 캐시를 즉시 재사용한다.
     const second = renderHook(() => usePostDetail({ enabled: true, postId: 'post-1' }), { wrapper });
 
     expect(second.result.current.post).toEqual(post);

@@ -7,7 +7,7 @@ import type { MusicRequestDto as UnsavedMusic, MusicResponseDto as SavedMusic, G
 
 import { useModalStore, usePlayerStore } from '@/stores';
 import { usePlaylistDetail } from '@/hooks/playlist/usePlaylistDetail';
-import { PLAYLISTS_QUERY_KEY, playlistDetailQueryKey } from '@/query-keys';
+import { playlistKeys } from '@/queryKeys';
 import { MAX_PLAYLIST_TITLE_LENGTH } from '@/constants';
 import { addMusicsToPlaylist, changeMusicOrderOfPlaylist, deletePlaylist, editTitleOfPlaylist } from '@/api';
 import { reorder } from '@/utils';
@@ -62,7 +62,7 @@ export function usePlaylistDetailModal(playlistId: string): UsePlaylistDetailMod
   const queryClient = useQueryClient();
 
   const playAll = usePlayerStore((s) => s.playAll);
-  const bumpPlaylistRefresh = () => queryClient.invalidateQueries({ queryKey: PLAYLISTS_QUERY_KEY });
+  const bumpPlaylistRefresh = () => queryClient.invalidateQueries({ queryKey: playlistKeys.mine() });
 
   // usePlaylistRecommendations(#194)와 캐시를 공유하는 조회 경로. usePostDetail과 동일하게 캐시(data)가
   // 렌더링의 유일한 소스다 — 로컬 state로 별도 보관하지 않는다(playlist-detail-state-consolidation #272).
@@ -104,7 +104,7 @@ export function usePlaylistDetailModal(playlistId: string): UsePlaylistDetailMod
         nextSongs.map((s) => s.id),
       ),
     onMutate: (nextSongs) => {
-      queryClient.setQueryData(playlistDetailQueryKey(playlistId), (prev: GetPlaylistDetailResDto | undefined) =>
+      queryClient.setQueryData(playlistKeys.detail(playlistId), (prev: GetPlaylistDetailResDto | undefined) =>
         prev ? { ...prev, musics: nextSongs } : prev,
       );
     },
@@ -148,7 +148,7 @@ export function usePlaylistDetailModal(playlistId: string): UsePlaylistDetailMod
   const addSongMutation = useMutation({
     mutationFn: (song: UnsavedMusic) => addMusicsToPlaylist(playlistId, [song]),
     onSuccess: ({ addedMusics }) => {
-      queryClient.setQueryData(playlistDetailQueryKey(playlistId), (prev: GetPlaylistDetailResDto | undefined) =>
+      queryClient.setQueryData(playlistKeys.detail(playlistId), (prev: GetPlaylistDetailResDto | undefined) =>
         prev ? { ...prev, musics: [...prev.musics, ...addedMusics] } : prev,
       );
       bumpPlaylistRefresh();
@@ -178,7 +178,7 @@ export function usePlaylistDetailModal(playlistId: string): UsePlaylistDetailMod
     mutationFn: (nextTitle: string) => editTitleOfPlaylist(playlistId, nextTitle),
     onSuccess: (_data, nextTitle) => {
       setIsEditingTitle(false);
-      queryClient.setQueryData(playlistDetailQueryKey(playlistId), (prev: GetPlaylistDetailResDto | undefined) =>
+      queryClient.setQueryData(playlistKeys.detail(playlistId), (prev: GetPlaylistDetailResDto | undefined) =>
         prev ? { ...prev, title: nextTitle } : prev,
       );
       bumpPlaylistRefresh();

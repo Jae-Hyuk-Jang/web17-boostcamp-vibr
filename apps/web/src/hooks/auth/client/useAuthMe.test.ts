@@ -36,7 +36,7 @@ describe('authMe 중복 호출 계약 테스트 (#139) — useAuthMe과 usePostR
     await waitFor(() => expect(authMeResult.current.isAuthenticated).toBe(true));
     await waitFor(() => expect(reactionsResult.current.isAuthenticated).toBe(true));
 
-    // useAuthStore 미러 스토어가 제거된 이후에도, 같은 QueryClient·queryKey(['authMe'])를 공유하므로
+    // useAuthStore 미러 스토어가 제거된 이후에도, 같은 QueryClient·queryKey(authKeys.me())를 공유하므로
     // 여러 소비처가 있어도 네트워크 호출은 1회로 유지된다.
     expect(authMe).toHaveBeenCalledTimes(1);
   });

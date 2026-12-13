@@ -5,7 +5,7 @@ import type { NotiResponseDto } from '@repo/dto';
 
 import { fetchNotis, markNotiRead, markAllNotiRead, deleteAllNotis as deleteAllNotisApi } from '@/api';
 import { useAuthMe } from '@/hooks/auth/client';
-import { notiQueryKey } from '@/query-keys';
+import { notiKeys } from '@/queryKeys';
 
 const NOTI_POLLING_INTERVAL_MS = 5000;
 
@@ -32,7 +32,7 @@ export default function useNotifications(): Result {
     isError,
     error,
   } = useQuery({
-    queryKey: notiQueryKey,
+    queryKey: notiKeys.list(),
     queryFn: async () => (await fetchNotis()) as NotiResponseDto[],
     enabled: isEnabled,
     refetchInterval: isEnabled ? NOTI_POLLING_INTERVAL_MS : false,
@@ -45,39 +45,39 @@ export default function useNotifications(): Result {
   const readNotiMutation = useMutation({
     mutationFn: (notiId: string) => markNotiRead(notiId),
     onMutate: async (notiId: string) => {
-      await queryClient.cancelQueries({ queryKey: notiQueryKey });
-      const previous = queryClient.getQueryData<NotiResponseDto[]>(notiQueryKey);
-      queryClient.setQueryData<NotiResponseDto[]>(notiQueryKey, (old = []) => old.map((n) => (n.id === notiId ? { ...n, isRead: true } : n)));
+      await queryClient.cancelQueries({ queryKey: notiKeys.list() });
+      const previous = queryClient.getQueryData<NotiResponseDto[]>(notiKeys.list());
+      queryClient.setQueryData<NotiResponseDto[]>(notiKeys.list(), (old = []) => old.map((n) => (n.id === notiId ? { ...n, isRead: true } : n)));
       return { previous };
     },
     onError: (_err, _notiId, context) => {
-      if (context?.previous) queryClient.setQueryData(notiQueryKey, context.previous);
+      if (context?.previous) queryClient.setQueryData(notiKeys.list(), context.previous);
     },
   });
 
   const readAllNotisMutation = useMutation({
     mutationFn: () => markAllNotiRead(),
     onMutate: async () => {
-      await queryClient.cancelQueries({ queryKey: notiQueryKey });
-      const previous = queryClient.getQueryData<NotiResponseDto[]>(notiQueryKey);
-      queryClient.setQueryData<NotiResponseDto[]>(notiQueryKey, (old = []) => old.map((n) => (n.isRead ? n : { ...n, isRead: true })));
+      await queryClient.cancelQueries({ queryKey: notiKeys.list() });
+      const previous = queryClient.getQueryData<NotiResponseDto[]>(notiKeys.list());
+      queryClient.setQueryData<NotiResponseDto[]>(notiKeys.list(), (old = []) => old.map((n) => (n.isRead ? n : { ...n, isRead: true })));
       return { previous };
     },
     onError: (_err, _vars, context) => {
-      if (context?.previous) queryClient.setQueryData(notiQueryKey, context.previous);
+      if (context?.previous) queryClient.setQueryData(notiKeys.list(), context.previous);
     },
   });
 
   const deleteAllNotisMutation = useMutation({
     mutationFn: () => deleteAllNotisApi(),
     onMutate: async () => {
-      await queryClient.cancelQueries({ queryKey: notiQueryKey });
-      const previous = queryClient.getQueryData<NotiResponseDto[]>(notiQueryKey);
-      queryClient.setQueryData<NotiResponseDto[]>(notiQueryKey, []);
+      await queryClient.cancelQueries({ queryKey: notiKeys.list() });
+      const previous = queryClient.getQueryData<NotiResponseDto[]>(notiKeys.list());
+      queryClient.setQueryData<NotiResponseDto[]>(notiKeys.list(), []);
       return { previous };
     },
     onError: (_err, _vars, context) => {
-      if (context?.previous) queryClient.setQueryData(notiQueryKey, context.previous);
+      if (context?.previous) queryClient.setQueryData(notiKeys.list(), context.previous);
     },
   });
 

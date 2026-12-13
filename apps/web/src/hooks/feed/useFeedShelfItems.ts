@@ -4,7 +4,7 @@ import { useState } from 'react';
 import { useInfiniteQuery } from '@tanstack/react-query';
 import type { FeedShelfDto, FeedShelfItemDto } from '@repo/dto';
 import { getFeedShelfPage } from '@/api';
-import { feedShelfMoreQueryKey } from '@/query-keys';
+import { feedKeys } from '@/queryKeys';
 
 const dedupeByReactionId = (items: FeedShelfItemDto[]) => Array.from(new Map(items.map((item) => [item.reactionId, item])).values());
 
@@ -22,7 +22,7 @@ export const useFeedShelfItems = (shelf: FeedShelfDto) => {
   const isLoadMoreRequested = hasPagesAfterFirst && requestedAfterCursor === firstPageNextCursor;
 
   const more = useInfiniteQuery({
-    queryKey: feedShelfMoreQueryKey(shelf.key, firstPageNextCursor),
+    queryKey: feedKeys.shelfMore(shelf.key, firstPageNextCursor),
     queryFn: ({ pageParam }) => getFeedShelfPage(shelf.key, pageParam),
     initialPageParam: firstPageNextCursor,
     getNextPageParam: (lastPage) => lastPage.nextCursor,

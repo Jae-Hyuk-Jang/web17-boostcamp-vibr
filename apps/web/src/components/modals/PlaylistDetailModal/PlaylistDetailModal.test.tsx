@@ -6,7 +6,7 @@ import PlaylistDetailModal from './PlaylistDetailModal';
 import { useModalStore, MODAL_TYPES } from '@/stores/useModalStore';
 import { usePlayerStore } from '@/stores/usePlayerStore';
 import { createTestQueryClient, createQueryClientWrapper } from '@/test-utils/QueryClientWrapper';
-import { playlistDetailQueryKey } from '@/query-keys';
+import { playlistKeys } from '@/queryKeys';
 import type { MusicResponseDto, GetPlaylistDetailResDto } from '@repo/dto';
 
 jest.mock('react-toastify', () => ({
@@ -150,7 +150,7 @@ describe('PlaylistDetailModal — 특성화 테스트 (playlist-detail-caching #
     fireEvent.change(screen.getByRole('textbox'), { target: { value: '새 제목' } });
     fireEvent.click(screen.getByLabelText('Confirm rename'));
 
-    await waitFor(() => expect(queryClient.getQueryData<GetPlaylistDetailResDto>(playlistDetailQueryKey('pl-1'))?.title).toBe('새 제목'));
+    await waitFor(() => expect(queryClient.getQueryData<GetPlaylistDetailResDto>(playlistKeys.detail('pl-1'))?.title).toBe('새 제목'));
   });
 
   it('제목 편집: MAX_PLAYLIST_TITLE_LENGTH를 넘으면 저장 없이 에러 문구를 보여준다', async () => {
@@ -206,7 +206,7 @@ describe('PlaylistDetailModal — 특성화 테스트 (playlist-detail-caching #
     const secondItemButtons = within(items[1]!).getAllByRole('button');
     fireEvent.click(secondItemButtons[1]!); // Song2의 ChevronUp
 
-    expect(queryClient.getQueryData<GetPlaylistDetailResDto>(playlistDetailQueryKey('pl-1'))?.musics.map((m) => m.id)).toEqual(['s2', 's1', 's3']);
+    expect(queryClient.getQueryData<GetPlaylistDetailResDto>(playlistKeys.detail('pl-1'))?.musics.map((m) => m.id)).toEqual(['s2', 's1', 's3']);
   });
 
   it('곡 순서 변경 실패 시 에러 toast를 띄우지만, 낙관적으로 바뀐 로컬 순서는 롤백하지 않는다 (현재 동작)', async () => {
@@ -273,7 +273,7 @@ describe('PlaylistDetailModal — 특성화 테스트 (playlist-detail-caching #
     fireEvent.click(screen.getByText('곡 추가 트리거'));
 
     await waitFor(() =>
-      expect(queryClient.getQueryData<GetPlaylistDetailResDto>(playlistDetailQueryKey('pl-1'))?.musics.map((m) => m.id)).toEqual([
+      expect(queryClient.getQueryData<GetPlaylistDetailResDto>(playlistKeys.detail('pl-1'))?.musics.map((m) => m.id)).toEqual([
         's1',
         's2',
         's3',
@@ -361,7 +361,7 @@ describe('PlaylistDetailModal — 특성화 테스트 (playlist-detail-caching #
     await waitFor(() => expect(changeMusicOrderOfPlaylist).toHaveBeenCalled());
 
     // 두 변경이 모두 누적 반영된다 — 하나가 다른 하나를 덮어쓰지 않는다
-    const cached = queryClient.getQueryData<GetPlaylistDetailResDto>(playlistDetailQueryKey('pl-1'));
+    const cached = queryClient.getQueryData<GetPlaylistDetailResDto>(playlistKeys.detail('pl-1'));
     expect(cached?.title).toBe('새 제목');
     expect(cached?.musics.map((m) => m.id)).toEqual(['s2', 's1', 's3']);
 

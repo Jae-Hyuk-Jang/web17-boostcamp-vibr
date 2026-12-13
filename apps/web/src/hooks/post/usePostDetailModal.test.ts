@@ -148,7 +148,7 @@ describe('usePostDetailModal', () => {
   });
 
   it('usePostReactions에 post(캐시 반영값) > passedPost 순으로 우선한 초기 좋아요 상태를 넘긴다', () => {
-    // post는 usePostDetail(postDetailQueryKey 캐시)에서 온 값이라, 다른 소비처(PostCard 등)가
+    // post는 usePostDetail(postKeys.detail 캐시)에서 온 값이라, 다른 소비처(PostCard 등)가
     // 좋아요를 바꾸면 캐시가 갱신되고 usePostDetail의 post도 그 값을 그대로 반영한다.
     const post = mockPost({ isLiked: false, likeCount: 1 });
     usePostDetail.mockReturnValue({ post, isLoading: false, error: null, updatePostContent: jest.fn() });

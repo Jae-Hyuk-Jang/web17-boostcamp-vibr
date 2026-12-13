@@ -7,7 +7,7 @@ import { useInfiniteScrollTrigger, useDebouncedValue } from '@/hooks';
 import { ITUNES_SEARCH } from '@/constants';
 import { searchUsers } from '@/api';
 import { SearchStatus } from '@/types';
-import { userSearchQueryKey } from '@/query-keys';
+import { userKeys } from '@/queryKeys';
 import type { SearchUsersResDto } from '@repo/dto';
 
 type SearchUser = SearchUsersResDto['users'][number];
@@ -62,7 +62,7 @@ export default function useUserSearch({
     hasNextPage,
     isFetchingNextPage,
   } = useInfiniteQuery({
-    queryKey: userSearchQueryKey(trimmedQuery),
+    queryKey: userKeys.search(trimmedQuery),
     queryFn: async ({ pageParam }: { pageParam: string | undefined }): Promise<Page> => {
       if (pageParam !== undefined) await new Promise((resolve) => setTimeout(resolve, 300)); // 로딩 스피너 짧게 노출
 
