@@ -3,7 +3,7 @@
 import { useCallback, useEffect, useState } from 'react';
 import { useQueryClient } from '@tanstack/react-query';
 
-import { useAuthMeQuery } from '@/hooks/auth/client/useAuthMeQuery';
+import { useAuthMeQuery } from '@/queries/auth';
 import { useCreateComment, usePostComments, useTogglePostLike, type PostComment } from '@/queries/post';
 import { postKeys } from '@/queryKeys';
 

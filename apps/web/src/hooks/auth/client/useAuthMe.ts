@@ -1,6 +1,6 @@
 'use client';
 
-import { useAuthMeQuery } from './useAuthMeQuery';
+import { useAuthMeQuery } from '@/queries/auth';
 
 type AuthMeState = {
   userId: string | null;
