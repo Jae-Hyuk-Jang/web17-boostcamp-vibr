@@ -54,7 +54,8 @@ const renderModal = ({
   queryClient = createTestQueryClient(),
   loggedInUserId = 'me',
 } = {}) => {
-  useModalStore.setState({ isOpen: true, modalType: MODAL_TYPES.FOLLOWER_USER, modalProps: { profileUserId } });
+  // 실제로 여는 것과 같은 모달 종류로 연다(팔로잉 목록을 팔로워 모달 상태로 열지 않는다)
+  useModalStore.getState().openModal(type === 'follower' ? MODAL_TYPES.FOLLOWER_USER : MODAL_TYPES.FOLLOWING_USER, { profileUserId });
   seedAuthMe(queryClient, { userId: loggedInUserId, isAuthenticated: true });
   return render(<UserListModal type={type} />, { wrapper: createQueryClientWrapper(queryClient) });
 };

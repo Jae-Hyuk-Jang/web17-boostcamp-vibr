@@ -35,7 +35,6 @@ const postDetailQuery = (postId: string) =>
 type PostDetailParams = {
   enabled: boolean;
   postId?: string;
-  passedPost?: Post;
 };
 
 type PostDetailResult = {
@@ -44,10 +43,11 @@ type PostDetailResult = {
   error: string | null;
 };
 
-/** 게시글 상세. 목록에서 넘겨받은 게시글(passedPost)이 같은 게시글이면 받아 오지 않고 그 값으로 캐시를 채운다 */
-export const usePostDetail = ({ enabled, postId, passedPost }: PostDetailParams): PostDetailResult => {
-  const matchedPost = postId && passedPost && passedPost.id === postId ? passedPost : undefined;
-
+/**
+ * 게시글 상세. 카드나 목록이 이미 채워 둔 캐시가 있으면 그 값을 바로 보여 주고, 없거나 오래됐으면 받아 온다.
+ * 게시글 객체를 따로 넘겨받지 않는다(넘겨받은 복사본은 캐시와 어긋날 수 있다).
+ */
+export const usePostDetail = ({ enabled, postId }: PostDetailParams): PostDetailResult => {
   const {
     data,
     isPending,
@@ -55,13 +55,11 @@ export const usePostDetail = ({ enabled, postId, passedPost }: PostDetailParams)
     error: queryError,
   } = useQuery({
     ...postDetailQuery(postId ?? ''),
-    // 넘겨받은 게시글이 같으면 받아 오지 않는다(initialData가 받아 오지 않고도 캐시를 채운다)
-    enabled: enabled && Boolean(postId) && !matchedPost,
-    initialData: matchedPost,
+    enabled: enabled && Boolean(postId),
   });
 
   const post = enabled && postId ? (data ?? null) : null;
-  const isLoading = enabled && Boolean(postId) && !matchedPost && isPending;
+  const isLoading = enabled && Boolean(postId) && isPending;
   const error = !enabled
     ? null
     : !postId

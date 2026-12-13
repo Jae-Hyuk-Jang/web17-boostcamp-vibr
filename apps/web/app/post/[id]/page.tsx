@@ -45,7 +45,7 @@ export default async function PostPage({ params }: Props) {
 
   return (
     <>
-      <SharedPostDetailOpener post={post} />
+      <SharedPostDetailOpener postId={post.id} />
       <FeedView />
     </>
   );

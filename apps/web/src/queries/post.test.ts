@@ -569,17 +569,34 @@ describe('게시글 상세 읽기', () => {
   });
 
   describe('usePostDetail — 게시글 상세 재요청 특성화·계약 테스트 (#139)', () => {
-    it('passedPost가 postId와 일치하면 fetch를 건너뛰고 즉시 반환한다 (FeedList/FeedView 진입 경로)', () => {
-      const { result } = renderHook(() => usePostDetail({ enabled: true, postId: POST_ID, passedPost: post }), {
-        wrapper: createQueryClientWrapper(),
-      });
+    it('카드가 캐시를 채워 둔 게시글이면 받아 오지 않고 그 값을 바로 보여 준다(카드에서 모달을 여는 경로)', () => {
+      const queryClient = createTestQueryClient();
+      const wrapper = createQueryClientWrapper(queryClient);
+      renderHook(() => usePostCacheSync(POST_ID, post), { wrapper });
+
+      const { result } = renderHook(() => usePostDetail({ enabled: true, postId: POST_ID }), { wrapper });
 
       expect(result.current.post).toEqual(post);
       expect(result.current.isLoading).toBe(false);
       expect(api.getPostDetail).not.toHaveBeenCalled();
     });
 
-    it('passedPost 없이 postId만 넘기면 getPostDetail을 호출해 상세를 받아온다', async () => {
+    it('캐시의 게시글이 오래됐으면(60초) 그 값을 보여 주면서 새로 받아 온다', async () => {
+      const queryClient = createTestQueryClient();
+      queryClient.setQueryData<Post>(postKeys.detail(POST_ID), post, { updatedAt: Date.now() - 61 * 1000 });
+      api.getPostDetail.mockResolvedValue({ ...post, likeCount: 9 });
+
+      const { result } = renderHook(() => usePostDetail({ enabled: true, postId: POST_ID }), {
+        wrapper: createQueryClientWrapper(queryClient),
+      });
+
+      expect(result.current.post).toEqual(post);
+      expect(result.current.isLoading).toBe(false);
+      await waitFor(() => expect(result.current.post?.likeCount).toBe(9));
+      expect(api.getPostDetail).toHaveBeenCalledTimes(1);
+    });
+
+    it('캐시에 없는 게시글이면 getPostDetail을 호출해 상세를 받아온다', async () => {
       api.getPostDetail.mockResolvedValue(post);
 
       const { result } = renderHook(() => usePostDetail({ enabled: true, postId: POST_ID }), { wrapper: createQueryClientWrapper() });
@@ -617,35 +634,31 @@ describe('게시글 상세 읽기', () => {
       expect(result.current.error).toBeNull();
     });
 
-    it('같은 postId가 이미(passedPost로) 다른 곳에서 캐시됐으면, postId만으로 여는 다음 진입점은 캐시를 재사용해 재요청하지 않는다', () => {
-      const queryClient = createTestQueryClient();
-      const wrapper = createQueryClientWrapper(queryClient);
+    it('한 번 받아 온 게시글을 닫았다가 60초 안에 다시 열면 캐시를 재사용해 다시 요청하지 않는다', async () => {
+      api.getPostDetail.mockResolvedValue(post);
+      const wrapper = createQueryClientWrapper(createTestQueryClient());
 
-      // 1) FeedList/FeedView처럼 passedPost와 함께 먼저 열림 — fetch 없이 즉시 표시, 캐시에 시딩됨
-      const first = renderHook(() => usePostDetail({ enabled: true, postId: POST_ID, passedPost: post }), { wrapper });
-      expect(api.getPostDetail).not.toHaveBeenCalled();
+      const first = renderHook(() => usePostDetail({ enabled: true, postId: POST_ID }), { wrapper });
+      await waitFor(() => expect(first.result.current.post).toEqual(post));
       first.unmount();
 
-      // 2) ProfilePosts/NotiDrawerContent/PostCard(편집)처럼 postId만으로 같은 게시글을 다시 열어도 캐시를 즉시 재사용한다
       const second = renderHook(() => usePostDetail({ enabled: true, postId: POST_ID }), { wrapper });
 
       expect(second.result.current.post).toEqual(post);
       expect(second.result.current.isLoading).toBe(false);
-      expect(api.getPostDetail).not.toHaveBeenCalled();
+      expect(api.getPostDetail).toHaveBeenCalledTimes(1);
     });
 
     it('[캐시 미스] 다른 QueryClient(=별도 세션)에서는 캐시를 공유하지 않아 다시 요청한다', async () => {
       api.getPostDetail.mockResolvedValue(post);
 
-      const first = renderHook(() => usePostDetail({ enabled: true, postId: POST_ID, passedPost: post }), {
-        wrapper: createQueryClientWrapper(),
-      });
-      expect(api.getPostDetail).not.toHaveBeenCalled();
+      const first = renderHook(() => usePostDetail({ enabled: true, postId: POST_ID }), { wrapper: createQueryClientWrapper() });
+      await waitFor(() => expect(first.result.current.post).toEqual(post));
       first.unmount();
 
       const second = renderHook(() => usePostDetail({ enabled: true, postId: POST_ID }), { wrapper: createQueryClientWrapper() });
       await waitFor(() => expect(second.result.current.post).toEqual(post));
-      expect(api.getPostDetail).toHaveBeenCalledTimes(1);
+      expect(api.getPostDetail).toHaveBeenCalledTimes(2);
     });
   });
 

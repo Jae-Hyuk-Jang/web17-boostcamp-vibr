@@ -177,6 +177,7 @@ Next.js App Router 구조로, `app/`에는 라우트/레이아웃과 레이아�
 - 파일당 스토어 1개, `stores/use{Domain}Store.ts` 네이밍. `State`/`Actions` 인터페이스를 분리 정의한 뒤 교집합 타입(`type XxxStore = XxxState & XxxActions`)으로 합쳐 `create<XxxStore>((set, get) => ({...}))`를 호출하는 형태를 따르세요 (`stores/usePlayerStore.ts` 참고).
 - `persist`/`devtools` 등 zustand 미들웨어는 사용하지 않습니다 — 새 스토어를 추가할 때도 미들웨어 없이 순수 `create()`만 쓰세요.
 - zustand는 **전역 UI 상태(모달/드로어/재생), 인증 상태, 여러 컴포넌트에 걸쳐 동기화가 필요하지만 TanStack Query 캐시로 정규화하기엔 성격이 다른 이벤트성 신호**(예: `usePostDeletionSignalStore`로 게시글 삭제를 목록 컴포넌트에 알림)에만 사용합니다. 좋아요/댓글수/본문처럼 "같은 서버 데이터의 값 동기화"가 필요한 경우는 `postKeys.detail` 쿼리 캐시(`queryClient.setQueryData`)로 정규화하세요(`queries/post.ts`의 `usePostCacheSync`, `useTogglePostLike`가 이 패턴의 예시) — zustand 오버라이드 맵으로 중복 구현하지 않습니다. 폼 입력값 등 컴포넌트 로컬 상태는 `useState`로 유지하고, 저장 시점에만 스토어에 반영하세요(`components/profile/ProfileInfo`가 이 패턴의 예시).
+- 모달에 넘기는 값은 `stores/useModalStore.ts`의 `ModalPropsByType`에 모달 종류별로 정의합니다. `openModal`은 그 종류에 맞는 값만 받고, 모달은 `useModalProps(MODAL_TYPES.X)`로 읽습니다(`modalProps`를 `as`로 캐스팅하지 않습니다). 서버 데이터는 id만 넘기고 모달이 그 id로 쿼리 캐시를 읽습니다. 게시글 같은 객체를 넘기면 캐시와 따로 노는 복사본이 되어, 다른 곳에서 고친 값이 모달에 보이지 않습니다. 새 모달을 추가하면 `MODAL_TYPES`와 `ModalPropsByType`에 함께 넣으세요.
 
 ### 서버 상태 관리 (TanStack Query)
 

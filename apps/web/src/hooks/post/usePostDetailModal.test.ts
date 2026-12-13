@@ -81,7 +81,7 @@ const mockPost = (overrides: Partial<Post> = {}): Post => ({
   ...overrides,
 });
 
-const openModalFor = (post: Post, extraProps: Record<string, unknown> = {}) => {
+const openModalFor = (post: Post, extraProps: { initialIsEditing?: boolean } = {}) => {
   useModalStore.getState().openModal(MODAL_TYPES.POST_DETAIL, { postId: post.id, ...extraProps });
 };
 
@@ -152,7 +152,7 @@ describe('usePostDetailModal', () => {
     expect(mockRecordPlayedMusic).not.toHaveBeenCalled();
   });
 
-  it('usePostReactions에 post(캐시 반영값) > passedPost 순으로 우선한 좋아요 상태를 넘긴다', () => {
+  it('usePostReactions에 게시글 상세 캐시의 좋아요 상태를 넘긴다', () => {
     // post는 usePostDetail(postKeys.detail 캐시)에서 온 값이라, 다른 소비처(PostCard 등)가
     // 좋아요를 바꾸면 캐시가 갱신되고 usePostDetail의 post도 그 값을 그대로 반영한다.
     const post = mockPost({ isLiked: false, likeCount: 1 });
@@ -181,15 +181,23 @@ describe('usePostDetailModal', () => {
     expect(useLikedUsers).toHaveBeenLastCalledWith('post-1', true);
   });
 
-  it('modalProps.initialIsEditing이 true면 editing이 초기 렌더부터 편집 모드로 시작한다', () => {
+  it('initialIsEditing으로 열면 첫 렌더부터 편집 모드이고, 편집할 본문은 게시글 상세 캐시의 값이다', () => {
     const post = mockPost({ content: 'original' });
     usePostDetail.mockReturnValue({ post, isLoading: false, error: null });
-    openModalFor(post, { initialIsEditing: true, initialEditingContent: 'draft from feed' });
+    openModalFor(post, { initialIsEditing: true });
 
     const { result } = renderHook(() => usePostDetailModal(), { wrapper: createQueryClientWrapper(queryClient) });
 
     expect(result.current.editing.isEditing).toBe(true);
-    expect(result.current.editing.draft).toBe('draft from feed');
+    expect(result.current.editing.draft).toBe('original');
+  });
+
+  it('모달은 id만 받아, usePostDetail에 게시글 객체를 넘기지 않는다', () => {
+    openModalFor(mockPost());
+
+    renderHook(() => usePostDetailModal(), { wrapper: createQueryClientWrapper(queryClient) });
+
+    expect(usePostDetail).toHaveBeenLastCalledWith({ enabled: true, postId: 'post-1' });
   });
 
   it('editing.commit 성공 시 updatePost를 호출하고 게시글 상세 캐시의 본문을 고친다', async () => {
@@ -243,8 +251,8 @@ describe('usePostDetailModal', () => {
     expect(mockPush).toHaveBeenCalledWith('/profile/other-user');
   });
 
-  it('postId가 없으면 모달을 자동으로 닫는다', async () => {
-    useModalStore.getState().openModal(MODAL_TYPES.POST_DETAIL, {});
+  it('postId가 비어 있으면 모달을 자동으로 닫는다', async () => {
+    useModalStore.getState().openModal(MODAL_TYPES.POST_DETAIL, { postId: '' });
 
     renderHook(() => usePostDetailModal(), { wrapper: createQueryClientWrapper(queryClient) });
 

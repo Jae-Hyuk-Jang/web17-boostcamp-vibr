@@ -77,7 +77,7 @@ export default function ProfilePostsFeed({ userId, initialPostId }: Props) {
   const handlePlay = (music: Music) => playMusic(music);
   const handlePlayAll = (post: Post) => playAll(post.musics);
   const handleUserClick = (uid: string) => router.push(`/profile/${uid}`);
-  const handleOpenDetail = (post: Post) => openModal(MODAL_TYPES.POST_DETAIL, { postId: post.id, post });
+  const handleOpenDetail = (post: Post) => openModal(MODAL_TYPES.POST_DETAIL, { postId: post.id });
 
   const handleTouchStart = (e: React.TouchEvent) => {
     if ((e.target as HTMLElement).closest('[data-swipe-carousel]')) return;

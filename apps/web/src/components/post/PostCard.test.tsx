@@ -4,10 +4,19 @@ import type { PostResponseDto as Post } from '@repo/dto';
 import PostCard from './PostCard';
 import { seedAuthMe } from '@/test-utils/authMeTestUtils';
 import { postKeys } from '@/queryKeys';
+import { MODAL_TYPES, useModalStore } from '@/stores';
 import { createTestQueryClient, createQueryClientWrapper } from '@/test-utils/QueryClientWrapper';
 
 jest.mock('./index', () => ({
-  PostHeader: () => <div data-testid="post-header" />,
+  PostHeader: ({ onEditPost }: { onEditPost?: () => void }) => (
+    <div data-testid="post-header">
+      {onEditPost && (
+        <button type="button" onClick={onEditPost}>
+          수정하기
+        </button>
+      )}
+    </div>
+  ),
   PostMedia: () => <div data-testid="post-media" />,
   PostActions: ({ post, onClickLike, disabledLike }: { post: Post; onClickLike: () => void; disabledLike: boolean }) => (
     <button data-testid="like-button" onClick={onClickLike} disabled={disabledLike}>
@@ -92,6 +101,22 @@ describe('PostCard — 게시글 반응 상태 특성화 테스트', () => {
     expect(removeLike).toHaveBeenCalledWith('post-1');
     await waitFor(() => expect(screen.getByTestId('like-button')).toHaveTextContent('like:true:5'));
     expect(queryClient.getQueryData(postKeys.detail('post-1'))).toMatchObject({ isLiked: true, likeCount: 5 });
+  });
+
+  it('내 글의 수정하기는 게시글 id와 편집 표시만 넘겨 상세 모달을 연다(본문은 모달이 캐시에서 읽는다)', () => {
+    useModalStore.setState({ isOpen: false, modalType: null, modalProps: {} });
+    renderPostCard(mockPost({ author: { id: 'me', nickname: 'me', profileImgUrl: null } }));
+
+    fireEvent.click(screen.getByRole('button', { name: '수정하기' }));
+
+    expect(useModalStore.getState().modalType).toBe(MODAL_TYPES.POST_DETAIL);
+    expect(useModalStore.getState().modalProps).toEqual({ postId: 'post-1', initialIsEditing: true });
+  });
+
+  it('남의 글에는 수정하기가 없다', () => {
+    renderPostCard(mockPost());
+
+    expect(screen.queryByRole('button', { name: '수정하기' })).not.toBeInTheDocument();
   });
 
   it('비로그인 사용자는 좋아요 버튼이 비활성화되고, 클릭해도 API가 호출되지 않는다', () => {
