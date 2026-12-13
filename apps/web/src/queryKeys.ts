@@ -93,6 +93,13 @@ export const nowPlaylistKeys = {
   mine: () => [...nowPlaylistKeys.all, 'mine'] as const,
 };
 
+/** 약관 동의 */
+export const privacyKeys = {
+  all: ['privacy'] as const,
+  /** 약관별 가장 최근 동의 내역 */
+  recentConsents: () => [...privacyKeys.all, 'recentConsents'] as const,
+};
+
 /** 로그인 사용자 */
 export const authKeys = {
   all: ['auth'] as const,
@@ -130,4 +137,6 @@ export const invalidationTargets = {
    * 팔로우 목록, 검색 결과. 고친 사람의 프로필 정보와 로그인 사용자 캐시는 훅이 직접 고친다(queries/profile.ts).
    */
   profileChanged: (): QueryKey[] => [postKeys.all, feedKeys.all, profileKeys.postsFeeds(), profileKeys.followLists(), userKeys.all],
+  /** 약관 동의를 저장했을 때. 저장한 값은 훅이 먼저 캐시에 넣고(queries/privacy.ts), 서버 값으로 다시 맞춘다 */
+  consentChanged: (): QueryKey[] => [privacyKeys.all],
 };

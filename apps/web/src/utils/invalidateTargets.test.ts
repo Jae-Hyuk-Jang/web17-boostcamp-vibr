@@ -1,7 +1,18 @@
 import type { QueryKey } from '@tanstack/react-query';
 import { FeedShelfKey } from '@repo/dto/values';
 import { createTestQueryClient } from '@/test-utils/QueryClientWrapper';
-import { authKeys, feedKeys, invalidationTargets, notiKeys, nowPlaylistKeys, playlistKeys, postKeys, profileKeys, userKeys } from '@/queryKeys';
+import {
+  authKeys,
+  feedKeys,
+  invalidationTargets,
+  notiKeys,
+  nowPlaylistKeys,
+  playlistKeys,
+  postKeys,
+  privacyKeys,
+  profileKeys,
+  userKeys,
+} from '@/queryKeys';
 import { invalidateTargets } from './invalidateTargets';
 
 /** 종류마다 캐시를 하나씩 둔다. 이름은 테스트 결과를 읽기 쉽게 하려는 것 */
@@ -21,6 +32,7 @@ const SAMPLE_CACHES: Record<string, QueryKey> = {
   알림: notiKeys.list(),
   '저장된 재생 큐': nowPlaylistKeys.mine(),
   '로그인 사용자': authKeys.me(),
+  '약관 동의 내역': privacyKeys.recentConsents(),
 };
 
 /** 캐시를 모두 채운 뒤 targets로 무효화하고, 무효화된 캐시 이름을 돌려준다 */
@@ -74,6 +86,10 @@ describe('invalidationTargets — 변경별로 갱신되는 캐시', () => {
       '팔로우 목록',
       '사용자 검색',
     ]);
+  });
+
+  it('약관 동의를 저장하면: 동의 내역만', async () => {
+    expect(await invalidatedCachesBy(invalidationTargets.consentChanged())).toEqual(['약관 동의 내역']);
   });
 
   it('어느 변경도 알림·저장된 재생 큐·로그인 사용자 캐시는 건드리지 않는다', async () => {
