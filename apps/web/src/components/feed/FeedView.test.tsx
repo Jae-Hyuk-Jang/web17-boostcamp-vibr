@@ -18,11 +18,11 @@ jest.mock('next/navigation', () => ({
   useRouter: () => ({ push: mockPush }),
 }));
 
-jest.mock('@/api', () => ({
+jest.mock('@/api/internal/feed', () => ({
   getFeedShelves: jest.fn(),
   getFeedShelfPage: jest.fn(),
 }));
-const { getFeedShelves, getFeedShelfPage } = jest.requireMock('@/api') as {
+const { getFeedShelves, getFeedShelfPage } = jest.requireMock('@/api/internal/feed') as {
   getFeedShelves: jest.Mock;
   getFeedShelfPage: jest.Mock;
 };

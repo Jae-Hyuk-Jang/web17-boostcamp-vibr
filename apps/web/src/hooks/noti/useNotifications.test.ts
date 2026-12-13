@@ -6,7 +6,7 @@ import { notiKeys } from '@/queryKeys';
 import { seedAuthMe } from '@/test-utils/authMeTestUtils';
 import { createTestQueryClient, createQueryClientWrapper } from '@/test-utils/QueryClientWrapper';
 
-jest.mock('@/api', () => ({
+jest.mock('@/api/internal/noti', () => ({
   fetchNotis: jest.fn(),
   markNotiRead: jest.fn(),
   markAllNotiRead: jest.fn(),
@@ -21,7 +21,7 @@ jest.mock('react-toastify', () => ({
   toast: { error: jest.fn() },
 }));
 
-const { fetchNotis, markNotiRead, markAllNotiRead, deleteAllNotis } = jest.requireMock('@/api') as {
+const { fetchNotis, markNotiRead, markAllNotiRead, deleteAllNotis } = jest.requireMock('@/api/internal/noti') as {
   fetchNotis: jest.Mock;
   markNotiRead: jest.Mock;
   markAllNotiRead: jest.Mock;

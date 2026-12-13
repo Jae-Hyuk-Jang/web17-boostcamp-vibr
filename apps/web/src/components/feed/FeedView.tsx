@@ -1,6 +1,6 @@
 'use client';
 
-import { useFeedShelves } from '@/hooks';
+import { useFeedShelves } from '@/queries/feed';
 import { FeedSkeleton } from '../skeleton';
 import FeedShelf from './FeedShelf';
 
