@@ -3,15 +3,15 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useRouter, usePathname } from 'next/navigation';
 import { toast } from 'react-toastify';
-import type { MusicResponseDto as Music, PostResponseDto as Post } from '@repo/dto';
+import type { LikedUserDto, MusicResponseDto as Music, PostResponseDto as Post } from '@repo/dto';
 
 import { useModalStore, MODAL_TYPES, usePlayerStore } from '@/stores';
 import { useAuthMe } from '@/hooks/auth/client';
 import useIsMobile from '@/hooks/useIsMobile';
-import { useScrollLock, useLikedUsers, usePostReactions, usePostDetailUxLog, useInlineEditField } from '@/hooks';
+import { useScrollLock, usePostReactions, usePostDetailUxLog, useInlineEditField } from '@/hooks';
 import { EMPTY_POST, DEFAULT_IMAGES } from '@/constants';
 import { coalesceImageSrc } from '@/utils';
-import { usePostDetail, useUpdatePostContent } from '@/queries/post';
+import { useLikedUsers, usePostDetail, useUpdatePostContent } from '@/queries/post';
 
 export interface UsePostDetailModalResult {
   isEnabled: boolean;
@@ -27,7 +27,7 @@ export interface UsePostDetailModalResult {
     isOpen: boolean;
     open: () => void;
     close: () => void;
-    users: ReturnType<typeof useLikedUsers>['users'];
+    users: LikedUserDto[];
     isLoading: boolean;
     errorMsg: string | null;
     refetch: () => void;
@@ -85,10 +85,7 @@ export function usePostDetailModal(): UsePostDetailModalResult {
     setIsLikedUsersOpen(false);
   }, [isEnabled, postId]);
 
-  const likedUsersState = useLikedUsers({
-    enabled: Boolean(isEnabled && postId && isLikedUsersOpen),
-    postId: postId ?? '',
-  });
+  const likedUsersState = useLikedUsers(postId ?? '', Boolean(isEnabled && postId && isLikedUsersOpen));
 
   const playMusic = usePlayerStore((s) => s.playMusic);
   const playAll = usePlayerStore((s) => s.playAll);

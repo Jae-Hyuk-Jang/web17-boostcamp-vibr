@@ -192,7 +192,7 @@ Next.js App Router 구조로, `app/`에는 라우트/레이아웃과 레이아�
   4. 같은 대상에 대한 요청이 겹치지 않게 막습니다. mutation에 `mutationKey`를 주고, 보내기 전에 `queryClient.isMutating`으로 확인합니다. 진행 중 여부는 요청을 보내는 순간 기록되므로 같은 틱의 연타와 다른 화면에서 누른 것까지 막고, 버튼의 진행 중 표시는 `useIsMutating`으로 여러 화면이 함께 봅니다.
 - **테스트**: `src/test-utils/QueryClientWrapper.tsx`의 `createTestQueryClient`로 앱과 같은 정책의 클라이언트를 만듭니다. 캐시가 바뀐 뒤 화면이 다시 그려지는 것은 한 틱 뒤라서, 누른 직후의 값은 `waitFor`로 확인합니다. 변경 훅의 테스트는 "어떤 캐시가 갱신 대상이 되는가"를 캐시 이름 목록으로 확인합니다(`queries/post.test.ts`의 `invalidatedCaches`).
 - **아직 `queries`로 옮기지 않은 곳**: 사용자 검색(`hooks/search/useUserSearch.ts`), 로그인 사용자(`hooks/auth/client/useAuthMeQuery.ts`), 저장된 재생 큐(`hooks/queue/useQueueSync.ts`), 추천 플레이리스트(`hooks/playlist/usePlaylistRecommendations.ts`), 약관 동의 쓰기(`components/modals/PrivacyConsentModal/PrivacyConsentForm.tsx`). 모두 TanStack Query 기반이거나 단순 호출이라 동작은 맞고 위치만 다릅니다. 이 파일들을 고칠 일이 생기면 `queries`로 옮기는 것을 먼저 판단하세요.
-- **수동 패턴이 남은 곳**(`useState`+`useEffect`로 직접 조회): `hooks/search/useItunesSearch.ts`/`useYoutubeSearch.ts`(서드파티 검색 API, `useYoutubeSearch`는 컴포넌트 로컬 `Map` 캐시도 별도로 구현), `hooks/post/useLikedUsers.ts`, `components/setting/PrivacyConsentView.tsx`. 새 조회를 이 방식으로 추가하지 마세요. 이 파일들을 다른 작업 중에 건드리게 되면 React Query 전환 여부를 먼저 판단하세요(자동 전환 대상은 아님 — 관련 이슈 #260/#261).
+- **수동 패턴이 남은 곳**(`useState`+`useEffect`로 직접 조회): `hooks/search/useItunesSearch.ts`/`useYoutubeSearch.ts`(서드파티 검색 API, `useYoutubeSearch`는 컴포넌트 로컬 `Map` 캐시도 별도로 구현), `components/setting/PrivacyConsentView.tsx`. 새 조회를 이 방식으로 추가하지 마세요. 이 파일들을 다른 작업 중에 건드리게 되면 React Query 전환 여부를 먼저 판단하세요(자동 전환 대상은 아님 — 관련 이슈 #260/#261).
 
 ### API 호출 패턴
 
@@ -208,7 +208,7 @@ Next.js App Router 구조로, `app/`에는 라우트/레이아웃과 레이아�
 - **컴포넌트 분리 방식**: 같은 저장소 안에서 `partials/` 하위 폴더에 보조 컴포넌트를 모으는 방식(`components/post/partials/`)과, 폴더명을 그대로 쓰고 그 안에 개별 파일을 나열하는 방식(`components/profile/ProfileInfo/`)이 둘 다 쓰입니다. 어느 도메인이 어떤 방식을 쓸지에 대한 명시적 기준은 없습니다.
 - **API 호출 경로**: 서버 데이터는 `src/queries/`의 훅을 거치는 것이 원칙이지만, 사용자 검색·약관 동의 등 일부는 아직 `hooks/`나 컴포넌트에서 `api/internal/*` 함수를 직접 부릅니다. 목록은 위 "서버 상태 관리(TanStack Query)" 절 참고.
 - **타입 정의 위치**: 전역 `src/types/{domain}.ts`와 컴포넌트 옆 로컬 `{domain}.types.ts`가 공존하며, "여러 곳에서 공유되면 전역, 아니면 로컬"이라는 경향만 있을 뿐 두 위치 사이를 가르는 강제된 기준은 없습니다.
-- **서버 상태 페칭 전략**: 대부분 도메인은 TanStack Query로 마이그레이션됐지만 일부(서드파티 검색, `useLikedUsers`, `PrivacyConsentView`)는 아직 `useState`+`useEffect` 수동 패턴입니다. 자세한 목록은 위 "서버 상태 관리(TanStack Query)" 절 참고.
+- **서버 상태 페칭 전략**: 대부분 도메인은 TanStack Query로 마이그레이션됐지만 일부(서드파티 검색, `PrivacyConsentView`)는 아직 `useState`+`useEffect` 수동 패턴입니다. 자세한 목록은 위 "서버 상태 관리(TanStack Query)" 절 참고.
 
 ## 컨벤션
 

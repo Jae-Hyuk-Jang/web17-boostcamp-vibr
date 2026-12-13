@@ -9,6 +9,7 @@ import {
   useDeletePost,
   usePostCacheSync,
   usePostComments,
+  useLikedUsers,
   usePostDetail,
   useTogglePostLike,
   useUpdatePostContent,
@@ -25,6 +26,7 @@ jest.mock('@/api/internal/post', () => ({
 jest.mock('@/api/internal/like', () => ({
   addLike: jest.fn(),
   removeLike: jest.fn(),
+  getLikedUsers: jest.fn(),
 }));
 
 jest.mock('@/api/internal/comment', () => ({
@@ -42,7 +44,7 @@ const api = jest.requireMock('@/api/internal/post') as {
   deletePost: jest.Mock;
   updatePost: jest.Mock;
 };
-const likeApi = jest.requireMock('@/api/internal/like') as { addLike: jest.Mock; removeLike: jest.Mock };
+const likeApi = jest.requireMock('@/api/internal/like') as { addLike: jest.Mock; removeLike: jest.Mock; getLikedUsers: jest.Mock };
 const commentApi = jest.requireMock('@/api/internal/comment') as { getComments: jest.Mock; createComment: jest.Mock };
 const { toast } = jest.requireMock('react-toastify') as { toast: { error: jest.Mock } };
 
@@ -69,6 +71,7 @@ const RELATED_CACHES: Record<string, QueryKey> = {
   '연결된 플레이리스트 상세': playlistKeys.detail(PLAYLIST_ID),
   '다른 플레이리스트 상세': playlistKeys.detail('pl-other'),
   '게시글 상세': postKeys.detail(POST_ID),
+  '좋아요한 사람 목록': postKeys.likedUsers(POST_ID),
   '피드 선반': feedKeys.shelves(),
   '프로필 그리드': profileKeys.grid('user-1'),
   '프로필 게시물 피드': profileKeys.postsFeed('user-1'),
@@ -174,13 +177,13 @@ describe('좋아요 — 게시글 상세 캐시에 먼저 반영하고, 요청�
     jest.clearAllMocks();
   });
 
-  it('[경우 5] 좋아요를 누르면 게시글 상세에 바로 반영하고, 숫자를 보여 주는 프로필 그리드를 갱신한다', async () => {
+  it('[경우 5] 좋아요를 누르면 게시글 상세에 바로 반영하고, 숫자를 보여 주는 프로필 그리드와 좋아요한 사람 목록을 갱신한다', async () => {
     likeApi.addLike.mockResolvedValue(likeState(true, 1));
     const { queryClient, result } = setup(() => useTogglePostLike(POST_ID));
 
     act(() => result.current.toggleLike());
 
-    await waitFor(() => expect(invalidatedCaches(queryClient)).toEqual(['프로필 그리드']));
+    await waitFor(() => expect(invalidatedCaches(queryClient)).toEqual(['좋아요한 사람 목록', '프로필 그리드']));
     expect(likeApi.addLike).toHaveBeenCalledWith({ postId: POST_ID });
     expect(detailOf(queryClient)).toMatchObject({ isLiked: true, likeCount: 1 });
   });
@@ -218,7 +221,7 @@ describe('좋아요 — 게시글 상세 캐시에 먼저 반영하고, 요청�
 
     await waitFor(() => expect(likeApi.removeLike).toHaveBeenCalledWith(POST_ID));
     expect(likeApi.addLike).not.toHaveBeenCalled();
-    await waitFor(() => expect(invalidatedCaches(queryClient)).toEqual(['프로필 그리드']));
+    await waitFor(() => expect(invalidatedCaches(queryClient)).toEqual(['좋아요한 사람 목록', '프로필 그리드']));
     expect(detailOf(queryClient)).toMatchObject({ isLiked: false, likeCount: 2 });
   });
 
@@ -248,7 +251,7 @@ describe('좋아요 — 게시글 상세 캐시에 먼저 반영하고, 요청�
     await act(async () => {
       resolveLike(likeState(true, 1));
     });
-    await waitFor(() => expect(invalidatedCaches(queryClient)).toEqual(['프로필 그리드']));
+    await waitFor(() => expect(invalidatedCaches(queryClient)).toEqual(['좋아요한 사람 목록', '프로필 그리드']));
     await act(async () => {
       resolveDetail({ ...post, isLiked: false, likeCount: 0 });
     });
@@ -268,7 +271,7 @@ describe('좋아요 — 게시글 상세 캐시에 먼저 반영하고, 요청�
     await waitFor(() => expect(detailOf(queryClient)).toMatchObject({ isLiked: true, likeCount: 5 }));
     expect(api.getPostDetail).toHaveBeenCalledWith(POST_ID);
     expect(toast.error).not.toHaveBeenCalled();
-    expect(invalidatedCaches(queryClient)).toEqual(['프로필 그리드']);
+    expect(invalidatedCaches(queryClient)).toEqual(['좋아요한 사람 목록', '프로필 그리드']);
   });
 
   it('다른 탭·기기에서 이미 취소한 좋아요면(404) 실패로 보지 않고, 취소 상태를 두고 상세를 다시 받아 수를 맞춘다', async () => {
@@ -451,7 +454,8 @@ describe('댓글 — 목록과 게시글 상세의 댓글 수를 함께 맞춘�
     commentApi.createComment.mockResolvedValue({ id: 'c-new', message: 'ok' });
     const queryClient = createTestQueryClient();
     queryClient.setQueryData<Post>(postKeys.detail(POST_ID), { ...post, commentCount: 0 });
-    queryClient.setQueryData<PostComment[]>(postKeys.comments(POST_ID), []);
+    // 받은 지 오래된 목록이라, 구독하면 바로 다시 받는다
+    queryClient.setQueryData<PostComment[]>(postKeys.comments(POST_ID), [], { updatedAt: 0 });
     const wrapper = createQueryClientWrapper(queryClient);
     // 열려 있는 상세 모달처럼 목록을 구독해, 다시 받기가 진행 중인 상태를 만든다
     renderHook(() => usePostComments(POST_ID, { enabled: true, refetchInterval: () => false }), { wrapper });
@@ -465,6 +469,97 @@ describe('댓글 — 목록과 게시글 상세의 댓글 수를 함께 맞춘�
 
     expect(commentsOf(queryClient)).toHaveLength(1);
     expect(detailOf(queryClient)?.commentCount).toBe(1);
+  });
+});
+
+describe('좋아요한 사람 목록 — 열 때마다 새로 받고, 받은 목록은 다시 받기가 실패해도 보여 준다', () => {
+  const likedUser = (id: string) => ({ id, nickname: `사용자 ${id}`, profileImgUrl: null });
+
+  /** 목록을 여닫는 것은 enabled로 흉내 낸다. 캐시는 비운 채로 시작한다 */
+  const setupLikedUsers = (isOpenAtFirst: boolean) => {
+    const queryClient = createTestQueryClient();
+    const view = renderHook(({ isOpen }: { isOpen: boolean }) => useLikedUsers(POST_ID, isOpen), {
+      wrapper: createQueryClientWrapper(queryClient),
+      initialProps: { isOpen: isOpenAtFirst },
+    });
+    return { queryClient, ...view };
+  };
+
+  beforeEach(() => {
+    jest.clearAllMocks();
+  });
+
+  it('목록을 열기 전에는 받아 오지 않고, 열면 받아 온다', async () => {
+    likeApi.getLikedUsers.mockResolvedValue([likedUser('a')]);
+    const { result, rerender } = setupLikedUsers(false);
+
+    expect(likeApi.getLikedUsers).not.toHaveBeenCalled();
+    expect(result.current).toMatchObject({ users: [], isLoading: false, errorMsg: null });
+
+    rerender({ isOpen: true });
+
+    expect(result.current.isLoading).toBe(true);
+    await waitFor(() => expect(result.current.users).toEqual([likedUser('a')]));
+    expect(likeApi.getLikedUsers).toHaveBeenCalledWith(POST_ID);
+    expect(result.current).toMatchObject({ isLoading: false, errorMsg: null });
+  });
+
+  it('닫았다 다시 열면 지난 목록을 바로 보여 주면서 새로 받는다(그 사이 다른 사람이 누른 좋아요가 보인다)', async () => {
+    likeApi.getLikedUsers.mockResolvedValueOnce([likedUser('a')]).mockResolvedValueOnce([likedUser('a'), likedUser('b')]);
+    const { result, rerender } = setupLikedUsers(true);
+    await waitFor(() => expect(result.current.users).toEqual([likedUser('a')]));
+
+    rerender({ isOpen: false });
+    rerender({ isOpen: true });
+
+    expect(result.current).toMatchObject({ users: [likedUser('a')], isLoading: false });
+    await waitFor(() => expect(result.current.users).toEqual([likedUser('a'), likedUser('b')]));
+    expect(likeApi.getLikedUsers).toHaveBeenCalledTimes(2);
+  });
+
+  it('받아 오지 못하면 오류 문구를 주고, 다시 시도하면 받는 동안 로딩으로 바꾼 뒤 목록을 보여 준다', async () => {
+    likeApi.getLikedUsers.mockRejectedValueOnce(new Error('network'));
+    const { result } = setupLikedUsers(true);
+    await waitFor(() => expect(result.current.errorMsg).toBe('좋아요 목록을 불러오지 못했습니다.'));
+    expect(result.current).toMatchObject({ users: [], isLoading: false });
+
+    let resolveRetry: (users: unknown[]) => void = () => {};
+    likeApi.getLikedUsers.mockReturnValueOnce(new Promise((resolve) => (resolveRetry = resolve)));
+    act(() => result.current.refetch());
+
+    await waitFor(() => expect(result.current).toMatchObject({ isLoading: true, errorMsg: null }));
+
+    await act(async () => resolveRetry([likedUser('a')]));
+    await waitFor(() => expect(result.current).toMatchObject({ users: [likedUser('a')], isLoading: false, errorMsg: null }));
+  });
+
+  it('이미 보여 주던 목록이 있으면, 다시 받기가 실패해도 오류로 바꾸지 않고 그 목록을 보여 준다', async () => {
+    likeApi.getLikedUsers.mockResolvedValueOnce([likedUser('a')]).mockRejectedValueOnce(new Error('network'));
+    const { result, rerender } = setupLikedUsers(true);
+    await waitFor(() => expect(result.current.users).toEqual([likedUser('a')]));
+
+    rerender({ isOpen: false });
+    rerender({ isOpen: true });
+
+    await waitFor(() => expect(likeApi.getLikedUsers).toHaveBeenCalledTimes(2));
+    await waitFor(() => expect(result.current.isLoading).toBe(false));
+    expect(result.current).toMatchObject({ users: [likedUser('a')], errorMsg: null });
+  });
+
+  it('목록이 열려 있는 동안 좋아요가 바뀌면 목록을 다시 받는다', async () => {
+    likeApi.getLikedUsers.mockResolvedValueOnce([]).mockResolvedValueOnce([likedUser('me')]);
+    likeApi.addLike.mockResolvedValue(likeState(true, 1));
+    const queryClient = createTestQueryClient();
+    queryClient.setQueryData<Post>(postKeys.detail(POST_ID), post);
+    const { result } = renderHook(() => ({ list: useLikedUsers(POST_ID, true), like: useTogglePostLike(POST_ID) }), {
+      wrapper: createQueryClientWrapper(queryClient),
+    });
+    await waitFor(() => expect(likeApi.getLikedUsers).toHaveBeenCalledTimes(1));
+
+    act(() => result.current.like.toggleLike());
+
+    await waitFor(() => expect(result.current.list.users).toEqual([likedUser('me')]));
+    expect(likeApi.getLikedUsers).toHaveBeenCalledTimes(2);
   });
 });
 

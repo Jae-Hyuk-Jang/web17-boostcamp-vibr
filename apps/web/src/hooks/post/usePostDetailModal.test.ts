@@ -31,25 +31,24 @@ jest.mock('@/hooks/useIsMobile', () => ({
   default: () => false,
 }));
 
-// usePostDetail만 가짜로 두고, 같은 파일의 쓰기 훅(useUpdatePostContent)은 실제 구현을 쓴다(API만 위에서 mock)
+// 읽기 훅(usePostDetail, useLikedUsers)만 가짜로 두고, 같은 파일의 쓰기 훅(useUpdatePostContent)은 실제 구현을 쓴다(API만 위에서 mock)
 jest.mock('@/queries/post', () => ({
   ...jest.requireActual('@/queries/post'),
   usePostDetail: jest.fn(),
+  useLikedUsers: jest.fn(),
 }));
 
 jest.mock('@/hooks', () => {
   const actual = jest.requireActual('@/hooks');
   return {
     ...actual,
-    useLikedUsers: jest.fn(),
     usePostReactions: jest.fn(),
     usePostDetailUxLog: jest.fn(),
   };
 });
 
-const { usePostDetail } = jest.requireMock('@/queries/post') as { usePostDetail: jest.Mock };
-const { useLikedUsers, usePostReactions, usePostDetailUxLog } = jest.requireMock('@/hooks') as {
-  useLikedUsers: jest.Mock;
+const { usePostDetail, useLikedUsers } = jest.requireMock('@/queries/post') as { usePostDetail: jest.Mock; useLikedUsers: jest.Mock };
+const { usePostReactions, usePostDetailUxLog } = jest.requireMock('@/hooks') as {
   usePostReactions: jest.Mock;
   usePostDetailUxLog: jest.Mock;
 };
@@ -165,21 +164,21 @@ describe('usePostDetailModal', () => {
     expect(usePostReactions).toHaveBeenCalledWith(expect.objectContaining({ enabled: true, postId: 'post-1', isLiked: false, likeCount: 1 }));
   });
 
-  it('좋아요한 사용자 목록을 열면 useLikedUsers가 enabled: true로 재호출된다', () => {
+  it('좋아요한 사용자 목록을 열어야 useLikedUsers가 목록을 받아 온다(enabled)', () => {
     const post = mockPost();
     usePostDetail.mockReturnValue({ post, isLoading: false, error: null });
     openModalFor(post);
 
     const { result, rerender } = renderHook(() => usePostDetailModal(), { wrapper: createQueryClientWrapper(queryClient) });
 
-    expect(useLikedUsers).toHaveBeenLastCalledWith(expect.objectContaining({ enabled: false, postId: 'post-1' }));
+    expect(useLikedUsers).toHaveBeenLastCalledWith('post-1', false);
 
     act(() => {
       result.current.likedUsers.open();
     });
     rerender();
 
-    expect(useLikedUsers).toHaveBeenLastCalledWith(expect.objectContaining({ enabled: true, postId: 'post-1' }));
+    expect(useLikedUsers).toHaveBeenLastCalledWith('post-1', true);
   });
 
   it('modalProps.initialIsEditing이 true면 editing이 초기 렌더부터 편집 모드로 시작한다', () => {

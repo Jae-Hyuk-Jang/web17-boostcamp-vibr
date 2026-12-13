@@ -3,9 +3,9 @@
 import { useCallback } from 'react';
 import { isAxiosError } from 'axios';
 import { queryOptions, useIsMutating, useMutation, useQuery, useQueryClient, type QueryClient, type UseQueryResult } from '@tanstack/react-query';
-import type { GetCommentsResDto, LikeStateResDto, PostResponseDto as Post, UserDto } from '@repo/dto';
+import type { GetCommentsResDto, LikedUserDto, LikeStateResDto, PostResponseDto as Post, UserDto } from '@repo/dto';
 import { createPost, deletePost, getPostDetail, updatePost } from '@/api/internal/post';
-import { addLike, removeLike } from '@/api/internal/like';
+import { addLike, getLikedUsers, removeLike } from '@/api/internal/like';
 import { createComment, getComments } from '@/api/internal/comment';
 import { invalidationTargets, playlistKeys, postKeys } from '@/queryKeys';
 import { invalidateTargets } from '@/utils/invalidateTargets';
@@ -201,6 +201,35 @@ export const useTogglePostLike = (postId: string) => {
   }, [queryClient, postId, mutate]);
 
   return { toggleLike, isPending };
+};
+
+const EMPTY_LIKED_USERS: LikedUserDto[] = [];
+
+type LikedUsersResult = {
+  users: LikedUserDto[];
+  isLoading: boolean;
+  errorMsg: string | null;
+  refetch: () => void;
+};
+
+/**
+ * 좋아요한 사람 목록. 목록을 열 때(enabled)마다 새로 받는다(staleTime: 0). 다른 사람의 좋아요는 이 화면이 알 수
+ * 없기 때문이다. 전에 받은 목록이 있으면 새로 받는 동안 그 목록을 보여 주고, 다시 받기가 실패해도 그대로 둔다.
+ */
+export const useLikedUsers = (postId: string, enabled: boolean): LikedUsersResult => {
+  const { data, isLoading, isError, refetch } = useQuery({
+    queryKey: postKeys.likedUsers(postId),
+    queryFn: () => getLikedUsers(postId),
+    enabled: enabled && Boolean(postId),
+    staleTime: 0,
+  });
+
+  return {
+    users: data ?? EMPTY_LIKED_USERS,
+    isLoading,
+    errorMsg: isError && data === undefined ? '좋아요 목록을 불러오지 못했습니다.' : null,
+    refetch: () => void refetch(),
+  };
 };
 
 /** 댓글 하나. dto가 이 모양에 이름을 붙여 내보내지 않아 여기서 이름을 붙인다 */

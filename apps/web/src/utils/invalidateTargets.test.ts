@@ -10,6 +10,7 @@ const SAMPLE_CACHES: Record<string, QueryKey> = {
   '플레이리스트 상세': playlistKeys.detail('pl-1'),
   '게시글 상세': postKeys.detail('post-1'),
   댓글: postKeys.comments('post-1'),
+  '좋아요한 사람 목록': postKeys.likedUsers('post-1'),
   '피드 선반': feedKeys.shelves(),
   '피드 이어 불러오기': feedKeys.shelfMore(FeedShelfKey.RECENT, 'cursor-1'),
   '프로필 정보': profileKeys.detail('user-1'),
@@ -50,8 +51,8 @@ describe('invalidationTargets — 변경별로 갱신되는 캐시', () => {
     expect(await invalidatedCachesBy(invalidationTargets.playlistCreated())).toEqual(['보관함 목록']);
   });
 
-  it('좋아요가 바뀌면: 프로필 그리드만(게시글 상세는 낙관적 업데이트로 고친다)', async () => {
-    expect(await invalidatedCachesBy(invalidationTargets.likeChanged())).toEqual(['프로필 그리드']);
+  it('좋아요가 바뀌면: 좋아요한 사람 목록, 프로필 그리드(게시글 상세는 낙관적 업데이트로 고친다)', async () => {
+    expect(await invalidatedCachesBy(invalidationTargets.likeChanged())).toEqual(['좋아요한 사람 목록', '프로필 그리드']);
   });
 
   it('댓글을 달면: 프로필 그리드만(댓글 목록은 낙관적 업데이트로 고친다)', async () => {
@@ -62,10 +63,11 @@ describe('invalidationTargets — 변경별로 갱신되는 캐시', () => {
     expect(await invalidatedCachesBy(invalidationTargets.followChanged())).toEqual(['피드 선반', '피드 이어 불러오기', '프로필 정보', '사용자 검색']);
   });
 
-  it('프로필을 고치면: 닉네임이 보이는 게시글 상세·댓글, 피드, 프로필 게시물 피드, 팔로우 목록, 사용자 검색(고친 프로필은 훅이 직접 고친다)', async () => {
+  it('프로필을 고치면: 닉네임이 보이는 게시글 상세·댓글·좋아요한 사람 목록, 피드, 프로필 게시물 피드, 팔로우 목록, 사용자 검색(고친 프로필은 훅이 직접 고친다)', async () => {
     expect(await invalidatedCachesBy(invalidationTargets.profileChanged())).toEqual([
       '게시글 상세',
       '댓글',
+      '좋아요한 사람 목록',
       '피드 선반',
       '피드 이어 불러오기',
       '프로필 게시물 피드',

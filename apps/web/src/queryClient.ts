@@ -15,7 +15,7 @@ declare module '@tanstack/react-query' {
 const DEFAULT_MUTATION_ERROR_MESSAGE = '요청 처리에 실패했습니다.';
 
 /** 앱의 쿼리 기본값. 60초 동안은 같은 데이터를 다시 요청하지 않는다 */
-const APP_QUERY_DEFAULTS: DefaultOptions['queries'] = { staleTime: 60 * 1000 };
+export const APP_QUERY_DEFAULTS: DefaultOptions['queries'] = { staleTime: 60 * 1000 };
 
 /**
  * 앱과 테스트가 같이 쓰는 QueryClient. mutation 실패는 여기서 한 번만 알리고,
