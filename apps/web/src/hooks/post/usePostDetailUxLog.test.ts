@@ -1,4 +1,4 @@
-import { renderHook, act } from '@testing-library/react';
+import { act, renderHook } from '@testing-library/react';
 
 import usePostDetailUxLog from './usePostDetailUxLog';
 
@@ -6,102 +6,101 @@ jest.mock('@/utils/logQueue', () => ({ enqueueLog: jest.fn() }));
 
 const { enqueueLog } = jest.requireMock('@/utils/logQueue') as { enqueueLog: jest.Mock };
 
-const baseOptions = {
-  enabled: true,
+type Options = Parameters<typeof usePostDetailUxLog>[0];
+
+const baseOptions: Options = {
   postId: 'post-1',
   userId: 'user-1',
   isPlaying: false,
-  currentMusicId: null as string | null,
+  currentMusicId: null,
   postMusicIds: ['music-1'],
 };
 
+const renderUxLog = (options: Partial<Options> = {}) =>
+  renderHook((props: Options) => usePostDetailUxLog(props), { initialProps: { ...baseOptions, ...options } });
+
+const sentEvents = () => enqueueLog.mock.calls.map(([event]) => event);
+
 describe('usePostDetailUxLog', () => {
   beforeEach(() => {
+    jest.useFakeTimers();
     enqueueLog.mockClear();
   });
 
-  it('emit()을 두 번 연속 호출해도 로그 전송은 1회만 발생한다(emitOnce 가드)', () => {
-    const { result } = renderHook(() => usePostDetailUxLog(baseOptions));
-
-    act(() => {
-      result.current.emit();
-      result.current.emit();
-    });
-
-    expect(enqueueLog).toHaveBeenCalledTimes(1);
+  afterEach(() => {
+    jest.useRealTimers();
   });
 
-  it('비로그인(userId 없음) 상태에서는 emit()을 호출해도 로그가 전송되지 않는다', () => {
-    const { result } = renderHook(() => usePostDetailUxLog({ ...baseOptions, userId: null }));
+  it('화면에서 사라질 때 그 게시글의 기록을 한 번 보낸다', () => {
+    const { unmount } = renderUxLog();
+    act(() => jest.advanceTimersByTime(3000));
 
-    act(() => {
-      result.current.emit();
-    });
+    unmount();
+
+    expect(sentEvents()).toHaveLength(1);
+    expect(sentEvents()[0]).toMatchObject({ targetPostId: 'post-1', meta: { dwellMs: 3000, playedMusicCount: 0 } });
+  });
+
+  it('로그인하지 않았으면 보내지 않는다', () => {
+    const { unmount } = renderUxLog({ userId: null });
+
+    unmount();
 
     expect(enqueueLog).not.toHaveBeenCalled();
   });
 
-  it('recordPlayedMusic으로 기록한 곡의 수가 playedMusicCount에 정확히 반영된다(중복 제거)', () => {
-    const { result } = renderHook(() => usePostDetailUxLog(baseOptions));
+  it('연 뒤에 로그인 정보가 도착해도 사라질 때 보낸다', () => {
+    const { rerender, unmount } = renderUxLog({ userId: null });
+
+    rerender({ ...baseOptions, userId: 'user-1' });
+    unmount();
+
+    expect(sentEvents()).toHaveLength(1);
+  });
+
+  it('재생한 곡은 같은 곡을 여러 번 재생해도 한 번으로 센다', () => {
+    const { result, unmount } = renderUxLog();
 
     act(() => {
       result.current.recordPlayedMusic('music-1');
       result.current.recordPlayedMusic('music-2');
       result.current.recordPlayedMusic('music-1');
-      result.current.emit();
     });
+    unmount();
 
-    expect(enqueueLog).toHaveBeenCalledTimes(1);
-    const event = enqueueLog.mock.calls[0][0];
-    expect(event.meta.playedMusicCount).toBe(2);
+    expect(sentEvents()[0].meta.playedMusicCount).toBe(2);
   });
 
-  it('postId가 바뀌면(같은 세션에서 다른 게시글로 전환) 상태가 초기화되어 다시 emit할 수 있다', () => {
-    const { result, rerender } = renderHook((props: typeof baseOptions) => usePostDetailUxLog(props), {
-      initialProps: baseOptions,
-    });
-
-    act(() => {
-      result.current.emit();
-    });
-    expect(enqueueLog).toHaveBeenCalledTimes(1);
+  it('게시글이 바뀌면 앞 게시글의 기록을 보내고 새로 센다', () => {
+    const { result, rerender, unmount } = renderUxLog();
+    act(() => result.current.recordPlayedMusic('music-1'));
 
     rerender({ ...baseOptions, postId: 'post-2' });
+    unmount();
 
-    act(() => {
-      result.current.emit();
-    });
-    expect(enqueueLog).toHaveBeenCalledTimes(2);
+    expect(sentEvents()).toEqual([
+      expect.objectContaining({ targetPostId: 'post-1', meta: expect.objectContaining({ playedMusicCount: 1 }) }),
+      expect.objectContaining({ targetPostId: 'post-2', meta: expect.objectContaining({ playedMusicCount: 0 }) }),
+    ]);
   });
 
-  it('이 게시글의 음악을 재생 중이면 listenMsByMusic에 재생 시간이 누적된다', async () => {
-    const { result } = renderHook(() => usePostDetailUxLog({ ...baseOptions, isPlaying: true, currentMusicId: 'music-1' }));
+  it('이 게시글의 곡을 재생한 시간만 센다', () => {
+    const { rerender, unmount } = renderUxLog({ isPlaying: true, currentMusicId: 'music-1' });
+    act(() => jest.advanceTimersByTime(2000));
+    rerender({ ...baseOptions, isPlaying: true, currentMusicId: 'other-music' });
+    act(() => jest.advanceTimersByTime(2000));
 
-    await act(async () => {
-      await new Promise((r) => setTimeout(r, 1100));
-    });
+    unmount();
 
-    act(() => {
-      result.current.emit();
-    });
-
-    const event = enqueueLog.mock.calls[0][0];
-    expect(event.meta.listenMsByMusic['music-1']).toBeGreaterThan(0);
+    expect(sentEvents()[0].meta.listenMsByMusic).toEqual({ 'music-1': 2000 });
   });
 
-  it('다른 게시글의 음악을 재생 중이면 listenMsByMusic에 누적되지 않는다', async () => {
-    const { result } = renderHook(() => usePostDetailUxLog({ ...baseOptions, isPlaying: true, currentMusicId: 'other-music' }));
+  it('일시정지한 동안은 세지 않는다', () => {
+    const { unmount } = renderUxLog({ isPlaying: false, currentMusicId: 'music-1' });
+    act(() => jest.advanceTimersByTime(3000));
 
-    await act(async () => {
-      await new Promise((r) => setTimeout(r, 1100));
-    });
+    unmount();
 
-    act(() => {
-      result.current.emit();
-    });
-
-    const event = enqueueLog.mock.calls[0][0];
-    expect(event.meta.listenMsByMusic['other-music']).toBeUndefined();
-    expect(event.meta.listenMsByMusic['music-1']).toBeUndefined();
+    expect(sentEvents()[0].meta.listenMsByMusic).toEqual({});
   });
 });

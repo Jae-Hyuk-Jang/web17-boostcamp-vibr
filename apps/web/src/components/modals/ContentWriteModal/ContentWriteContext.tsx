@@ -24,7 +24,7 @@ type ProviderProps = {
 /**
  * useContentWrite는 이 모달 트리 전체가 공유하는 폼 상태(선택 곡·커버·검색·본문)를
  * 소유한 오케스트레이션 훅이라 반드시 한 곳에서만 호출돼야 한다 — 이 Provider가 그 유일한
- * 호출 지점이다. initialMusics도 PostDetailModal(usePostDetailModal)과 동일하게
+ * 호출 지점이다. initialMusics는
  * modalProps에서 직접 읽어, ContentWriteModal이 ModalContainer로부터 zero-prop으로 마운트될 수 있게 한다.
  */
 export function ContentWriteProvider({ onSuccess, children }: ProviderProps) {

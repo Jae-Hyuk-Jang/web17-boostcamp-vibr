@@ -1,12 +1,8 @@
-import { render, screen, fireEvent } from '@testing-library/react';
+import { fireEvent, render, screen, waitFor } from '@testing-library/react';
 import type { LikedUserDto } from '@repo/dto';
 
 import LikedUsersOverlay from './LikedUsersOverlay';
-import { PostDetailModalValueProvider } from '../PostDetailModalContext';
-import type { UsePostDetailModalResult } from '@/hooks/post/usePostDetailModal';
-
-type LikedUsers = UsePostDetailModalResult['likedUsers'];
-type ContextValue = Parameters<typeof PostDetailModalValueProvider>[0]['value'];
+import { createQueryClientWrapper, createTestQueryClient } from '@/test-utils/QueryClientWrapper';
 
 const mockPush = jest.fn();
 
@@ -14,117 +10,75 @@ jest.mock('next/navigation', () => ({
   useRouter: () => ({ push: mockPush }),
 }));
 
-const mockUser = (overrides: Partial<LikedUserDto> = {}): LikedUserDto => ({
-  id: 'user-1',
-  nickname: 'nickname',
-  profileImgUrl: null,
-  ...overrides,
-});
+jest.mock('react-toastify', () => ({ toast: { error: jest.fn() } }));
 
-const mockLikedUsers = (overrides: Partial<LikedUsers> = {}): LikedUsers => ({
-  isOpen: true,
-  open: jest.fn(),
-  close: jest.fn(),
-  users: [] as LikedUserDto[],
-  isLoading: false,
-  errorMsg: null,
-  refetch: jest.fn(),
-  ...overrides,
-});
+jest.mock('@/api/internal/like', () => ({ getLikedUsers: jest.fn(), addLike: jest.fn(), removeLike: jest.fn() }));
 
-// LikedUsersOverlay가 실제로 쓰는 건 likedUsers뿐이지만, 컨텍스트 타입 전체를 채워야 한다 —
-// 나머지 필드는 이 컴포넌트가 참조하지 않으므로 최소한의 더미 값으로 둔다.
-const mockContextValue = (likedUsersOverrides: Partial<LikedUsers> = {}): ContextValue =>
-  ({
-    isEnabled: true,
-    postId: 'post-1',
-    safePost: {} as UsePostDetailModalResult['safePost'],
-    isLoading: false,
-    error: null,
-    isOwner: false,
-    profileImg: '',
-    reactions: {} as UsePostDetailModalResult['reactions'],
-    likedUsers: mockLikedUsers(likedUsersOverrides),
-    editing: {} as UsePostDetailModalResult['editing'],
-    player: {} as UsePostDetailModalResult['player'],
-    handleClose: jest.fn(),
-    closeModal: jest.fn(),
-    handleUserClick: jest.fn(),
-  }) as ContextValue;
+const { getLikedUsers } = jest.requireMock('@/api/internal/like') as { getLikedUsers: jest.Mock };
 
-const renderWithLikedUsers = (overrides: Partial<LikedUsers> = {}) =>
-  render(
-    <PostDetailModalValueProvider value={mockContextValue(overrides)}>
-      <LikedUsersOverlay />
-    </PostDetailModalValueProvider>,
-  );
+const user = (id: string, nickname: string): LikedUserDto => ({ id, nickname, profileImgUrl: null });
+
+const renderOverlay = () => {
+  const onClose = jest.fn();
+  const view = render(<LikedUsersOverlay postId="post-1" onClose={onClose} />, { wrapper: createQueryClientWrapper(createTestQueryClient()) });
+  return { ...view, onClose };
+};
 
 describe('LikedUsersOverlay', () => {
   beforeEach(() => {
-    mockPush.mockClear();
+    jest.clearAllMocks();
+    getLikedUsers.mockResolvedValue([]);
   });
 
-  it('isOpen이 false면 아무것도 렌더링하지 않는다', () => {
-    const { container } = renderWithLikedUsers({ isOpen: false });
-    expect(container).toBeEmptyDOMElement();
-  });
+  it('받는 동안에는 빈 상태 문구 대신 로딩을 보여 준다', () => {
+    getLikedUsers.mockReturnValue(new Promise(() => undefined));
+    renderOverlay();
 
-  it('로딩 중이면 로딩 스피너를 보여준다', () => {
-    renderWithLikedUsers({ isLoading: true });
+    expect(getLikedUsers).toHaveBeenCalledWith('post-1');
     expect(screen.queryByText('좋아요한 사용자가 없습니다.')).not.toBeInTheDocument();
   });
 
-  it('에러가 있으면 에러 메시지와 다시 시도 버튼을 보여주고, 클릭하면 refetch가 호출된다', () => {
-    const refetch = jest.fn();
-    renderWithLikedUsers({ errorMsg: '불러오지 못했습니다.', refetch });
+  it('받지 못하면 오류 문구와 다시 시도 버튼을 보여 주고, 누르면 다시 받는다', async () => {
+    getLikedUsers.mockRejectedValueOnce(new Error('fail'));
+    renderOverlay();
 
-    expect(screen.getByText('불러오지 못했습니다.')).toBeInTheDocument();
+    fireEvent.click(await screen.findByText('다시 시도'));
 
-    fireEvent.click(screen.getByText('다시 시도'));
-    expect(refetch).toHaveBeenCalledTimes(1);
+    expect(screen.getByText('좋아요 목록을 불러오지 못했습니다.')).toBeInTheDocument();
+    await waitFor(() => expect(getLikedUsers).toHaveBeenCalledTimes(2));
   });
 
-  it('사용자가 없으면 빈 상태 메시지를 보여준다', () => {
-    renderWithLikedUsers();
-    expect(screen.getByText('좋아요한 사용자가 없습니다.')).toBeInTheDocument();
+  it('좋아요한 사람이 없으면 빈 상태 문구를 보여 준다', async () => {
+    renderOverlay();
+
+    expect(await screen.findByText('좋아요한 사용자가 없습니다.')).toBeInTheDocument();
   });
 
-  it('사용자 목록을 렌더링하고, 클릭하면 닫고 해당 프로필로 이동한다', () => {
-    const close = jest.fn();
-    renderWithLikedUsers({ users: [mockUser({ id: 'user-1', nickname: 'Alice' })], close });
+  it('사람을 누르면 닫고 그 사람의 프로필로 간다', async () => {
+    getLikedUsers.mockResolvedValue([user('user-1', 'Alice')]);
+    const { onClose } = renderOverlay();
 
-    expect(screen.getByText('Alice')).toBeInTheDocument();
+    fireEvent.click(await screen.findByRole('button', { name: 'Alice' }));
 
-    fireEvent.click(screen.getByRole('button', { name: 'Alice' }));
-
-    expect(close).toHaveBeenCalledTimes(1);
+    expect(onClose).toHaveBeenCalledTimes(1);
     expect(mockPush).toHaveBeenCalledWith('/profile/user-1');
   });
 
-  it('배경을 클릭하면 close가 호출된다', () => {
-    const close = jest.fn();
-    const { container } = renderWithLikedUsers({ close });
-
-    fireEvent.mouseDown(container.firstElementChild as HTMLElement);
-
-    expect(close).toHaveBeenCalledTimes(1);
-  });
-
-  it('패널 내부를 클릭해도 close가 호출되지 않는다', () => {
-    const close = jest.fn();
-    renderWithLikedUsers({ close });
+  it('배경을 누르면 닫고, 패널 안을 누르면 닫지 않는다', () => {
+    const { container, onClose } = renderOverlay();
 
     fireEvent.mouseDown(screen.getByText('좋아요'));
+    expect(onClose).not.toHaveBeenCalled();
 
-    expect(close).not.toHaveBeenCalled();
+    fireEvent.mouseDown(container.firstElementChild as HTMLElement);
+    expect(onClose).toHaveBeenCalledTimes(1);
   });
 
-  it('닫기 버튼을 클릭하면 close가 호출된다', () => {
-    const close = jest.fn();
-    renderWithLikedUsers({ close });
+  it('닫기 버튼을 누르면 닫는다', () => {
+    const { onClose } = renderOverlay();
 
     fireEvent.click(screen.getByRole('button', { name: '닫기' }));
 
-    expect(close).toHaveBeenCalledTimes(1);
+    expect(onClose).toHaveBeenCalledTimes(1);
   });
 });

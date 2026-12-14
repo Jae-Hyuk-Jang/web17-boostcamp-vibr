@@ -4,7 +4,7 @@ import { useMutation, useQuery } from '@tanstack/react-query';
 import { authMe, tmpLogin } from '@/api/internal/auth';
 import { authKeys } from '@/queryKeys';
 
-// staleTime을 두지 않으면(기본값 0) usePostReactions가 게시글 상세를 열 때마다, 혹은 여러 컴포넌트가
+// staleTime을 두지 않으면(기본값 0) 게시글 상세를 열 때마다(댓글 입력이 로그인 정보를 읽는다), 혹은 여러 컴포넌트가
 // useAuthMe()를 마운트할 때마다 쿼리 옵저버가 새로 재요청한다 — 이미 캐시된 값을 히트하게 하려면 필요.
 const AUTH_ME_STALE_TIME_MS = 5 * 60 * 1000;
 

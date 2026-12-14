@@ -402,10 +402,10 @@ describe('댓글 — 목록과 게시글 상세의 댓글 수를 함께 맞춘�
 
   it('[경우 5] 댓글을 달면 목록과 게시글 상세의 댓글 수에 바로 반영하고, 숫자를 보여 주는 프로필 그리드를 갱신한다', async () => {
     commentApi.createComment.mockResolvedValue({ id: 'c-server', message: 'ok' });
-    const { queryClient, result } = setup(useCreateComment);
+    const { queryClient, result } = setup(() => useCreateComment(POST_ID));
     queryClient.setQueryData<PostComment[]>(postKeys.comments(POST_ID), []);
 
-    await act(() => result.current.mutateAsync({ postId: POST_ID, content: '좋은 곡', author }));
+    await act(() => result.current.mutateAsync({ content: '좋은 곡', author }));
 
     expect(commentApi.createComment).toHaveBeenCalledWith({ postId: POST_ID, content: '좋은 곡' });
     expect(commentsOf(queryClient)).toEqual([expect.objectContaining({ id: 'c-server', content: '좋은 곡', author })]);
@@ -415,11 +415,11 @@ describe('댓글 — 목록과 게시글 상세의 댓글 수를 함께 맞춘�
 
   it('댓글 등록이 실패하면 넣었던 댓글만 빼고 댓글 수도 되돌리며 한 번 알린다', async () => {
     commentApi.createComment.mockRejectedValue(new Error('fail'));
-    const { queryClient, result } = setup(useCreateComment);
+    const { queryClient, result } = setup(() => useCreateComment(POST_ID));
     queryClient.setQueryData<PostComment[]>(postKeys.comments(POST_ID), [comment('c1')]);
     queryClient.setQueryData<Post>(postKeys.detail(POST_ID), { ...post, commentCount: 1 });
 
-    await act(() => result.current.mutateAsync({ postId: POST_ID, content: '실패할 댓글', author }).catch(() => undefined));
+    await act(() => result.current.mutateAsync({ content: '실패할 댓글', author }).catch(() => undefined));
 
     expect(commentsOf(queryClient)).toEqual([comment('c1')]);
     expect(detailOf(queryClient)?.commentCount).toBe(1);
@@ -460,9 +460,9 @@ describe('댓글 — 목록과 게시글 상세의 댓글 수를 함께 맞춘�
     // 열려 있는 상세 모달처럼 목록을 구독해, 다시 받기가 진행 중인 상태를 만든다
     renderHook(() => usePostComments(POST_ID, { enabled: true, refetchInterval: () => false }), { wrapper });
     await waitFor(() => expect(commentApi.getComments).toHaveBeenCalledTimes(1));
-    const { result } = renderHook(useCreateComment, { wrapper });
+    const { result } = renderHook(() => useCreateComment(POST_ID), { wrapper });
 
-    await act(() => result.current.mutateAsync({ postId: POST_ID, content: '새 댓글', author }));
+    await act(() => result.current.mutateAsync({ content: '새 댓글', author }));
     await act(async () => {
       resolveOldList({ comments: [] });
     });

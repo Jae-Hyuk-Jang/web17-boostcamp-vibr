@@ -1,12 +1,16 @@
 'use client';
 
-import { usePostDetailModalContext } from '../PostDetailModalContext';
+import type { UseInlineEditFieldResult } from '@/hooks';
 
-export default function PostDetailEditForm() {
-  const { safePost: post, editing } = usePostDetailModalContext();
+type Props = {
+  editing: UseInlineEditFieldResult<string>;
+  /** 편집을 시작한 본문. 바뀐 것이 없으면 저장하지 않는다 */
+  originalContent: string;
+};
 
+export default function PostDetailEditForm({ editing, originalContent }: Props) {
   const value = editing.draft ?? '';
-  const isNoOpChange = editing.draft === post.content;
+  const isNoOpChange = editing.draft === originalContent;
 
   return (
     <div className="flex-1 overflow-y-auto p-4">

@@ -2,44 +2,41 @@
 
 import Image from 'next/image';
 import LoadingSpinner from '@/components/ui/LoadingSpinner';
-import { DEFAULT_IMAGES } from '@/constants';
+import { DEFAULT_IMAGES, EMPTY_POST } from '@/constants';
 import { coalesceImageSrc, formatRelativeTime } from '@/utils';
-
-import { usePostDetailModalContext } from '../PostDetailModalContext';
-import { usePostDetailReactionsContext } from '../PostDetailReactionsContext';
+import type { PostCommentThread } from '@/hooks';
+import { usePostDetail } from '@/queries/post';
 
 type Props = {
-  hideAuthorRow?: boolean;
+  postId: string;
+  commentThread: PostCommentThread;
 };
 
-export default function PostDetailBody({ hideAuthorRow }: Props) {
-  const { safePost: post, profileImg } = usePostDetailModalContext();
-  const { comments, isCommentsLoading } = usePostDetailReactionsContext();
+export default function PostDetailBody({ postId, commentThread }: Props) {
+  const { post } = usePostDetail({ enabled: true, postId });
+  const { comments, isLoading: isCommentsLoading } = commentThread;
 
-  const nickname = post.author.nickname;
-  const content = post.content;
+  const { author, content } = post ?? EMPTY_POST;
+  const nickname = author.nickname;
+  const profileImg = coalesceImageSrc(author.profileImgUrl, DEFAULT_IMAGES.PROFILE);
 
   return (
     <div className="flex-1 overflow-y-auto custom-scrollbar p-4 space-y-6">
-      {!hideAuthorRow && (
-        <>
-          <div className="flex space-x-3">
-            <Image
-              src={profileImg}
-              alt={nickname}
-              width={36}
-              height={36}
-              className="w-9 h-9 rounded-full border border-primary/20 object-cover shrink-0"
-            />
-            <div className="text-sm min-w-0">
-              <p className="font-bold text-primary mb-1">{nickname}</p>
-              <p className="text-primary/80 leading-relaxed font-medium whitespace-pre-wrap">{content}</p>
-            </div>
-          </div>
+      <div className="flex space-x-3">
+        <Image
+          src={profileImg}
+          alt={nickname}
+          width={36}
+          height={36}
+          className="w-9 h-9 rounded-full border border-primary/20 object-cover shrink-0"
+        />
+        <div className="text-sm min-w-0">
+          <p className="font-bold text-primary mb-1">{nickname}</p>
+          <p className="text-primary/80 leading-relaxed font-medium whitespace-pre-wrap">{content}</p>
+        </div>
+      </div>
 
-          <div className="h-px bg-gray-100" />
-        </>
-      )}
+      <div className="h-px bg-gray-100" />
 
       <div className="space-y-6">
         {isCommentsLoading ? (

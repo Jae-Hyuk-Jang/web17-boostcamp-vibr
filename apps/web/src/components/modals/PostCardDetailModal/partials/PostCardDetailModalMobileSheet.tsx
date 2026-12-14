@@ -1,17 +1,19 @@
 'use client';
 
 import ModalCloseButton from '@/components/ui/ModalCloseButton';
-import { useSwipeToDismiss } from '@/hooks';
+import { useSwipeToDismiss, type PostCommentThread } from '@/hooks';
 
-import { usePostDetailModalContext } from '../PostDetailModalContext';
 import PostDetailBody from './PostDetailBody';
 import PostDetailCommentComposer from './PostDetailCommentComposer';
 
-export default function PostCardDetailModalMobileSheet() {
-  const { handleClose: onClose } = usePostDetailModalContext();
+type Props = {
+  postId: string;
+  commentThread: PostCommentThread;
+  onClose: () => void;
+};
 
-  // 스와이프다운 닫기 — 이 시트에서만 쓰이는 제스처라 여기서 직접 소유한다(부모가 대신 구독해 props로
-  // 내려줄 이유가 없음, PlaybackProvider와 달리 여러 컴포넌트가 공유하는 값이 아니다).
+export default function PostCardDetailModalMobileSheet({ postId, commentThread, onClose }: Props) {
+  // 스와이프다운 닫기 — 이 시트에서만 쓰이는 제스처라 여기서 직접 소유한다
   const { sheetRef, handleTouchStart, handleTouchMove, handleTouchEnd } = useSwipeToDismiss(onClose);
 
   return (
@@ -35,10 +37,10 @@ export default function PostCardDetailModalMobileSheet() {
         </div>
 
         {/* 댓글 목록 */}
-        <PostDetailBody />
+        <PostDetailBody postId={postId} commentThread={commentThread} />
 
         {/* 댓글 입력 */}
-        <PostDetailCommentComposer />
+        <PostDetailCommentComposer commentThread={commentThread} />
       </section>
     </div>
   );

@@ -9,14 +9,17 @@ import LoadingSpinner from '@/components/ui/LoadingSpinner';
 import ModalCloseButton from '@/components/ui/ModalCloseButton';
 import ModalPanel from '@/components/ui/ModalPanel';
 
-import { usePostDetailModalContext } from '../PostDetailModalContext';
+import { useLikedUsers } from '@/queries/post';
 
-export default function LikedUsersOverlay() {
+type Props = {
+  postId: string;
+  onClose: () => void;
+};
+
+/** 좋아요한 사람 목록. 열려 있을 때만 그리고, 열 때마다 새로 받는다(useLikedUsers) */
+export default function LikedUsersOverlay({ postId, onClose }: Props) {
   const router = useRouter();
-  const { likedUsers } = usePostDetailModalContext();
-  const { isOpen, close: onClose, users, isLoading, errorMsg, refetch: onRetry } = likedUsers;
-
-  if (!isOpen) return null;
+  const { users, isLoading, errorMsg, refetch: onRetry } = useLikedUsers(postId, true);
 
   const handleUserClick = (userId: string) => {
     onClose();
