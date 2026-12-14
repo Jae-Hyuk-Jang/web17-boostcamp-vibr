@@ -5,6 +5,7 @@ import type { GetUserDto as Profile, UserDto, UserWithFollowStatusDto } from '@r
 import { addFollow, getFollowerUsers, getFollowingUsers, removeFollow } from '@/api/internal/follow';
 import { authKeys, invalidationTargets, profileKeys, userKeys, type FollowListType } from '@/queryKeys';
 import { invalidateTargets } from '@/utils/invalidateTargets';
+import type { UserSearchPage } from './user';
 
 /** 화면은 팔로우 목록의 종류를 여기서 가져온다(정의는 키를 만드는 queryKeys.ts에 있다) */
 export type { FollowListType };
@@ -27,16 +28,11 @@ const FOLLOW_LIST_FETCHERS = {
   following: getFollowingUsers,
 } satisfies Record<FollowListType, typeof getFollowerUsers>;
 
-/** 다음 페이지를 받을 때 로딩 표시가 잠깐이라도 보이게 두는 시간 */
-const NEXT_PAGE_SPINNER_MS = 300;
-
 /** 한 사용자의 팔로워 목록 또는 팔로잉 목록(커서 기반 무한 스크롤) */
 export const useFollowList = (profileUserId: string, type: FollowListType) =>
   useInfiniteQuery({
     queryKey: profileKeys.followList(profileUserId, type),
     queryFn: async ({ pageParam }: { pageParam: string | undefined }): Promise<FollowListPage> => {
-      if (pageParam !== undefined) await new Promise((resolve) => setTimeout(resolve, NEXT_PAGE_SPINNER_MS));
-
       const data = await FOLLOW_LIST_FETCHERS[type](profileUserId, pageParam);
       return { items: data.users, hasNext: data.hasNext, nextCursor: data.nextCursor };
     },
@@ -45,9 +41,6 @@ export const useFollowList = (profileUserId: string, type: FollowListType) =>
   });
 
 type FollowVariables = { userId: string; isFollowing: boolean };
-
-/** 사용자 목록 한 페이지. 팔로우 목록과 검색 결과가 이 모양을 함께 쓴다 */
-type UserPage = { items: { id: string; isFollowing: boolean }[] };
 
 const hasData = (query: Query) => query.state.data !== undefined;
 
@@ -70,7 +63,7 @@ const cancelFollowFetches = async (queryClient: QueryClient, userId: string) => 
 
 /** 팔로우 목록과 검색 결과에서 이 사용자의 팔로우 여부를 바꾼다. 바뀔 항목이 없는 캐시는 건드리지 않는다 */
 const setFollowFlagInUserLists = (queryClient: QueryClient, { userId, isFollowing }: FollowVariables) => {
-  const update = (data: InfiniteData<UserPage> | undefined) => {
+  const update = <TPage extends FollowListPage | UserSearchPage>(data: InfiniteData<TPage> | undefined) => {
     const isChanging = data?.pages.some((page) => page.items.some((user) => user.id === userId && user.isFollowing !== isFollowing));
     if (!data || !isChanging) return undefined;
     return {
@@ -78,8 +71,8 @@ const setFollowFlagInUserLists = (queryClient: QueryClient, { userId, isFollowin
       pages: data.pages.map((page) => ({ ...page, items: page.items.map((user) => (user.id === userId ? { ...user, isFollowing } : user)) })),
     };
   };
-  queryClient.setQueriesData<InfiniteData<UserPage>>({ queryKey: profileKeys.followLists() }, update);
-  queryClient.setQueriesData<InfiniteData<UserPage>>({ queryKey: userKeys.searches() }, update);
+  queryClient.setQueriesData<InfiniteData<FollowListPage>>({ queryKey: profileKeys.followLists() }, update);
+  queryClient.setQueriesData<InfiniteData<UserSearchPage>>({ queryKey: userKeys.searches() }, update);
 };
 
 /** 내 프로필의 팔로잉 수를 delta만큼 바꾼다 */
