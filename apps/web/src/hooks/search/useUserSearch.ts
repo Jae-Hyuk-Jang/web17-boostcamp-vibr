@@ -1,28 +1,23 @@
 'use client';
 
 import { useMemo } from 'react';
-import { useInfiniteQuery } from '@tanstack/react-query';
+import type { SearchUserDto } from '@repo/dto';
 
 import { useInfiniteScrollTrigger, useDebouncedValue } from '@/hooks';
 import { ITUNES_SEARCH } from '@/constants';
-import { searchUsers } from '@/api';
 import { SearchStatus } from '@/hooks/search/search.types';
-import { userKeys } from '@/queryKeys';
-import type { SearchUsersResDto } from '@repo/dto';
-
-type SearchUser = SearchUsersResDto['users'][number];
+import { useUserSearchQuery } from '@/queries/user';
 
 type Options = {
   query: string;
   enabled?: boolean;
   debounceMs?: number;
   minQueryLength?: number;
-  limit?: number;
 };
 
 type Result = {
   status: SearchStatus;
-  results: SearchUser[];
+  results: SearchUserDto[];
   errorMessage: string | null;
   trimmedQuery: string;
 
@@ -31,27 +26,19 @@ type Result = {
   ref: (node?: Element | null) => void;
 };
 
-type Page = {
-  items: SearchUser[];
-  hasNext: boolean;
-  nextCursor?: string;
-};
-
-const DEFAULT_LIMIT = 10;
-
-const shouldFetch = (enabled: boolean, q: string, minLen: number) => enabled && q.length >= minLen;
-
+/**
+ * 검색 화면이 쓰는 사용자 검색 상태. 입력을 잠시 기다렸다가(디바운스) 앞뒤 공백을 지우고, 최소 글자 수를 넘을 때만 검색한다.
+ * 검색 요청과 결과 캐시는 queries/user.ts에 있다.
+ */
 export default function useUserSearch({
   query,
   enabled = true,
   debounceMs = ITUNES_SEARCH.DEBOUNCE_MS,
   minQueryLength = ITUNES_SEARCH.MIN_QUERY_LENGTH,
-  limit = DEFAULT_LIMIT,
 }: Options): Result {
   const debounced = useDebouncedValue(query, debounceMs);
   const trimmedQuery = useMemo(() => debounced.trim(), [debounced]);
-
-  const isFetchable = useMemo(() => shouldFetch(enabled, trimmedQuery, minQueryLength), [enabled, trimmedQuery, minQueryLength]);
+  const isFetchable = enabled && trimmedQuery.length > 0 && trimmedQuery.length >= minQueryLength;
 
   const {
     data,
@@ -61,20 +48,7 @@ export default function useUserSearch({
     fetchNextPage,
     hasNextPage,
     isFetchingNextPage,
-  } = useInfiniteQuery({
-    queryKey: userKeys.search(trimmedQuery),
-    queryFn: async ({ pageParam }: { pageParam: string | undefined }): Promise<Page> => {
-      if (pageParam !== undefined) await new Promise((resolve) => setTimeout(resolve, 300)); // 로딩 스피너 짧게 노출
-
-      const data = await searchUsers(trimmedQuery, pageParam, limit);
-      const users = Array.isArray(data.users) ? data.users : [];
-
-      return { items: users, hasNext: Boolean(data.hasNext), nextCursor: data.nextCursor };
-    },
-    initialPageParam: undefined as string | undefined,
-    getNextPageParam: (lastPage) => (lastPage.hasNext ? lastPage.nextCursor : undefined),
-    enabled: isFetchable,
-  });
+  } = useUserSearchQuery({ query: trimmedQuery, enabled: isFetchable });
 
   const ref = useInfiniteScrollTrigger({
     hasNextPage: Boolean(hasNextPage),
@@ -87,9 +61,7 @@ export default function useUserSearch({
   const items = useMemo(() => data?.pages.flatMap((p) => p.items) ?? [], [data]);
 
   const status: SearchStatus = useMemo(() => {
-    if (!enabled) return 'idle';
-    if (trimmedQuery.length === 0) return 'idle';
-    if (trimmedQuery.length < minQueryLength) return 'idle';
+    if (!isFetchable) return 'idle';
 
     if (isPending) return 'loading';
     // 초기 로드가 실패해 보여줄 결과가 하나도 없는 경우에만 에러로 취급한다.
@@ -97,7 +69,7 @@ export default function useUserSearch({
     if (isError && items.length === 0) return 'error';
     if (items.length === 0) return 'empty';
     return 'success';
-  }, [enabled, trimmedQuery, minQueryLength, isPending, isError, items.length]);
+  }, [isFetchable, isPending, isError, items.length]);
 
   const errorMessage = useMemo(() => {
     if (status !== 'error') return null;
