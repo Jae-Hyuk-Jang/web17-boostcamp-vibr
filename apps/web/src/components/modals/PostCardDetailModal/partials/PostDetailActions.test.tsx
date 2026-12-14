@@ -1,71 +1,70 @@
-import { render, screen, fireEvent } from '@testing-library/react';
+import { fireEvent, render, screen, waitFor } from '@testing-library/react';
+import type { PostResponseDto as Post } from '@repo/dto';
 
 import PostDetailActions from './PostDetailActions';
-import { PostDetailReactionsProvider } from '../PostDetailReactionsContext';
-import type { UsePostDetailModalResult } from '@/hooks/post/usePostDetailModal';
+import { postKeys } from '@/queryKeys';
+import { seedAuthMe } from '@/test-utils/authMeTestUtils';
+import { createQueryClientWrapper, createTestQueryClient } from '@/test-utils/QueryClientWrapper';
 
-type Reactions = UsePostDetailModalResult['reactions'];
+jest.mock('react-toastify', () => ({ toast: { success: jest.fn(), error: jest.fn() } }));
+jest.mock('@/api/internal/auth', () => ({ authMe: jest.fn() }));
+jest.mock('@/api/internal/like', () => ({ addLike: jest.fn(), removeLike: jest.fn(), getLikedUsers: jest.fn() }));
 
-const mockReactions = (overrides: Partial<Reactions> = {}): Reactions => ({
-  isAuthenticated: true,
-  isLiked: false,
-  likeCount: 3,
-  toggleLike: jest.fn(),
-  isSubmittingLike: false,
-  comments: [],
-  isCommentsLoading: false,
-  commentText: '',
-  setCommentText: jest.fn(),
-  submitComment: jest.fn(),
-  isSubmittingComment: false,
-  commentCount: 0,
-  refetchComments: jest.fn(),
-  ...overrides,
-});
+const { authMe } = jest.requireMock('@/api/internal/auth') as { authMe: jest.Mock };
+const { addLike } = jest.requireMock('@/api/internal/like') as { addLike: jest.Mock };
 
-const baseProps = {
-  postId: 'post-1',
-  onOpenLikedUsers: jest.fn(),
+const post = { id: 'post-1', isLiked: false, likeCount: 7 } as Post;
+
+const renderActions = ({ isLoggedIn = true } = {}) => {
+  const queryClient = createTestQueryClient();
+  queryClient.setQueryData(postKeys.detail('post-1'), post);
+  if (isLoggedIn) seedAuthMe(queryClient, { userId: 'me', isAuthenticated: true });
+  else authMe.mockRejectedValue(new Error('401'));
+  const onOpenLikedUsers = jest.fn();
+  render(<PostDetailActions postId="post-1" onOpenLikedUsers={onOpenLikedUsers} />, { wrapper: createQueryClientWrapper(queryClient) });
+  return { onOpenLikedUsers };
 };
-
-const renderWithReactions = (reactionsOverrides: Partial<Reactions> = {}) =>
-  render(
-    <PostDetailReactionsProvider value={mockReactions(reactionsOverrides)}>
-      <PostDetailActions {...baseProps} />
-    </PostDetailReactionsProvider>,
-  );
 
 describe('PostDetailActions', () => {
   beforeEach(() => {
-    baseProps.onOpenLikedUsers = jest.fn();
+    jest.clearAllMocks();
   });
 
-  it('좋아요 개수를 표시한다', () => {
-    renderWithReactions({ likeCount: 7 });
+  it('좋아요 수는 게시글 상세 캐시의 값이다', () => {
+    renderActions();
+
     expect(screen.getByText('좋아요 7개')).toBeInTheDocument();
   });
 
-  it('좋아요 버튼을 클릭하면 toggleLike가 호출된다', () => {
-    const toggleLike = jest.fn();
-    renderWithReactions({ toggleLike });
+  it('좋아요를 누르면 요청하고, 요청이 끝날 때까지 버튼을 끈다', async () => {
+    let finish: (value: unknown) => void = () => undefined;
+    addLike.mockReturnValue(
+      new Promise((resolve) => {
+        finish = resolve;
+      }),
+    );
+    renderActions();
 
     fireEvent.click(screen.getByTitle('좋아요'));
-    expect(toggleLike).toHaveBeenCalledTimes(1);
+
+    await waitFor(() => expect(screen.getByTitle('좋아요')).toBeDisabled());
+    expect(addLike).toHaveBeenCalledWith({ postId: 'post-1' });
+    finish({ postId: 'post-1', isLiked: true, likeCount: 8 });
+    await waitFor(() => expect(screen.getByTitle('좋아요')).toBeEnabled());
   });
 
-  it('비로그인 상태면 좋아요 버튼이 비활성화된다', () => {
-    renderWithReactions({ isAuthenticated: false });
+  it('로그인하지 않았으면 좋아요 버튼이 꺼져 있다', async () => {
+    renderActions({ isLoggedIn: false });
+
+    await waitFor(() => expect(authMe).toHaveBeenCalled());
     expect(screen.getByTitle('로그인 후 사용 가능')).toBeDisabled();
   });
 
-  it('제출 중이면 좋아요 버튼이 비활성화된다', () => {
-    renderWithReactions({ isSubmittingLike: true });
-    expect(screen.getByTitle('좋아요')).toBeDisabled();
-  });
+  it('좋아요 수를 누르면 좋아요한 사람 목록을 연다', () => {
+    const { onOpenLikedUsers } = renderActions();
 
-  it('좋아요 개수 버튼을 클릭하면 onOpenLikedUsers가 호출된다', () => {
-    renderWithReactions({ likeCount: 3 });
-    fireEvent.click(screen.getByText('좋아요 3개'));
-    expect(baseProps.onOpenLikedUsers).toHaveBeenCalledTimes(1);
+    fireEvent.click(screen.getByText('좋아요 7개'));
+
+    expect(onOpenLikedUsers).toHaveBeenCalledTimes(1);
   });
 });

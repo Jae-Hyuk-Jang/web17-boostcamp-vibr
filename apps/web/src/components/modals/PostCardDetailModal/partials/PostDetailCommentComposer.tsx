@@ -5,16 +5,14 @@ import { useAutoResizeTextarea } from '@/hooks';
 import { handleEnterSubmitWithShiftNewline } from '@/utils';
 import Button from '@/components/ui/Button';
 
-import { usePostDetailReactionsContext } from '../PostDetailReactionsContext';
+import type { PostCommentThread } from '@/hooks';
 
-export default function PostDetailCommentComposer() {
-  const {
-    isAuthenticated,
-    isSubmittingComment: isSubmitting,
-    commentText: value,
-    setCommentText: onChange,
-    submitComment: onSubmit,
-  } = usePostDetailReactionsContext();
+type Props = {
+  commentThread: PostCommentThread;
+};
+
+export default function PostDetailCommentComposer({ commentThread }: Props) {
+  const { isAuthenticated, isSubmitting, draft: value, setDraft: onChange, submit: onSubmit } = commentThread;
 
   const textareaRef = useAutoResizeTextarea(value, { maxHeightPx: 120 });
 

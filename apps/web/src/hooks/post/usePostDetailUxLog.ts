@@ -1,13 +1,11 @@
 'use client';
 
 import { useCallback, useEffect, useRef } from 'react';
-
 import { enqueueLog } from '@/utils/logQueue';
 import { makePostDetailLog } from '@/api/internal/logging';
 
 type Options = {
-  enabled: boolean;
-  postId: string | undefined;
+  postId: string;
   userId: string | null | undefined;
   isPlaying: boolean;
   currentMusicId: string | null | undefined;
@@ -16,35 +14,46 @@ type Options = {
 
 type Result = {
   recordPlayedMusic: (musicId: string) => void;
-  emit: () => void;
 };
 
-export default function usePostDetailUxLog({ enabled, postId, userId, isPlaying, currentMusicId, postMusicIds }: Options): Result {
-  const openedAtRef = useRef<number>(0);
+/**
+ * 게시글 상세 모달의 사용 기록(머문 시간, 재생한 곡 수, 곡별 재생 시간)을 모아 한 번 보낸다.
+ * 한 게시글을 보는 동안을 한 번으로 센다. 시작할 때 초기화하고, 게시글이 바뀌거나 모달이 화면에서 사라질 때
+ * (닫기 버튼, 배경, 뒤로가기, 다른 화면으로 이동 모두) 그 게시글의 기록을 보낸다.
+ * 로그인한 사용자만 보낸다(서버 /api/logs가 AuthGuard).
+ */
+export default function usePostDetailUxLog({ postId, userId, isPlaying, currentMusicId, postMusicIds }: Options): Result {
   const playedMusicIdsRef = useRef<Set<string>>(new Set());
   const listenMsByMusicRef = useRef<Record<string, number>>({});
   const lastTickRef = useRef<number>(0);
-  const emittedRef = useRef<boolean>(false); // 중복 방지
 
-  // 모달 열릴 때(또는 게시글 전환 시) 초기화
+  // 보낼 때는 그 순간의 로그인 정보를 쓴다(모달을 연 뒤에 로그인 정보가 도착해도 빠지지 않게)
+  const userIdRef = useRef(userId);
   useEffect(() => {
-    if (!enabled || !postId) return;
+    userIdRef.current = userId;
+  }, [userId]);
 
-    openedAtRef.current = Date.now();
-    playedMusicIdsRef.current = new Set();
-    listenMsByMusicRef.current = {};
-    lastTickRef.current = Date.now();
-    emittedRef.current = false; // open 시 reset
-  }, [enabled, postId]);
+  useEffect(() => {
+    const openedAt = Date.now();
+    const playedMusicIds = new Set<string>();
+    const listenMsByMusic: Record<string, number> = {};
+    playedMusicIdsRef.current = playedMusicIds;
+    listenMsByMusicRef.current = listenMsByMusic;
+    lastTickRef.current = openedAt;
+    const latestUserId = userIdRef;
+
+    return () => {
+      if (!latestUserId.current) return;
+      enqueueLog(makePostDetailLog({ postId, dwellMs: Date.now() - openedAt, playedMusicCount: playedMusicIds.size, listenMsByMusic }));
+    };
+  }, [postId]);
 
   const recordPlayedMusic = useCallback((musicId: string) => {
     if (musicId) playedMusicIdsRef.current.add(musicId);
   }, []);
 
-  // listen time 누적(1초 tick)
+  // 이 게시글의 곡을 재생한 시간을 1초마다 더한다
   useEffect(() => {
-    if (!enabled || !postId) return;
-
     const postMusicIdSet = new Set(postMusicIds);
 
     const tick = () => {
@@ -52,13 +61,7 @@ export default function usePostDetailUxLog({ enabled, postId, userId, isPlaying,
       const delta = now - lastTickRef.current;
       lastTickRef.current = now;
 
-      // 로그인 사용자만 수집(서버 /api/logs AuthGuard)
-      if (!userId) return;
-
-      if (!isPlaying) return;
-      if (!currentMusicId) return;
-
-      // 상세 모달 "컨텐츠의 음악"을 재생 중인 경우만 누적
+      if (!userId || !isPlaying || !currentMusicId) return;
       if (!postMusicIdSet.has(currentMusicId)) return;
 
       const prev = listenMsByMusicRef.current[currentMusicId] ?? 0;
@@ -67,32 +70,7 @@ export default function usePostDetailUxLog({ enabled, postId, userId, isPlaying,
 
     const timer = window.setInterval(tick, 1000);
     return () => window.clearInterval(timer);
-  }, [enabled, postId, postMusicIds, userId, isPlaying, currentMusicId]);
+  }, [postMusicIds, userId, isPlaying, currentMusicId]);
 
-  const emitPostDetailSummary = useCallback(() => {
-    if (!userId) return; // 로그인 사용자만
-    if (!postId) return;
-
-    const dwellMs = openedAtRef.current ? Date.now() - openedAtRef.current : 0;
-    const playedMusicCount = playedMusicIdsRef.current.size;
-    const listenMsByMusic = listenMsByMusicRef.current;
-
-    enqueueLog(
-      makePostDetailLog({
-        postId,
-        dwellMs,
-        playedMusicCount,
-        listenMsByMusic,
-      }),
-    );
-  }, [userId, postId]);
-
-  // 중복 2회 기록 방지
-  const emit = useCallback(() => {
-    if (emittedRef.current) return;
-    emittedRef.current = true;
-    emitPostDetailSummary();
-  }, [emitPostDetailSummary]);
-
-  return { recordPlayedMusic, emit };
+  return { recordPlayedMusic };
 }

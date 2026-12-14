@@ -33,6 +33,8 @@ export const postKeys = {
   likedUsers: (postId: string) => [...postKeys.likedUserLists(), postId] as const,
   /** 좋아요 요청(mutation) 키. 캐시가 아니라, 같은 게시글의 좋아요 요청이 진행 중인지 확인하는 데 쓴다 */
   like: (postId: string) => [...postKeys.all, 'like', postId] as const,
+  /** 댓글 달기 요청(mutation) 키. 같은 게시글의 댓글 요청이 진행 중인지 확인하는 데 쓴다 */
+  createComment: (postId: string) => [...postKeys.all, 'createComment', postId] as const,
 };
 
 /** 홈 피드. all로 무효화하면 선반과 이어 불러온 페이지가 함께 새로 고쳐진다 */

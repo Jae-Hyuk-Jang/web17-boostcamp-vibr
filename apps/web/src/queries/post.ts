@@ -277,30 +277,32 @@ export const usePostComments = (postId: string, { enabled, refetchInterval }: Po
   });
 };
 
-type CreateCommentVariables = { postId: string; content: string; author: UserDto };
+type CreateCommentVariables = { content: string; author: UserDto };
 
 /**
  * 댓글 달기. 목록에 바로 보이게 임시 댓글을 넣고 댓글 수를 맞춘다. 성공하면 임시 id만 서버 id로 바꾸고,
  * 실패하면 그 댓글만 뺀다(그 사이 받아 온 다른 댓글은 그대로 둔다).
+ * 진행 중인지는 보내는 순간 mutationKey로 기록되므로, queryClient.isMutating으로 같은 틱의 연타도 막을 수 있다.
  */
-export const useCreateComment = () => {
+export const useCreateComment = (postId: string) => {
   const queryClient = useQueryClient();
   return useMutation({
-    mutationFn: ({ postId, content }: CreateCommentVariables) => createComment({ postId, content }),
+    mutationKey: postKeys.createComment(postId),
+    mutationFn: ({ content }: CreateCommentVariables) => createComment({ postId, content }),
     meta: { errorMessage: '댓글을 등록하지 못했습니다.' },
-    onMutate: async ({ postId, content, author }) => {
+    onMutate: async ({ content, author }) => {
       // 진행 중인 댓글 조회가 늦게 끝나며 방금 넣은 댓글을 덮지 않게 먼저 취소한다
       await queryClient.cancelQueries({ queryKey: postKeys.comments(postId) });
       const tmpId = `tmp-${Date.now()}`;
       updateComments(queryClient, postId, (prev) => [...prev, { id: tmpId, content, createdAt: new Date().toISOString(), author }]);
       return { tmpId };
     },
-    onSuccess: ({ id }, { postId }, context) => {
+    onSuccess: ({ id }, _variables, context) => {
       // 다시 받지 않고 id만 바꾼다. 서버 목록에 새 댓글이 아직 없을 때 방금 쓴 댓글이 사라지는 문제(#39)를 막는다
       updateComments(queryClient, postId, (prev) => prev.map((comment) => (comment.id === context.tmpId ? { ...comment, id } : comment)));
       void invalidateTargets(queryClient, invalidationTargets.commentAdded());
     },
-    onError: (_error, { postId }, context) => {
+    onError: (_error, _variables, context) => {
       if (!context) return;
       updateComments(queryClient, postId, (prev) => prev.filter((comment) => comment.id !== context.tmpId));
     },

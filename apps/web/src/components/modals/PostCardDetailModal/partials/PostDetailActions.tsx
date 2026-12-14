@@ -3,7 +3,8 @@
 import { Heart, Send } from 'lucide-react';
 import { toast } from 'react-toastify';
 
-import { usePostDetailReactionsContext } from '../PostDetailReactionsContext';
+import { useAuthMe } from '@/hooks/auth/client';
+import { usePostDetail, useTogglePostLike } from '@/queries/post';
 
 type Props = {
   postId: string;
@@ -11,7 +12,12 @@ type Props = {
 };
 
 export default function PostDetailActions({ postId, onOpenLikedUsers }: Props) {
-  const { isAuthenticated, isSubmittingLike: isSubmitting, isLiked, likeCount, toggleLike: onToggleLike } = usePostDetailReactionsContext();
+  const { isAuthenticated } = useAuthMe();
+  // 좋아요 상태는 게시글 상세 캐시의 값이다. 카드에서 바꾼 좋아요도 여기에 그대로 보인다
+  const { post } = usePostDetail({ enabled: true, postId });
+  const { toggleLike: onToggleLike, isPending: isSubmitting } = useTogglePostLike(postId);
+  const isLiked = post?.isLiked ?? false;
+  const likeCount = post?.likeCount ?? 0;
 
   const handleCopyLink = async (postId: string) => {
     const link = `${window.location.origin}/post/${postId}`;
