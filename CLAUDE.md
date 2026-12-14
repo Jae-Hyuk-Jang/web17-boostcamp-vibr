@@ -80,7 +80,7 @@ src
 │   ├── auth/{client,config,server}   # 클라이언트/서버 인증 훅 분리
 │   ├── feed/ noti/ player/(youtube) playlist/ post/ privacy/ queue/ search/   # 화면 상태를 다루는 훅
 ├── mappers            # itunes/youtube 트랙 → 내부 Music 타입 정규화
-├── queries            # 서버 데이터를 읽고 바꾸는 훅, 엔터티별 한 파일(playlist, post, follow, profile, user, feed, noti, privacy, music, auth)
+├── queries            # 서버 데이터를 읽고 바꾸는 훅, 엔터티별 한 파일(playlist, post, follow, profile, user, feed, noti, nowPlaylist, privacy, music, auth)
 ├── queryClient.ts     # TanStack Query 클라이언트 생성과 공용 정책(쿼리 기본값, mutation 실패 알림)
 ├── queryKeys.ts       # TanStack Query 쿼리 키 (엔터티별 키 객체를 한 파일에 모음)
 ├── stores             # Zustand: player, modal, notiOverlay
@@ -189,7 +189,7 @@ Next.js App Router 구조로, `app/`에는 라우트/레이아웃과 레이아�
 ### 서버 상태 관리 (TanStack Query)
 
 - `@tanstack/react-query`가 도입되어 있습니다. `QueryClientProvider`는 `app/Providers.tsx`에서 앱 전체에 하나만 마운트됩니다(레이아웃은 서버 컴포넌트라 `QueryClient`를 직접 넘길 수 없어 이 클라이언트 파일을 거친다). 쿼리 기본값(`staleTime`)과 mutation 실패 알림 정책은 `src/queryClient.ts`의 `createQueryClient`에 있고, 테스트도 같은 함수로 클라이언트를 만듭니다. mutation 실패 토스트는 이곳에서 한 번만 띄우므로, 훅에서는 문구만 `meta.errorMessage`로 정하고(사용자가 직접 하지 않은 요청은 `meta.silent`) 컴포넌트에서 따로 실패 토스트를 띄우지 마세요.
-- **어디에 두나**: 서버 데이터를 읽고 바꾸는 훅(`useQuery`·`useMutation`·`useInfiniteQuery`)은 `src/queries/{entity}.ts`에 엔터티별로 한 파일씩 모읍니다(`playlist.ts`, `post.ts`, `follow.ts`, `profile.ts`, `user.ts`, `feed.ts`, `noti.ts`, `privacy.ts`, `music.ts`, `auth.ts`). 화면은 이 훅을 쓰고 쓰기 API를 직접 부르지 않습니다. `src/hooks/`에는 화면 상태를 다루는 훅을 두고(입력 중인 글, 모달 열림, "이어 불러오기를 요청했는지" 등), 그 훅이 `queries`의 훅을 조합합니다(`hooks/noti/useNotifications.ts`, `hooks/feed/useFeedShelfItems.ts`, `hooks/post/usePostReactions.ts`). `queries`가 `hooks`를 import하지는 않습니다. 요청 함수(`src/api/internal/*`)는 React 없이 두어 서버 쪽 코드에서도 쓸 수 있게 합니다.
+- **어디에 두나**: 서버 데이터를 읽고 바꾸는 훅(`useQuery`·`useMutation`·`useInfiniteQuery`)은 `src/queries/{entity}.ts`에 엔터티별로 한 파일씩 모읍니다(`playlist.ts`, `post.ts`, `follow.ts`, `profile.ts`, `user.ts`, `feed.ts`, `noti.ts`, `nowPlaylist.ts`, `privacy.ts`, `music.ts`, `auth.ts`). 화면은 이 훅을 쓰고 쓰기 API를 직접 부르지 않습니다. `src/hooks/`에는 화면 상태를 다루는 훅을 두고(입력 중인 글, 모달 열림, "이어 불러오기를 요청했는지" 등), 그 훅이 `queries`의 훅을 조합합니다(`hooks/noti/useNotifications.ts`, `hooks/feed/useFeedShelfItems.ts`, `hooks/post/usePostReactions.ts`). `queries`가 `hooks`를 import하지는 않습니다. 요청 함수(`src/api/internal/*`)는 React 없이 두어 서버 쪽 코드에서도 쓸 수 있게 합니다.
 - **쿼리 키**: 엔터티별 키 객체(`playlistKeys`, `postKeys`, `feedKeys`, `profileKeys` 등)로 `src/queryKeys.ts` 한 파일에 모으고, 새 키도 이 파일에 추가합니다 — 문자열 배열을 훅 안에 직접 하드코딩하지 마세요. 키 객체마다 엔터티 전체를 가리키는 `all`과 구체적인 키 함수(`detail(id)` 등)를 두고, 배열은 `[엔터티, 종류, ...인자]` 순서로 만듭니다. 그래서 `all`이나 `[엔터티, 종류]` 접두사 하나로 관련 캐시를 한꺼번에 무효화할 수 있습니다. 같은 대상의 요청이 진행 중인지 확인하는 데 쓰는 mutation 키(`postKeys.like(postId)`, `userKeys.follow(userId)`)도 같은 파일에 둡니다.
 - **변경 뒤 갱신**: 서버 데이터를 바꾼 뒤 갱신할 캐시는 `src/queryKeys.ts`의 `invalidationTargets`에 변경별로 모아 두고, mutation 훅이 `src/utils/invalidateTargets.ts`로 실행합니다. 새 캐시를 추가하면 어떤 변경 뒤에 갱신돼야 하는지도 이 목록에서 함께 정하세요. 목록에서 빼고 훅이 따로 다루는 캐시는 그 이유를 목록의 주석에 적습니다(바뀐 플레이리스트 자신의 상세, 열려 있는 팔로우 목록, 고친 사람의 프로필과 로그인 사용자 캐시). 무효화는 화면에 떠 있고 조회가 켜진 쿼리만 바로 다시 받습니다. `enabled: false`로 구독만 하는 캐시(카드가 보는 게시글 상세, `usePostCacheSync`)는 무효화해도 다시 받지 않으므로, 응답에 담긴 값으로 고치거나 `fetchQuery`로 직접 받습니다.
 - **단일 소스**: 서버에서 온 값은 쿼리 캐시가 렌더링의 유일한 소스입니다. `useState`로 복사해 두고 `useEffect`로 맞추지 마세요. 여러 화면이 같은 값을 보여 주면 같은 캐시를 보게 합니다(카드와 상세 모달은 `postKeys.detail`). 한 값이 여러 캐시에 들어 있을 수밖에 없으면(팔로우 여부: 프로필, 팔로우 목록, 검색 결과) 변경 훅이 그 캐시들을 함께 고칩니다(`queries/follow.ts`). 다른 파일의 변경 훅이 캐시를 직접 고치면, 그 캐시의 모양 타입은 조회 훅이 있는 파일에서 내보내고 변경 훅이 그 타입을 씁니다(`queries/user.ts`의 `UserSearchPage`를 `queries/follow.ts`가 씀). 모양을 따로 적어 두면 한쪽만 바뀌어도 타입 검사가 잡지 못합니다.
@@ -199,7 +199,6 @@ Next.js App Router 구조로, `app/`에는 라우트/레이아웃과 레이아�
   3. 요청이 끝나면 서버 값으로 맞춥니다. 방법은 셋 중 하나입니다: 응답에 담긴 반영 직후의 값으로 덮기(좋아요, `LikeStateResDto`), 다시 받기(팔로우, 무효화), 폴링(댓글, 알림). 다시 받는 방식에서 같은 종류의 요청이 여럿 진행 중이면 마지막 요청이 끝날 때 한 번만 받습니다.
   4. 같은 대상에 대한 요청이 겹치지 않게 막습니다. mutation에 `mutationKey`를 주고, 보내기 전에 `queryClient.isMutating`으로 확인합니다. 진행 중 여부는 요청을 보내는 순간 기록되므로 같은 틱의 연타와 다른 화면에서 누른 것까지 막고, 버튼의 진행 중 표시는 `useIsMutating`으로 여러 화면이 함께 봅니다.
 - **테스트**: `src/test-utils/QueryClientWrapper.tsx`의 `createTestQueryClient`로 앱과 같은 정책의 클라이언트를 만듭니다. 캐시가 바뀐 뒤 화면이 다시 그려지는 것은 한 틱 뒤라서, 누른 직후의 값은 `waitFor`로 확인합니다. 변경 훅의 테스트는 "어떤 캐시가 갱신 대상이 되는가"를 캐시 이름 목록으로 확인합니다(`queries/post.test.ts`의 `invalidatedCaches`).
-- **아직 `queries`로 옮기지 않은 곳**: 저장된 재생 큐(`hooks/queue/useQueueSync.ts`). TanStack Query 기반이라 동작은 맞고 위치만 다릅니다. 이 파일을 고칠 일이 생기면 `queries`로 옮기는 것을 먼저 판단하세요.
 - **수동 패턴이 남은 곳**(`useState`+`useEffect`로 직접 조회): `hooks/search/useItunesSearch.ts`/`useYoutubeSearch.ts`(서드파티 검색 API, `useYoutubeSearch`는 컴포넌트 로컬 `Map` 캐시도 별도로 구현). 새 조회를 이 방식으로 추가하지 마세요. 이 파일들을 다른 작업 중에 건드리게 되면 React Query 전환 여부를 먼저 판단하세요(자동 전환 대상은 아님 — 관련 이슈 #260/#261).
 
 ### API 호출 패턴
@@ -214,7 +213,6 @@ Next.js App Router 구조로, `app/`에는 라우트/레이아웃과 레이아�
 
 - **Props 타입 선언**: `interface {ComponentName}Props`(약 30개 파일)와 `type Props = {...}`(약 21개 파일)가 혼용됩니다. 최상위 export 컴포넌트는 `interface`, 내부 보조 컴포넌트는 `type`을 쓰는 경향이 있지만 엄격히 지켜지진 않습니다.
 - **컴포넌트 분리 방식**: 같은 저장소 안에서 `partials/` 하위 폴더에 보조 컴포넌트를 모으는 방식(`components/post/partials/`)과, 폴더명을 그대로 쓰고 그 안에 개별 파일을 나열하는 방식(`components/profile/ProfileInfo/`)이 둘 다 쓰입니다. 어느 도메인이 어떤 방식을 쓸지에 대한 명시적 기준은 없습니다.
-- **API 호출 경로**: 서버 데이터는 `src/queries/`의 훅을 거치는 것이 원칙이지만, 저장된 재생 큐는 아직 `hooks/`에서 `api/internal/*` 함수를 직접 부릅니다. 목록은 위 "서버 상태 관리(TanStack Query)" 절 참고.
 - **서버 상태 페칭 전략**: 대부분 도메인은 TanStack Query로 마이그레이션됐지만 서드파티 검색은 아직 `useState`+`useEffect` 수동 패턴입니다. 자세한 목록은 위 "서버 상태 관리(TanStack Query)" 절 참고.
 
 ## 컨벤션
