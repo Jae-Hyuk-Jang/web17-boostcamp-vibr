@@ -26,33 +26,30 @@ export const useItunesHook = (): Playback => {
   const playNext = usePlayerStore((s) => s.playNext);
 
   const togglePlay = usePlayerStore((s) => s.togglePlay);
-  const setVolume = usePlayerStore((s) => s.setVolume);
   const volume = usePlayerStore((s) => s.volume);
 
   const setPlayError = usePlayerStore((s) => s.setPlayError);
 
   const [progress, setProgress] = useState<PlayerProgress>({ positionMs: 0, durationMs: 0 });
 
-  // 최초 마운트 시점의 volume만 필요(이후 변경은 별도 effect가 담당) — ref로 고정해
-  // Audio 생성 effect가 volume 변경 때마다 재실행되지 않도록 함
-  const initialVolumeRef = useRef(volume);
-
   // Audio 객체는 effect에서 1회 생성
   useEffect(() => {
     if (typeof window === 'undefined') return;
 
     const audio = new Audio();
-    audio.volume = Number.isFinite(initialVolumeRef.current) ? clamp01(initialVolumeRef.current) : DEFAULT_VOLUME;
+    // 만드는 순간의 볼륨을 쓴다. 이후 변경은 아래 동기화 effect가 맞춘다.
+    // 스토어에 다시 쓰지 않는다(저장된 볼륨을 복원한 값을 기본값으로 덮을 수 있다).
+    const { volume: currentVolume } = usePlayerStore.getState();
+    audio.volume = Number.isFinite(currentVolume) ? clamp01(currentVolume) : DEFAULT_VOLUME;
 
     audioRef.current = audio;
-    setVolume(audio.volume); // store 기본값 동기화
 
     return () => {
       audio.pause();
       audio.src = '';
       audioRef.current = null;
     };
-  }, [setVolume]);
+  }, []);
 
   // volume 동기화 (UI에서 바꿀 때 반영)
   useEffect(() => {

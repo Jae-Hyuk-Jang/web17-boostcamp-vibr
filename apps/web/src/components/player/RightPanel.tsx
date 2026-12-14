@@ -4,7 +4,7 @@ import { useRef, useCallback, useState, useEffect } from 'react';
 import { X } from 'lucide-react';
 
 import { QueueList, MiniPlayerBar, NowPlaying } from './index';
-import { useQueueSync, useGuestQueueSession, useYouTubeVisiblePlayback, useCloseOnBackOrEscape } from '@/hooks';
+import { useQueueSync, useGuestQueueSession, useYouTubeVisiblePlayback, useCloseOnBackOrEscape, useVolumePersistence } from '@/hooks';
 import { useAuthMe } from '@/hooks/auth/client';
 
 export default function RightPanel() {
@@ -14,6 +14,7 @@ export default function RightPanel() {
 
   useQueueSync({ enabled: isServerSyncEnabled });
   useGuestQueueSession(isGuestSessionEnabled);
+  useVolumePersistence();
 
   const [isFullPlayerOpen, setIsFullPlayerOpen] = useState(false);
   const isFullPlayerOpenRef = useRef(isFullPlayerOpen);
