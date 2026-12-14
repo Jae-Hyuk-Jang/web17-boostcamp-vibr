@@ -28,16 +28,11 @@ const FOLLOW_LIST_FETCHERS = {
   following: getFollowingUsers,
 } satisfies Record<FollowListType, typeof getFollowerUsers>;
 
-/** 다음 페이지를 받을 때 로딩 표시가 잠깐이라도 보이게 두는 시간 */
-const NEXT_PAGE_SPINNER_MS = 300;
-
 /** 한 사용자의 팔로워 목록 또는 팔로잉 목록(커서 기반 무한 스크롤) */
 export const useFollowList = (profileUserId: string, type: FollowListType) =>
   useInfiniteQuery({
     queryKey: profileKeys.followList(profileUserId, type),
     queryFn: async ({ pageParam }: { pageParam: string | undefined }): Promise<FollowListPage> => {
-      if (pageParam !== undefined) await new Promise((resolve) => setTimeout(resolve, NEXT_PAGE_SPINNER_MS));
-
       const data = await FOLLOW_LIST_FETCHERS[type](profileUserId, pageParam);
       return { items: data.users, hasNext: data.hasNext, nextCursor: data.nextCursor };
     },

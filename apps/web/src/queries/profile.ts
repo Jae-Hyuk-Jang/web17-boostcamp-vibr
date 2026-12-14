@@ -19,11 +19,6 @@ import { invalidateTargets } from '@/utils/invalidateTargets';
 // 같은 값을 쓴다.
 export const PROFILE_STALE_TIME_MS = 60 * 1000;
 
-/** 다음 페이지를 받을 때 로딩 표시가 잠깐이라도 보이게 두는 시간 */
-const NEXT_PAGE_SPINNER_MS = 300;
-
-const showSpinnerBriefly = () => new Promise((resolve) => setTimeout(resolve, NEXT_PAGE_SPINNER_MS));
-
 type Page<TItem> = {
   items: TItem[];
   hasNext: boolean;
@@ -43,10 +38,7 @@ export const useProfile = (userId: string, enabled: boolean = true) =>
 export const useProfileGrid = (userId: string) =>
   useInfiniteQuery({
     queryKey: profileKeys.grid(userId),
-    queryFn: async ({ pageParam }: { pageParam: string | undefined }): Promise<Page<PostPreview>> => {
-      if (pageParam !== undefined) await showSpinnerBriefly();
-      return getUserProfilePosts(userId, pageParam);
-    },
+    queryFn: ({ pageParam }: { pageParam: string | undefined }): Promise<Page<PostPreview>> => getUserProfilePosts(userId, pageParam),
     initialPageParam: undefined as string | undefined,
     getNextPageParam: (lastPage) => (lastPage.hasNext ? lastPage.nextCursor : undefined),
   });
@@ -61,8 +53,6 @@ export const useProfilePostsFeed = (userId: string) => {
   return useInfiniteQuery({
     queryKey: profileKeys.postsFeed(userId),
     queryFn: async ({ pageParam }: { pageParam: string | undefined }): Promise<Page<Post>> => {
-      if (pageParam !== undefined) await showSpinnerBriefly();
-
       const { items: previews, hasNext, nextCursor } = await getUserProfilePosts(userId, pageParam);
       const posts = await Promise.all(
         previews.map(async (preview) => {
