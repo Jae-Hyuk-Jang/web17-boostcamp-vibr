@@ -176,6 +176,7 @@ Next.js App Router 구조로, `app/`에는 라우트/레이아웃과 레이아�
 - export되는 최상위 컴포넌트는 `interface {ComponentName}Props`를 쓰는 경향이 있고(`PostCardProps` 등), 내부 partials/보조 컴포넌트는 `type Props = {...}`를 쓰는 경향이 있습니다. 컴포넌트는 `export default function ComponentName(...)` 형태가 기본입니다.
 - 스타일링은 Tailwind 클래스를 문자열로 직접 조합합니다(`cn`/`clsx` 유틸은 저장소 전체에 없음). 조건부 클래스는 배열 `.join(' ')` 또는 삼항 템플릿 문자열로 작성하세요 (`components/post/partials/PostActions.tsx`의 `heartClassName`, `components/sidebar/Sidebar.tsx` 참고).
 - 화면 위에 뜨는 대화상자(모달, 확인창)는 `components/ui/ModalShell`로 그립니다. 모달은 제목(`title`), 크기(`size`), 배경을 눌러 닫을지(`closeOnBackdrop`), 내용만 넘기고, 배경·패널(테두리, 그림자, 등장 효과, 최대 높이)·제목줄(제목과 닫기 버튼)·층(z-index)은 `ModalShell`이 정합니다. 모달마다 배경이나 패널 클래스를 따로 쓰지 마세요. 좁은 화면에서 아래에서 올라오는 시트는 `components/ui/MobileBottomSheet`입니다(모바일 검색, 게시글 상세의 댓글).
+- 버튼은 `components/ui/Button`으로 그립니다. 모양(색, 테두리, 모서리, 높이, 글자와 아이콘 크기, 올렸을 때의 반응)은 `variant`(primary·secondary·danger·ghost·link)와 `size`(글자가 있으면 sm·md·lg, 아이콘만 있으면 icon-sm·icon·icon-lg)로 고르고, `className`에는 자리와 크기(`flex-1`, `w-full`, 바깥 여백, 위치, 보이고 숨기기)만 줍니다. 화면마다 모양을 덮어쓰면 다시 제각각이 됩니다. 아이콘만 있는 버튼은 `aria-label`이 없으면 타입 검사가 막고, 요청 중에는 `isLoading`을 줍니다(문구를 바꿔 보여 줄 때만 `loadingText`). 버튼처럼 생기지 않은 것은 `Button`을 쓰지 않습니다: 목록 행·탭·메뉴 항목·아바타, 사이드바와 하단 탭, 게시글의 좋아요·댓글·공유 아이콘, 이미지 위에 얹은 재생 버튼, 목록 행 안의 위·아래·빼기 버튼.
 
 ### 상태 관리 방식 (Zustand)
 
