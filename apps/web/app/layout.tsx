@@ -1,7 +1,7 @@
 import type { Metadata, Viewport } from 'next';
 import './globals.css';
 import 'react-toastify/dist/ReactToastify.css';
-import { Header, MobileBottomNav } from '@/components/layout';
+import { Header, MobileBottomNav, PwaInstallBanner, PwaRegister } from '@/components/layout';
 import { Sidebar } from '@/components/sidebar';
 import { ResizableRightPanel } from '@/components/player';
 import ModalContainer from '@/components/modals/ModalContainer';
@@ -10,8 +10,6 @@ import MobileNotiOverlay from '@/components/layout/MobileNotiOverlay';
 import { Suspense } from 'react';
 import { ToastContainer } from 'react-toastify';
 import NotiPollingGate from '@/components/noti/NotiPollingGate';
-import PwaInstallBanner from '@/components/ui/PwaInstallBanner';
-import PwaRegister from '@/components/ui/PwaRegister';
 import Providers from './Providers';
 import { PrivacyConsentGate } from '@/hooks/privacy/PrivacyConsentGate';
 import AuthLoginQueryHandler from '@/hooks/auth/client/AuthLoginQueryHandler';
