@@ -1,5 +1,7 @@
 import { fireEvent, render, screen } from '@testing-library/react';
 
+import { PANEL_Z_INDEX } from '@/constants';
+
 import MobileBottomSheet from './MobileBottomSheet';
 
 const renderSheet = (isOpen = true) => {
@@ -17,6 +19,12 @@ describe('MobileBottomSheet', () => {
     renderSheet();
 
     expect(screen.getByRole('dialog', { name: '댓글' })).toHaveClass('lg:hidden');
+  });
+
+  it('패널 층에 그려, 시트에서 연 모달이 시트 위에 보인다', () => {
+    renderSheet();
+
+    expect(screen.getByRole('dialog', { name: '댓글' })).toHaveClass(PANEL_Z_INDEX);
   });
 
   it('닫혀 있으면 그리지 않는다', () => {

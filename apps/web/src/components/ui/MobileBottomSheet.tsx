@@ -4,7 +4,7 @@ import { PropsWithChildren } from 'react';
 import { createPortal } from 'react-dom';
 import { X } from 'lucide-react';
 
-import { MODAL_Z_INDEX } from '@/constants';
+import { PANEL_Z_INDEX } from '@/constants';
 import { useSwipeToDismiss } from '@/hooks';
 import Button from './Button';
 
@@ -29,7 +29,7 @@ export default function MobileBottomSheet({ isOpen, title, onClose, className, c
       role="dialog"
       aria-modal="true"
       aria-label={title}
-      className={`fixed inset-0 ${MODAL_Z_INDEX} flex items-end bg-primary/20 backdrop-blur-[2px] animate-fade-in lg:hidden`}
+      className={`fixed inset-0 ${PANEL_Z_INDEX} flex items-end bg-primary/20 backdrop-blur-[2px] animate-fade-in lg:hidden`}
       onClick={(e) => {
         if (e.target === e.currentTarget) onClose();
       }}
