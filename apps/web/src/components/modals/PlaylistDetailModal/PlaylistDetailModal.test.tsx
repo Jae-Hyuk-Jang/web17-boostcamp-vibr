@@ -42,10 +42,9 @@ jest.mock('@/components/search/MusicPickerSearch', () => ({
   ),
 }));
 
-const { changeMusicOrderOfPlaylist, addMusicsToPlaylist, deletePlaylist, editTitleOfPlaylist } = jest.requireMock('@/api/internal/playlist') as {
+const { changeMusicOrderOfPlaylist, addMusicsToPlaylist, editTitleOfPlaylist } = jest.requireMock('@/api/internal/playlist') as {
   changeMusicOrderOfPlaylist: jest.Mock;
   addMusicsToPlaylist: jest.Mock;
-  deletePlaylist: jest.Mock;
   editTitleOfPlaylist: jest.Mock;
 };
 const { getPlaylistDetail } = jest.requireMock('@/api/internal/playlist') as { getPlaylistDetail: jest.Mock };
@@ -303,58 +302,12 @@ describe('PlaylistDetailModal — 특성화 테스트 (playlist-detail-caching #
     expect(screen.getAllByRole('listitem')).toHaveLength(3);
   });
 
-  it('삭제 확인 오버레이: 취소를 누르면 플레이리스트가 삭제되지 않는다', async () => {
+  it('상세에는 플레이리스트 삭제 버튼이 없다(삭제는 보관함 목록의 메뉴에서 한다)', async () => {
     renderModal();
     await screen.findByText('내 플레이리스트');
 
-    fireEvent.click(screen.getByLabelText('Delete playlist'));
-    expect(await screen.findByText('플레이리스트를 삭제할까요?')).toBeInTheDocument();
-
-    fireEvent.click(screen.getByText('취소'));
-    await flushRequests();
-
-    expect(deletePlaylist).not.toHaveBeenCalled();
-    expect(screen.queryByText('플레이리스트를 삭제할까요?')).not.toBeInTheDocument();
-    expect(useModalStore.getState().isOpen).toBe(true);
-  });
-
-  it('삭제 확인 오버레이: 확인을 누르면 삭제 API를 호출하고 모달을 닫는다', async () => {
-    deletePlaylist.mockResolvedValue(undefined);
-    renderModal();
-    await screen.findByText('내 플레이리스트');
-
-    fireEvent.click(screen.getByLabelText('Delete playlist'));
-    fireEvent.click(await screen.findByText('삭제'));
-
-    await waitFor(() => expect(deletePlaylist).toHaveBeenCalledWith('pl-1'));
-    await waitFor(() => expect(useModalStore.getState().isOpen).toBe(false));
-  });
-
-  it('삭제 성공 시 playlistDetail 캐시를 강제로 지우지 않는다 (removeQueries 시 재요청 레이스 방지, #193)', async () => {
-    deletePlaylist.mockResolvedValue(undefined);
-    const queryClient = createTestQueryClient();
-    render(<PlaylistDetailModal playlistId="pl-1" />, { wrapper: createQueryClientWrapper(queryClient) });
-    await screen.findByText('내 플레이리스트');
-
-    fireEvent.click(screen.getByLabelText('Delete playlist'));
-    fireEvent.click(await screen.findByText('삭제'));
-
-    await waitFor(() => expect(deletePlaylist).toHaveBeenCalledWith('pl-1'));
-    // getPlaylistDetail이 삭제 성공 이후 다시 호출되지 않는다 — 캐시가 그대로 남아있어 재요청 레이스가 없다
-    expect(getPlaylistDetail).toHaveBeenCalledTimes(1);
-  });
-
-  it('삭제 API 실패 시 에러 toast를 띄우고 모달은 닫히지 않는다', async () => {
-    deletePlaylist.mockRejectedValue(new Error('fail'));
-    renderModal();
-    await screen.findByText('내 플레이리스트');
-
-    fireEvent.click(screen.getByLabelText('Delete playlist'));
-    fireEvent.click(await screen.findByText('삭제'));
-
-    await waitFor(() => expect(toast.error).toHaveBeenCalledWith('플레이리스트를 삭제하지 못했습니다.'));
-    expect(toast.error).toHaveBeenCalledTimes(1);
-    expect(useModalStore.getState().isOpen).toBe(true);
+    expect(screen.getByLabelText('Edit title')).toBeInTheDocument();
+    expect(screen.queryByLabelText('Delete playlist')).not.toBeInTheDocument();
   });
 
   it('연속된 mutation(제목 수정 → 순서 변경)이 누적 반영되고 getPlaylistDetail은 추가 호출되지 않는다 (playlist-detail-state-consolidation #271)', async () => {
