@@ -65,7 +65,7 @@ export default function PostCardDetailModalDesktopShell({ postId, isInitiallyEdi
               isOwner={isOwner}
               onUserClick={() => router.push(`/profile/${shownPost.author.id}`)}
               onEditPost={isOwner ? () => editing.startEdit(shownPost.content) : undefined}
-              onDeletePost={isOwner ? onClose : undefined}
+              isDeletable={false}
             />
           </div>
 
