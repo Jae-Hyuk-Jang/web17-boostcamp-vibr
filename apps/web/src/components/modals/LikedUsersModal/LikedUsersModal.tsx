@@ -8,21 +8,19 @@ import { coalesceImageSrc } from '@/utils';
 import LoadingSpinner from '@/components/ui/LoadingSpinner';
 import ModalCloseButton from '@/components/ui/ModalCloseButton';
 import ModalPanel from '@/components/ui/ModalPanel';
-
+import ModalShell from '@/components/ui/ModalShell';
+import { MODAL_TYPES, useModalProps, useModalStore } from '@/stores';
 import { useLikedUsers } from '@/queries/post';
 
-type Props = {
-  postId: string;
-  onClose: () => void;
-};
-
-/** 좋아요한 사람 목록. 열려 있을 때만 그리고, 열 때마다 새로 받는다(useLikedUsers) */
-export default function LikedUsersOverlay({ postId, onClose }: Props) {
+/** 좋아요한 사람 목록. 게시글 카드의 좋아요 수를 누르면 열리고, 열 때마다 새로 받는다(useLikedUsers) */
+export const LikedUsersModal = () => {
+  const closeModal = useModalStore((s) => s.closeModal);
+  const postId = useModalProps(MODAL_TYPES.LIKED_USERS)?.postId ?? '';
   const router = useRouter();
   const { users, isLoading, errorMsg, refetch: onRetry } = useLikedUsers(postId, true);
 
   const handleUserClick = (userId: string) => {
-    onClose();
+    closeModal();
     router.push(`/profile/${userId}`);
   };
 
@@ -73,22 +71,24 @@ export default function LikedUsersOverlay({ postId, onClose }: Props) {
     );
   };
 
-  // 게시글 상세 모달(z-[10001], 모바일 시트 z-[10002]) 위에 떠야 한다. 그보다 낮으면 모달에 가려 보이지 않는다
   return (
-    <div
-      className="fixed inset-0 z-[10003] flex items-center justify-center bg-primary/40 backdrop-blur-sm p-4 animate-fade-in"
-      onMouseDown={(e) => {
-        if (e.target === e.currentTarget) onClose();
-      }}
+    <ModalShell
+      onClose={closeModal}
+      ariaLabel="좋아요"
+      className="flex items-center justify-center bg-primary/40 backdrop-blur-sm p-4 animate-fade-in"
     >
       <ModalPanel className="relative w-full max-w-md max-h-[60vh] animate-scale-up">
         <div className="flex items-center justify-between px-6 py-4 border-b-2 border-primary bg-white">
           <h2 className="text-xl font-black text-primary">좋아요</h2>
-          <ModalCloseButton onClick={onClose} className="p-1 hover:bg-grayish rounded-full transition-colors" iconClassName="w-6 h-6 text-primary" />
+          <ModalCloseButton
+            onClick={closeModal}
+            className="p-1 hover:bg-grayish rounded-full transition-colors"
+            iconClassName="w-6 h-6 text-primary"
+          />
         </div>
 
         <div className="flex-1 overflow-y-auto p-2">{renderBody()}</div>
       </ModalPanel>
-    </div>
+    </ModalShell>
   );
-}
+};

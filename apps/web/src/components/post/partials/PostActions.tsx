@@ -7,13 +7,15 @@ import { toast } from 'react-toastify';
 type Props = {
   post: PostResponseDto;
   onClickLike?: () => void;
+  /** 좋아요 수를 누르면 좋아요한 사람 목록을 연다 */
+  onClickLikeCount?: () => void;
   onClickComment?: () => void;
 
   /** 비로그인/요청 중 등 비활성화 */
   disabledLike?: boolean;
 };
 
-export default function PostActions({ post, onClickLike, onClickComment, disabledLike = false }: Props) {
+export default function PostActions({ post, onClickLike, onClickLikeCount, onClickComment, disabledLike = false }: Props) {
   const stop = (e: React.MouseEvent<HTMLButtonElement>) => e.stopPropagation();
   const isLiked = Boolean(post.isLiked);
 
@@ -23,8 +25,8 @@ export default function PostActions({ post, onClickLike, onClickComment, disable
   ].join(' ');
 
   const likeCountClassName = [
-    'font-bold text-xs sm:text-sm transition-colors',
-    isLiked ? 'text-accent-pink' : 'text-primary group-hover:text-accent-pink',
+    'font-bold text-xs sm:text-sm enabled:hover:underline disabled:cursor-default',
+    isLiked ? 'text-accent-pink' : 'text-primary',
   ].join(' ');
 
   const handleCopyLink = async (postId: string) => {
@@ -41,19 +43,34 @@ export default function PostActions({ post, onClickLike, onClickComment, disable
 
   return (
     <div className="flex items-center gap-6 mb-4">
-      <button
-        type="button"
-        onClick={(e) => {
-          stop(e);
-          onClickLike?.();
-        }}
-        disabled={disabledLike}
-        className="flex items-center gap-1 group disabled:opacity-40 disabled:cursor-not-allowed"
-        title={disabledLike ? '로그인 후 사용 가능' : '좋아요'}
-      >
-        <Heart className={heartClassName} />
-        <span className={likeCountClassName}>{post.likeCount}</span>
-      </button>
+      <div className="flex items-center gap-1">
+        <button
+          type="button"
+          onClick={(e) => {
+            stop(e);
+            onClickLike?.();
+          }}
+          disabled={disabledLike}
+          className="group disabled:opacity-40 disabled:cursor-not-allowed"
+          title={disabledLike ? '로그인 후 사용 가능' : '좋아요'}
+        >
+          <Heart className={heartClassName} />
+        </button>
+        {/* 목록은 비로그인도 볼 수 있다. 아무도 누르지 않았으면 열 것이 없어 끈다 */}
+        <button
+          type="button"
+          onClick={(e) => {
+            stop(e);
+            onClickLikeCount?.();
+          }}
+          disabled={post.likeCount === 0}
+          className={likeCountClassName}
+          aria-label={`좋아요 ${post.likeCount}개`}
+          title="좋아요한 사람 보기"
+        >
+          {post.likeCount}
+        </button>
+      </div>
 
       <button
         type="button"

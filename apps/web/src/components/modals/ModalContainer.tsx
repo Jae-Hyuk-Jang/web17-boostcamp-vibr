@@ -4,6 +4,7 @@ import { useModalProps, useModalStore, MODAL_TYPES } from '@/stores/useModalStor
 import { useCloseOnBackOrEscape } from '@/hooks/useCloseOnBackOrEscape';
 import { ContentWriteModal } from './ContentWriteModal';
 import { PostCardDetailModal } from './PostCardDetailModal';
+import { LikedUsersModal } from './LikedUsersModal';
 import { LoginModal } from './LoginModal';
 import { UserListModal } from './UserListModal';
 import { PlaylistDetailModal } from './PlaylistDetailModal';
@@ -45,6 +46,9 @@ export default function ModalContainer() {
 
       {/* 8. 개인정보수집동의 모달 */}
       {modalType === MODAL_TYPES.PRIVACY_CONCENT && <PrivacyConsentModal />}
+
+      {/* 9. 좋아요한 사람 목록 모달 */}
+      {modalType === MODAL_TYPES.LIKED_USERS && <LikedUsersModal />}
     </>
   );
 }

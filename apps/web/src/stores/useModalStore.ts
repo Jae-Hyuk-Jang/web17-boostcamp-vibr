@@ -5,6 +5,7 @@ export const MODAL_TYPES = {
   WRITE: 'WRITE',
   LOGIN: 'LOGIN',
   POST_DETAIL: 'POST_DETAIL',
+  LIKED_USERS: 'LIKED_USERS',
   FOLLOWER_USER: 'FOLLOWER_USER',
   FOLLOWING_USER: 'FOLLOWING_USER',
   PLAYLIST_DETAIL: 'PLAYLIST_DETAIL',
@@ -25,6 +26,7 @@ export type ModalPropsByType = {
   WRITE: { initialMusics?: Music[] };
   LOGIN: { authError?: string };
   POST_DETAIL: { postId: string; initialIsEditing?: boolean };
+  LIKED_USERS: { postId: string };
   FOLLOWER_USER: { profileUserId: string };
   FOLLOWING_USER: { profileUserId: string };
   PLAYLIST_DETAIL: { playlistId: string };

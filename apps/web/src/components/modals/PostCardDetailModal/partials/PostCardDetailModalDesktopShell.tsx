@@ -23,18 +23,9 @@ type Props = {
   onClose: () => void;
   onPlay: (music: Music) => void;
   onPlayAll: () => void;
-  onOpenLikedUsers: () => void;
 };
 
-export default function PostCardDetailModalDesktopShell({
-  postId,
-  isInitiallyEditing,
-  commentThread,
-  onClose,
-  onPlay,
-  onPlayAll,
-  onOpenLikedUsers,
-}: Props) {
+export default function PostCardDetailModalDesktopShell({ postId, isInitiallyEditing, commentThread, onClose, onPlay, onPlayAll }: Props) {
   const router = useRouter();
   const { userId } = useAuthMe();
   const { post, isLoading, error } = usePostDetail({ enabled: true, postId });
@@ -86,7 +77,7 @@ export default function PostCardDetailModalDesktopShell({
           ) : (
             <PostDetailBody postId={postId} commentThread={commentThread} />
           )}
-          <PostDetailActions postId={postId} onOpenLikedUsers={onOpenLikedUsers} />
+          <PostDetailActions postId={postId} />
           <PostDetailCommentComposer commentThread={commentThread} />
         </div>
       </div>

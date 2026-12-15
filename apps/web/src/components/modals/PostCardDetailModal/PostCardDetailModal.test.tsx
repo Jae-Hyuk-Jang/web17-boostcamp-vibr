@@ -312,19 +312,15 @@ describe('게시글 상세 모달 — 좋아요', () => {
     expect(likeButton).toBeDisabled();
   });
 
-  it('좋아요 수를 누르면 좋아요한 사람 목록을 받아 보여 주고, 닫으면 사라진다', async () => {
-    getLikedUsers.mockResolvedValue([{ id: 'liker-1', nickname: 'liker', profileImgUrl: null }]);
+  it('좋아요 수를 눌러도 좋아요한 사람 목록을 열지 않는다(모달 위에 모달을 띄우지 않는다)', async () => {
     setup();
-    expect(getLikedUsers).not.toHaveBeenCalled();
+    const dialogCount = screen.getAllByRole('dialog').length;
 
     fireEvent.click(screen.getByText('좋아요 3개'));
+    await act(async () => undefined);
 
-    expect(await screen.findByText('liker')).toBeInTheDocument();
-    expect(getLikedUsers).toHaveBeenCalledWith('post-1');
-
-    const overlay = screen.getByText('liker').closest('.fixed') as HTMLElement;
-    fireEvent.mouseDown(overlay);
-    expect(screen.queryByText('liker')).not.toBeInTheDocument();
+    expect(getLikedUsers).not.toHaveBeenCalled();
+    expect(screen.getAllByRole('dialog')).toHaveLength(dialogCount);
   });
 });
 
