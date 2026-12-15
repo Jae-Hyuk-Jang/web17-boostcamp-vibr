@@ -45,12 +45,9 @@ export default function PostCardDetailModalDesktopShell({ postId, isInitiallyEdi
   });
 
   return (
-    <ModalShell
-      onClose={onClose}
-      ariaLabel="게시글 상세"
-      className="hidden lg:flex items-center justify-center bg-black/60 backdrop-blur-sm p-4 animate-fade-in"
-    >
-      <div className="bg-white w-full max-w-5xl h-full max-h-[85vh] rounded-2xl border-2 border-primary shadow-2xl flex flex-col md:flex-row overflow-hidden animate-scale-up">
+    <ModalShell onClose={onClose} ariaLabel="게시글 상세" size="xl" isDesktopOnly>
+      {/* 사진과 댓글을 나란히 놓는다 */}
+      <div className="flex min-h-0 flex-1 flex-col md:flex-row">
         {isLoading ? (
           <LoadingSpinner />
         ) : error ? (

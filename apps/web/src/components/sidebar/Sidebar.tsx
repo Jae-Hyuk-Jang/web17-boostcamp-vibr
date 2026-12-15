@@ -146,10 +146,10 @@ export default function Sidebar() {
     const handleClickOutside = (event: MouseEvent) => {
       const target = event.target as HTMLElement;
 
-      // 포털로 띄워진 모달/오버레이 위 클릭은 바깥 클릭으로 보지 않음
-      // (sidebarRef DOM 밖이라 그냥 두면 드로어가 닫혀버림)
+      // 포털로 띄워진 모달·확인창 위 클릭은 바깥 클릭으로 보지 않음
+      // (sidebarRef DOM 밖이라 그냥 두면 드로어가 닫혀버림). 확인창은 스토어 밖이라 dialog인지로 본다
       if (useModalStore.getState().isOpen) return;
-      if (target.closest('[data-drawer-keep]')) return;
+      if (target.closest('[role="dialog"]')) return;
 
       if (sidebarRef.current && !sidebarRef.current.contains(target) && activeDrawer) {
         handleCloseDrawer();

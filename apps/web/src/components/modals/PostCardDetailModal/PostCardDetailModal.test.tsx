@@ -120,7 +120,7 @@ describe('게시글 상세 모달 — 사용 기록', () => {
   it('데스크톱 배경을 눌러 닫으면 사용 기록을 한 번 보낸다', () => {
     const { unmount } = setup();
 
-    fireEvent.mouseDown(screen.getByRole('dialog'));
+    fireEvent.mouseDown(screen.getByRole('dialog', { name: '게시글 상세' }));
     unmount();
 
     expect(useModalStore.getState().isOpen).toBe(false);

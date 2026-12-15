@@ -2,7 +2,6 @@ import { useEffect, useState } from 'react';
 import { toast } from 'react-toastify';
 
 import ModalShell from '@/components/ui/ModalShell';
-import ModalPanel from '@/components/ui/ModalPanel';
 import { MusicPickerSearch } from '@/components/search';
 import { useAddPlaylistMusics, usePlaylistDetail } from '@/queries/playlist';
 import { useModalStore } from '@/stores';
@@ -27,27 +26,21 @@ export default function PlaylistDetailModal({ playlistId }: { playlistId: string
   if (!playlist) return null;
 
   return (
-    <ModalShell
-      onClose={closeModal}
-      ariaLabel="플레이리스트 상세"
-      className="flex items-center justify-center bg-primary/40 backdrop-blur-sm p-4 animate-fade-in"
-    >
-      <ModalPanel className="w-full max-w-lg shadow-[8px_8px_0px_0px_#00214D] max-h-[85vh]">
-        <Header playlistId={playlistId} />
+    <ModalShell onClose={closeModal} ariaLabel="플레이리스트 상세" size="md">
+      <Header playlistId={playlistId} />
 
-        {/* Search Dropdown Area */}
-        <div className="border-b-2 border-primary bg-accent/10 p-4 animate-fade-in">
-          <MusicPickerSearch
-            query={musicQuery}
-            onQueryChange={setMusicQuery}
-            // 곡 추가는 서버가 저장한 곡(id 포함)을 받은 뒤에만 반영된다(useAddPlaylistMusics)
-            onSelect={(music) => addMusics.mutate({ playlistId, musics: [{ ...music, id: undefined }] })}
-            placeholder="추가할 음악 검색..."
-          />
-        </div>
+      {/* Search Dropdown Area */}
+      <div className="border-b-2 border-primary bg-accent/10 p-4 animate-fade-in">
+        <MusicPickerSearch
+          query={musicQuery}
+          onQueryChange={setMusicQuery}
+          // 곡 추가는 서버가 저장한 곡(id 포함)을 받은 뒤에만 반영된다(useAddPlaylistMusics)
+          onSelect={(music) => addMusics.mutate({ playlistId, musics: [{ ...music, id: undefined }] })}
+          placeholder="추가할 음악 검색..."
+        />
+      </div>
 
-        <SongList playlistId={playlistId} />
-      </ModalPanel>
+      <SongList playlistId={playlistId} />
     </ModalShell>
   );
 }
