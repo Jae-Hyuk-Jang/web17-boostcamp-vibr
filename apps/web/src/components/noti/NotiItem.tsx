@@ -7,6 +7,7 @@ import { useRouter } from 'next/navigation';
 import { NotiView } from './noti.types';
 import { DEFAULT_IMAGES } from '@/constants';
 import { coalesceImageSrc } from '@/utils';
+import Button from '@/components/ui/Button';
 
 function NotiItem({ noti, onClick, onMarkRead }: { noti: NotiView; onClick: (noti: NotiView) => void; onMarkRead: (noti: NotiView) => void }) {
   const router = useRouter();
@@ -53,17 +54,18 @@ function NotiItem({ noti, onClick, onMarkRead }: { noti: NotiView; onClick: (not
       {!noti.isRead && (
         <div className="shrink-0">
           <div className="w-3 h-3 bg-accent-cyan rounded-full group-hover/item:hidden" />
-          <button
-            type="button"
+          <Button
+            variant="secondary"
+            size="sm"
+            className="hidden group-hover/item:inline-flex"
             onClick={(e) => {
               e.stopPropagation();
               onMarkRead(noti);
             }}
-            className="hidden group-hover/item:inline-flex items-center gap-1 rounded-full border border-gray-3 px-3 py-1 text-xs font-bold text-gray-1 hover:border-accent-cyan hover:bg-accent-cyan hover:text-white transition-colors"
           >
-            <Check className="w-3.5 h-3.5" />
+            <Check />
             읽음
-          </button>
+          </Button>
         </div>
       )}
     </div>

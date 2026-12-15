@@ -9,6 +9,7 @@ import LoadingSpinner from '@/components/ui/LoadingSpinner';
 import ModalShell from '@/components/ui/ModalShell';
 import { MODAL_TYPES, useModalProps, useModalStore } from '@/stores';
 import { useLikedUsers } from '@/queries/post';
+import Button from '@/components/ui/Button';
 
 /** 좋아요한 사람 목록. 게시글 카드의 좋아요 수를 누르면 열리고, 열 때마다 새로 받는다(useLikedUsers) */
 export const LikedUsersModal = () => {
@@ -35,9 +36,9 @@ export const LikedUsersModal = () => {
       return (
         <div className="h-full flex flex-col items-center justify-center text-gray-400 py-10">
           <p className="font-bold text-sm">{errorMsg}</p>
-          <button type="button" onClick={onRetry} className="mt-3 text-xs font-bold underline text-gray-600">
+          <Button variant="secondary" size="sm" className="mt-3" onClick={onRetry}>
             다시 시도
-          </button>
+          </Button>
         </div>
       );
     }

@@ -1,4 +1,5 @@
 import { Check } from 'lucide-react';
+import Button from '@/components/ui/Button';
 
 interface AgreementItemProps {
   label: string;
@@ -20,9 +21,9 @@ export const AgreementItem = ({ label, checked, onChange, onLinkClick }: Agreeme
       <span className={`text-sm ${checked ? 'text-primary font-medium' : 'text-gray-500'}`}>{label}</span>
     </div>
     {onLinkClick && (
-      <button onClick={onLinkClick} className="text-gray-400 hover:text-primary transition-colors p-1">
-        <span className="text-xs border-b border-gray-300">보기</span>
-      </button>
+      <Button variant="link" size="sm" onClick={onLinkClick}>
+        보기
+      </Button>
     )}
   </div>
 );

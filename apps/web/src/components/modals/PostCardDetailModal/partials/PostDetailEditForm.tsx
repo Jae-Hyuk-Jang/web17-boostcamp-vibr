@@ -1,6 +1,7 @@
 'use client';
 
 import type { UseInlineEditFieldResult } from '@/hooks';
+import Button from '@/components/ui/Button';
 
 type Props = {
   editing: UseInlineEditFieldResult<string>;
@@ -21,19 +22,12 @@ export default function PostDetailEditForm({ editing, originalContent }: Props) 
         rows={10}
       />
       <div className="flex justify-end gap-2 mt-4">
-        <button
-          onClick={() => editing.cancel()}
-          className="px-4 py-2 text-sm font-bold text-gray-700 bg-gray-200 rounded-lg hover:bg-gray-300 transition-colors"
-        >
+        <Button variant="secondary" size="sm" onClick={() => editing.cancel()}>
           취소
-        </button>
-        <button
-          onClick={() => editing.commit()}
-          disabled={editing.isSaving || isNoOpChange}
-          className="px-4 py-2 text-sm font-bold text-white bg-accent-cyan rounded-lg hover:bg-cyan-500 transition-colors disabled:opacity-50"
-        >
-          {editing.isSaving ? '저장 중...' : '저장'}
-        </button>
+        </Button>
+        <Button size="sm" onClick={() => editing.commit()} disabled={isNoOpChange} isLoading={editing.isSaving}>
+          저장
+        </Button>
       </div>
     </div>
   );

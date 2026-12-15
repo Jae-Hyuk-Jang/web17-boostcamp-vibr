@@ -1,6 +1,7 @@
 'use client';
 
 import { useEffect, useState } from 'react';
+import Button from './Button';
 
 const DISMISSED_KEY = 'pwa-install-dismissed';
 const DISMISS_TTL_MS = 7 * 24 * 60 * 60 * 1000; // 7일
@@ -104,19 +105,12 @@ export default function PwaInstallBanner() {
 
       {bannerType === 'chromium' && (
         <div className="mt-3 flex gap-2">
-          <button
-            onClick={dismiss}
-            className="flex-1 rounded-xl border border-gray-3 py-2 text-xs font-medium text-gray-1 transition hover:bg-gray-4"
-          >
+          <Button variant="secondary" size="sm" className="flex-1" onClick={dismiss}>
             나중에
-          </button>
-          <button
-            onClick={install}
-            disabled={!deferredPrompt}
-            className="flex-1 rounded-xl bg-accent-cyan py-2 text-xs font-semibold text-primary transition hover:brightness-110 disabled:cursor-not-allowed disabled:opacity-40"
-          >
+          </Button>
+          <Button size="sm" className="flex-1" onClick={install} disabled={!deferredPrompt}>
             설치하기
-          </button>
+          </Button>
         </div>
       )}
     </div>

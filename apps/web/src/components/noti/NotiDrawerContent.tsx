@@ -68,14 +68,10 @@ export default function NotiDrawerContent({ onNavigate }: { onNavigate?: () => v
             <CheckCheck />
             모두 읽음
           </Button>
-          <button
-            type="button"
-            onClick={() => setIsConfirmOpen(true)}
-            className="flex items-center gap-1 rounded-full border border-gray-3 px-3 py-1 text-s text-gray-1 hover:border-red-200 hover:bg-red-50 hover:text-red-500 transition-colors"
-          >
-            <Trash2 className="w-4 h-4" />
+          <Button variant="secondary" size="sm" onClick={() => setIsConfirmOpen(true)}>
+            <Trash2 />
             모두 삭제
-          </button>
+          </Button>
         </div>
       )}
       <div className="flex-1 overflow-y-auto custom-scrollbar p-2">{renderBody()}</div>

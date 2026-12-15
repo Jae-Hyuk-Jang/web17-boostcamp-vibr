@@ -7,6 +7,7 @@ import type { SearchUsersResDto } from '@repo/dto';
 import { useToggleFollow } from '@/queries/follow';
 import { coalesceImageSrc } from '@/utils';
 import { DEFAULT_IMAGES } from '@/constants';
+import Button from '@/components/ui/Button';
 
 type SearchUser = SearchUsersResDto['users'][number];
 
@@ -61,27 +62,19 @@ export default function UserItem({ user, disabledFollow, isMe }: Props) {
       </div>
 
       {isMe ? (
-        <button
-          type="button"
-          disabled
-          className="px-3 py-2 text-xs font-bold rounded-lg border border-gray-3 bg-white text-gray-2 cursor-not-allowed"
-        >
+        <Button variant="secondary" size="sm" disabled>
           ME
-        </button>
+        </Button>
       ) : (
-        <button
-          type="button"
+        <Button
+          variant={user.isFollowing ? 'secondary' : 'primary'}
+          size="sm"
           onClick={handleToggleFollow}
-          disabled={disabledFollow || isSubmitting}
-          aria-busy={isSubmitting}
-          className={
-            user.isFollowing
-              ? 'px-3 py-2 text-xs font-bold rounded-lg border border-gray-3 bg-white text-gray-2 disabled:opacity-50 disabled:cursor-not-allowed'
-              : 'px-3 py-2 text-xs font-bold rounded-lg border border-primary bg-primary text-white hover:bg-secondary disabled:opacity-50 disabled:cursor-not-allowed'
-          }
+          disabled={disabledFollow}
+          isLoading={isSubmitting}
         >
-          {isSubmitting ? '처리 중…' : user.isFollowing ? '팔로우 중' : '팔로우'}
-        </button>
+          {user.isFollowing ? '팔로우 중' : '팔로우'}
+        </Button>
       )}
     </div>
   );

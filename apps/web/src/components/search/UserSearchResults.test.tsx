@@ -62,15 +62,16 @@ describe('UserSearchResults — 검색 결과에서 팔로우하기(#228)', () =
 
     fireEvent.click(screen.getByRole('button', { name: '팔로우' }));
 
-    // 진행 중에는 버튼이 꺼지고 '처리 중…'을 보여 준다. 팔로우 여부는 검색 결과 캐시에 먼저 반영된다
-    await waitFor(() => expect(screen.getByRole('button', { name: '처리 중…' })).toBeDisabled());
+    // 진행 중에는 버튼이 꺼지고 스피너를 보여 준다(aria-busy). 팔로우 여부는 검색 결과 캐시에 먼저 반영돼 이름이 '팔로우 중'이 된다
+    await waitFor(() => expect(screen.getByRole('button', { name: '팔로우 중' })).toHaveAttribute('aria-busy', 'true'));
+    expect(screen.getByRole('button', { name: '팔로우 중' })).toBeDisabled();
     expect(addFollow).toHaveBeenCalledWith('user-a');
     expect(queryClient.getQueryData<SearchPages>(SEARCH_KEY)?.pages[0]?.items[0]?.isFollowing).toBe(true);
 
     // 화면을 닫았다 다시 그려도 캐시의 값을 보여 준다(예전에는 검색 서랍이 따로 들고 있던 Map이 맡았다)
     unmount();
     render(<SearchResultsFromCache />, { wrapper: createQueryClientWrapper(queryClient) });
-    expect(screen.getByRole('button', { name: '처리 중…' })).toHaveAttribute('aria-busy', 'true');
+    expect(screen.getByRole('button', { name: '팔로우 중' })).toHaveAttribute('aria-busy', 'true');
     expect(queryClient.getQueryData<SearchPages>(SEARCH_KEY)?.pages[0]?.items[0]?.isFollowing).toBe(true);
   });
 

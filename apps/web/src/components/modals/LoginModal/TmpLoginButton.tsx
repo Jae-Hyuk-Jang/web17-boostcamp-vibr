@@ -4,7 +4,7 @@ import React from 'react';
 import { useTmpLogin } from '@/queries/auth';
 import { APP_ACCESS_TOKEN_STORAGE_KEY } from '@/constants/auth';
 
-import LoginActionButton from './LoginActionButton';
+import Button from '@/components/ui/Button';
 
 // DEV 전용 시드 유저 (apps/api SEED_USERS와 동일)
 const DEV_USERS = [
@@ -31,16 +31,17 @@ export const TmpLoginButton = () => {
     <div className="flex flex-col gap-2 border-t border-dashed border-primary/30 pt-4">
       <span className="text-xs font-bold text-secondary">DEV 임시 로그인</span>
       {DEV_USERS.map((user) => (
-        <LoginActionButton
+        <Button
           key={user.id}
+          variant="secondary"
+          className="w-full"
           onClick={() => handleTmpLogin(user.id)}
           isLoading={isBusy && requestedUserId === user.id}
+          loadingText="로그인 중…"
           disabled={isBusy}
-          className="px-6 py-3 font-bold text-sm border border-dashed border-primary bg-white text-primary hover:bg-gray-50"
-          spinnerClassName="border-primary"
-          label={`${user.label}로 로그인`}
-          loadingLabel="로그인 중…"
-        />
+        >
+          {`${user.label}로 로그인`}
+        </Button>
       ))}
     </div>
   );

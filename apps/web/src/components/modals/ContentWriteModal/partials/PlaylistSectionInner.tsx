@@ -3,6 +3,7 @@ import { Sparkles } from 'lucide-react';
 import { PlaylistBriefItem } from '@/components/playlist';
 import { PlaylistBriefResDto } from '@repo/dto';
 import type { ListStatus } from '@/hooks';
+import Button from '@/components/ui/Button';
 
 export function LoadingMessage() {
   return <div className="p-4 text-center text-gray-2 text-sm">불러오는 중...</div>;
@@ -13,9 +14,9 @@ export function EmptyPlaylist({ onClick }: Readonly<{ onClick: () => Promise<voi
     <div className="p-4 text-center text-gray-2 text-sm">
       보관함이 비어있습니다.
       <div className="mt-2">
-        <button type="button" onClick={onClick} className="text-xs font-bold underline text-gray-1">
+        <Button variant="secondary" size="sm" onClick={onClick}>
           다시 시도
-        </button>
+        </Button>
       </div>
     </div>
   );
@@ -26,9 +27,9 @@ export function ListError({ message, onClick }: Readonly<{ message: string | nul
     <div className="p-4 text-center text-gray-2 text-sm">
       {message}
       <div className="mt-2">
-        <button type="button" onClick={onClick} className="text-xs font-bold underline text-gray-1">
+        <Button variant="secondary" size="sm" onClick={onClick}>
           다시 시도
-        </button>
+        </Button>
       </div>
     </div>
   );

@@ -6,6 +6,7 @@ import { useFeedShelfItems, useInfiniteScrollTrigger } from '@/hooks';
 import HorizontalScroller from '../ui/HorizontalScroller';
 import LoadingSpinner from '../ui/LoadingSpinner';
 import FeedShelfCard from './FeedShelfCard';
+import Button from '@/components/ui/Button';
 
 type Props = {
   shelf: FeedShelfDto;
@@ -43,9 +44,9 @@ export default function FeedShelf({ shelf }: Props) {
         {hasMore && (
           <div ref={loadMoreRef} className="flex w-20 shrink-0 items-center justify-center">
             {isLoadMoreError && (
-              <button type="button" onClick={retryLoadMore} className="text-xs font-bold text-primary underline">
+              <Button variant="secondary" size="sm" onClick={retryLoadMore}>
                 다시 시도
-              </button>
+              </Button>
             )}
             {isLoadingMore && <LoadingSpinner hStyle="h-20" />}
           </div>

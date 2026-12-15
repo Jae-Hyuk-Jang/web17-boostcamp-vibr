@@ -1,9 +1,8 @@
 'use client';
 
 import { useCallback, useState } from 'react';
+import Button from '@/components/ui/Button';
 import { useToggleFollow } from '@/queries/follow';
-
-const SmallSpinner = () => <div className="h-5 w-5 mx-2.5 my-0.5 animate-spin rounded-full border-2 border-gray-300 border-t-black" />;
 
 interface ProfileActionButtonProps {
   loggedInUserId: string | null;
@@ -24,6 +23,7 @@ export default function ProfileActionButton({ loggedInUserId, profileUserId, isF
   const isMyProfile = loggedInUserId === profileUserId;
 
   const BUTTON_TEXT = isFollowing ? '팔로잉' : '팔로우';
+  const size = renderIn === 'page' ? 'md' : 'sm';
 
   // 팔로우 여부와 팔로워·팔로잉 수는 훅이 캐시에서 고친다. 이 버튼은 넘겨받은 값을 보여 주기만 한다
   const { toggleFollow, isPending: isLoading } = useToggleFollow(profileUserId);
@@ -42,13 +42,13 @@ export default function ProfileActionButton({ loggedInUserId, profileUserId, isF
             <span className="block whitespace-nowrap text-sm font-bold text-primary animate-float-up">🚧 준비중!</span>
           </span>
         )}
-        <button
+        <Button
+          variant="secondary"
           onClick={handleRecapClick} // ⚠️ 리캡 기능 구현 이후 실제 리캡 생성 핸들러로 교체
           title="프로필 리캡 생성"
-          className="text-sm xs:text-base px-4 xs:px-6 py-2 rounded-full bg-accent-yellow/90 border-2 border-primary text-primary font-bold hover:bg-accent-yellow hover:shadow-[2px_2px_0px_0px_#00214D] transition-all"
         >
           Recap
-        </button>
+        </Button>
       </div>
     );
   }
@@ -56,30 +56,16 @@ export default function ProfileActionButton({ loggedInUserId, profileUserId, isF
   // isFollowing === true -> [팔로잉] 버튼, 누르면 팔로우 취소 요청
   if (isFollowing) {
     return (
-      <button
-        onClick={handleFollowAction}
-        title="팔로우 취소"
-        disabled={!isLoggedIn || isLoading}
-        className={`${
-          renderIn === 'page' ? 'text-sm xs:text-base px-4 xs:px-6 py-2 rounded-full' : 'px-4 py-1.5 rounded-lg text-sm'
-        } flex items-center justify-center bg-transparent border-gray-2 text-gray-1 border-2 font-bold hover:bg-gray-4 transition-colors disabled:bg-primary/30 disabled:border-primary/50`}
-      >
-        {isLoading ? <SmallSpinner /> : BUTTON_TEXT}
-      </button>
+      <Button variant="secondary" size={size} onClick={handleFollowAction} title="팔로우 취소" disabled={!isLoggedIn} isLoading={isLoading}>
+        {BUTTON_TEXT}
+      </Button>
     );
   }
 
   // isFollowing === false -> [팔로우] 버튼, 누르면 팔로우 요청
   return (
-    <button
-      onClick={handleFollowAction}
-      title="팔로우"
-      disabled={!isLoggedIn || isLoading}
-      className={`${
-        renderIn === 'page' ? 'text-sm xs:text-base px-4 xs:px-6 py-2 rounded-full' : 'px-4 py-1.5 rounded-lg text-sm'
-      } flex items-center justify-center bg-primary/90 text-white border-2 border-primary font-bold hover:bg-primary transition-colors disabled:bg-primary/30 disabled:border-primary/50`}
-    >
-      {isLoading ? <SmallSpinner /> : BUTTON_TEXT}
-    </button>
+    <Button size={size} onClick={handleFollowAction} title="팔로우" disabled={!isLoggedIn} isLoading={isLoading}>
+      {BUTTON_TEXT}
+    </Button>
   );
 }

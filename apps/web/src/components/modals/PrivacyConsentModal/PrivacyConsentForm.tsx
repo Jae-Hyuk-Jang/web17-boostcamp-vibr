@@ -7,6 +7,7 @@ import { usePrivacyAgreements } from './usePrivacyAgreements';
 import { AgreementItem } from './AgreeItem';
 import { ConsentType } from '@repo/dto/values';
 import { PRIVACY_POLICY_TEXT, TERMS_OF_SERVICE_TEXT } from '@/constants';
+import Button from '@/components/ui/Button';
 
 interface ConsentState {
   terms: boolean;
@@ -73,15 +74,9 @@ export const PrivacyConsentForm = ({ onSuccess, submitButtonText = '동의하고
       </div>
 
       {/* 제출 버튼 */}
-      <button
-        onClick={handleSubmit}
-        disabled={!isRequiredChecked || isLoading}
-        className={`w-full py-4 rounded-xl font-black transition-all border-2  ${
-          isRequiredChecked ? 'bg-primary border-primary text-white shadow-[4px_4px_0px_0px_#000000]' : 'bg-gray-100 text-gray-400 border-gray-300'
-        }`}
-      >
-        {isLoading ? '로딩 중...' : submitButtonText}
-      </button>
+      <Button size="lg" className="w-full" onClick={handleSubmit} disabled={!isRequiredChecked} isLoading={isLoading}>
+        {submitButtonText}
+      </Button>
     </div>
   );
 };

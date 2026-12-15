@@ -5,6 +5,7 @@ import type { ConsentItemDto } from '@repo/dto';
 import { useRecentConsents } from '@/queries/privacy';
 import { PrivacyConsentForm } from '../modals/PrivacyConsentModal';
 import LoadingSpinner from '../ui/LoadingSpinner';
+import Button from '@/components/ui/Button';
 
 interface ConsentState {
   terms: boolean;
@@ -32,9 +33,9 @@ export default function PrivacyConsentView() {
     return (
       <div className="mx-auto px-8 py-14 max-w-4xl flex flex-col items-center text-gray-400">
         <p className="font-bold text-sm">동의 정보를 불러오는 데 실패했습니다.</p>
-        <button type="button" onClick={() => void refetch()} className="mt-3 text-xs font-bold underline text-gray-600">
+        <Button variant="secondary" size="sm" className="mt-3" onClick={() => void refetch()}>
           다시 시도
-        </button>
+        </Button>
       </div>
     );
   }
