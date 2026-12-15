@@ -22,9 +22,6 @@ type DrawerProps = PropsWithChildren<{
 
   /** Suspense fallback (옵션) */
   loadingFallback?: ReactNode;
-
-  /** ErrorBoundary fallback (옵션) */
-  errorFallback?: ReactNode;
 }>;
 
 export default function Drawer({
@@ -52,7 +49,7 @@ export default function Drawer({
           <h2 className="text-xl font-black text-primary">{title}</h2>
         </div>
       )}
-      <ErrorBoundary FallbackComponent={ErrorScreen}>
+      <ErrorBoundary fallbackRender={({ error, resetErrorBoundary }) => <ErrorScreen error={error} reset={resetErrorBoundary} />}>
         <Suspense fallback={loadingFallback}>{children}</Suspense>
       </ErrorBoundary>
 
