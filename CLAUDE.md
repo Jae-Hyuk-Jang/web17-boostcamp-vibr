@@ -176,6 +176,7 @@ Next.js App Router 구조로, `app/`에는 라우트/레이아웃과 레이아�
 - export되는 최상위 컴포넌트는 `interface {ComponentName}Props`를 쓰는 경향이 있고(`PostCardProps` 등), 내부 partials/보조 컴포넌트는 `type Props = {...}`를 쓰는 경향이 있습니다. 컴포넌트는 `export default function ComponentName(...)` 형태가 기본입니다.
 - 스타일링은 Tailwind 클래스를 문자열로 직접 조합합니다(`cn`/`clsx` 유틸은 저장소 전체에 없음). 조건부 클래스는 배열 `.join(' ')` 또는 삼항 템플릿 문자열로 작성하세요 (`components/post/partials/PostActions.tsx`의 `heartClassName`, `components/sidebar/Sidebar.tsx` 참고).
 - 화면 위에 뜨는 대화상자(모달, 확인창)는 `components/ui/ModalShell`로 그립니다. 모달은 제목(`title`), 크기(`size`), 배경을 눌러 닫을지(`closeOnBackdrop`), 내용만 넘기고, 배경·패널(테두리, 그림자, 등장 효과, 최대 높이)·제목줄(제목과 닫기 버튼)·층(z-index)은 `ModalShell`이 정합니다. 모달마다 배경이나 패널 클래스를 따로 쓰지 마세요. 좁은 화면에서 아래에서 올라오는 시트는 `components/ui/MobileBottomSheet`입니다(모바일 검색, 게시글 상세의 댓글). 층(z-index)은 `constants/modal.ts`에서만 정합니다(모바일 알림 화면 < 하단 내비 < 시트·풀 플레이어 < 모달). 모달은 시트보다 위라서 검색 시트에서 연 보관함 저장 모달이 시트에 가려지지 않습니다.
+- `next/image`를 `fill`로 그릴 때는 그려지는 폭을 `sizes`로 적습니다(`sizes="40px"`). 없으면 브라우저가 화면 폭만 한 이미지(최대 3840px)를 받습니다. lint가 막습니다.
 - 버튼은 `components/ui/Button`으로 그립니다. 모양(색, 테두리, 모서리, 높이, 글자와 아이콘 크기, 올렸을 때의 반응)은 `variant`(primary·secondary·danger·ghost·link)와 `size`(글자가 있으면 sm·md·lg, 아이콘만 있으면 icon-sm·icon·icon-lg)로 고르고, `className`에는 자리와 크기(`flex-1`, `w-full`, 바깥 여백, 위치, 보이고 숨기기)만 줍니다. 화면마다 모양을 덮어쓰면 다시 제각각이 됩니다. 아이콘만 있는 버튼은 `aria-label`이 없으면 타입 검사가 막고, 요청 중에는 `isLoading`을 줍니다(문구를 바꿔 보여 줄 때만 `loadingText`). 버튼처럼 생기지 않은 것은 `Button`을 쓰지 않습니다: 목록 행·탭·메뉴 항목·아바타, 사이드바와 하단 탭, 게시글의 좋아요·댓글·공유 아이콘, 이미지 위에 얹은 재생 버튼, 목록 행 안의 위·아래·빼기 버튼(곡 목록은 `components/ui/ListRowControls`로 그립니다).
 
 ### 상태 관리 방식 (Zustand)
@@ -209,7 +210,7 @@ Next.js App Router 구조로, `app/`에는 라우트/레이아웃과 레이아�
 
 - `src/api/internal/{domain}.ts`마다 `internalClient`(`api/internal/client.ts`의 axios 인스턴스)를 감싼 함수를 export합니다. 함수명은 `get/create/update/delete/add/remove` 등 동사 접두사 + 도메인 명사(`getFeedShelves`, `createPost`, `addFollow`, `removeFollow`)로 짓고, 요청/응답 타입은 항상 `@repo/dto`에서 import하세요. 새 백엔드 엔드포인트를 연동할 때 이 패턴을 그대로 따르면 됩니다.
 - 이 함수를 부르는 `useQuery`·`useMutation` 훅은 `src/queries/{entity}.ts`에 둡니다(위 "서버 상태 관리" 절). 좋아요 토글처럼 단순한 쓰기도 컴포넌트가 `api/internal` 함수를 직접 부르지 않고 그 훅을 씁니다(`components/post/PostCard.tsx`의 `useTogglePostLike`).
-- 조회가 실패했을 때 mock 데이터로 대체하지 않습니다. 실제 오류가 가려집니다. 오류 문구와 다시 시도를 보여 주고, 이미 받은 데이터가 있으면 그 데이터를 그대로 둡니다(`hooks/playlist/usePlaylistRecommendations.ts`, `queries/post.ts`의 `useLikedUsers`). 그리다가 난 오류는 `components/ui/ErrorScreen` 하나로 보여 줍니다(페이지는 `app/error.tsx`, 사이드 드로어는 `Drawer`의 `ErrorBoundary`).
+- 조회가 실패했을 때 mock 데이터로 대체하지 않습니다. 실제 오류가 가려집니다. 오류 문구와 다시 시도를 보여 주고, 이미 받은 데이터가 있으면 그 데이터를 그대로 둡니다(`hooks/playlist/usePlaylistRecommendations.ts`, `queries/post.ts`의 `useLikedUsers`). 그리다가 난 오류는 `components/ui/ErrorScreen` 하나로 보여 줍니다. `app/error.tsx`는 페이지만 감싸므로, 루트 레이아웃에 붙은 것은 각자 오류 경계를 둡니다(사이드 드로어는 `Drawer`, 모바일 시트는 `MobileBottomSheet`, 모달은 `ModalContainer`). 그 밖의 레이아웃(헤더, 사이드바, 플레이어)에서 난 오류는 `app/global-error.tsx`가 받습니다.
 - 받는 동안에는 `components/ui/LoadingSpinner`에 무엇을 불러오는지 `label`로 적어 보여 줍니다(`label`을 주면 스크린리더도 읽는다). 화면 모양을 베낀 스켈레톤과 `loading.tsx`는 두지 않습니다. 페이지가 서버에서 기다리는 것이 없어 `loading.tsx`는 이동 중에 보이지 않았고, 스켈레톤은 실제 화면이 바뀔 때마다 함께 고쳐야 했습니다.
 
 ### ⚠️ 일관성 없는 패턴 (강제 규칙 아님, 참고용)
