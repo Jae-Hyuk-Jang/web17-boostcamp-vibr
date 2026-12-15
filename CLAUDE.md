@@ -74,7 +74,7 @@ src
 │   ├── archive/ feed/ layout/ noti/ player/(nowPlaying) playlist/
 │   ├── modals/       # ContentWriteModal, LoginModal, PlaylistDetailModal, PlaylistPickerModal,
 │   │                 # PostCardDetailModal, PrivacyConsentModal, UserListModal, ModalContainer
-│   ├── post/ profile/(ProfileInfo) search/ setting/ sidebar/ skeleton/
+│   ├── post/ profile/(ProfileInfo) search/ setting/ sidebar/
 ├── constants          # auth, player, playlist, search, sidebar, terms, mock/
 ├── hooks
 │   ├── auth/{client,config,server}   # 클라이언트/서버 인증 훅 분리
@@ -171,7 +171,7 @@ Next.js App Router 구조로, `app/`에는 라우트/레이아웃과 레이아�
 
 ### 컴포넌트 구현 패턴
 
-- `components/{domain}/` 폴더마다 `index.ts` 배럴 파일로 재export합니다 (예외 없이 모든 도메인 폴더에 존재: `archive`, `feed`, `layout`, `modals`, `noti`, `player`, `playlist`, `post`, `profile`, `search`, `setting`, `sidebar`, `skeleton`). 다른 폴더에서 컴포넌트를 가져올 때는 개별 파일 경로가 아니라 배럴(`@/components/post` 등)을 통해 import하세요.
+- `components/{domain}/` 폴더마다 `index.ts` 배럴 파일로 재export합니다 (예외 없이 모든 도메인 폴더에 존재: `archive`, `feed`, `layout`, `modals`, `noti`, `player`, `playlist`, `post`, `profile`, `search`, `setting`, `sidebar`). 다른 폴더에서 컴포넌트를 가져올 때는 개별 파일 경로가 아니라 배럴(`@/components/post` 등)을 통해 import하세요.
 - 컴포넌트가 커지면 두 가지 분리 방식을 씁니다: ① `partials/` 하위 폴더에 보조 컴포넌트를 두는 방식(`components/post/partials/PostActions.tsx` 등), ② 폴더명을 그대로 쓰고 그 안에 기능 단위 파일을 여러 개 두는 방식(`components/profile/ProfileInfo/FollowStats.tsx`, `ProfileActionButton.tsx` 등). 둘 다 상위 `index.ts`로 묶습니다. 파일 한두 개를 위한 하위 폴더는 만들지 않고 그 파일을 쓰는 컴포넌트 옆에 둡니다(`archive/PlaylistItem.tsx`, `modals/PlaylistDetailModal/Header.tsx`).
 - export되는 최상위 컴포넌트는 `interface {ComponentName}Props`를 쓰는 경향이 있고(`PostCardProps` 등), 내부 partials/보조 컴포넌트는 `type Props = {...}`를 쓰는 경향이 있습니다. 컴포넌트는 `export default function ComponentName(...)` 형태가 기본입니다.
 - 스타일링은 Tailwind 클래스를 문자열로 직접 조합합니다(`cn`/`clsx` 유틸은 저장소 전체에 없음). 조건부 클래스는 배열 `.join(' ')` 또는 삼항 템플릿 문자열로 작성하세요 (`components/post/partials/PostActions.tsx`의 `heartClassName`, `components/sidebar/Sidebar.tsx` 참고).
@@ -207,6 +207,7 @@ Next.js App Router 구조로, `app/`에는 라우트/레이아웃과 레이아�
 - `src/api/internal/{domain}.ts`마다 `internalClient`(`api/internal/client.ts`의 axios 인스턴스)를 감싼 함수를 export합니다. 함수명은 `get/create/update/delete/add/remove` 등 동사 접두사 + 도메인 명사(`getFeedShelves`, `createPost`, `addFollow`, `removeFollow`)로 짓고, 요청/응답 타입은 항상 `@repo/dto`에서 import하세요. 새 백엔드 엔드포인트를 연동할 때 이 패턴을 그대로 따르면 됩니다.
 - 이 함수를 부르는 `useQuery`·`useMutation` 훅은 `src/queries/{entity}.ts`에 둡니다(위 "서버 상태 관리" 절). 좋아요 토글처럼 단순한 쓰기도 컴포넌트가 `api/internal` 함수를 직접 부르지 않고 그 훅을 씁니다(`components/post/PostCard.tsx`의 `useTogglePostLike`).
 - 조회가 실패했을 때 mock 데이터로 대체하지 않습니다. 실제 오류가 가려집니다. 오류 문구와 다시 시도를 보여 주고, 이미 받은 데이터가 있으면 그 데이터를 그대로 둡니다(`hooks/playlist/usePlaylistRecommendations.ts`, `queries/post.ts`의 `useLikedUsers`).
+- 받는 동안에는 `components/ui/LoadingSpinner`에 무엇을 불러오는지 `label`로 적어 보여 줍니다(`label`을 주면 스크린리더도 읽는다). 화면 모양을 베낀 스켈레톤과 `loading.tsx`는 두지 않습니다. 페이지가 서버에서 기다리는 것이 없어 `loading.tsx`는 이동 중에 보이지 않았고, 스켈레톤은 실제 화면이 바뀔 때마다 함께 고쳐야 했습니다.
 
 ### ⚠️ 일관성 없는 패턴 (강제 규칙 아님, 참고용)
 

@@ -1,14 +1,14 @@
 'use client';
 
 import { useFeedShelves } from '@/queries/feed';
-import { FeedSkeleton } from '../skeleton';
+import LoadingSpinner from '@/components/ui/LoadingSpinner';
 import FeedShelf from './FeedShelf';
 
 /** 홈 피드: 서버가 정한 순서대로 출처별 선반을 보여 준다 */
 export default function FeedView() {
   const { data, isPending, isError, refetch } = useFeedShelves();
 
-  if (isPending) return <FeedSkeleton />;
+  if (isPending) return <LoadingSpinner hStyle="py-16" label="피드를 불러오는 중..." />;
 
   if (isError) {
     return (

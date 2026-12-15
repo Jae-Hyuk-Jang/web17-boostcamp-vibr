@@ -3,7 +3,6 @@
 import { useInfiniteScrollTrigger } from '@/hooks';
 import { useAuthMe } from '@/hooks/auth/client';
 import { useProfile, useProfileGrid } from '@/queries/profile';
-import { ProfileSkeleton } from '../skeleton';
 import { ProfileInfo } from './ProfileInfo';
 import ProfilePosts from './ProfilePosts';
 import LoadingSpinner from '../ui/LoadingSpinner';
@@ -35,8 +34,8 @@ export default function ProfileView({ userId }: { userId: string }) {
     throw profileError instanceof Error ? profileError : new Error('프로필 로딩 중 에러가 발생했습니다.');
   }
 
-  // 최초 요청 처리 중이거나 프로필 정보가 아직 없을 때 스켈레톤 표시
-  if (isInitialLoading || isProfilePending || !profile) return <ProfileSkeleton />;
+  // 최초 요청 처리 중이거나 프로필 정보가 아직 없을 때
+  if (isInitialLoading || isProfilePending || !profile) return <LoadingSpinner hStyle="py-16" label="프로필을 불러오는 중..." />;
 
   return (
     <div className="h-full flex flex-col mx-auto p-6 md:p-10 gap-y-4">
