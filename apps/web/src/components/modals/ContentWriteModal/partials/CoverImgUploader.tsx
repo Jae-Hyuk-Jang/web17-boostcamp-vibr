@@ -1,11 +1,33 @@
-import { useRef } from 'react';
+import { useEffect, useRef, useState, type ChangeEvent } from 'react';
 import { Image as ImageIcon } from 'lucide-react';
 
-import { useContentWriteContext } from '../ContentWriteContext';
+type Props = {
+  /** 고른 파일이 없을 때 보여 줄 표지 */
+  fallbackCover: string;
+  onSelectFile: (file: File) => void;
+};
 
-export const CoverImgUploader = () => {
-  const { activeCover: currentCover, onFileChange } = useContentWriteContext();
+export const CoverImgUploader = ({ fallbackCover, onSelectFile }: Props) => {
   const fileInputRef = useRef<HTMLInputElement>(null);
+  const [previewUrl, setPreviewUrl] = useState<string | null>(null);
+  const currentCover = previewUrl ?? fallbackCover;
+
+  // 미리보기 blob URL은 바뀌거나 화면에서 사라질 때 해제한다(메모리 누수 방지)
+  useEffect(() => {
+    return () => {
+      if (previewUrl) URL.revokeObjectURL(previewUrl);
+    };
+  }, [previewUrl]);
+
+  const handleFileChange = (e: ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+
+    onSelectFile(file);
+    setPreviewUrl(URL.createObjectURL(file));
+    // 같은 파일 다시 선택 가능하게
+    e.target.value = '';
+  };
 
   return (
     <div className="w-full md:w-1/3 shrink-0">
@@ -23,7 +45,7 @@ export const CoverImgUploader = () => {
           <span className="text-xs font-bold">이미지 변경</span>
         </div>
 
-        <input type="file" ref={fileInputRef} className="hidden" accept="image/*" onChange={onFileChange} />
+        <input type="file" ref={fileInputRef} className="hidden" accept="image/*" onChange={handleFileChange} />
       </div>
     </div>
   );

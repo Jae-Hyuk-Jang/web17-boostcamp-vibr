@@ -1,17 +1,24 @@
 'use client';
 
-import { useMemo, useRef, useEffect } from 'react';
+import { useMemo, useRef, useEffect, useState } from 'react';
 import { Search, X } from 'lucide-react';
+import type { MusicResponseDto as Music } from '@repo/dto';
 
-import { usePlaylistRecommendations } from '@/hooks';
+import { useMusicActions, usePlaylistRecommendations } from '@/hooks';
 
 import { PlaylistRecommendationSection } from './PlaylistSectionInner';
-import { useContentWriteContext } from '../ContentWriteContext';
 
 import MusicPickerSearch from '@/components/search/picker/MusicPickerSearch';
 
-export const MusicSearch = () => {
-  const { searchQuery, setSearchQuery, isSearchOpen, setIsSearchOpen, onAddMusic, onAddPlaylist } = useContentWriteContext();
+type Props = {
+  /** 서버에 등록된 곡(DB id)만 넘긴다 */
+  onAddMusics: (musics: Music[]) => void;
+};
+
+export const MusicSearch = ({ onAddMusics }: Props) => {
+  const { ensureMusicInDb } = useMusicActions();
+  const [searchQuery, setSearchQuery] = useState('');
+  const [isSearchOpen, setIsSearchOpen] = useState(false);
   const containerRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
@@ -23,7 +30,7 @@ export const MusicSearch = () => {
     };
     document.addEventListener('mousedown', handleMouseDown);
     return () => document.removeEventListener('mousedown', handleMouseDown);
-  }, [isSearchOpen, setIsSearchOpen]);
+  }, [isSearchOpen]);
 
   const hasQuery = useMemo(() => searchQuery.trim().length > 0, [searchQuery]);
   const isRecommendEnabled = useMemo(() => isSearchOpen && !hasQuery, [isSearchOpen, hasQuery]);
@@ -46,11 +53,25 @@ export const MusicSearch = () => {
     setIsSearchOpen(true);
   };
 
+  const closeSearch = () => {
+    setSearchQuery('');
+    setIsSearchOpen(false);
+  };
+
+  const handleAddMusic = async (music: Music) => {
+    const savedMusic = await ensureMusicInDb(music);
+    // 등록하지 못했으면 검색을 그대로 둬, 같은 곡을 다시 고를 수 있게 한다
+    if (!savedMusic) return;
+    onAddMusics([savedMusic]);
+    closeSearch();
+  };
+
   const handleSelectPlaylist = async (playlistId: string) => {
     const detail = await selectPlaylist(playlistId);
     if (!detail) return;
 
-    onAddPlaylist(detail);
+    onAddMusics(detail.musics);
+    closeSearch();
   };
 
   return (
@@ -89,7 +110,7 @@ export const MusicSearch = () => {
       {isSearchOpen ? (
         <div className="absolute top-full left-0 right-0 mt-2 bg-white border-2 border-primary rounded-xl shadow-lg max-h-60 overflow-y-auto overscroll-contain custom-scrollbar z-20 py-2">
           {hasQuery ? (
-            <MusicPickerSearch showInput={false} query={searchQuery} onQueryChange={setSearchQuery} onSelect={onAddMusic} />
+            <MusicPickerSearch showInput={false} query={searchQuery} onQueryChange={setSearchQuery} onSelect={handleAddMusic} />
           ) : (
             <PlaylistRecommendationSection
               status={playlistStatus}
