@@ -129,9 +129,9 @@ describe('게시글 상세 모달 — 사용 기록', () => {
   });
 
   it('모바일 시트의 배경을 눌러 닫아도 한 번 보낸다(#66)', () => {
-    const { container, unmount } = setup();
+    const { unmount } = setup();
 
-    fireEvent.click(container.querySelector('.lg\\:hidden > div') as HTMLElement);
+    fireEvent.click(screen.getByRole('dialog', { name: '댓글' }));
     unmount();
 
     expect(useModalStore.getState().isOpen).toBe(false);
