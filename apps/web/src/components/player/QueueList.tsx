@@ -10,7 +10,7 @@ import { useState } from 'react';
 
 // UX 로그
 import { enqueueLog } from '@/utils/logQueue';
-import { makeArchiveAddMusicLog, makePostAddMusicLog } from '@/api/internal/logging';
+import { makeArchiveAddMusicLog, makePostAddMusicLog } from '@/utils/logEvents';
 
 import TickerText from '@/components/ui/TickerText';
 import Button from '@/components/ui/Button';

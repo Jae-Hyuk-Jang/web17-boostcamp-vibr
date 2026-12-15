@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useRef } from 'react';
 import { enqueueLog } from '@/utils/logQueue';
-import { makePostDetailLog } from '@/api/internal/logging';
+import { makePostDetailLog } from '@/utils/logEvents';
 
 type Options = {
   postId: string;

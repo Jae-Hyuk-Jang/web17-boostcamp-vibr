@@ -30,3 +30,21 @@ export function buildGoogleAuthorizeUrl(params: BuildGoogleAuthorizeUrlParams) {
 
   return url.toString();
 }
+
+/**
+ * Google 인가 코드를 앱 JWT로 바꾼다. OAuth 콜백 route handler(서버)에서 부르므로 브라우저용 internalClient 대신
+ * INTERNAL_API_URL로 백엔드를 직접 부른다.
+ */
+export async function googleExchange(args: { code: string; verifier: string }) {
+  const backendUrl = process.env.INTERNAL_API_URL!;
+  const res = await fetch(`${backendUrl}/auth/google/exchange`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(args),
+  });
+
+  if (!res.ok) return { ok: false as const };
+
+  const data = (await res.json()) as { appJwt: string };
+  return { ok: true as const, ...data };
+}

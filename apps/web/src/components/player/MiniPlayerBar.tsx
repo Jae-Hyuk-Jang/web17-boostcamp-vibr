@@ -5,7 +5,7 @@ import { Box, Pause, Play, Plus, SkipBack, SkipForward, ListPlus } from 'lucide-
 import { useModalStore, MODAL_TYPES } from '@/stores/useModalStore';
 import { useMusicActions, usePlayerNavigation } from '@/hooks';
 import { enqueueLog } from '@/utils';
-import { makeArchiveAddMusicLog, makePostAddMusicLog } from '@/api';
+import { makeArchiveAddMusicLog, makePostAddMusicLog } from '@/utils/logEvents';
 import { useAuthMe } from '@/hooks/auth/client';
 
 import TickerText from '@/components/ui/TickerText';
