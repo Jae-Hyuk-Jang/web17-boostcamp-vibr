@@ -9,6 +9,7 @@ import { DEFAULT_IMAGES } from '@/constants';
 import { useDeletePost } from '@/queries/post';
 import { showConfirmToast } from '@/components/ui/ConfirmToast';
 import { toast } from 'react-toastify';
+import Button from '@/components/ui/Button';
 
 type Props = {
   post: PostResponseDto;
@@ -91,15 +92,17 @@ export default function PostHeader({ post, isOwner, onUserClick, onEditPost, onD
 
       {isOwner && (
         <div className="relative">
-          <button
+          <Button
             ref={buttonRef}
-            type="button"
+            variant="ghost"
+            size="icon"
             onClick={handleMoreMenuToggle}
-            className={`text-gray-400 p-2 hover:text-primary transition-colors ${isMenuOpen ? 'text-primary' : ''}`}
+            aria-label="더보기"
+            aria-expanded={isMenuOpen}
             title="더보기"
           >
-            <MoreHorizontal className="w-6 h-6" />
-          </button>
+            <MoreHorizontal />
+          </Button>
           {isMenuOpen && (
             <div
               ref={menuRef}

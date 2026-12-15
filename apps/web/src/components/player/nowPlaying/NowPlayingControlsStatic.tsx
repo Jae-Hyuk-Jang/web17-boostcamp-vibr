@@ -3,6 +3,7 @@
 import React, { memo } from 'react';
 import { Pause, Play, SkipBack, SkipForward } from 'lucide-react';
 import VolumeControl from '../VolumeControl';
+import Button from '@/components/ui/Button';
 
 type Props = {
   enabled: boolean;
@@ -33,61 +34,48 @@ function NowPlayingControlsStaticBase({
   onVolumeChange,
 }: Props) {
   return (
-    <div className={`relative flex items-center justify-center gap-4${enabled ? '' : ' opacity-50'}`}>
+    <div className="relative flex items-center justify-center gap-4">
       <div className="w-5 aspect-square" />
-      <button
-        type="button"
+      <Button
+        variant="ghost"
+        size="icon"
         onClick={() => {
-          if (!enabled || !canPrev) return;
           onClearPlayError();
           onPrev();
         }}
-        disabled={enabled && !canPrev}
+        disabled={!enabled || !canPrev}
+        aria-label={canPrev ? '이전 곡' : '이전 곡 없음'}
         title={canPrev ? '이전 곡' : '이전 곡 없음'}
-        className={
-          enabled
-            ? 'text-primary p-2 rounded-full transition-colors hover:bg-gray-4 disabled:opacity-50 disabled:cursor-not-allowed'
-            : 'text-gray-2 cursor-not-allowed'
-        }
       >
-        <SkipBack className="w-6 h-6" />
-      </button>
+        <SkipBack />
+      </Button>
 
-      <button
-        type="button"
+      <Button
+        size="icon-lg"
         onClick={() => {
-          if (!enabled) return;
           onClearPlayError();
           onTogglePlay();
         }}
         disabled={!enabled}
-        className={
-          enabled
-            ? 'w-12 h-12 rounded-full bg-primary text-white flex items-center justify-center transition-all hover:shadow-[3px_3px_0px_0px_#00ebc7]'
-            : 'w-12 h-12 rounded-full bg-gray-2 text-white flex items-center justify-center cursor-not-allowed'
-        }
+        aria-label={isPlaying ? '일시정지' : '재생'}
         title={isPlaying ? '일시정지' : '재생'}
       >
-        {enabled && isPlaying ? <Pause className="w-6 h-6" /> : <Play className="w-6 h-6 ml-0.5" />}
-      </button>
+        {enabled && isPlaying ? <Pause /> : <Play className="ml-0.5" />}
+      </Button>
 
-      <button
-        type="button"
+      <Button
+        variant="ghost"
+        size="icon"
         onClick={() => {
-          if (!enabled || !canNext) return;
           onClearPlayError();
           onNext();
         }}
-        disabled={enabled && !canNext}
+        disabled={!enabled || !canNext}
+        aria-label={canNext ? '다음 곡' : '다음 곡 없음'}
         title={canNext ? '다음 곡' : '다음 곡 없음'}
-        className={
-          enabled
-            ? 'text-primary p-2 rounded-full transition-colors hover:bg-gray-4 disabled:opacity-50 disabled:cursor-not-allowed'
-            : 'text-gray-2 cursor-not-allowed'
-        }
       >
-        <SkipForward className="w-6 h-6" />
-      </button>
+        <SkipForward />
+      </Button>
 
       <VolumeControl value={volume} onChange={onVolumeChange} disabled={!enabled} />
     </div>

@@ -96,11 +96,11 @@ export default function PwaInstallBanner() {
             )}
           </p>
         </div>
-        <button onClick={dismiss} className="shrink-0 text-gray-2 transition hover:text-primary" aria-label="닫기">
+        <Button variant="ghost" size="icon-sm" onClick={dismiss} aria-label="닫기">
           <svg width="16" height="16" viewBox="0 0 16 16" fill="none">
             <path d="M3 3l10 10M13 3L3 13" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" />
           </svg>
-        </button>
+        </Button>
       </div>
 
       {bannerType === 'chromium' && (

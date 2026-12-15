@@ -4,6 +4,7 @@ import type { ReactNode } from 'react';
 import { X } from 'lucide-react';
 
 import { MODAL_Z_INDEX } from '@/constants';
+import Button from './Button';
 
 /** 패널 너비. 높이는 내용만큼이고, 화면 높이의 85%를 넘으면 패널 안에서 스크롤한다 */
 const SIZE_CLASS = {
@@ -74,9 +75,9 @@ export default function ModalShell({
         {title && (
           <div className="flex shrink-0 items-center justify-between border-b-2 border-primary px-6 py-4">
             <h2 className="text-xl font-black text-primary">{title}</h2>
-            <button type="button" onClick={onClose} aria-label="닫기" className="group rounded-full p-1 transition-colors hover:bg-gray-4">
-              <X className="h-6 w-6 text-primary transition-colors group-hover:text-accent-pink" />
-            </button>
+            <Button variant="ghost" size="icon" onClick={onClose} aria-label="닫기">
+              <X />
+            </Button>
           </div>
         )}
         {children}

@@ -9,6 +9,7 @@ import { makeArchiveAddMusicLog, makePostAddMusicLog } from '@/api';
 import { useAuthMe } from '@/hooks/auth/client';
 
 import TickerText from '@/components/ui/TickerText';
+import Button from '@/components/ui/Button';
 
 interface MiniPlayerBarProps {
   onOpenQueue: () => void;
@@ -107,63 +108,71 @@ export default function MiniPlayerBar({ onOpenQueue, onOpenFullPlayer }: MiniPla
       </button>
 
       <div className="flex items-center gap-1 shrink-0">
-        <button
-          type="button"
+        <Button
+          variant="ghost"
+          size="icon"
           onClick={handlePrevClick}
           disabled={!isPrevAvailable}
+          aria-label={isPrevAvailable ? '이전 곡' : '이전 곡 없음'}
           title={isPrevAvailable ? '이전 곡' : '이전 곡 없음'}
-          className="p-2 text-primary rounded-full transition-colors hover:bg-gray-4 disabled:opacity-50 disabled:cursor-not-allowed"
         >
-          <SkipBack className="w-5 h-5" />
-        </button>
+          <SkipBack />
+        </Button>
 
-        <button
-          type="button"
+        <Button
+          size="icon"
           onClick={handleTogglePlayClick}
           disabled={!isPlayable}
+          aria-label={!isPlayable ? '재생할 음악이 없습니다' : isPlaying ? '일시정지' : '재생'}
           title={!isPlayable ? '재생할 음악이 없습니다' : isPlaying ? '일시정지' : '재생'}
-          className="p-2 rounded-full bg-primary text-white transition-all hover:shadow-[2px_2px_0px_0px_#00ebc7] disabled:opacity-50 disabled:cursor-not-allowed"
         >
-          {isPlaying ? <Pause className="w-5 h-5" /> : <Play className="w-5 h-5 ml-0.5" />}
-        </button>
+          {isPlaying ? <Pause /> : <Play className="ml-0.5" />}
+        </Button>
 
-        <button
-          type="button"
+        <Button
+          variant="ghost"
+          size="icon"
           onClick={handleNextClick}
           disabled={!isNextAvailable}
+          aria-label={isNextAvailable ? '다음 곡' : '다음 곡 없음'}
           title={isNextAvailable ? '다음 곡' : '다음 곡 없음'}
-          className="p-2 text-primary rounded-full transition-colors hover:bg-gray-4 disabled:opacity-50 disabled:cursor-not-allowed"
         >
-          <SkipForward className="w-5 h-5" />
-        </button>
+          <SkipForward />
+        </Button>
 
         {/* 재생목록 열기/닫기 */}
-        <button
-          type="button"
+        <Button
+          variant="ghost"
+          size="icon"
+          className="hidden 2xs:inline-flex"
           onClick={handleOpenQueueClick}
+          aria-label={queueTitle}
           title={queueTitle}
-          className="p-2 text-primary hover:bg-gray-4 rounded-full transition-colors hidden 2xs:block"
         >
-          <ListPlus className="w-5 h-5" />
-        </button>
+          <ListPlus />
+        </Button>
 
-        <button
-          type="button"
+        <Button
+          variant="ghost"
+          size="icon"
+          className="hidden sm:inline-flex"
           onClick={handleSaveClick}
-          title={'보관함에 추가'}
-          className="p-2 rounded-lg border border-transparent text-primary transition-all hover:bg-white hover:border-accent-cyan hover:shadow-[2px_2px_0px_0px_#00ebc7] hidden sm:block"
+          aria-label="보관함에 추가"
+          title="보관함에 추가"
         >
-          <Box className="w-5 h-5" />
-        </button>
+          <Box />
+        </Button>
 
-        <button
-          type="button"
+        <Button
+          variant="ghost"
+          size="icon"
+          className="hidden sm:inline-flex"
           onClick={handlePostClick}
-          title={'추천 글 작성'}
-          className="p-2 rounded-lg border border-transparent text-primary transition-all hover:bg-white hover:border-accent-pink hover:shadow-[2px_2px_0px_0px_#ff5470] hidden sm:block"
+          aria-label="추천 글 작성"
+          title="추천 글 작성"
         >
-          <Plus className="w-5 h-5" />
-        </button>
+          <Plus />
+        </Button>
       </div>
     </section>
   );

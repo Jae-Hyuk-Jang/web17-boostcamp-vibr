@@ -9,6 +9,7 @@ import { DEFAULT_IMAGES } from '@/constants/defaultImages';
 import { GetUserDto as Profile } from '@repo/dto';
 import { EditTextarea, EditInput } from './ProfileInputs';
 import { useUpdateProfile } from '@/queries/profile';
+import Button from '@/components/ui/Button';
 
 export default function ProfileInfo({ profile, loggedInUserId }: { profile: Profile; loggedInUserId: string | null }) {
   const isOwner = loggedInUserId === profile.id;
@@ -58,21 +59,17 @@ export default function ProfileInfo({ profile, loggedInUserId }: { profile: Prof
               {isOwner &&
                 (isEditing ? (
                   <div className="flex gap-1">
-                    <button onClick={handleSave} className="p-1 text-green-600 hover:bg-green-100 rounded-full transition-colors" aria-label="저장">
-                      <Check size={20} />
-                    </button>
-                    <button onClick={handleCancel} className="p-1 text-red-500 hover:bg-red-100 rounded-full transition-colors" aria-label="취소">
-                      <X size={20} />
-                    </button>
+                    <Button variant="ghost" size="icon-sm" onClick={handleSave} aria-label="저장">
+                      <Check />
+                    </Button>
+                    <Button variant="ghost" size="icon-sm" onClick={handleCancel} aria-label="취소">
+                      <X />
+                    </Button>
                   </div>
                 ) : (
-                  <button
-                    onClick={() => setIsEditing(true)}
-                    className="p-1.5 text-gray-400 hover:text-primary hover:bg-gray-100 rounded-full transition-all"
-                    aria-label="프로필 수정"
-                  >
-                    <Pencil size={18} />
-                  </button>
+                  <Button variant="ghost" size="icon-sm" onClick={() => setIsEditing(true)} aria-label="프로필 수정">
+                    <Pencil />
+                  </Button>
                 ))}
             </div>
             {/* 리캡 생성/팔로우 버튼 */}

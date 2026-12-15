@@ -6,6 +6,7 @@ import { X } from 'lucide-react';
 
 import { MODAL_Z_INDEX } from '@/constants';
 import { useSwipeToDismiss } from '@/hooks';
+import Button from './Button';
 
 type MobileBottomSheetProps = PropsWithChildren<{
   isOpen: boolean;
@@ -48,9 +49,9 @@ export default function MobileBottomSheet({ isOpen, title, onClose, className, c
         {/* 타이틀 + 닫기 */}
         <div className="flex items-center px-6 py-3 border-b-2 border-primary/10 flex-shrink-0">
           <h2 className="text-xl font-black text-primary flex-1">{title}</h2>
-          <button type="button" onClick={onClose} className="p-2 rounded-full hover:bg-gray-4 text-primary transition-colors" aria-label="닫기">
-            <X className="w-5 h-5" />
-          </button>
+          <Button variant="ghost" size="icon" onClick={onClose} aria-label="닫기">
+            <X />
+          </Button>
         </div>
 
         {/* 콘텐츠. 안에서 스크롤할 영역(댓글 목록 등)이 남은 높이를 채우도록 세로로 쌓는다 */}
