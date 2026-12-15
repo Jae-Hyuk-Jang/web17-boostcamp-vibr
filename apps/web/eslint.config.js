@@ -49,6 +49,10 @@ export default [
           message:
             '스토어 전체를 구독하지 마세요. useXxxStore((s) => s.value)처럼 선택자로 필요한 값만 구독합니다. 구독 없이 읽을 때는 useXxxStore.getState()를 씁니다.',
         },
+        {
+          selector: "JSXOpeningElement[name.name='Image']:has(JSXAttribute[name.name='fill']):not(:has(JSXAttribute[name.name='sizes']))",
+          message: 'fill로 그리는 Image에는 sizes를 주세요(예: sizes="40px"). 없으면 브라우저가 화면 폭만 한 이미지(최대 3840px)를 받습니다.',
+        },
       ],
     },
   },

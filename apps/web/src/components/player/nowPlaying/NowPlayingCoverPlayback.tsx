@@ -24,6 +24,7 @@ function NowPlayingCoverPlaybackBase({ currentMusic, isYouTube }: Props) {
         src={currentMusic?.albumCoverUrl || DEFAULT_IMAGES.ALBUM}
         alt={currentMusic?.title ?? '현재 재생 음악 없음'}
         fill
+        sizes="220px"
         className={`object-cover ${!currentMusic || isYouTube ? 'hidden' : ''}`}
       />
 

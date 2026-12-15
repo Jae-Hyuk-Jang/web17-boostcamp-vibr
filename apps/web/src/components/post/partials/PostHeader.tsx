@@ -86,7 +86,7 @@ export default function PostHeader({ post, isOwner, onUserClick, onEditPost, isD
     <div className="flex items-center justify-between mb-4">
       <div className="flex items-center gap-3 cursor-pointer group min-w-0" onClick={handleUser}>
         <div className="relative w-10 h-10 rounded-full border-2 border-primary overflow-hidden bg-gray-100 shrink-0 group-hover:ring-2 ring-accent-cyan transition-all">
-          <Image src={profileImg} alt={post.author.nickname} fill className="object-cover" />
+          <Image src={profileImg} alt={post.author.nickname} fill sizes="40px" className="object-cover" />
         </div>
 
         <div className="min-w-0">

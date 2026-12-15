@@ -51,6 +51,7 @@ export default function ProfilePosts({ posts, isMyProfile, userId }: { posts: Po
                 src={post.coverImgUrl}
                 alt={`사용자 게시물:${post.postId}`}
                 fill
+                sizes="(min-width: 1536px) 25vw, (min-width: 768px) 33vw, 50vw"
                 className="object-cover transition-transform duration-300 group-hover:scale-110"
               />
               <div className="absolute inset-0 bg-primary/60 opacity-0 group-hover:opacity-100 transition-opacity duration-200 flex flex-col items-center justify-center text-white space-y-2">

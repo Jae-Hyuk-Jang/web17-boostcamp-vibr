@@ -28,7 +28,13 @@ function NotiItem({ noti, onClick, onMarkRead }: { noti: NotiView; onClick: (not
       {/* 썸네일 */}
       <div className="relative shrink-0">
         <div className="relative w-12 h-12">
-          <Image src={coalesceImageSrc(noti.thumbnailUrl, DEFAULT_IMAGES.ALBUM)} alt="noti" fill className={`object-cover ${thumbShape}`} />
+          <Image
+            src={coalesceImageSrc(noti.thumbnailUrl, DEFAULT_IMAGES.ALBUM)}
+            alt="noti"
+            fill
+            sizes="48px"
+            className={`object-cover ${thumbShape}`}
+          />
         </div>
       </div>
 

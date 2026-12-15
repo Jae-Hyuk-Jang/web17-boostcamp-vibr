@@ -21,9 +21,11 @@ type Props = {
   onClickContainer?: () => void;
 };
 
-const stylesByVariant: Record<Variant, { container: string; playBtn: string; infoBox: string; navBtn: string }> = {
+// imageSizes: 이미지가 그려지는 폭. 카드는 프로필 피드(max-w-2xl) 안, 모달은 넓은 화면에서만 열리고 댓글 칸을 뺀 폭
+const stylesByVariant: Record<Variant, { container: string; imageSizes: string; playBtn: string; infoBox: string; navBtn: string }> = {
   card: {
     container: 'relative group w-full aspect-square overflow-hidden mb-4 bg-gray-100',
+    imageSizes: '(min-width: 768px) 672px, 100vw',
     playBtn:
       'w-12 aspect-square rounded-full bg-primary text-white flex items-center justify-center transition-all hover:shadow-[2px_2px_0px_0px_#00ebc7]',
     infoBox:
@@ -34,6 +36,7 @@ const stylesByVariant: Record<Variant, { container: string; playBtn: string; inf
   },
   modal: {
     container: 'w-full aspect-[7/4] md:aspect-[7/3] md:flex-1 bg-gray-4 relative group overflow-hidden',
+    imageSizes: '600px',
     playBtn:
       'w-10 md:w-12 aspect-square rounded-full bg-primary text-white flex items-center justify-center transition-all hover:scale-105 hover:shadow-[3px_3px_0px_0px_#00ebc7]',
     infoBox:
@@ -173,21 +176,22 @@ export default function PostMedia({ post, variant, onPlay, onPlayAll, onClickCon
             {prevUrl &&
               (variant === 'modal' ? (
                 <>
-                  <Image src={prevUrl} alt="" aria-hidden fill className="object-cover scale-110 blur-md brightness-75" />
-                  <Image src={prevUrl} alt="이전" fill className="object-contain" />
+                  <Image src={prevUrl} alt="" aria-hidden fill sizes={styles.imageSizes} className="object-cover scale-110 blur-md brightness-75" />
+                  <Image src={prevUrl} alt="이전" fill sizes={styles.imageSizes} className="object-contain" />
                 </>
               ) : (
-                <Image src={prevUrl} alt="이전" fill className="object-cover" />
+                <Image src={prevUrl} alt="이전" fill sizes={styles.imageSizes} className="object-cover" />
               ))}
           </div>
           <div className="w-1/3 h-full flex-shrink-0 relative overflow-hidden">
             {variant === 'modal' ? (
               <>
-                <Image src={coverUrl} alt="" aria-hidden fill className="object-cover scale-110 blur-md brightness-75" />
+                <Image src={coverUrl} alt="" aria-hidden fill sizes={styles.imageSizes} className="object-cover scale-110 blur-md brightness-75" />
                 <Image
                   src={coverUrl}
                   alt={activeMusic?.title ?? 'cover'}
                   fill
+                  sizes={styles.imageSizes}
                   className="object-contain transition-transform duration-500 group-hover:scale-105"
                 />
               </>
@@ -196,6 +200,7 @@ export default function PostMedia({ post, variant, onPlay, onPlayAll, onClickCon
                 src={coverUrl}
                 alt={activeMusic?.title ?? 'cover'}
                 fill
+                sizes={styles.imageSizes}
                 className="object-cover transition-transform duration-500 group-hover:scale-105"
               />
             )}
@@ -204,21 +209,22 @@ export default function PostMedia({ post, variant, onPlay, onPlayAll, onClickCon
             {nextUrl &&
               (variant === 'modal' ? (
                 <>
-                  <Image src={nextUrl} alt="" aria-hidden fill className="object-cover scale-110 blur-md brightness-75" />
-                  <Image src={nextUrl} alt="다음" fill className="object-contain" />
+                  <Image src={nextUrl} alt="" aria-hidden fill sizes={styles.imageSizes} className="object-cover scale-110 blur-md brightness-75" />
+                  <Image src={nextUrl} alt="다음" fill sizes={styles.imageSizes} className="object-contain" />
                 </>
               ) : (
-                <Image src={nextUrl} alt="다음" fill className="object-cover" />
+                <Image src={nextUrl} alt="다음" fill sizes={styles.imageSizes} className="object-cover" />
               ))}
           </div>
         </div>
       ) : variant === 'modal' ? (
         <>
-          <Image src={coverUrl} alt="" aria-hidden fill className="object-cover scale-110 blur-md brightness-75" />
+          <Image src={coverUrl} alt="" aria-hidden fill sizes={styles.imageSizes} className="object-cover scale-110 blur-md brightness-75" />
           <Image
             src={coverUrl}
             alt={activeMusic?.title ?? 'cover'}
             fill
+            sizes={styles.imageSizes}
             className="object-contain transition-transform duration-500 group-hover:scale-105"
           />
         </>
@@ -227,6 +233,7 @@ export default function PostMedia({ post, variant, onPlay, onPlayAll, onClickCon
           src={coverUrl}
           alt={activeMusic?.title ?? 'cover'}
           fill
+          sizes={styles.imageSizes}
           className="object-cover transition-transform duration-500 group-hover:scale-105"
         />
       )}

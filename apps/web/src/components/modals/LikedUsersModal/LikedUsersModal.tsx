@@ -60,6 +60,7 @@ export const LikedUsersModal = () => {
                 src={coalesceImageSrc(u.profileImgUrl, DEFAULT_IMAGES.PROFILE)}
                 alt={u.nickname}
                 fill
+                sizes="40px"
                 className="rounded-full border border-primary object-cover"
               />
             </button>
