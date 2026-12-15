@@ -16,6 +16,8 @@ export const playlistKeys = {
   mine: () => [...playlistKeys.all, 'mine'] as const,
   /** 플레이리스트 상세 */
   detail: (playlistId: string) => [...playlistKeys.all, 'detail', playlistId] as const,
+  /** 이름 바꾸기 요청(mutation) 키. 캐시가 아니라, 같은 플레이리스트의 이름 바꾸기가 진행 중인지 확인하는 데 쓴다 */
+  rename: (playlistId: string) => [...playlistKeys.all, 'rename', playlistId] as const,
 };
 
 /** 반응 기록(게시글). 공개된 플레이리스트에 붙은 좋아요·댓글의 기준이며, 코드에서는 post라는 이름을 유지한다 */

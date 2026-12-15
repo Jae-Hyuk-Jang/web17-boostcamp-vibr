@@ -15,7 +15,7 @@ export function Header({ playlistId }: Props) {
   const closeModal = useModalStore((s) => s.closeModal);
   const playAll = usePlayerStore((s) => s.playAll);
   const { data: playlist } = usePlaylistDetail(playlistId);
-  const renamePlaylist = useRenamePlaylist();
+  const renamePlaylist = useRenamePlaylist(playlistId);
   const deletePlaylist = useDeletePlaylist();
 
   const [isEditingTitle, setIsEditingTitle] = useState(false);
@@ -42,7 +42,7 @@ export function Header({ playlistId }: Props) {
       return;
     }
     // 이름은 성공한 뒤에만 바뀌고, 실패하면 편집 모드를 유지한다
-    renamePlaylist.mutate({ playlistId, title: nextTitle }, { onSuccess: () => setIsEditingTitle(false) });
+    renamePlaylist(nextTitle, { onSuccess: () => setIsEditingTitle(false) });
   };
 
   const handleCancelRename = () => {
