@@ -17,12 +17,15 @@ jest.mock('@/api/internal/playlist', () => ({
   createNewPlaylist: jest.fn(),
   getAllPlaylists: jest.fn(),
 }));
+jest.mock('@/api/internal/auth', () => ({ authMe: jest.fn() }));
 
 const { getAllPlaylists, editTitleOfPlaylist, deletePlaylist } = jest.requireMock('@/api/internal/playlist') as {
   getAllPlaylists: jest.Mock;
   editTitleOfPlaylist: jest.Mock;
   deletePlaylist: jest.Mock;
 };
+
+const { authMe } = jest.requireMock('@/api/internal/auth') as { authMe: jest.Mock };
 
 const playlist = (n: number, overrides: Partial<PlaylistBriefResDto> = {}): PlaylistBriefResDto => ({
   id: `pl-${n}`,
@@ -70,8 +73,45 @@ describe('ArchiveView', () => {
   beforeEach(() => {
     jest.clearAllMocks();
     useModalStore.setState({ isOpen: false, modalType: null, modalProps: {} });
+    authMe.mockResolvedValue({ id: 'me' });
     editTitleOfPlaylist.mockResolvedValue({ ok: true });
     deletePlaylist.mockResolvedValue({ ok: true });
+  });
+
+  describe('로그인', () => {
+    beforeEach(() => {
+      authMe.mockRejectedValue(new Error('401'));
+    });
+
+    it('로그인하지 않았으면 목록을 받지 않고, 로그인이 필요하다고 알리며 로그인 창을 띄운다', async () => {
+      await renderArchive([]);
+
+      expect(await screen.findByText('로그인이 필요합니다.')).toBeInTheDocument();
+      expect(openedModal()?.modalType).toBe(MODAL_TYPES.LOGIN);
+      await flushRequests();
+      expect(getAllPlaylists).not.toHaveBeenCalled();
+    });
+
+    it('세션이 만료돼 로그인 창이 이미 떠 있으면 만료 안내를 덮지 않는다', async () => {
+      useModalStore.setState({ isOpen: true, modalType: MODAL_TYPES.LOGIN, modalProps: { authError: 'session_expired' } });
+
+      await renderArchive([]);
+      await screen.findByText('로그인이 필요합니다.');
+
+      expect(openedModal()).toEqual({ modalType: MODAL_TYPES.LOGIN, modalProps: { authError: 'session_expired' } });
+    });
+
+    it('로그인 창을 닫으면 다시 띄우지 않고, 안내 화면의 버튼으로 다시 열 수 있다', async () => {
+      await renderArchive([]);
+      await screen.findByText('로그인이 필요합니다.');
+
+      act(() => useModalStore.getState().closeModal());
+      await flushRequests();
+      expect(openedModal()).toBeNull();
+
+      fireEvent.click(screen.getByRole('button', { name: '로그인하러 가기' }));
+      expect(openedModal()?.modalType).toBe(MODAL_TYPES.LOGIN);
+    });
   });
 
   describe('목록 조회', () => {

@@ -3,10 +3,16 @@
 import PlaylistItem from './PlaylistItem';
 import ArchiveViewHeader from './ArchiveViewHeader';
 import LoadingSpinner from '@/components/ui/LoadingSpinner';
+import LoginRequestScreen from '@/components/ui/LoginRequestScreen';
+import { useAuthMe } from '@/hooks/auth/client';
 import { usePlaylists } from '@/queries/playlist';
 
 export default function ArchiveView() {
-  const { data: playlists, isPending, isError, refetch } = usePlaylists();
+  const { isAuthenticated, isLoading: isAuthLoading } = useAuthMe();
+  // 내 플레이리스트라 로그인한 것을 확인한 뒤에 받는다
+  const { data: playlists, isPending, isError, refetch } = usePlaylists(isAuthenticated);
+
+  if (!isAuthLoading && !isAuthenticated) return <LoginRequestScreen />;
 
   return (
     <div className="max-w-4xl mx-auto px-6 py-8">
