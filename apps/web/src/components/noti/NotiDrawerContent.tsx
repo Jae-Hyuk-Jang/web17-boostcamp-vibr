@@ -64,12 +64,8 @@ export default function NotiDrawerContent({ onNavigate }: { onNavigate?: () => v
     <div className="flex flex-col h-full">
       {hasNotis && (
         <div className="flex justify-end gap-4 px-3 py-2">
-          <Button
-            onClick={() => readAllNotis()}
-            disabled={!hasUnread}
-            className="border-0 bg-primary/80 px-3 py-1 text-s hover:bg-primary hover:text-white disabled:cursor-default disabled:opacity-40 disabled:hover:bg-primary/85"
-          >
-            <CheckCheck className="w-4 h-4" />
+          <Button size="sm" onClick={() => readAllNotis()} disabled={!hasUnread}>
+            <CheckCheck />
             모두 읽음
           </Button>
           <button

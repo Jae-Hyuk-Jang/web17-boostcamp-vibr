@@ -1,61 +1,105 @@
+import { createRef } from 'react';
 import { render, screen, fireEvent } from '@testing-library/react';
+import { X } from 'lucide-react';
 
 import Button from './Button';
 
 describe('Button', () => {
-  it('기본값은 variant="primary" size="md" type="button"이다', () => {
+  it('기본값은 primary, md, type="button"이다', () => {
     render(<Button>등록</Button>);
 
     const button = screen.getByRole('button', { name: '등록' });
     expect(button).toHaveAttribute('type', 'button');
-    expect(button).toHaveClass('bg-primary', 'text-white', 'px-6', 'py-2.5');
+    expect(button).toHaveClass('bg-primary', 'text-white', 'h-10', 'px-5');
   });
 
-  it('variant="secondary"는 outline 스타일을 적용한다', () => {
-    render(<Button variant="secondary">취소</Button>);
+  it.each([
+    ['secondary', ['bg-white', 'text-primary', 'border-primary']],
+    ['danger', ['bg-accent-pink', 'text-white']],
+    ['ghost', ['border-transparent', 'text-primary']],
+  ] as const)('variant="%s"의 색을 쓴다', (variant, classNames) => {
+    render(<Button variant={variant}>버튼</Button>);
 
-    expect(screen.getByRole('button', { name: '취소' })).toHaveClass('border-2', 'border-primary', 'text-primary');
+    expect(screen.getByRole('button', { name: '버튼' })).toHaveClass(...classNames);
   });
 
-  it('variant="danger"는 accent 스타일을 적용한다', () => {
-    render(<Button variant="danger">삭제</Button>);
+  it('아이콘 버튼은 정사각형이고 aria-label이 이름이 된다', () => {
+    render(
+      <Button variant="ghost" size="icon" aria-label="닫기">
+        <X />
+      </Button>,
+    );
 
-    expect(screen.getByRole('button', { name: '삭제' })).toHaveClass('bg-accent-pink', 'text-white');
+    expect(screen.getByRole('button', { name: '닫기' })).toHaveClass('size-10');
   });
 
-  it('size="icon"은 아이콘 전용 padding을 적용한다', () => {
-    render(<Button size="icon" aria-label="닫기" />);
+  it('아이콘 버튼에 aria-label이 없으면 타입 검사가 막는다', () => {
+    // @ts-expect-error 아이콘만 있는 버튼은 읽을 글자가 없어 aria-label을 꼭 받는다
+    render(<Button size="icon" />);
 
-    expect(screen.getByRole('button', { name: '닫기' })).toHaveClass('p-2');
+    expect(screen.getByRole('button')).toBeInTheDocument();
   });
 
-  it('전달받은 className이 기본 클래스와 함께 병합된다', () => {
-    render(<Button className="w-full">저장</Button>);
+  it('link는 높이와 안쪽 여백 없이 글자 크기만 따른다', () => {
+    render(
+      <Button variant="link" size="sm">
+        다시 시도
+      </Button>,
+    );
+
+    const button = screen.getByRole('button', { name: '다시 시도' });
+    expect(button).toHaveClass('underline', 'text-xs');
+    expect(button).not.toHaveClass('h-8', 'px-3');
+  });
+
+  it('className은 기본 클래스와 합쳐지고, 같은 속성을 겨냥하면 className이 이긴다', () => {
+    render(<Button className="hidden w-full lg:inline-flex">저장</Button>);
 
     const button = screen.getByRole('button', { name: '저장' });
-    expect(button).toHaveClass('bg-primary', 'w-full');
+    expect(button).toHaveClass('w-full', 'hidden', 'lg:inline-flex', 'bg-primary');
+    expect(button).not.toHaveClass('inline-flex');
   });
 
-  it('className이 같은 속성을 겨냥한 기본 클래스를 안전하게 오버라이드한다(twMerge)', () => {
-    render(<Button className="rounded-none px-10">전체 너비</Button>);
-
-    const button = screen.getByRole('button', { name: '전체 너비' });
-    expect(button).toHaveClass('rounded-none', 'px-10');
-    expect(button).not.toHaveClass('rounded-full', 'px-6');
-  });
-
-  it('onClick과 disabled 등 표준 button 속성이 그대로 전달된다', () => {
-    const onClick = jest.fn();
+  it('요청 중에는 누를 수 없고 스피너를 보여 주며, 이름은 그대로 읽힌다', () => {
+    const handleClick = jest.fn();
     render(
-      <Button onClick={onClick} disabled>
+      <Button isLoading onClick={handleClick}>
+        저장
+      </Button>,
+    );
+
+    const button = screen.getByRole('button', { name: '저장' });
+    expect(button).toBeDisabled();
+    expect(button).toHaveAttribute('aria-busy', 'true');
+    expect(button.querySelector('.animate-spin')).toBeInTheDocument();
+
+    fireEvent.click(button);
+    expect(handleClick).not.toHaveBeenCalled();
+  });
+
+  it('loadingText를 주면 요청 중에 글자 대신 그 문구를 보여 준다', () => {
+    const { rerender } = render(<Button loadingText="저장 중…">저장</Button>);
+    expect(screen.getByRole('button', { name: '저장' })).not.toHaveAttribute('aria-busy');
+
+    rerender(
+      <Button isLoading loadingText="저장 중…">
+        저장
+      </Button>,
+    );
+    expect(screen.getByRole('button', { name: '저장 중…' })).toBeDisabled();
+  });
+
+  it('ref와 type 같은 button 속성을 그대로 넘긴다', () => {
+    const ref = createRef<HTMLButtonElement>();
+    render(
+      <Button ref={ref} type="submit" disabled>
         제출
       </Button>,
     );
 
     const button = screen.getByRole('button', { name: '제출' });
+    expect(ref.current).toBe(button);
+    expect(button).toHaveAttribute('type', 'submit');
     expect(button).toBeDisabled();
-
-    fireEvent.click(button);
-    expect(onClick).not.toHaveBeenCalled();
   });
 });

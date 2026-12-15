@@ -82,37 +82,19 @@ export function Header({ playlistId }: Props) {
                   )}
                 </div>
 
-                <Button
-                  variant="secondary"
-                  size="icon"
-                  className="rounded-md p-1 hover:bg-gray-50"
-                  onClick={handleCommitRename}
-                  aria-label="Confirm rename"
-                >
-                  <Check className="w-4 h-4" />
+                <Button variant="ghost" size="icon-sm" onClick={handleCommitRename} aria-label="Confirm rename">
+                  <Check />
                 </Button>
-                <Button
-                  variant="secondary"
-                  size="icon"
-                  className="rounded-md p-1 hover:bg-gray-50"
-                  onClick={handleCancelRename}
-                  aria-label="Cancel rename"
-                >
-                  <X className="w-4 h-4" />
+                <Button variant="ghost" size="icon-sm" onClick={handleCancelRename} aria-label="Cancel rename">
+                  <X />
                 </Button>
               </div>
             ) : (
               <>
                 <h2 className="text-2xl font-black text-primary leading-tight">{title}</h2>
                 {/* 삭제는 보관함 목록의 메뉴에서만 한다. 모달 위에 확인창을 또 띄우지 않으려는 것(모달은 한 번에 하나) */}
-                <Button
-                  variant="secondary"
-                  size="icon"
-                  className="rounded-md p-1 hover:bg-gray-50"
-                  onClick={handleStartRename}
-                  aria-label="Edit title"
-                >
-                  <Pencil className="w-4 h-4" />
+                <Button variant="ghost" size="icon-sm" onClick={handleStartRename} aria-label="Edit title">
+                  <Pencil />
                 </Button>
               </>
             )}
@@ -120,11 +102,8 @@ export function Header({ playlistId }: Props) {
           <p className="text-sm font-bold text-gray-500 mb-3">Created by Me</p>
 
           <div className="flex items-center space-x-2">
-            <Button
-              className="flex-1 rounded-lg border-transparent px-4 py-1.5 text-sm shadow-sm hover:border-black hover:bg-secondary hover:shadow-md"
-              onClick={() => tracksCount > 0 && playAll(songs)}
-            >
-              <Play className="w-4 h-4 fill-current" />
+            <Button size="sm" className="flex-1" onClick={() => tracksCount > 0 && playAll(songs)}>
+              <Play className="fill-current" />
               <span>재생</span>
             </Button>
           </div>

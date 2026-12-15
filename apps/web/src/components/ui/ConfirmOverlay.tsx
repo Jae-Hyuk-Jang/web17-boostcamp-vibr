@@ -36,10 +36,10 @@ export default function ConfirmOverlay({
         {description && <div className="text-xs text-gray-500 mt-1">{description}</div>}
 
         <div className="flex gap-2 mt-4">
-          <Button variant="secondary" className="flex-1 rounded-md py-1.5 text-sm hover:bg-gray-50" onClick={onCancel}>
+          <Button variant="secondary" size="sm" className="flex-1" onClick={onCancel}>
             {cancelLabel}
           </Button>
-          <Button variant="danger" className="flex-1 rounded-md border-0 py-1.5 text-sm hover:opacity-90" onClick={onConfirm}>
+          <Button variant="danger" size="sm" className="flex-1" onClick={onConfirm}>
             {confirmLabel}
           </Button>
         </div>

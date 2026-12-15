@@ -106,11 +106,7 @@ function ContentWriteForm({ initialMusics = [] }: { initialMusics?: Music[] }) {
       </div>
 
       <div className="p-6 border-t-2 border-primary bg-white shrink-0 flex items-center flex-row-reverse">
-        <Button
-          className="px-8 hover:shadow-[4px_4px_0px_0px_var(--color-accent-cyan)] disabled:shadow-none"
-          disabled={isSubmitDisabled}
-          onClick={handleSubmit}
-        >
+        <Button disabled={isSubmitDisabled} onClick={handleSubmit}>
           등록
         </Button>
       </div>

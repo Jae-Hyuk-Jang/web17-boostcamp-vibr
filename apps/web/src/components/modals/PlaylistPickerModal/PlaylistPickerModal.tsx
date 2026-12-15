@@ -125,13 +125,8 @@ export default function PlaylistPickerModal() {
   return (
     <ModalShell onClose={closeModal} title="플레이리스트 선택">
       <div className="px-6 py-3 border-b border-gray-100">
-        <Button
-          variant="secondary"
-          onClick={() => void handleCreateAndSave()}
-          disabled={!isSubmittable}
-          className="w-full rounded-xl bg-white py-3 hover:bg-grayish"
-        >
-          <Plus className="w-4 h-4" />
+        <Button variant="secondary" onClick={() => void handleCreateAndSave()} disabled={!isSubmittable} className="w-full">
+          <Plus />
           {isCreating ? '생성/저장 중…' : '새 플레이리스트 만들고 저장'}
         </Button>
       </div>
