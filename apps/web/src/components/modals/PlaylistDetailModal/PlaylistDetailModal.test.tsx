@@ -1,6 +1,6 @@
 import { MAX_PLAYLIST_TITLE_LENGTH } from '@/constants';
 import { PlaylistVisibility } from '@repo/dto/values';
-import { render, fireEvent, screen, waitFor, within } from '@testing-library/react';
+import { act, render, fireEvent, screen, waitFor, within } from '@testing-library/react';
 
 import PlaylistDetailModal from './PlaylistDetailModal';
 import { useModalStore, MODAL_TYPES } from '@/stores/useModalStore';
@@ -75,6 +75,9 @@ const clonePlaylist = () => JSON.parse(JSON.stringify(basePlaylist)) as GetPlayl
 const fakeDataTransfer = () => ({ setData: jest.fn(), getData: jest.fn(() => ''), effectAllowed: '', dropEffect: '' });
 
 const renderModal = () => render(<PlaylistDetailModal playlistId="pl-1" />, { wrapper: createQueryClientWrapper() });
+
+// 요청은 한 틱 뒤에 나간다. "요청하지 않았다"는 이만큼 기다린 뒤에 확인한다
+const flushRequests = () => act(async () => new Promise((resolve) => setTimeout(resolve, 0)));
 
 describe('PlaylistDetailModal — 특성화 테스트 (playlist-detail-caching #187)', () => {
   beforeEach(() => {
@@ -159,7 +162,10 @@ describe('PlaylistDetailModal — 특성화 테스트 (playlist-detail-caching #
 
     expect(await screen.findByText(`제목은 최대 ${MAX_PLAYLIST_TITLE_LENGTH}자까지 허용합니다.`)).toBeInTheDocument();
     fireEvent.click(screen.getByLabelText('Confirm rename'));
+    await flushRequests();
+
     expect(editTitleOfPlaylist).not.toHaveBeenCalled();
+    expect(screen.getByRole('textbox')).toBeInTheDocument();
   });
 
   it('제목 편집: API 실패 시 에러 toast를 띄우고 편집 모드를 유지한다', async () => {
@@ -305,8 +311,11 @@ describe('PlaylistDetailModal — 특성화 테스트 (playlist-detail-caching #
     expect(await screen.findByText('플레이리스트를 삭제할까요?')).toBeInTheDocument();
 
     fireEvent.click(screen.getByText('취소'));
+    await flushRequests();
+
     expect(deletePlaylist).not.toHaveBeenCalled();
-    expect(screen.getByText('내 플레이리스트')).toBeInTheDocument();
+    expect(screen.queryByText('플레이리스트를 삭제할까요?')).not.toBeInTheDocument();
+    expect(useModalStore.getState().isOpen).toBe(true);
   });
 
   it('삭제 확인 오버레이: 확인을 누르면 삭제 API를 호출하고 모달을 닫는다', async () => {
@@ -372,5 +381,109 @@ describe('PlaylistDetailModal — 특성화 테스트 (playlist-detail-caching #
 
     // 로컬 state를 캐시에서 재시딩하는 경로가 없으므로, 두 mutation 모두 추가 네트워크 요청을 유발하지 않는다
     expect(getPlaylistDetail).toHaveBeenCalledTimes(1);
+  });
+
+  it('제목 편집: 같은 제목이나 빈 제목으로 저장하면 요청하지 않고 편집을 끝낸다', async () => {
+    renderModal();
+    await screen.findByText('내 플레이리스트');
+
+    fireEvent.click(screen.getByLabelText('Edit title'));
+    fireEvent.change(screen.getByRole('textbox'), { target: { value: '  내 플레이리스트  ' } });
+    fireEvent.keyDown(screen.getByRole('textbox'), { key: 'Enter' });
+    expect(screen.queryByRole('textbox')).not.toBeInTheDocument();
+
+    fireEvent.click(screen.getByLabelText('Edit title'));
+    fireEvent.change(screen.getByRole('textbox'), { target: { value: '   ' } });
+    fireEvent.click(screen.getByLabelText('Confirm rename'));
+    expect(screen.queryByRole('textbox')).not.toBeInTheDocument();
+
+    expect(screen.getByText('내 플레이리스트')).toBeInTheDocument();
+    await flushRequests();
+    expect(editTitleOfPlaylist).not.toHaveBeenCalled();
+  });
+
+  it('제목 편집: 취소 버튼이나 Escape로 취소하면 입력을 버리고, 다시 열면 원래 제목에서 시작한다', async () => {
+    renderModal();
+    await screen.findByText('내 플레이리스트');
+
+    fireEvent.click(screen.getByLabelText('Edit title'));
+    fireEvent.change(screen.getByRole('textbox'), { target: { value: 'a'.repeat(MAX_PLAYLIST_TITLE_LENGTH + 1) } });
+    fireEvent.click(screen.getByLabelText('Cancel rename'));
+    expect(screen.queryByRole('textbox')).not.toBeInTheDocument();
+
+    fireEvent.click(screen.getByLabelText('Edit title'));
+    expect(screen.getByRole('textbox')).toHaveValue('내 플레이리스트');
+    expect(screen.queryByText(`제목은 최대 ${MAX_PLAYLIST_TITLE_LENGTH}자까지 허용합니다.`)).not.toBeInTheDocument();
+
+    fireEvent.change(screen.getByRole('textbox'), { target: { value: '버릴 제목' } });
+    fireEvent.keyDown(screen.getByRole('textbox'), { key: 'Escape' });
+    expect(screen.queryByRole('textbox')).not.toBeInTheDocument();
+    expect(screen.getByText('내 플레이리스트')).toBeInTheDocument();
+    await flushRequests();
+    expect(editTitleOfPlaylist).not.toHaveBeenCalled();
+  });
+
+  it('제목 편집: 너무 긴 제목을 줄이면 오류 문구가 사라지고 저장할 수 있다', async () => {
+    editTitleOfPlaylist.mockResolvedValue(undefined);
+    renderModal();
+    await screen.findByText('내 플레이리스트');
+
+    fireEvent.click(screen.getByLabelText('Edit title'));
+    fireEvent.change(screen.getByRole('textbox'), { target: { value: 'a'.repeat(MAX_PLAYLIST_TITLE_LENGTH + 1) } });
+    expect(await screen.findByText(`제목은 최대 ${MAX_PLAYLIST_TITLE_LENGTH}자까지 허용합니다.`)).toBeInTheDocument();
+
+    fireEvent.change(screen.getByRole('textbox'), { target: { value: '짧은 제목' } });
+    await waitFor(() => expect(screen.queryByText(`제목은 최대 ${MAX_PLAYLIST_TITLE_LENGTH}자까지 허용합니다.`)).not.toBeInTheDocument());
+    fireEvent.click(screen.getByLabelText('Confirm rename'));
+
+    await waitFor(() => expect(editTitleOfPlaylist).toHaveBeenCalledWith('pl-1', '짧은 제목'));
+  });
+
+  it('곡을 고를 때만 선택 개수와 삭제하기가 보이고, 삭제하면 선택이 비워진다', async () => {
+    changeMusicOrderOfPlaylist.mockResolvedValue(undefined);
+    renderModal();
+    await screen.findByText('내 플레이리스트');
+    const checkboxOf = (index: number) => within(screen.getAllByRole('listitem')[index]!).getAllByRole('button')[0]!;
+
+    expect(screen.queryByText('삭제하기')).not.toBeInTheDocument();
+    fireEvent.click(checkboxOf(0));
+    fireEvent.click(checkboxOf(2));
+    expect(screen.getByText('2개 선택됨')).toBeInTheDocument();
+    fireEvent.click(checkboxOf(0));
+    expect(screen.getByText('1개 선택됨')).toBeInTheDocument();
+
+    fireEvent.click(screen.getByText('삭제하기'));
+
+    await waitFor(() => expect(changeMusicOrderOfPlaylist).toHaveBeenCalledWith('pl-1', ['s1', 's2']));
+    expect(screen.queryByText('삭제하기')).not.toBeInTheDocument();
+    expect(screen.getAllByRole('listitem')).toHaveLength(2);
+  });
+
+  it('곡이 없으면 안내 문구를 보여 주고, 재생 버튼을 눌러도 재생하지 않는다', async () => {
+    getPlaylistDetail.mockResolvedValue({ ...clonePlaylist(), musics: [] });
+    const initialPlayerState = usePlayerStore.getState();
+    const playAll = jest.fn();
+    usePlayerStore.setState({ playAll });
+    renderModal();
+
+    expect(await screen.findByText('음악을 추가해보세요')).toBeInTheDocument();
+    expect(screen.getByText('0곡')).toBeInTheDocument();
+    fireEvent.click(screen.getByRole('button', { name: '재생' }));
+
+    expect(playAll).not.toHaveBeenCalled();
+    usePlayerStore.setState(initialPlayerState, true);
+  });
+
+  it('곡을 누르면 그 곡을 재생한다', async () => {
+    const initialPlayerState = usePlayerStore.getState();
+    const playMusic = jest.fn();
+    usePlayerStore.setState({ playMusic });
+    renderModal();
+    await screen.findByText('내 플레이리스트');
+
+    fireEvent.click(screen.getByText('Song2'));
+
+    expect(playMusic).toHaveBeenCalledWith(basePlaylist.musics[1]);
+    usePlayerStore.setState(initialPlayerState, true);
   });
 });
