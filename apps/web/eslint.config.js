@@ -6,7 +6,7 @@ export default [
 
   // Next App Router reserved filenames must be lowercase (layout.tsx, page.tsx, etc.)
   {
-    files: ['app/**/{layout,page,loading,error,not-found,template,default}.tsx'],
+    files: ['app/**/{layout,page,loading,error,global-error,not-found,template,default}.tsx'],
     rules: {
       'check-file/filename-naming-convention': 'off',
     },

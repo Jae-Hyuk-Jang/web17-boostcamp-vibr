@@ -1,7 +1,10 @@
 'use client';
 
+import { ErrorBoundary } from 'react-error-boundary';
 import { useModalProps, useModalStore, MODAL_TYPES } from '@/stores/useModalStore';
 import { useCloseOnBackOrEscape } from '@/hooks/useCloseOnBackOrEscape';
+import ErrorScreen from '@/components/ui/ErrorScreen';
+import ModalShell from '@/components/ui/ModalShell';
 import { ContentWriteModal } from './ContentWriteModal';
 import { PostCardDetailModal } from './PostCardDetailModal';
 import { LikedUsersModal } from './LikedUsersModal';
@@ -15,14 +18,24 @@ export default function ModalContainer() {
   const isOpen = useModalStore((s) => s.isOpen);
   const modalType = useModalStore((s) => s.modalType);
   const closeModal = useModalStore((s) => s.closeModal);
+  const modalProps = useModalStore((s) => s.modalProps);
   const playlistDetailProps = useModalProps(MODAL_TYPES.PLAYLIST_DETAIL);
 
   useCloseOnBackOrEscape({ isOpen, onClose: closeModal, layer: `modal:${modalType}` });
 
   if (!isOpen) return null;
 
+  // 모달은 루트 레이아웃에 붙어 있어 app/error.tsx가 받지 못한다. 오류가 나면 닫을 수 있는 틀 안에 오류 화면을 그리고,
+  // 다른 모달을 열면(종류나 넘긴 값이 바뀌면) 오류 상태를 비운다
   return (
-    <>
+    <ErrorBoundary
+      resetKeys={[modalType, modalProps]}
+      fallbackRender={({ error, resetErrorBoundary }) => (
+        <ModalShell onClose={closeModal} title="오류" size="sm">
+          <ErrorScreen error={error} reset={resetErrorBoundary} />
+        </ModalShell>
+      )}
+    >
       {/* 1. 컨텐츠 작성 모달 */}
       {modalType === MODAL_TYPES.WRITE && <ContentWriteModal />}
 
@@ -49,6 +62,6 @@ export default function ModalContainer() {
 
       {/* 9. 좋아요한 사람 목록 모달 */}
       {modalType === MODAL_TYPES.LIKED_USERS && <LikedUsersModal />}
-    </>
+    </ErrorBoundary>
   );
 }

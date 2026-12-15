@@ -1,8 +1,14 @@
-import { fireEvent, render, screen } from '@testing-library/react';
+import { fireEvent, render, screen, within } from '@testing-library/react';
 
 import { PANEL_Z_INDEX } from '@/constants';
 
 import MobileBottomSheet from './MobileBottomSheet';
+
+jest.mock('next/navigation', () => ({ useRouter: () => ({ refresh: jest.fn() }) }));
+
+function Broken(): never {
+  throw new Error('검색 결과 오류');
+}
 
 const renderSheet = (isOpen = true) => {
   const onClose = jest.fn();
@@ -25,6 +31,24 @@ describe('MobileBottomSheet', () => {
     renderSheet();
 
     expect(screen.getByRole('dialog', { name: '댓글' })).toHaveClass(PANEL_Z_INDEX);
+  });
+
+  it('내용에서 오류가 나면 시트 안에 오류 화면을 그리고, 시트는 닫을 수 있다', () => {
+    jest.spyOn(console, 'error').mockImplementation(() => undefined); // React가 잡은 오류를 찍는다
+    const onClose = jest.fn();
+    render(
+      <MobileBottomSheet isOpen title="검색" onClose={onClose}>
+        <Broken />
+      </MobileBottomSheet>,
+    );
+
+    const sheet = screen.getByRole('dialog', { name: '검색' });
+    expect(within(sheet).getByText('검색 결과 오류')).toBeInTheDocument();
+    expect(within(sheet).getByRole('button', { name: '다시 시도' })).toBeInTheDocument();
+
+    fireEvent.click(within(sheet).getByRole('button', { name: '닫기' }));
+    expect(onClose).toHaveBeenCalledTimes(1);
+    jest.restoreAllMocks();
   });
 
   it('닫혀 있으면 그리지 않는다', () => {
