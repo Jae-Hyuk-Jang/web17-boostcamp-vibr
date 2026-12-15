@@ -172,7 +172,7 @@ Next.js App Router 구조로, `app/`에는 라우트/레이아웃과 레이아�
 ### 컴포넌트 구현 패턴
 
 - `components/{domain}/` 폴더마다 `index.ts` 배럴 파일로 재export합니다 (예외 없이 모든 도메인 폴더에 존재: `archive`, `feed`, `layout`, `modals`, `noti`, `player`, `playlist`, `post`, `profile`, `search`, `setting`, `sidebar`, `skeleton`). 다른 폴더에서 컴포넌트를 가져올 때는 개별 파일 경로가 아니라 배럴(`@/components/post` 등)을 통해 import하세요.
-- 컴포넌트가 커지면 두 가지 분리 방식을 씁니다: ① `partials/` 하위 폴더에 보조 컴포넌트를 두는 방식(`components/post/partials/PostActions.tsx` 등), ② 폴더명을 그대로 쓰고 그 안에 기능 단위 파일을 여러 개 두는 방식(`components/profile/ProfileInfo/FollowStats.tsx`, `ProfileActionButton.tsx` 등). 둘 다 상위 `index.ts`로 묶습니다.
+- 컴포넌트가 커지면 두 가지 분리 방식을 씁니다: ① `partials/` 하위 폴더에 보조 컴포넌트를 두는 방식(`components/post/partials/PostActions.tsx` 등), ② 폴더명을 그대로 쓰고 그 안에 기능 단위 파일을 여러 개 두는 방식(`components/profile/ProfileInfo/FollowStats.tsx`, `ProfileActionButton.tsx` 등). 둘 다 상위 `index.ts`로 묶습니다. 파일 한두 개를 위한 하위 폴더는 만들지 않고 그 파일을 쓰는 컴포넌트 옆에 둡니다(`archive/PlaylistItem.tsx`, `modals/PlaylistDetailModal/Header.tsx`).
 - export되는 최상위 컴포넌트는 `interface {ComponentName}Props`를 쓰는 경향이 있고(`PostCardProps` 등), 내부 partials/보조 컴포넌트는 `type Props = {...}`를 쓰는 경향이 있습니다. 컴포넌트는 `export default function ComponentName(...)` 형태가 기본입니다.
 - 스타일링은 Tailwind 클래스를 문자열로 직접 조합합니다(`cn`/`clsx` 유틸은 저장소 전체에 없음). 조건부 클래스는 배열 `.join(' ')` 또는 삼항 템플릿 문자열로 작성하세요 (`components/post/partials/PostActions.tsx`의 `heartClassName`, `components/sidebar/Sidebar.tsx` 참고).
 

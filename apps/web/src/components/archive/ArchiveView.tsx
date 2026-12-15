@@ -1,6 +1,6 @@
 'use client';
 
-import { PlaylistItem } from './PlaylistItems';
+import PlaylistItem from './PlaylistItem';
 import ArchiveViewHeader from './ArchiveViewHeader';
 import { useDeletePlaylist, usePlaylists, useRenamePlaylist } from '@/queries/playlist';
 import { useEffect, useState } from 'react';

@@ -16,7 +16,7 @@ jest.mock('@/api/internal/playlist', () => ({ getAllPlaylists: jest.fn(), getPla
 
 // 외부 검색 결과(iTunes) 대신, 검색어가 있으면 결과 하나를 보여 주는 버튼으로 바꾼다
 const SEARCH_RESULT_TITLE = '검색 결과 곡';
-jest.mock('@/components/search/picker/MusicPickerSearch', () => ({
+jest.mock('@/components/search/MusicPickerSearch', () => ({
   __esModule: true,
   default: ({ query, onSelect }: { query: string; onSelect: (music: Music) => void }) =>
     query ? (

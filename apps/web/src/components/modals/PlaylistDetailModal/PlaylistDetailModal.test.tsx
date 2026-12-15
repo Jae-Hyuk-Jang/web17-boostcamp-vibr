@@ -21,7 +21,7 @@ jest.mock('@/api/internal/playlist', () => ({
   getPlaylistDetail: jest.fn(),
 }));
 
-jest.mock('@/components/search/picker/MusicPickerSearch', () => ({
+jest.mock('@/components/search/MusicPickerSearch', () => ({
   __esModule: true,
   default: ({ onSelect }: { onSelect: (music: MusicResponseDto) => void }) => (
     <button

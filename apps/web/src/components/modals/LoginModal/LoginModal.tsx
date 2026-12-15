@@ -3,7 +3,8 @@
 import React from 'react';
 import { MODAL_TYPES, useModalProps, useModalStore } from '@/stores/useModalStore';
 import { getAuthErrorMessage } from '@/hooks/auth/client/authErrorMessage';
-import { GoogleLoginButton, TmpLoginButton } from './loginButtons';
+import { GoogleLoginButton } from './GoogleLoginButton';
+import { TmpLoginButton } from './TmpLoginButton';
 import ModalShell from '@/components/ui/ModalShell';
 import ModalPanel from '@/components/ui/ModalPanel';
 import ModalCloseButton from '@/components/ui/ModalCloseButton';
