@@ -76,6 +76,25 @@ export default [
     },
   },
 
+  // src/utils는 화면과 서버를 모르는 함수만 둔다. 로그처럼 서버에 보내는 코드는 api/internal, 화면 상태는 hooks에 둔다
+  {
+    files: ['src/utils/**/*.{ts,tsx}'],
+    rules: {
+      'no-restricted-imports': [
+        'error',
+        {
+          patterns: [
+            {
+              regex: '^@/(components|modals|ui|stores|queries|api|hooks)(/|$)',
+              message:
+                'src/utils에는 화면과 서버를 모르는 함수만 둡니다. 서버에 보내는 코드는 src/api/internal, 화면 상태를 다루는 코드는 src/hooks에 두세요.',
+            },
+          ],
+        },
+      ],
+    },
+  },
+
   // next.config.js는 브라우저가 아니라 Node(빌드 타임)에서 실행되므로 process 전역이 필요
   {
     files: ['next.config.js'],

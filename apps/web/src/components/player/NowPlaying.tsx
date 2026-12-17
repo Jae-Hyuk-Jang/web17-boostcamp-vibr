@@ -5,8 +5,7 @@ import { useCallback } from 'react';
 import { useMusicActions, usePlayerNavigation } from '@/hooks';
 import { useAuthMe } from '@/hooks/auth/client';
 import { useModalStore, MODAL_TYPES, usePlayerStore } from '@/stores';
-import { enqueueLog } from '@/utils';
-import { makeArchiveAddMusicLog, makePostAddMusicLog } from '@/utils/logEvents';
+import { enqueueLog, makeArchiveAddMusicLog, makePostAddMusicLog } from '@/api/internal/log';
 
 import { NowPlayingCoverPlayback, NowPlayingProgressTick, NowPlayingMetaActions, NowPlayingControlsStatic, PlaybackProvider } from './index';
 

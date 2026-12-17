@@ -7,8 +7,7 @@ import { useAuthMe } from '@/hooks/auth/client';
 import { useModalStore, MODAL_TYPES, usePlayerStore } from '@/stores';
 
 // UX 로그
-import { enqueueLog } from '@/utils/logQueue';
-import { makeArchiveAddMusicLog, makePostAddMusicLog } from '@/utils/logEvents';
+import { enqueueLog, makeArchiveAddMusicLog, makePostAddMusicLog } from '@/api/internal/log';
 
 import AlbumCover from '@/ui/AlbumCover';
 import Button from '@/ui/Button';

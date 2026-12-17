@@ -30,7 +30,8 @@ jest.mock('react-toastify', () => ({
   toast: { success: jest.fn(), error: jest.fn() },
 }));
 
-jest.mock('@/utils/logQueue', () => ({
+jest.mock('@/api/internal/log', () => ({
+  ...jest.requireActual('@/api/internal/log'),
   enqueueLog: jest.fn(),
 }));
 
@@ -39,7 +40,7 @@ jest.mock('@/api/internal/post', () => ({ getPostDetail: jest.fn(), updatePost: 
 jest.mock('@/api/internal/comment', () => ({ getComments: jest.fn(), createComment: jest.fn() }));
 jest.mock('@/api/internal/like', () => ({ addLike: jest.fn(), removeLike: jest.fn(), getLikedUsers: jest.fn() }));
 
-const { enqueueLog } = jest.requireMock('@/utils/logQueue') as { enqueueLog: jest.Mock };
+const { enqueueLog } = jest.requireMock('@/api/internal/log') as { enqueueLog: jest.Mock };
 const { toast } = jest.requireMock('react-toastify') as { toast: { success: jest.Mock; error: jest.Mock } };
 const { authMe } = jest.requireMock('@/api/internal/auth') as { authMe: jest.Mock };
 const { updatePost } = jest.requireMock('@/api/internal/post') as { updatePost: jest.Mock };

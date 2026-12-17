@@ -2,9 +2,9 @@ import { act, renderHook } from '@testing-library/react';
 
 import usePostDetailUxLog from './usePostDetailUxLog';
 
-jest.mock('@/utils/logQueue', () => ({ enqueueLog: jest.fn() }));
+jest.mock('@/api/internal/log', () => ({ ...jest.requireActual('@/api/internal/log'), enqueueLog: jest.fn() }));
 
-const { enqueueLog } = jest.requireMock('@/utils/logQueue') as { enqueueLog: jest.Mock };
+const { enqueueLog } = jest.requireMock('@/api/internal/log') as { enqueueLog: jest.Mock };
 
 type Options = Parameters<typeof usePostDetailUxLog>[0];
 
