@@ -7,23 +7,13 @@ import { toast } from 'react-toastify';
 import { MODAL_TYPES, useModalProps, useModalStore } from '@/stores/useModalStore';
 import { useAddPlaylistMusics, useCreatePlaylist, usePlaylists } from '@/queries/playlist';
 
-import type { MusicRequestDto, MusicResponseDto as Music } from '@repo/dto';
 import { PlaylistBriefItem } from '@/components/playlist';
 import { uniqueById } from '@/utils';
+import { musicToRequestDto } from '@/mappers/musicToRequestDto';
 import Button from '@/ui/Button';
 import LoadingSpinner from '@/ui/LoadingSpinner';
 import ModalShell from '@/ui/ModalShell';
 import StateMessage from '@/ui/StateMessage';
-
-const toMusicRequestDto = (m: Music): MusicRequestDto => ({
-  id: m.id,
-  trackUri: m.trackUri,
-  provider: m.provider,
-  albumCoverUrl: m.albumCoverUrl,
-  title: m.title,
-  artistName: m.artistName,
-  durationMs: m.durationMs,
-});
 
 export default function PlaylistPickerModal() {
   const closeModal = useModalStore((s) => s.closeModal);
@@ -57,7 +47,7 @@ export default function PlaylistPickerModal() {
   const saveToPlaylist = async (playlistId: string) => {
     if (!musics || musics.length === 0) return;
 
-    const req = uniqueById(musics).map(toMusicRequestDto);
+    const req = uniqueById(musics).map(musicToRequestDto);
 
     // 편집 모달과 같은 훅이라, 이미 열려 있는 플레이리스트 상세와 보관함 목록도 함께 갱신된다(#289)
     const res = await addMusics.mutateAsync({ playlistId, musics: req });

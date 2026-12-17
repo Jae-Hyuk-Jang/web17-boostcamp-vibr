@@ -19,19 +19,7 @@ import StateMessage from '@/ui/StateMessage';
 import TextField from '@/ui/TextField';
 import { moveItem, uniqueById } from '@/utils';
 import { getLengthError } from '@/utils/textLength';
-
-const isUuid = (id: string): boolean => /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(id);
-
-const toMusicPayload = (m: Music) => ({
-  // NOTE: iTunes 검색 결과 id는 외부 trackId일 수 있으므로 UUID만 id로 전송
-  id: isUuid(m.id) ? m.id : undefined,
-  title: m.title,
-  artistName: m.artistName,
-  albumCoverUrl: m.albumCoverUrl,
-  trackUri: m.trackUri,
-  provider: m.provider,
-  durationMs: m.durationMs,
-});
+import { musicToRequestDto } from '@/mappers/musicToRequestDto';
 
 export default function ContentWriteModal() {
   const modalProps = useModalProps(MODAL_TYPES.WRITE);
@@ -69,7 +57,7 @@ function ContentWriteForm({ initialMusics = [] }: { initialMusics?: Music[] }) {
     const fd = new FormData();
     fd.append('content', content.trim());
     // 서버가 musics를 JSON string으로 받는 전제(CreatePostMultipartDto)
-    fd.append('musics', JSON.stringify(selectedMusics.map(toMusicPayload)));
+    fd.append('musics', JSON.stringify(selectedMusics.map(musicToRequestDto)));
     if (coverFile) fd.append('coverImgUrl', coverFile);
 
     // 피드·프로필·보관함 갱신은 useCreatePost가 맡고, 갱신이 끝난 뒤 닫는다.

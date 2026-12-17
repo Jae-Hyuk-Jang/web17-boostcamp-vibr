@@ -25,8 +25,10 @@ const { addMusicsToPlaylist, createNewPlaylist } = jest.requireMock('@/api/inter
 const { getAllPlaylists } = jest.requireMock('@/api/internal/playlist') as { getAllPlaylists: jest.Mock };
 const { toast } = jest.requireMock('react-toastify') as { toast: { success: jest.Mock; error: jest.Mock; info: jest.Mock } };
 
+const MUSIC_ID = '019be163-4b37-76ad-aeb3-6986a3489de6';
 const mockMusic: Music = {
-  id: 'music-1',
+  // 이 모달에는 DB에 등록된 곡만 온다(useMusicActions가 먼저 등록한다)
+  id: MUSIC_ID,
   trackUri: 'uri-1',
   provider: 'YOUTUBE' as Music['provider'],
   albumCoverUrl: '',
@@ -116,7 +118,7 @@ describe('PlaylistPickerModal — 저장/생성 경로 특성화 (playlist-picke
 
     fireEvent.click(await screen.findByRole('button', { name: /내 플레이리스트/ }));
 
-    await waitFor(() => expect(addMusicsToPlaylist).toHaveBeenCalledWith('pl-1', [expect.objectContaining({ id: 'music-1' })]));
+    await waitFor(() => expect(addMusicsToPlaylist).toHaveBeenCalledWith('pl-1', [expect.objectContaining({ id: MUSIC_ID })]));
   });
 
   it('저장 성공(중복 곡, addedMusics 빈 배열): 안내 toast를 띄운다', async () => {
