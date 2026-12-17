@@ -201,7 +201,7 @@ export const usePostComments = (postId: string, { enabled, refetchInterval }: Po
   return useQuery({
     queryKey: postKeys.comments(postId),
     queryFn: async ({ signal }) => {
-      const comments = (await getComments(postId)).comments;
+      const comments = await getComments(postId);
       if (!signal.aborted) syncCommentCount(queryClient, postId, comments.length);
       return comments;
     },
@@ -213,7 +213,7 @@ export const usePostComments = (postId: string, { enabled, refetchInterval }: Po
 type CreateCommentVariables = { content: string; author: UserDto };
 
 /**
- * 댓글 달기. 목록에 바로 보이게 임시 댓글을 넣고 댓글 수를 맞춘다. 성공하면 임시 id만 서버 id로 바꾸고,
+ * 댓글 달기. 목록에 바로 보이게 임시 댓글을 넣고 댓글 수를 맞춘다. 성공하면 임시 댓글을 서버가 만든 댓글로 바꾸고,
  * 실패하면 그 댓글만 뺀다(그 사이 받아 온 다른 댓글은 그대로 둔다).
  * 진행 중인지는 보내는 순간 mutationKey로 기록되므로, queryClient.isMutating으로 같은 틱의 연타도 막을 수 있다.
  */
@@ -230,9 +230,9 @@ export const useCreateComment = (postId: string) => {
       updateComments(queryClient, postId, (prev) => [...prev, { id: tmpId, content, createdAt: new Date().toISOString(), author }]);
       return { tmpId };
     },
-    onSuccess: ({ id }, _variables, context) => {
-      // 다시 받지 않고 id만 바꾼다. 서버 목록에 새 댓글이 아직 없을 때 방금 쓴 댓글이 사라지는 문제(#39)를 막는다
-      updateComments(queryClient, postId, (prev) => prev.map((comment) => (comment.id === context.tmpId ? { ...comment, id } : comment)));
+    onSuccess: (created, _variables, context) => {
+      // 다시 받지 않고 응답의 댓글(서버 id와 작성 시각)로 바꾼다. 서버 목록에 새 댓글이 아직 없을 때 방금 쓴 댓글이 사라지는 문제(#39)를 막는다
+      updateComments(queryClient, postId, (prev) => prev.map((comment) => (comment.id === context.tmpId ? created : comment)));
     },
     onError: (_error, _variables, context) => {
       if (!context) return;

@@ -385,14 +385,15 @@ describe('댓글 — 목록과 게시글 상세의 댓글 수를 함께 맞춘�
   });
 
   it('[경우 5] 댓글을 달면 목록과 게시글 상세의 댓글 수에 바로 반영하고, 다른 캐시는 다시 받지 않는다', async () => {
-    commentApi.createComment.mockResolvedValue({ id: 'c-server', message: 'ok' });
+    // 서버가 만든 댓글은 작성 시각이 서버의 것이다
+    commentApi.createComment.mockResolvedValue({ id: 'c-server', content: '좋은 곡', createdAt: '2026-03-01T00:00:00.000Z', author });
     const { queryClient, result } = setup(() => useCreateComment(POST_ID));
     queryClient.setQueryData<CommentDto[]>(postKeys.comments(POST_ID), []);
 
     await act(() => result.current.mutateAsync({ content: '좋은 곡', author }));
 
     expect(commentApi.createComment).toHaveBeenCalledWith({ postId: POST_ID, content: '좋은 곡' });
-    expect(commentsOf(queryClient)).toEqual([expect.objectContaining({ id: 'c-server', content: '좋은 곡', author })]);
+    expect(commentsOf(queryClient)).toEqual([{ id: 'c-server', content: '좋은 곡', createdAt: '2026-03-01T00:00:00.000Z', author }]);
     expect(detailOf(queryClient)?.commentCount).toBe(1);
     expect(invalidatedCaches(queryClient)).toEqual([]);
   });
@@ -413,7 +414,7 @@ describe('댓글 — 목록과 게시글 상세의 댓글 수를 함께 맞춘�
   });
 
   it('댓글 목록을 받아 오면 게시글 상세의 댓글 수를 목록 길이에 맞추고, 조회가 실패하면 그대로 둔다', async () => {
-    commentApi.getComments.mockResolvedValueOnce({ comments: [comment('c1'), comment('c2')] });
+    commentApi.getComments.mockResolvedValueOnce([comment('c1'), comment('c2')]);
     const queryClient = createTestQueryClient();
     queryClient.setQueryData<Post>(postKeys.detail(POST_ID), { ...post, commentCount: 5 });
     const { result } = renderHook(() => usePostComments(POST_ID, { enabled: true, refetchInterval: () => false }), {
@@ -429,13 +430,13 @@ describe('댓글 — 목록과 게시글 상세의 댓글 수를 함께 맞춘�
   });
 
   it('댓글을 다는 동안 취소된 옛 목록 조회가 늦게 끝나도, 댓글 수를 옛 값으로 덮지 않는다', async () => {
-    let resolveOldList: (res: { comments: CommentDto[] }) => void = () => undefined;
+    let resolveOldList: (res: CommentDto[]) => void = () => undefined;
     commentApi.getComments.mockReturnValueOnce(
       new Promise((resolve) => {
         resolveOldList = resolve;
       }),
     );
-    commentApi.createComment.mockResolvedValue({ id: 'c-new', message: 'ok' });
+    commentApi.createComment.mockResolvedValue({ ...comment('c-new'), content: '새 댓글' });
     const queryClient = createTestQueryClient();
     queryClient.setQueryData<Post>(postKeys.detail(POST_ID), { ...post, commentCount: 0 });
     // 받은 지 오래된 목록이라, 구독하면 바로 다시 받는다
@@ -448,7 +449,7 @@ describe('댓글 — 목록과 게시글 상세의 댓글 수를 함께 맞춘�
 
     await act(() => result.current.mutateAsync({ content: '새 댓글', author }));
     await act(async () => {
-      resolveOldList({ comments: [] });
+      resolveOldList([]);
     });
 
     expect(commentsOf(queryClient)).toHaveLength(1);

@@ -20,7 +20,7 @@ describe('authMe 중복 호출 계약 테스트 (#139) — useAuthMe과 게시�
   beforeEach(() => {
     jest.clearAllMocks();
     authMe.mockResolvedValue({ id: 'me', nickname: 'me', profileImgUrl: null });
-    getComments.mockResolvedValue({ comments: [] });
+    getComments.mockResolvedValue([]);
   });
 
   it('useAuthMe()와 usePostCommentThread가 같은 authMe 쿼리 캐시(["authMe"])를 공유해, 네트워크 호출이 총 1회로 합쳐진다 (auth-state-ownership #233)', async () => {

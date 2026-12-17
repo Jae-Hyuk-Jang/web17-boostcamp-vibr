@@ -110,7 +110,7 @@ beforeEach(() => {
   usePlayerStore.setState({ currentMusic: null, isPlaying: false, queue: [] });
   mockUsePathname.mockReturnValue('/');
   mockUseIsMobile.mockReturnValue(false);
-  getComments.mockResolvedValue({ comments: [] });
+  getComments.mockResolvedValue([]);
 });
 
 afterEach(() => {
@@ -373,7 +373,7 @@ describe('게시글 상세 모달 — 댓글', () => {
     ['좁은 화면은 시트에', true, '댓글'],
   ])('%s 댓글 목록을 보여 준다', async (_, isMobile, dialogName) => {
     mockUseIsMobile.mockReturnValue(isMobile);
-    getComments.mockResolvedValue({ comments: [comment('c1', '첫 댓글')] });
+    getComments.mockResolvedValue([comment('c1', '첫 댓글')]);
     setup();
 
     expect(await within(screen.getByRole('dialog', { name: dialogName })).findByText('첫 댓글')).toBeInTheDocument();
@@ -391,7 +391,7 @@ describe('게시글 상세 모달 — 댓글', () => {
   });
 
   it('Enter로 보내면 댓글을 등록하고 입력창을 비우며, 목록에 바로 보인다', async () => {
-    createComment.mockResolvedValue({ id: 'c-new' });
+    createComment.mockResolvedValue(comment('c-new', '좋은 곡'));
     setup();
 
     fireEvent.change(commentInput(), { target: { value: '좋은 곡' } });
@@ -417,7 +417,7 @@ describe('게시글 상세 모달 — 댓글', () => {
 
   it('주기적으로 다시 받되, 입력 중이거나 보내는 중이면 받지 않는다', async () => {
     jest.useFakeTimers();
-    let finishCreate: (value: { id: string }) => void = () => undefined;
+    let finishCreate: (value: ReturnType<typeof comment>) => void = () => undefined;
     createComment.mockReturnValue(
       new Promise((resolve) => {
         finishCreate = resolve;
@@ -439,7 +439,7 @@ describe('게시글 상세 모달 — 댓글', () => {
     expect(getComments.mock.calls.length).toBe(callsAfterOpen + 1);
 
     await act(async () => {
-      finishCreate({ id: 'c-new' });
+      finishCreate(comment('c-new', '새 댓글'));
       await jest.advanceTimersByTimeAsync(0);
     });
     await act(async () => jest.advanceTimersByTimeAsync(5000));

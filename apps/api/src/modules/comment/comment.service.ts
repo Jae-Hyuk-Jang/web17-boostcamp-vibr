@@ -1,5 +1,6 @@
 import {
   Injectable,
+  InternalServerErrorException,
   NotFoundException,
   ForbiddenException,
 } from '@nestjs/common';
@@ -8,8 +9,20 @@ import { CommentRepository } from './comment.repository';
 import { PostRepository } from '../post/post.repository';
 import { Comment } from './entities/comment.entity';
 
-import { CreateCommentDto, GetCommentsResDto, NotiType } from '@repo/dto';
+import { CreateCommentDto, NotiType } from '@repo/dto';
+import type { CommentDto } from '@repo/dto';
 import { NotiService } from '../noti/noti.service';
+
+const toCommentDto = (comment: Comment): CommentDto => ({
+  id: comment.id,
+  content: comment.content,
+  createdAt: comment.createdAt.toISOString(),
+  author: {
+    id: comment.author?.id,
+    nickname: comment.author?.nickname,
+    profileImgUrl: comment.author?.profileImgUrl,
+  },
+});
 
 @Injectable()
 export class CommentService {
@@ -20,11 +33,11 @@ export class CommentService {
     private readonly notiService: NotiService,
   ) {}
 
-  // 댓글 생성
+  /** 댓글 생성. 만든 댓글을 작성자 정보와 함께 돌려준다(웹은 임시 댓글을 이 댓글로 바꾼다) */
   async createComment(
     userId: string,
     createCommentDto: CreateCommentDto,
-  ): Promise<Comment> {
+  ): Promise<CommentDto> {
     const { postId, content } = createCommentDto;
 
     const txResult = await this.dataSource.transaction(async (manager) => {
@@ -44,8 +57,11 @@ export class CommentService {
 
       await this.postRepository.incrementCommentCount(postId, manager);
 
-      return comment;
+      // 작성자의 닉네임과 사진을 담으려고 같은 트랜잭션에서 다시 읽는다
+      return this.commentRepository.findCommentById(comment.id, manager);
     });
+    if (!txResult)
+      throw new InternalServerErrorException('댓글을 등록하지 못했습니다.');
 
     // 알림 생성은 await 안 함
     void this.notiService
@@ -56,25 +72,13 @@ export class CommentService {
       })
       .catch(() => {});
 
-    return txResult;
+    return toCommentDto(txResult);
   }
 
-  // 댓글 목록 조회 (DTO 매핑 수행)
-  async getComments(postId: string): Promise<GetCommentsResDto> {
+  /** 게시글의 댓글, 쓴 순서대로 */
+  async getComments(postId: string): Promise<CommentDto[]> {
     const comments = await this.commentRepository.findCommentsByPostId(postId);
-
-    return {
-      comments: comments.map((comment) => ({
-        id: comment.id,
-        content: comment.content,
-        createdAt: comment.createdAt.toISOString(),
-        author: {
-          id: comment.author?.id,
-          nickname: comment.author?.nickname,
-          profileImgUrl: comment.author?.profileImgUrl,
-        },
-      })),
-    };
+    return comments.map(toCommentDto);
   }
 
   // 댓글 수정

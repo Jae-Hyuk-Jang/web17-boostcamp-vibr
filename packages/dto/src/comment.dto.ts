@@ -26,20 +26,10 @@ export class UpdateCommentDto {
   content: string;
 }
 
-/** 댓글 작성 응답. 웹은 임시 댓글의 id를 이 id로 바꾼다 */
-export interface CreateCommentResDto {
-  message: string;
-  id: string;
-}
-
-/** 댓글 하나 */
+/** 댓글 하나. [POST] /comment는 만든 댓글을, [GET] /comment는 게시글의 댓글을 쓴 순서대로(CommentDto[]) 준다 */
 export interface CommentDto {
   id: string;
   content: string;
   createdAt: string;
   author: UserDto;
-}
-
-export class GetCommentsResDto {
-  comments: CommentDto[];
 }
