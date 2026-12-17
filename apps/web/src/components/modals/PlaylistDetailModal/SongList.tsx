@@ -1,15 +1,17 @@
 import { usePlayerStore } from '@/stores';
 import type { MusicResponseDto } from '@repo/dto';
-import { CheckSquare, GripVertical, Music, Play, Square } from 'lucide-react';
+import { GripVertical, Music, Play } from 'lucide-react';
 import Image from 'next/image';
 import type { DragEvent } from 'react';
 import { useState } from 'react';
 
-import TickerText from '@/components/ui/TickerText';
+import Checkbox from '@/components/ui/Checkbox';
+import ListRow from '@/components/ui/ListRow';
+import ListRowControls from '@/components/ui/ListRowControls';
+import StateMessage from '@/components/ui/StateMessage';
 import { usePlaylistDetail, useUpdatePlaylistMusics } from '@/queries/playlist';
 import { reorder } from '@/utils';
 import { Toolbar } from './Toolbar';
-import ListRowControls from '@/components/ui/ListRowControls';
 
 function SongItem({
   song,
@@ -39,47 +41,33 @@ function SongItem({
   const playMusic = usePlayerStore((s) => s.playMusic);
 
   return (
-    <li
+    <ListRow
       draggable
       onDragStart={onDragStart}
       onDragOver={onDragOver}
       onDrop={onDrop}
       onDragEnd={onDragEnd}
-      className={`group flex items-center p-2 rounded-lg hover:bg-gray-50 border border-transparent hover:border-gray-200 transition-colors ${
-        isDragOver ? 'border-accent-cyan bg-accent-cyan/10' : ''
-      }`}
-    >
-      <span className="mr-2 text-gray-300 cursor-grab active:cursor-grabbing" aria-label="drag-handle">
-        <GripVertical className="w-4 h-4" />
-      </span>
-      {/* Checkbox (Left) */}
-      <button onClick={() => toggleSelectSong(song.id)} className="mr-3 text-gray-300 hover:text-primary transition-colors">
-        {isChecked ? <CheckSquare className="w-5 h-5 text-accent-pink" /> : <Square className="w-5 h-5" />}
-      </button>
-
-      {/* Song Info (Click to play individual) */}
-      <div className="flex items-center flex-1 min-w-0 cursor-pointer" onClick={() => playMusic(song)}>
-        <div className="relative w-10 h-10 mr-3 shrink-0">
-          <Image src={song.albumCoverUrl} alt="cover" fill sizes="40px" className="object-cover" />
-          <div className="absolute inset-0 bg-black/0 group-hover:bg-black/10 flex items-center justify-center transition-colors">
-            <Play className="w-4 h-4 text-white opacity-0 group-hover:opacity-100 fill-current drop-shadow-md" />
+      className={isDragOver ? 'border-accent-cyan bg-accent-cyan/10' : undefined}
+      before={
+        <>
+          <GripVertical aria-hidden className="size-4 cursor-grab text-gray-2 active:cursor-grabbing" />
+          <Checkbox checked={isChecked} onChange={() => toggleSelectSong(song.id)} aria-label={`${song.title} 선택`} />
+        </>
+      }
+      media={
+        <div className="relative size-10 shrink-0">
+          <Image src={song.albumCoverUrl} alt="" fill sizes="40px" className="object-cover" />
+          <div className="absolute inset-0 flex items-center justify-center transition-colors group-hover:bg-black/30">
+            <Play className="size-4 fill-current text-white opacity-0 group-hover:opacity-100" />
           </div>
         </div>
-        <div className="flex-1 min-w-0">
-          <TickerText text={song.title} className="text-sm font-bold text-primary" />
-          <TickerText text={song.artistName} className="text-xs text-gray-500" />
-        </div>
-      </div>
-
-      {/* 행에 올리거나 키보드로 들어왔을 때만 보인다 */}
-      <ListRowControls
-        isFirst={idx === 0}
-        isLast={isLast}
-        onMoveUp={() => moveSong(idx, 'up')}
-        onMoveDown={() => moveSong(idx, 'down')}
-        className="ml-2 opacity-0 transition-opacity group-hover:opacity-100 focus-within:opacity-100"
-      />
-    </li>
+      }
+      title={song.title}
+      subtitle={song.artistName}
+      actionTitle="재생"
+      onClick={() => playMusic(song)}
+      after={<ListRowControls isFirst={idx === 0} isLast={isLast} onMoveUp={() => moveSong(idx, 'up')} onMoveDown={() => moveSong(idx, 'down')} />}
+    />
   );
 }
 
@@ -166,10 +154,7 @@ export function SongList({ playlistId }: Props) {
       {selectedSongIds.size > 0 && <Toolbar selectedCount={selectedSongIds.size} onDeleteSelected={handleDeleteSelected} />}
       <div className="flex-1 overflow-y-auto custom-scrollbar bg-white p-2">
         {songs.length === 0 ? (
-          <div className="h-full flex flex-col items-center justify-center text-gray-400 opacity-60">
-            <Music className="w-12 h-12 mb-2" />
-            <span className="font-bold">음악을 추가해보세요</span>
-          </div>
+          <StateMessage icon={Music} title="음악을 추가해보세요" />
         ) : (
           <ul className="space-y-1">
             {songs.map((song, idx) => (

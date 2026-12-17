@@ -32,16 +32,7 @@ const searchUser = (id: string, isFollowing = false): SearchUser => ({ id, nickn
 function SearchResultsFromCache({ isAuthenticated = true }: { isAuthenticated?: boolean }) {
   const { data } = useQuery<SearchPages>({ queryKey: SEARCH_KEY, enabled: false });
   const users = data?.pages.flatMap((page) => page.items) ?? [];
-  return (
-    <UserSearchResults
-      users={users}
-      hasNext={false}
-      isLoadingMore={false}
-      loadMoreRef={() => undefined}
-      meId="me"
-      isAuthenticated={isAuthenticated}
-    />
-  );
+  return <UserSearchResults users={users} meId="me" isAuthenticated={isAuthenticated} />;
 }
 
 const renderResults = (users: SearchUser[], queryClient: QueryClient = createTestQueryClient(), isAuthenticated = true) => {

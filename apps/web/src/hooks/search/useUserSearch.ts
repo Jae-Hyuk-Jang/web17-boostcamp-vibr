@@ -3,7 +3,7 @@
 import { useMemo } from 'react';
 import type { SearchUserDto } from '@repo/dto';
 
-import { useInfiniteScrollTrigger, useDebouncedValue } from '@/hooks';
+import { useDebouncedValue } from '@/hooks';
 import { ITUNES_SEARCH } from '@/constants';
 import { SearchStatus } from '@/hooks/search/search.types';
 import { useUserSearchQuery } from '@/queries/user';
@@ -23,7 +23,8 @@ type Result = {
 
   hasNext: boolean;
   isLoadingMore: boolean;
-  ref: (node?: Element | null) => void;
+  isLoadMoreError: boolean;
+  loadMore: () => void;
 };
 
 /**
@@ -48,15 +49,8 @@ export default function useUserSearch({
     fetchNextPage,
     hasNextPage,
     isFetchingNextPage,
+    isFetchNextPageError,
   } = useUserSearchQuery({ query: trimmedQuery, enabled: isFetchable });
-
-  const ref = useInfiniteScrollTrigger({
-    hasNextPage: Boolean(hasNextPage),
-    isFetchingNextPage,
-    fetchNextPage: () => {
-      void fetchNextPage();
-    },
-  });
 
   const items = useMemo(() => data?.pages.flatMap((p) => p.items) ?? [], [data]);
 
@@ -83,6 +77,7 @@ export default function useUserSearch({
     trimmedQuery,
     hasNext: Boolean(hasNextPage),
     isLoadingMore: isFetchingNextPage,
-    ref,
+    isLoadMoreError: isFetchNextPageError,
+    loadMore: () => void fetchNextPage(),
   };
 }

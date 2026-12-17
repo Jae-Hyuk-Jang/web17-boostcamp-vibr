@@ -75,6 +75,7 @@ src
 │   ├── modals/       # ContentWriteModal, LoginModal, PlaylistDetailModal, PlaylistPickerModal,
 │   │                 # PostCardDetailModal, PrivacyConsentModal, UserListModal, ModalContainer
 │   ├── post/ profile/(ProfileInfo) search/ setting/ sidebar/
+│   ├── ui/           # 앱 데이터를 모르는 부품. 부품 하나 = 파일 하나(Button, ModalShell, SearchField, ListRow, Menu 등)
 ├── constants          # auth, player, playlist, search, sidebar, terms, mock/
 ├── hooks
 │   ├── auth/{client,config,server}   # 클라이언트/서버 인증 훅 분리
@@ -173,7 +174,15 @@ Next.js App Router 구조로, `app/`에는 라우트/레이아웃과 레이아�
 - `components/{domain}/` 폴더마다 `index.ts` 배럴 파일로 재export합니다 (예외 없이 모든 도메인 폴더에 존재: `archive`, `feed`, `layout`, `modals`, `noti`, `player`, `playlist`, `post`, `profile`, `search`, `setting`, `sidebar`). 다른 폴더에서 컴포넌트를 가져올 때는 개별 파일 경로가 아니라 배럴(`@/components/post` 등)을 통해 import하세요.
 - 컴포넌트가 커지면 두 가지 분리 방식을 씁니다: ① `partials/` 하위 폴더에 보조 컴포넌트를 두는 방식(`components/post/partials/PostActions.tsx` 등), ② 폴더명을 그대로 쓰고 그 안에 기능 단위 파일을 여러 개 두는 방식(`components/profile/ProfileInfo/FollowStats.tsx`, `ProfileActionButton.tsx` 등). 둘 다 상위 `index.ts`로 묶습니다. 파일 한두 개를 위한 하위 폴더는 만들지 않고 그 파일을 쓰는 컴포넌트 옆에 둡니다(`archive/PlaylistItem.tsx`, `modals/PlaylistDetailModal/Header.tsx`).
 - export되는 최상위 컴포넌트는 `interface {ComponentName}Props`를 쓰는 경향이 있고(`PostCardProps` 등), 내부 partials/보조 컴포넌트는 `type Props = {...}`를 쓰는 경향이 있습니다. 컴포넌트는 `export default function ComponentName(...)` 형태가 기본입니다.
-- 스타일링은 Tailwind 클래스를 문자열로 직접 조합합니다(`cn`/`clsx` 유틸은 저장소 전체에 없음). 조건부 클래스는 배열 `.join(' ')` 또는 삼항 템플릿 문자열로 작성하세요 (`components/post/partials/PostActions.tsx`의 `heartClassName`, `components/sidebar/Sidebar.tsx` 참고).
+- 화면을 그리기 전에 `components/ui`에 맞는 부품이 있는지 먼저 봅니다. 여기에는 앱의 데이터(스토어, 쿼리, 로그인 여부)를 모르는 부품만 두고, 부품 하나는 파일 하나로 씁니다(부품마다 폴더나 배럴을 만들지 않고 `@/components/ui/Menu`처럼 파일에서 바로 가져온다). 로그인 안내 화면처럼 스토어를 쓰는 것은 `layout` 같은 도메인 폴더에 둡니다.
+  - `SearchField`: 검색 입력칸. 곡을 골라 담는 검색은 이 입력칸 아래에 `search/MusicPickerResults`를 둡니다.
+  - `StateMessage`: 비어 있음, 조회 실패(`onRetry`), 로그인 필요, 검색 전의 안내. 받는 동안에는 `LoadingSpinner`. 조회 실패를 "없습니다"로 보여 주지 않게, 비어 있음은 실패가 아닐 때만 그립니다.
+  - `LoadMore`: 세로 목록 끝에 두면 이어서 받습니다. 실패하면 저절로 다시 부르지 않고 다시 시도 버튼을 보여 줍니다(`useInfiniteQuery`의 `isFetchNextPageError`를 준다). 홈 피드의 가로 선반만 `useInfiniteScrollTrigger`를 직접 씁니다.
+  - `ListRow`: 곡·사용자 목록의 한 줄. `ul` 안에 두고, 누르는 동작은 `onClick`, 끝의 버튼은 `after`에 줍니다. 버튼 영역과 `after`가 나뉘어 있어 `stopPropagation`이 필요 없습니다.
+  - `Avatar`(프로필 사진), `Checkbox`, `FilterTabs`(검색 대상처럼 하나만 고르는 버튼 묶음), `Menu`(더보기 메뉴. 바깥 클릭, Escape, Tab으로 닫기와 여는 방향을 맡는다).
+- 누를 수 있는 것은 `button`이나 `a`로 그립니다. `div`에 `onClick`만 달면 키보드와 스크린리더로 쓸 수 없습니다. 안에 다른 버튼이 있는 행은 행을 덮는 버튼을 따로 둡니다(`noti/NotiItem.tsx`, `archive/PlaylistItem.tsx`).
+- 열린 것을 바깥 클릭으로 닫을 때는 `hooks/useOutsideMouseDown.ts`를 쓰고 `document` 리스너를 직접 쓰지 마세요.
+- 스타일링은 Tailwind 클래스를 문자열로 직접 조합합니다(`cn`/`clsx` 유틸은 저장소 전체에 없음). 조건부 클래스는 배열 `.join(' ')` 또는 삼항 템플릿 문자열로 작성하세요 (`components/post/partials/PostActions.tsx`의 `heartClassName`, `components/sidebar/Sidebar.tsx` 참고). 색은 `app/globals.css`의 `@theme`에 있는 이름만 씁니다. 없는 이름(`bg-secondary`, `text-md` 등)을 써도 오류 없이 무시돼 눈에 띄지 않습니다.
 - 화면 위에 뜨는 대화상자(모달, 확인창)는 `components/ui/ModalShell`로 그립니다. 모달은 제목(`title`), 크기(`size`), 배경을 눌러 닫을지(`closeOnBackdrop`), 내용만 넘기고, 배경·패널(테두리, 그림자, 등장 효과, 최대 높이)·제목줄(제목과 닫기 버튼)·층(z-index)은 `ModalShell`이 정합니다. 모달마다 배경이나 패널 클래스를 따로 쓰지 마세요. 좁은 화면에서 아래에서 올라오는 시트는 `components/ui/MobileBottomSheet`입니다(모바일 검색, 게시글 상세의 댓글). 층(z-index)은 `constants/modal.ts`에서만 정합니다(모바일 알림 화면 < 하단 내비 < 시트·풀 플레이어 < 모달). 모달은 시트보다 위라서 검색 시트에서 연 보관함 저장 모달이 시트에 가려지지 않습니다.
 - `next/image`를 `fill`로 그릴 때는 그려지는 폭을 `sizes`로 적습니다(`sizes="40px"`). 없으면 브라우저가 화면 폭만 한 이미지(최대 3840px)를 받습니다. lint가 막습니다.
 - 버튼은 `components/ui/Button`으로 그립니다. 모양(색, 테두리, 모서리, 높이, 글자와 아이콘 크기, 올렸을 때의 반응)은 `variant`(primary·secondary·danger·ghost·link)와 `size`(글자가 있으면 sm·md·lg, 아이콘만 있으면 icon-sm·icon·icon-lg)로 고르고, `className`에는 자리와 크기(`flex-1`, `w-full`, 바깥 여백, 위치, 보이고 숨기기)만 줍니다. 화면마다 모양을 덮어쓰면 다시 제각각이 됩니다. 아이콘만 있는 버튼은 `aria-label`이 없으면 타입 검사가 막고, 요청 중에는 `isLoading`을 줍니다(문구를 바꿔 보여 줄 때만 `loadingText`). 버튼처럼 생기지 않은 것은 `Button`을 쓰지 않습니다: 목록 행·탭·메뉴 항목·아바타, 사이드바와 하단 탭, 게시글의 좋아요·댓글·공유 아이콘, 이미지 위에 얹은 재생 버튼, 목록 행 안의 위·아래·빼기 버튼(곡 목록은 `components/ui/ListRowControls`로 그립니다).

@@ -21,7 +21,7 @@ jest.mock('@/api/internal/playlist', () => ({
   getPlaylistDetail: jest.fn(),
 }));
 
-jest.mock('@/components/search/MusicPickerSearch', () => ({
+jest.mock('@/components/search/MusicPickerResults', () => ({
   __esModule: true,
   default: ({ onSelect }: { onSelect: (music: MusicResponseDto) => void }) => (
     <button
@@ -130,7 +130,7 @@ describe('PlaylistDetailModal — 특성화 테스트 (playlist-detail-caching #
     await screen.findByText('내 플레이리스트');
 
     fireEvent.click(screen.getByLabelText('Edit title'));
-    const input = screen.getByRole('textbox');
+    const input = screen.getByRole('textbox', { name: '플레이리스트 제목' });
     fireEvent.change(input, { target: { value: '새 제목' } });
     fireEvent.click(screen.getByLabelText('Confirm rename'));
 
@@ -145,7 +145,7 @@ describe('PlaylistDetailModal — 특성화 테스트 (playlist-detail-caching #
     await screen.findByText('내 플레이리스트');
 
     fireEvent.click(screen.getByLabelText('Edit title'));
-    fireEvent.change(screen.getByRole('textbox'), { target: { value: '새 제목' } });
+    fireEvent.change(screen.getByRole('textbox', { name: '플레이리스트 제목' }), { target: { value: '새 제목' } });
     fireEvent.click(screen.getByLabelText('Confirm rename'));
 
     await waitFor(() => expect(queryClient.getQueryData<GetPlaylistDetailResDto>(playlistKeys.detail('pl-1'))?.title).toBe('새 제목'));
@@ -156,7 +156,7 @@ describe('PlaylistDetailModal — 특성화 테스트 (playlist-detail-caching #
     await screen.findByText('내 플레이리스트');
 
     fireEvent.click(screen.getByLabelText('Edit title'));
-    const input = screen.getByRole('textbox');
+    const input = screen.getByRole('textbox', { name: '플레이리스트 제목' });
     fireEvent.change(input, { target: { value: 'a'.repeat(MAX_PLAYLIST_TITLE_LENGTH + 1) } });
 
     expect(await screen.findByText(`제목은 최대 ${MAX_PLAYLIST_TITLE_LENGTH}자까지 허용합니다.`)).toBeInTheDocument();
@@ -164,7 +164,7 @@ describe('PlaylistDetailModal — 특성화 테스트 (playlist-detail-caching #
     await flushRequests();
 
     expect(editTitleOfPlaylist).not.toHaveBeenCalled();
-    expect(screen.getByRole('textbox')).toBeInTheDocument();
+    expect(screen.getByRole('textbox', { name: '플레이리스트 제목' })).toBeInTheDocument();
   });
 
   it('제목 편집: API 실패 시 에러 toast를 띄우고 편집 모드를 유지한다', async () => {
@@ -173,12 +173,12 @@ describe('PlaylistDetailModal — 특성화 테스트 (playlist-detail-caching #
     await screen.findByText('내 플레이리스트');
 
     fireEvent.click(screen.getByLabelText('Edit title'));
-    fireEvent.change(screen.getByRole('textbox'), { target: { value: '새 제목' } });
+    fireEvent.change(screen.getByRole('textbox', { name: '플레이리스트 제목' }), { target: { value: '새 제목' } });
     fireEvent.click(screen.getByLabelText('Confirm rename'));
 
     await waitFor(() => expect(toast.error).toHaveBeenCalledWith('플레이리스트 이름을 바꾸지 못했습니다.'));
     expect(toast.error).toHaveBeenCalledTimes(1);
-    expect(screen.getByRole('textbox')).toBeInTheDocument();
+    expect(screen.getByRole('textbox', { name: '플레이리스트 제목' })).toBeInTheDocument();
   });
 
   it('곡 순서 변경: 위로 이동 버튼을 누르면 즉시 로컬 순서가 바뀌고 API를 호출한다', async () => {
@@ -187,8 +187,7 @@ describe('PlaylistDetailModal — 특성화 테스트 (playlist-detail-caching #
     await screen.findByText('내 플레이리스트');
 
     const items = screen.getAllByRole('listitem');
-    const secondItemButtons = within(items[1]!).getAllByRole('button');
-    fireEvent.click(secondItemButtons[1]!); // Song2의 ChevronUp
+    fireEvent.click(within(items[1]!).getByRole('button', { name: '위로' }));
 
     // 낙관적 업데이트: API 응답 전에 이미 순서가 바뀐다. onMutate가 queryClient.setQueryData로 캐시를
     // 동기적으로 갱신하지만(playlist-detail-state-consolidation #272), useQuery 구독을 통한 리렌더는
@@ -206,8 +205,7 @@ describe('PlaylistDetailModal — 특성화 테스트 (playlist-detail-caching #
     await screen.findByText('내 플레이리스트');
 
     const items = screen.getAllByRole('listitem');
-    const secondItemButtons = within(items[1]!).getAllByRole('button');
-    fireEvent.click(secondItemButtons[1]!); // Song2의 ChevronUp
+    fireEvent.click(within(items[1]!).getByRole('button', { name: '위로' }));
 
     // 진행 중인 상세 조회를 먼저 취소한 뒤 반영하므로 한 박자 뒤에 반영된다(늦게 온 옛 응답이 덮지 않게)
     await waitFor(() =>
@@ -221,8 +219,7 @@ describe('PlaylistDetailModal — 특성화 테스트 (playlist-detail-caching #
     await screen.findByText('내 플레이리스트');
 
     const items = screen.getAllByRole('listitem');
-    const secondItemButtons = within(items[1]!).getAllByRole('button');
-    fireEvent.click(secondItemButtons[1]!); // Song2의 ChevronUp
+    fireEvent.click(within(items[1]!).getByRole('button', { name: '위로' }));
 
     await waitFor(() => expect(toast.error).toHaveBeenCalledWith('곡 목록을 바꾸지 못했습니다.'));
     expect(toast.error).toHaveBeenCalledTimes(1);
@@ -250,8 +247,7 @@ describe('PlaylistDetailModal — 특성화 테스트 (playlist-detail-caching #
     await screen.findByText('내 플레이리스트');
 
     const items = screen.getAllByRole('listitem');
-    const checkbox = within(items[0]!).getAllByRole('button')[0]!; // Song1 체크박스
-    fireEvent.click(checkbox);
+    fireEvent.click(within(items[0]!).getByRole('checkbox', { name: 'Song1 선택' }));
 
     fireEvent.click(screen.getByText('삭제하기'));
 
@@ -318,13 +314,12 @@ describe('PlaylistDetailModal — 특성화 테스트 (playlist-detail-caching #
     await screen.findByText('내 플레이리스트');
 
     fireEvent.click(screen.getByLabelText('Edit title'));
-    fireEvent.change(screen.getByRole('textbox'), { target: { value: '새 제목' } });
+    fireEvent.change(screen.getByRole('textbox', { name: '플레이리스트 제목' }), { target: { value: '새 제목' } });
     fireEvent.click(screen.getByLabelText('Confirm rename'));
     await waitFor(() => expect(editTitleOfPlaylist).toHaveBeenCalled());
 
     const items = screen.getAllByRole('listitem');
-    const secondItemButtons = within(items[1]!).getAllByRole('button');
-    fireEvent.click(secondItemButtons[1]!); // Song2의 ChevronUp
+    fireEvent.click(within(items[1]!).getByRole('button', { name: '위로' }));
     await waitFor(() => expect(changeMusicOrderOfPlaylist).toHaveBeenCalled());
 
     // 두 변경이 모두 누적 반영된다 — 하나가 다른 하나를 덮어쓰지 않는다
@@ -341,14 +336,14 @@ describe('PlaylistDetailModal — 특성화 테스트 (playlist-detail-caching #
     await screen.findByText('내 플레이리스트');
 
     fireEvent.click(screen.getByLabelText('Edit title'));
-    fireEvent.change(screen.getByRole('textbox'), { target: { value: '  내 플레이리스트  ' } });
-    fireEvent.keyDown(screen.getByRole('textbox'), { key: 'Enter' });
-    expect(screen.queryByRole('textbox')).not.toBeInTheDocument();
+    fireEvent.change(screen.getByRole('textbox', { name: '플레이리스트 제목' }), { target: { value: '  내 플레이리스트  ' } });
+    fireEvent.keyDown(screen.getByRole('textbox', { name: '플레이리스트 제목' }), { key: 'Enter' });
+    expect(screen.queryByRole('textbox', { name: '플레이리스트 제목' })).not.toBeInTheDocument();
 
     fireEvent.click(screen.getByLabelText('Edit title'));
-    fireEvent.change(screen.getByRole('textbox'), { target: { value: '   ' } });
+    fireEvent.change(screen.getByRole('textbox', { name: '플레이리스트 제목' }), { target: { value: '   ' } });
     fireEvent.click(screen.getByLabelText('Confirm rename'));
-    expect(screen.queryByRole('textbox')).not.toBeInTheDocument();
+    expect(screen.queryByRole('textbox', { name: '플레이리스트 제목' })).not.toBeInTheDocument();
 
     expect(screen.getByText('내 플레이리스트')).toBeInTheDocument();
     await flushRequests();
@@ -360,17 +355,17 @@ describe('PlaylistDetailModal — 특성화 테스트 (playlist-detail-caching #
     await screen.findByText('내 플레이리스트');
 
     fireEvent.click(screen.getByLabelText('Edit title'));
-    fireEvent.change(screen.getByRole('textbox'), { target: { value: 'a'.repeat(MAX_PLAYLIST_TITLE_LENGTH + 1) } });
+    fireEvent.change(screen.getByRole('textbox', { name: '플레이리스트 제목' }), { target: { value: 'a'.repeat(MAX_PLAYLIST_TITLE_LENGTH + 1) } });
     fireEvent.click(screen.getByLabelText('Cancel rename'));
-    expect(screen.queryByRole('textbox')).not.toBeInTheDocument();
+    expect(screen.queryByRole('textbox', { name: '플레이리스트 제목' })).not.toBeInTheDocument();
 
     fireEvent.click(screen.getByLabelText('Edit title'));
-    expect(screen.getByRole('textbox')).toHaveValue('내 플레이리스트');
+    expect(screen.getByRole('textbox', { name: '플레이리스트 제목' })).toHaveValue('내 플레이리스트');
     expect(screen.queryByText(`제목은 최대 ${MAX_PLAYLIST_TITLE_LENGTH}자까지 허용합니다.`)).not.toBeInTheDocument();
 
-    fireEvent.change(screen.getByRole('textbox'), { target: { value: '버릴 제목' } });
-    fireEvent.keyDown(screen.getByRole('textbox'), { key: 'Escape' });
-    expect(screen.queryByRole('textbox')).not.toBeInTheDocument();
+    fireEvent.change(screen.getByRole('textbox', { name: '플레이리스트 제목' }), { target: { value: '버릴 제목' } });
+    fireEvent.keyDown(screen.getByRole('textbox', { name: '플레이리스트 제목' }), { key: 'Escape' });
+    expect(screen.queryByRole('textbox', { name: '플레이리스트 제목' })).not.toBeInTheDocument();
     expect(screen.getByText('내 플레이리스트')).toBeInTheDocument();
     await flushRequests();
     expect(editTitleOfPlaylist).not.toHaveBeenCalled();
@@ -382,10 +377,10 @@ describe('PlaylistDetailModal — 특성화 테스트 (playlist-detail-caching #
     await screen.findByText('내 플레이리스트');
 
     fireEvent.click(screen.getByLabelText('Edit title'));
-    fireEvent.change(screen.getByRole('textbox'), { target: { value: 'a'.repeat(MAX_PLAYLIST_TITLE_LENGTH + 1) } });
+    fireEvent.change(screen.getByRole('textbox', { name: '플레이리스트 제목' }), { target: { value: 'a'.repeat(MAX_PLAYLIST_TITLE_LENGTH + 1) } });
     expect(await screen.findByText(`제목은 최대 ${MAX_PLAYLIST_TITLE_LENGTH}자까지 허용합니다.`)).toBeInTheDocument();
 
-    fireEvent.change(screen.getByRole('textbox'), { target: { value: '짧은 제목' } });
+    fireEvent.change(screen.getByRole('textbox', { name: '플레이리스트 제목' }), { target: { value: '짧은 제목' } });
     await waitFor(() => expect(screen.queryByText(`제목은 최대 ${MAX_PLAYLIST_TITLE_LENGTH}자까지 허용합니다.`)).not.toBeInTheDocument());
     fireEvent.click(screen.getByLabelText('Confirm rename'));
 
@@ -396,7 +391,7 @@ describe('PlaylistDetailModal — 특성화 테스트 (playlist-detail-caching #
     changeMusicOrderOfPlaylist.mockResolvedValue(undefined);
     renderModal();
     await screen.findByText('내 플레이리스트');
-    const checkboxOf = (index: number) => within(screen.getAllByRole('listitem')[index]!).getAllByRole('button')[0]!;
+    const checkboxOf = (index: number) => within(screen.getAllByRole('listitem')[index]!).getByRole('checkbox');
 
     expect(screen.queryByText('삭제하기')).not.toBeInTheDocument();
     fireEvent.click(checkboxOf(0));

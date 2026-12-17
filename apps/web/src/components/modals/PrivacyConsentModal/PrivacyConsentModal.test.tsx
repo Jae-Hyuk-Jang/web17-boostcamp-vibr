@@ -58,6 +58,24 @@ describe('PrivacyConsentModal — 배경 클릭/닫기 버튼 특성화 테스�
     expect(toast.success).toHaveBeenCalledWith('동의 여부가 업데이트 되었습니다.');
   });
 
+  it('약관마다 이름이 붙은 체크박스이고, 둘 다 켜져 있을 때만 전체 동의가 켜진다', () => {
+    renderModal();
+    const all = () => screen.getByRole('checkbox', { name: '약관 전체 동의' });
+    const terms = () => screen.getByRole('checkbox', { name: '[선택] 이용약관 동의' });
+    const privacy = () => screen.getByRole('checkbox', { name: '[선택] 개인정보 수집 및 이용' });
+
+    fireEvent.click(terms());
+    expect(terms()).toBeChecked();
+    expect(all()).not.toBeChecked();
+
+    fireEvent.click(privacy());
+    expect(all()).toBeChecked();
+
+    fireEvent.click(all());
+    expect(terms()).not.toBeChecked();
+    expect(privacy()).not.toBeChecked();
+  });
+
   it('저장이 실패하면 한 번 알리고 모달을 열어 둔다', async () => {
     updatePrivacyConsent.mockRejectedValue(new Error('network'));
     renderModal();

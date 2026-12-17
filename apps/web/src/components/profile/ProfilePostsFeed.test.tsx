@@ -119,6 +119,6 @@ describe('ProfilePostsFeed — N+1 상세조회 + 캐시 시딩 특성화(#166)'
 
     render(<ProfilePostsFeed userId="user-1" />, { wrapper: createQueryClientWrapper() });
 
-    await waitFor(() => expect(screen.getByText('오류가 발생했습니다.')).toBeInTheDocument());
+    await waitFor(() => expect(screen.getByText('게시글을 불러오지 못했습니다.')).toBeInTheDocument());
   });
 });

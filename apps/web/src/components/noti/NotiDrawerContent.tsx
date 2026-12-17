@@ -10,6 +10,8 @@ import { useRouter } from 'next/navigation';
 import useNotifications from '@/hooks/noti/useNotifications';
 import ConfirmOverlay from '@/components/ui/ConfirmOverlay';
 import Button from '@/components/ui/Button';
+import LoadingSpinner from '@/components/ui/LoadingSpinner';
+import StateMessage from '@/components/ui/StateMessage';
 
 export default function NotiDrawerContent({ onNavigate }: { onNavigate?: () => void }) {
   const openModal = useModalStore((s) => s.openModal);
@@ -44,10 +46,10 @@ export default function NotiDrawerContent({ onNavigate }: { onNavigate?: () => v
   };
 
   const renderBody = () => {
-    if (notiFetchStatus === 'no-login') return <div className="p-6 text-m text-gray-400">로그인 후 확인해 주세요.</div>;
-    if (notiFetchStatus === 'loading') return <div className="p-6 text-m text-gray-400">불러오는 중...</div>;
-    if (notiFetchStatus === 'error') return <div className="p-6 text-m text-red-500">{errorMessage ?? '오류'}</div>;
-    if (notis.length === 0) return <div className="p-6 text-m text-gray-400">알림이 없습니다.</div>;
+    if (notiFetchStatus === 'no-login') return <StateMessage title="로그인 후 확인해 주세요." />;
+    if (notiFetchStatus === 'loading') return <LoadingSpinner label="알림을 불러오는 중..." />;
+    if (notiFetchStatus === 'error') return <StateMessage title={errorMessage ?? '알림을 불러오지 못했습니다.'} />;
+    if (notis.length === 0) return <StateMessage title="알림이 없습니다." />;
     return (
       <div className="space-y-4 p-2">
         {notis.map((noti) => (

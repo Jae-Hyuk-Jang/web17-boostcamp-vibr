@@ -46,7 +46,7 @@ export function Header({ playlistId }: Props) {
   };
 
   return (
-    <div className="relative bg-grayish border-b-2 border-primary p-6">
+    <div className="relative border-b-2 border-primary p-6">
       <div className="flex items-center space-x-6">
         {/* Cover */}
         <div className="relative w-28 h-28 shrink-0">
@@ -65,6 +65,7 @@ export function Header({ playlistId }: Props) {
                 <div>
                   <input
                     autoFocus
+                    aria-label="플레이리스트 제목"
                     className="w-full text-2xl font-black text-primary rounded-md border-2 border-primary px-2 py-1 focus:outline-none"
                     value={draftTitle}
                     onChange={(e) => setDraftTitle(e.target.value)}

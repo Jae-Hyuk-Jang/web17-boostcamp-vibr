@@ -1,7 +1,8 @@
 'use client';
 
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useCallback, useMemo, useRef, useState } from 'react';
 import { VolumeX, Volume1, Volume2 } from 'lucide-react';
+import { useOutsideMouseDown } from '@/hooks/useOutsideMouseDown';
 
 type Props = {
   value: number; // 0~1
@@ -21,18 +22,11 @@ export default function VolumeControl({ value, onChange, disabled = false }: Pro
     return Volume2;
   }, [value]);
 
-  useEffect(() => {
-    if (!isOpen) return;
-
-    const onOutside = (e: MouseEvent) => {
-      const el = wrapRef.current;
-      if (!el) return;
-      if (e.target instanceof Node && !el.contains(e.target)) setIsOpen(false);
-    };
-
-    document.addEventListener('mousedown', onOutside);
-    return () => document.removeEventListener('mousedown', onOutside);
-  }, [isOpen]);
+  useOutsideMouseDown(
+    wrapRef,
+    isOpen,
+    useCallback(() => setIsOpen(false), []),
+  );
 
   const handleToggle = () => {
     if (disabled) return;

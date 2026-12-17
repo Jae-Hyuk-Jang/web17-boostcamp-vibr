@@ -1,15 +1,14 @@
 'use client';
 
-import { useMemo, useRef, useEffect, useState } from 'react';
-import { Search, XCircle } from 'lucide-react';
+import { useCallback, useRef, useState } from 'react';
 import type { MusicResponseDto as Music } from '@repo/dto';
 
-import { useMusicActions, usePlaylistRecommendations } from '@/hooks';
+import { useMusicActions, useOutsideMouseDown, usePlaylistRecommendations } from '@/hooks';
 
 import { PlaylistRecommendationSection } from './PlaylistSectionInner';
 
-import { MusicPickerSearch } from '@/components/search';
-import Button from '@/components/ui/Button';
+import { MusicPickerResults } from '@/components/search';
+import SearchField from '@/components/ui/SearchField';
 
 type Props = {
   /** 서버에 등록된 곡(DB id)만 넘긴다 */
@@ -22,19 +21,14 @@ export const MusicSearch = ({ onAddMusics }: Props) => {
   const [isSearchOpen, setIsSearchOpen] = useState(false);
   const containerRef = useRef<HTMLDivElement>(null);
 
-  useEffect(() => {
-    if (!isSearchOpen) return;
-    const handleMouseDown = (e: MouseEvent) => {
-      if (containerRef.current && !containerRef.current.contains(e.target as Node)) {
-        setIsSearchOpen(false);
-      }
-    };
-    document.addEventListener('mousedown', handleMouseDown);
-    return () => document.removeEventListener('mousedown', handleMouseDown);
-  }, [isSearchOpen]);
+  useOutsideMouseDown(
+    containerRef,
+    isSearchOpen,
+    useCallback(() => setIsSearchOpen(false), []),
+  );
 
-  const hasQuery = useMemo(() => searchQuery.trim().length > 0, [searchQuery]);
-  const isRecommendEnabled = useMemo(() => isSearchOpen && !hasQuery, [isSearchOpen, hasQuery]);
+  const hasQuery = searchQuery.trim().length > 0;
+  const isRecommendEnabled = isSearchOpen && !hasQuery;
 
   const {
     status: playlistStatus,
@@ -45,12 +39,8 @@ export const MusicSearch = ({ onAddMusics }: Props) => {
     selectPlaylist,
   } = usePlaylistRecommendations({ enabled: isRecommendEnabled });
 
-  const handleInputChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-    setSearchQuery(e.target.value);
-    setIsSearchOpen(true);
-  };
-
-  const handleInputFocus = () => {
+  const handleQueryChange = (next: string) => {
+    setSearchQuery(next);
     setIsSearchOpen(true);
   };
 
@@ -81,46 +71,26 @@ export const MusicSearch = ({ onAddMusics }: Props) => {
         음악 검색
       </label>
 
-      <div className="relative z-20">
-        <input
-          id="musicQuery"
-          type="text"
-          placeholder="어떤 음악을 공유하고 싶나요?"
-          value={searchQuery}
-          onChange={handleInputChange}
-          onFocus={handleInputFocus}
-          className="w-full pl-10 pr-10 py-3 rounded-xl border-2 border-primary text-primary placeholder:text-gray-2
-                     focus:outline-none focus:ring-2 focus:ring-accent-cyan focus:border-accent-cyan transition-all font-medium"
-        />
-        <Search className="w-5 h-5 absolute left-3 top-1/2 -translate-y-1/2 text-gray-2" />
-        {searchQuery && (
-          <Button
-            variant="ghost"
-            size="icon-sm"
-            className="absolute right-2 top-1/2 -translate-y-1/2"
-            onMouseDown={(e) => {
-              e.preventDefault();
-              setSearchQuery('');
-            }}
-            aria-label="검색어 지우기"
-          >
-            <XCircle />
-          </Button>
-        )}
-      </div>
+      <SearchField
+        id="musicQuery"
+        placeholder="어떤 음악을 공유하고 싶나요?"
+        value={searchQuery}
+        onChange={handleQueryChange}
+        onFocus={() => setIsSearchOpen(true)}
+      />
 
       {isSearchOpen ? (
         <div className="absolute top-full left-0 right-0 mt-2 bg-white border-2 border-primary rounded-xl shadow-lg max-h-60 overflow-y-auto overscroll-contain custom-scrollbar z-20 py-2">
           {hasQuery ? (
-            <MusicPickerSearch showInput={false} query={searchQuery} onQueryChange={setSearchQuery} onSelect={handleAddMusic} />
+            <MusicPickerResults query={searchQuery} onSelect={(music) => void handleAddMusic(music)} />
           ) : (
             <PlaylistRecommendationSection
               status={playlistStatus}
               briefs={briefs}
               selectedPlaylistId={selectedPlaylistId}
               errorMessage={playlistError}
-              onSelect={handleSelectPlaylist}
-              onRetry={refetch}
+              onSelect={(id) => void handleSelectPlaylist(id)}
+              onRetry={() => void refetch()}
             />
           )}
         </div>

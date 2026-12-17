@@ -4,14 +4,15 @@ import { useEffect, useRef } from 'react';
 import { useRouter } from 'next/navigation';
 import { ArrowLeft } from 'lucide-react';
 
-import { useInfiniteScrollTrigger } from '@/hooks';
 import { useProfilePostsFeed } from '@/queries/profile';
 import useIsMobile from '@/hooks/useIsMobile';
 import { useModalStore, MODAL_TYPES, usePlayerStore } from '@/stores';
 import { PostCard } from '@/components/post';
 import LoadingSpinner from '@/components/ui/LoadingSpinner';
+import LoadMore from '@/components/ui/LoadMore';
 import type { PostResponseDto as Post, MusicResponseDto as Music } from '@repo/dto';
 import Button from '@/components/ui/Button';
+import StateMessage from '@/components/ui/StateMessage';
 
 interface Props {
   userId: string;
@@ -33,20 +34,10 @@ export default function ProfilePostsFeed({ userId, initialPostId }: Props) {
   const pageRef = useRef<HTMLDivElement>(null);
   const swipe = useRef({ startX: 0, startY: 0, isHorizontal: null as boolean | null });
 
-  const { data, isPending, isError, fetchNextPage, hasNextPage, isFetchingNextPage } = useProfilePostsFeed(userId);
-
-  const ref = useInfiniteScrollTrigger({
-    hasNextPage: Boolean(hasNextPage),
-    isFetchingNextPage,
-    fetchNextPage: () => {
-      void fetchNextPage();
-    },
-  });
+  const { data, isPending, isFetchNextPageError, refetch, fetchNextPage, hasNextPage, isFetchingNextPage } = useProfilePostsFeed(userId);
 
   const items = data?.pages.flatMap((p) => p.items) ?? [];
   const isInitialLoading = isPending;
-  const errorMsg = isError ? '오류가 발생했습니다.' : null;
-  const hasNext = Boolean(hasNextPage);
 
   // 초기 로드 완료 후 클릭했던 게시글로 스크롤
   useEffect(() => {
@@ -158,12 +149,8 @@ export default function ProfilePostsFeed({ userId, initialPostId }: Props) {
           </div>
         )}
 
-        {hasNext && (
-          <div ref={ref}>
-            <LoadingSpinner hStyle="py-6" />
-          </div>
-        )}
-        {errorMsg && <p className="text-center text-gray-400 text-sm py-4">{errorMsg}</p>}
+        {!isInitialLoading && !data && <StateMessage title="게시글을 불러오지 못했습니다." onRetry={() => void refetch()} />}
+        <LoadMore hasNextPage={hasNextPage} isFetching={isFetchingNextPage} isError={isFetchNextPageError} onLoadMore={() => void fetchNextPage()} />
       </div>
     </div>
   );

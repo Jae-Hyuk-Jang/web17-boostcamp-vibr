@@ -13,11 +13,11 @@ type Props = {
 
 function MusicSearchResults({ mode, items, isAuthenticated }: Props) {
   return (
-    <div className="space-y-1">
+    <ul className="space-y-1">
       {items.map((item) => (
         <TrackItem key={`${mode}-${item.id}`} mode={mode} item={item} isAuthenticated={isAuthenticated} />
       ))}
-    </div>
+    </ul>
   );
 }
 

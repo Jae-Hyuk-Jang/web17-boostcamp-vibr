@@ -1,4 +1,4 @@
-import { render, screen, waitFor } from '@testing-library/react';
+import { fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { act, Component, type ReactNode } from 'react';
 import { useInView } from 'react-intersection-observer';
 import type { GetUserDto as Profile, PostPreviewDto as PostPreview } from '@repo/dto';
@@ -120,14 +120,19 @@ describe('ProfileView — 무한스크롤/쿼리 무효화 특성화(#166)', () 
     expect(getUserProfilePosts).toHaveBeenCalledTimes(1);
   });
 
-  it('무한스크롤 에러 발생 시 에러 메시지를 표시한다', async () => {
+  it('게시글을 받지 못하면 "등록된 글이 없습니다" 대신 오류를 알리고, 다시 시도할 수 있다', async () => {
     getUser.mockResolvedValue(mockProfile());
     getUserProfilePosts.mockRejectedValue(new Error('network error'));
 
     renderProfileView();
 
     await waitFor(() => expect(screen.getByTestId('profile-info')).toBeInTheDocument());
-    await waitFor(() => expect(screen.getByText('오류가 발생했습니다.')).toBeInTheDocument());
+    expect(await screen.findByText('게시글을 불러오지 못했습니다.')).toBeInTheDocument();
+    expect(screen.queryByTestId('profile-posts')).not.toBeInTheDocument();
+
+    const requestCount = getUserProfilePosts.mock.calls.length;
+    fireEvent.click(screen.getByRole('button', { name: '다시 시도' }));
+    await waitFor(() => expect(getUserProfilePosts.mock.calls.length).toBeGreaterThan(requestCount));
   });
 
   it('getUser 실패 시 에러를 throw해 에러 바운더리로 전파된다', async () => {

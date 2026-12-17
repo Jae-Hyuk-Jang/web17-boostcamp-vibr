@@ -6,6 +6,7 @@ import { MODAL_TYPES, useModalStore } from '@/stores';
 import { PostPreviewDto as PostPreview } from '@repo/dto';
 import { Heart, MessageCircle } from 'lucide-react';
 import useIsMobile from '@/hooks/useIsMobile';
+import StateMessage from '@/components/ui/StateMessage';
 
 export default function ProfilePosts({ posts, isMyProfile, userId }: { posts: PostPreview[]; isMyProfile: boolean; userId: string }) {
   const router = useRouter();
@@ -22,9 +23,8 @@ export default function ProfilePosts({ posts, isMyProfile, userId }: { posts: Po
 
   if (posts.length === 0)
     return (
-      <section className="w-full flex-1 flex flex-col gap-y-2 justify-center items-center text-center font-semibold text-sm xs:text-base border-t border-primary/20">
-        <p className="text-gray-1">등록된 글이 없습니다.</p>
-        {isMyProfile && <p className="text-gray-2">나만의 음악 취향을 공유해보세요.</p>}
+      <section className="w-full flex-1 border-t border-primary/20">
+        <StateMessage size="lg" title="등록된 글이 없습니다." description={isMyProfile ? '나만의 음악 취향을 공유해보세요.' : undefined} />
       </section>
     );
 

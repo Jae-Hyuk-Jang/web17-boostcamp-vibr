@@ -6,6 +6,7 @@ import type { MusicResponseDto as Music } from '@repo/dto';
 import { PostHeader, PostMedia } from '@/components/post';
 import LoadingSpinner from '@/components/ui/LoadingSpinner';
 import ModalShell from '@/components/ui/ModalShell';
+import StateMessage from '@/components/ui/StateMessage';
 import { useAuthMe } from '@/hooks/auth/client';
 import { useInlineEditField, type PostCommentThread } from '@/hooks';
 import { usePostDetail, useUpdatePostContent } from '@/queries/post';
@@ -51,8 +52,8 @@ export default function PostCardDetailModalDesktopShell({ postId, isInitiallyEdi
         {isLoading ? (
           <LoadingSpinner />
         ) : error ? (
-          <div className="flex-1 flex items-center justify-center bg-gray-4">
-            <div className="text-sm font-bold text-gray-500">{error}</div>
+          <div className="flex-1 bg-gray-4">
+            <StateMessage title={error} />
           </div>
         ) : (
           <PostMedia post={shownPost} variant="modal" onPlay={onPlay} onPlayAll={onPlayAll} />

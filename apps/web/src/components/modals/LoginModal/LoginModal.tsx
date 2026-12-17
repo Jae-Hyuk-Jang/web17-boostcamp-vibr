@@ -15,9 +15,7 @@ export const LoginModal = () => {
   return (
     <ModalShell onClose={closeModal} title="로그인">
       <div className="px-10 py-20 flex flex-col gap-4">
-        {errorMessage && (
-          <div className="text-sm font-bold text-secondary border border-secondary/40 bg-secondary/5 rounded-xl px-4 py-3">{errorMessage}</div>
-        )}
+        {errorMessage && <div className="text-sm font-bold text-error border border-error/40 bg-error/5 rounded-xl px-4 py-3">{errorMessage}</div>}
         <GoogleLoginButton />
         {process.env.NODE_ENV !== 'production' && <TmpLoginButton />}
       </div>

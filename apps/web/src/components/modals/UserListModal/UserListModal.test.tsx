@@ -158,12 +158,17 @@ describe('UserListModal — 무한스크롤/팔로우 토글 특성화(#166)', (
     await waitFor(() => expect(queryClient.getQueryData<{ followingCount: number }>(profileKeys.detail('my-id'))?.followingCount).toBe(6));
   });
 
-  it('에러 발생 시 에러 메시지를 표시한다', async () => {
+  it('목록을 받지 못하면 "사용자가 없습니다" 대신 오류를 알리고, 다시 시도하면 목록을 보여 준다', async () => {
     followApi.getFollowerUsers.mockRejectedValue(new Error('fail'));
-
     renderModal();
+    expect(await screen.findByText('목록을 불러오지 못했습니다.')).toBeInTheDocument();
+    expect(screen.queryByText('사용자가 없습니다.')).not.toBeInTheDocument();
 
-    await waitFor(() => expect(screen.getByText('오류가 발생했습니다.')).toBeInTheDocument());
+    followApi.getFollowerUsers.mockResolvedValue(listOf([mockUser({ id: 'user-a', isFollowing: false })]));
+    fireEvent.click(screen.getByRole('button', { name: '다시 시도' }));
+
+    expect(await screen.findByTitle('팔로우')).toBeInTheDocument();
+    expect(screen.queryByText('목록을 불러오지 못했습니다.')).not.toBeInTheDocument();
   });
 
   it('목록이 비어있으면 안내 문구를 표시한다', async () => {

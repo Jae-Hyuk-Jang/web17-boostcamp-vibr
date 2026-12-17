@@ -34,7 +34,7 @@ function NowPlayingMetaActionsBase({ currentMusic, playError, onPost, onSave }: 
       </div>
 
       {isEnabled && playError ? (
-        <div className="mb-3 rounded-xl border-2 border-secondary bg-secondary/10 px-3 py-2 text-sm font-bold text-secondary">{playError}</div>
+        <div className="mb-3 rounded-xl border border-error/40 bg-error/5 px-3 py-2 text-sm font-bold text-error">{playError}</div>
       ) : null}
 
       {isEnabled && (

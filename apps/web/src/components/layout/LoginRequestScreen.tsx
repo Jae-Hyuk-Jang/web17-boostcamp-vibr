@@ -3,10 +3,9 @@
 import { useEffect } from 'react';
 import { MODAL_TYPES, useModalStore } from '@/stores';
 import { BadgeAlert } from 'lucide-react';
-import Button from './Button';
+import Button from '@/components/ui/Button';
 
 /** 로그인해야 쓸 수 있는 화면에 비로그인으로 들어왔을 때 보여 준다. 들어오자마자 로그인 창을 띄운다. */
-
 export default function LoginRequestScreen() {
   const openModal = useModalStore((s) => s.openModal);
 

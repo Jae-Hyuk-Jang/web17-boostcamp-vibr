@@ -22,7 +22,7 @@ jest.mock('@/api/internal/playlist', () => ({
   getPlaylistDetail: jest.fn(),
 }));
 
-jest.mock('@/components/search/MusicPickerSearch', () => ({
+jest.mock('@/components/search/MusicPickerResults', () => ({
   __esModule: true,
   default: () => null,
 }));

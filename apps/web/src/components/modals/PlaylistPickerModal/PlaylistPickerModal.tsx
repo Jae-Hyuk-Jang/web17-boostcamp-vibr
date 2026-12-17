@@ -1,19 +1,18 @@
 'use client';
 
-import { useEffect, useMemo, useState } from 'react';
-import Image from 'next/image';
+import { useEffect, useState } from 'react';
 import { Plus } from 'lucide-react';
 import { toast } from 'react-toastify';
 
 import { MODAL_TYPES, useModalProps, useModalStore } from '@/stores/useModalStore';
 import { useAddPlaylistMusics, useCreatePlaylist, usePlaylists } from '@/queries/playlist';
-import { DEFAULT_IMAGES } from '@/constants';
-import { coalesceImageSrc } from '@/utils';
 
 import type { MusicRequestDto, MusicResponseDto as Music } from '@repo/dto';
+import { PlaylistBriefItem } from '@/components/playlist';
+import Button from '@/components/ui/Button';
 import LoadingSpinner from '@/components/ui/LoadingSpinner';
 import ModalShell from '@/components/ui/ModalShell';
-import Button from '@/components/ui/Button';
+import StateMessage from '@/components/ui/StateMessage';
 
 const toMusicRequestDto = (m: Music): MusicRequestDto => ({
   id: m.id,
@@ -113,13 +112,6 @@ export default function PlaylistPickerModal() {
     }
   };
 
-  const emptyText = useMemo(() => {
-    if (isLoading) return null;
-    if (errorMsg) return null;
-    if (playlists.length === 0) return '플레이리스트가 없습니다.';
-    return null;
-  }, [isLoading, errorMsg, playlists.length]);
-
   if (!isEnabled) return null;
 
   return (
@@ -133,49 +125,23 @@ export default function PlaylistPickerModal() {
 
       <div className="flex-1 overflow-y-auto p-2 custom-scrollbar">
         {isLoading ? (
-          <div className="py-6">
-            <LoadingSpinner />
-          </div>
+          <LoadingSpinner hStyle="py-10" />
         ) : errorMsg ? (
-          <div className="py-10 text-center text-gray-2">
-            <p className="font-bold text-sm">{errorMsg}</p>
-          </div>
-        ) : emptyText ? (
-          <div className="py-10 text-center text-gray-2">
-            <p className="font-bold text-sm">{emptyText}</p>
-          </div>
+          <StateMessage title={errorMsg} />
+        ) : playlists.length === 0 ? (
+          <StateMessage title="플레이리스트가 없습니다." />
         ) : (
           <ul className="space-y-1">
-            {playlists.map((pl) => {
-              const isBusy = submittingPlaylistId === pl.id;
-
-              return (
-                <li key={pl.id}>
-                  <button
-                    type="button"
-                    onClick={() => void handleSelect(pl.id)}
-                    disabled={!isSubmittable}
-                    className="w-full flex items-center justify-between p-3 hover:bg-grayish rounded-xl transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
-                  >
-                    <div className="flex items-center min-w-0">
-                      <Image
-                        src={coalesceImageSrc(pl.firstAlbumCoverUrl, DEFAULT_IMAGES.ALBUM)}
-                        alt={pl.title}
-                        width={40}
-                        height={40}
-                        className="w-10 h-10 object-cover shrink-0"
-                      />
-                      <div className="ml-3 min-w-0 text-left">
-                        <p className="font-bold text-primary truncate">{pl.title}</p>
-                        <p className="text-xs text-gray-2">{pl.tracksCount}곡</p>
-                      </div>
-                    </div>
-
-                    <span className="text-xs font-black text-primary">{isBusy ? '저장 중…' : '선택'}</span>
-                  </button>
-                </li>
-              );
-            })}
+            {playlists.map((pl) => (
+              <li key={pl.id}>
+                <PlaylistBriefItem
+                  brief={pl}
+                  isDisabled={!isSubmittable}
+                  busyLabel={submittingPlaylistId === pl.id ? '저장 중…' : undefined}
+                  onSelect={(id) => void handleSelect(id)}
+                />
+              </li>
+            ))}
           </ul>
         )}
       </div>

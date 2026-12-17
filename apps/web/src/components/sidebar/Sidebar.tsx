@@ -8,7 +8,7 @@ import { menuItems, SIDEBAR_WIDTH_EXPANDED, SIDEBAR_WIDTH_SHRINKED } from '@/con
 import { drawerTypes, SidebarItemType, type SidebarItemTypeValues } from '@/constants';
 import { useModalStore, MODAL_TYPES } from '@/stores';
 import { useAuthMe } from '@/hooks/auth/client';
-import { useResizable } from '@/hooks';
+import { useOutsideMouseDown, useResizable } from '@/hooks';
 
 import Drawer from './Drawer';
 import MenuButton from './MenuButton';
@@ -141,27 +141,16 @@ export default function Sidebar() {
     if (!activeDrawer) setActiveItem(initialActiveItem);
   }, [activeDrawer, initialActiveItem]);
 
-  useEffect(() => {
-    // 외부 영역 클릭 여부 판단 후 열린 드로어가 있다면 닫기
-    const handleClickOutside = (event: MouseEvent) => {
-      const target = event.target as HTMLElement;
-
-      // 포털로 띄워진 모달·확인창 위 클릭은 바깥 클릭으로 보지 않음
-      // (sidebarRef DOM 밖이라 그냥 두면 드로어가 닫혀버림). 확인창은 스토어 밖이라 dialog인지로 본다
-      if (useModalStore.getState().isOpen) return;
-      if (target.closest('[role="dialog"]')) return;
-
-      if (sidebarRef.current && !sidebarRef.current.contains(target) && activeDrawer) {
-        handleCloseDrawer();
-      }
-    };
-
-    document.addEventListener('mousedown', handleClickOutside);
-    return () => {
-      // 언마운트 시 이벤트 리스너 정리
-      document.removeEventListener('mousedown', handleClickOutside);
-    };
-  }, [activeDrawer, handleCloseDrawer]);
+  // 포털로 띄워진 모달·확인창 위 클릭은 바깥 클릭으로 보지 않음
+  // (sidebarRef DOM 밖이라 그냥 두면 드로어가 닫혀버림). 확인창은 스토어 밖이라 dialog인지로 본다
+  const handleMouseDownOutside = useCallback(
+    (target: Element) => {
+      if (useModalStore.getState().isOpen || target.closest('[role="dialog"]')) return;
+      handleCloseDrawer();
+    },
+    [handleCloseDrawer],
+  );
+  useOutsideMouseDown(sidebarRef, activeDrawer !== null, handleMouseDownOutside);
 
   useEffect(() => {
     // ESC 키로 열린 드로어 닫기 (모달이 열려 있으면 모달 닫기가 우선)

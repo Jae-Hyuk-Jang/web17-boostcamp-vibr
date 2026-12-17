@@ -106,7 +106,7 @@ export default function MobileBottomNav() {
                 flex-1 flex flex-col items-center justify-center gap-0.5 transition-all duration-150
                 ${
                   special
-                    ? 'text-white bg-primary mx-2 my-2 rounded-xl hover:bg-secondary hover:shadow-[2px_2px_0px_0px_#00ebc7]'
+                    ? 'text-white bg-primary mx-2 my-2 rounded-xl hover:shadow-[2px_2px_0px_0px_#00ebc7]'
                     : isActive
                       ? 'text-primary'
                       : 'text-gray-2 hover:text-primary'

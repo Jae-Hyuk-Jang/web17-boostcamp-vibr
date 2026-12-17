@@ -14,20 +14,12 @@ export default function useSearchDrawer({ enabled }: { enabled: boolean }) {
 
   const active = useMemo(() => (mode === 'user' ? users : mode === 'video' ? videos : itunes), [mode, users, itunes, videos]);
 
-  const clearQuery = () => setQuery('');
-
-  const handleChangeMode = (newMode: SearchMode) => {
-    if (mode === newMode) return;
-    setMode(newMode);
-  };
-
   return {
     query,
     setQuery,
-    clearQuery,
 
     mode,
-    handleChangeMode,
+    setMode,
 
     itunes,
     users,

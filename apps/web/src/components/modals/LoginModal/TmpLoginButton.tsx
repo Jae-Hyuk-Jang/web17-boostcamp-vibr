@@ -29,7 +29,7 @@ export const TmpLoginButton = () => {
 
   return (
     <div className="flex flex-col gap-2 border-t border-dashed border-primary/30 pt-4">
-      <span className="text-xs font-bold text-secondary">DEV 임시 로그인</span>
+      <span className="text-xs font-bold text-gray-1">DEV 임시 로그인</span>
       {DEV_USERS.map((user) => (
         <Button
           key={user.id}

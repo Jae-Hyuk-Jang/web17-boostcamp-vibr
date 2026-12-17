@@ -4,8 +4,8 @@ import { ConsentType } from '@repo/dto/values';
 import type { ConsentItemDto } from '@repo/dto';
 import { useRecentConsents } from '@/queries/privacy';
 import { PrivacyConsentForm } from '../modals/PrivacyConsentModal';
-import LoadingSpinner from '../ui/LoadingSpinner';
-import Button from '@/components/ui/Button';
+import LoadingSpinner from '@/components/ui/LoadingSpinner';
+import StateMessage from '@/components/ui/StateMessage';
 
 interface ConsentState {
   terms: boolean;
@@ -29,16 +29,7 @@ export default function PrivacyConsentView() {
   if (isLoading) return <LoadingSpinner />;
 
   // 지금 동의 상태를 모르는 채로 폼을 보여 주면, 받지 못한 값을 기준으로 바꾸게 된다
-  if (!consents) {
-    return (
-      <div className="mx-auto px-8 py-14 max-w-4xl flex flex-col items-center text-gray-400">
-        <p className="font-bold text-sm">동의 정보를 불러오는 데 실패했습니다.</p>
-        <Button variant="secondary" size="sm" className="mt-3" onClick={() => void refetch()}>
-          다시 시도
-        </Button>
-      </div>
-    );
-  }
+  if (!consents) return <StateMessage size="lg" title="동의 정보를 불러오는 데 실패했습니다." onRetry={() => void refetch()} />;
 
   return (
     <div className="mx-auto px-8 py-14 max-w-4xl">

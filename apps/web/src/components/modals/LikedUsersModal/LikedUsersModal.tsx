@@ -1,15 +1,14 @@
 'use client';
 
-import Image from 'next/image';
 import { useRouter } from 'next/navigation';
 
-import { DEFAULT_IMAGES } from '@/constants';
-import { coalesceImageSrc } from '@/utils';
+import Avatar from '@/components/ui/Avatar';
+import ListRow from '@/components/ui/ListRow';
 import LoadingSpinner from '@/components/ui/LoadingSpinner';
 import ModalShell from '@/components/ui/ModalShell';
+import StateMessage from '@/components/ui/StateMessage';
 import { MODAL_TYPES, useModalProps, useModalStore } from '@/stores';
 import { useLikedUsers } from '@/queries/post';
-import Button from '@/components/ui/Button';
 
 /** 좋아요한 사람 목록. 게시글 카드의 좋아요 수를 누르면 열리고, 열 때마다 새로 받는다(useLikedUsers) */
 export const LikedUsersModal = () => {
@@ -24,48 +23,20 @@ export const LikedUsersModal = () => {
   };
 
   const renderBody = () => {
-    if (isLoading) {
-      return (
-        <div className="py-6">
-          <LoadingSpinner />
-        </div>
-      );
-    }
-
-    if (errorMsg) {
-      return (
-        <div className="h-full flex flex-col items-center justify-center text-gray-400 py-10">
-          <p className="font-bold text-sm">{errorMsg}</p>
-          <Button variant="secondary" size="sm" className="mt-3" onClick={onRetry}>
-            다시 시도
-          </Button>
-        </div>
-      );
-    }
-
-    if (users.length === 0) {
-      return (
-        <div className="h-full flex items-center justify-center text-gray-400 py-10">
-          <p className="font-bold text-sm">좋아요한 사용자가 없습니다.</p>
-        </div>
-      );
-    }
+    if (isLoading) return <LoadingSpinner hStyle="py-10" />;
+    if (errorMsg) return <StateMessage title={errorMsg} onRetry={onRetry} />;
+    if (users.length === 0) return <StateMessage title="좋아요한 사용자가 없습니다." />;
 
     return (
       <ul className="space-y-1">
         {users.map((u) => (
-          <li key={u.id} className="flex items-center p-3 hover:bg-grayish rounded-xl transition-colors">
-            <button type="button" onClick={() => handleUserClick(u.id)} className="relative shrink-0 w-10 h-10">
-              <Image
-                src={coalesceImageSrc(u.profileImgUrl, DEFAULT_IMAGES.PROFILE)}
-                alt={u.nickname}
-                fill
-                sizes="40px"
-                className="rounded-full border border-primary object-cover"
-              />
-            </button>
-            <p className="ml-3 min-w-0 font-bold text-md text-primary truncate">{u.nickname}</p>
-          </li>
+          <ListRow
+            key={u.id}
+            media={<Avatar src={u.profileImgUrl} alt="" />}
+            title={u.nickname}
+            actionTitle="프로필 보기"
+            onClick={() => handleUserClick(u.id)}
+          />
         ))}
       </ul>
     );

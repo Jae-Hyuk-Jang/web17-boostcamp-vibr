@@ -1,6 +1,6 @@
 'use client';
 
-import LoginRequestScreen from '@/components/ui/LoginRequestScreen';
+import { LoginRequestScreen } from '@/components/layout';
 import LoadingSpinner from '@/components/ui/LoadingSpinner';
 import { useAuthMe } from '@/hooks/auth/client';
 import { useRouter } from 'next/navigation';

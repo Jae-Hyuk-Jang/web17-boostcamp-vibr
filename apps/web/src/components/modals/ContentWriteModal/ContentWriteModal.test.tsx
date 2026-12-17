@@ -16,7 +16,7 @@ jest.mock('@/api/internal/playlist', () => ({ getAllPlaylists: jest.fn(), getPla
 
 // 외부 검색 결과(iTunes) 대신, 검색어가 있으면 결과 하나를 보여 주는 버튼으로 바꾼다
 const SEARCH_RESULT_TITLE = '검색 결과 곡';
-jest.mock('@/components/search/MusicPickerSearch', () => ({
+jest.mock('@/components/search/MusicPickerResults', () => ({
   __esModule: true,
   default: ({ query, onSelect }: { query: string; onSelect: (music: Music) => void }) =>
     query ? (
@@ -67,15 +67,9 @@ const renderModal = (initialMusics?: Music[]) => {
   return render(<ContentWriteModal />, { wrapper: createQueryClientWrapper() });
 };
 
-const selectedTitles = () => {
-  const label = screen.getByText(/선택된 음악/);
-  const list = label.nextElementSibling as HTMLElement;
-  return Array.from(list.children).map((row) => within(row as HTMLElement).queryAllByText(/^곡\d+$|검색 결과 곡/)[0]?.textContent ?? '');
-};
-const rowOf = (title: string) => {
-  const list = screen.getByText(/선택된 음악/).nextElementSibling as HTMLElement;
-  return Array.from(list.children).find((row) => row.textContent?.includes(title)) as HTMLElement;
-};
+const selectedRows = () => screen.queryAllByRole('listitem');
+const selectedTitles = () => selectedRows().map((row) => row.querySelector('[title]')!.getAttribute('title'));
+const rowOf = (title: string) => selectedRows().find((row) => within(row).queryByText(title))!;
 const rowButtons = (title: string) => within(rowOf(title)).getAllByRole('button'); // [위로, 아래로, 빼기]
 const searchInput = () => screen.getByPlaceholderText('어떤 음악을 공유하고 싶나요?');
 const submitButton = () => screen.getByRole('button', { name: '등록' });
