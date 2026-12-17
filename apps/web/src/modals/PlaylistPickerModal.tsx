@@ -69,9 +69,8 @@ export default function PlaylistPickerModal() {
     } catch {
       // 실패 토스트는 공용 오류 처리가 띄우고, 모달 안에는 안내 문구를 남긴다
       setSubmitErrorMsg('플레이리스트에 저장하지 못했습니다. 잠시 후 다시 시도해주세요.');
-    } finally {
-      setSubmittingPlaylistId(null);
     }
+    setSubmittingPlaylistId(null);
   };
 
   const handleCreateAndSave = async () => {
@@ -86,9 +85,8 @@ export default function PlaylistPickerModal() {
     } catch {
       // 실패 토스트는 공용 오류 처리가 띄우고, 모달 안에는 안내 문구를 남긴다
       setSubmitErrorMsg('새 플레이리스트를 만들지 못했습니다.');
-    } finally {
-      setIsCreating(false);
     }
+    setIsCreating(false);
   };
 
   if (!isEnabled) return null;

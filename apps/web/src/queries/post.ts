@@ -1,6 +1,5 @@
 'use client';
 
-import { useCallback } from 'react';
 import { isAxiosError } from 'axios';
 import { queryOptions, useIsMutating, useMutation, useQuery, useQueryClient, type QueryClient, type UseQueryResult } from '@tanstack/react-query';
 import type { CommentDto, LikeStateResDto, PostResponseDto as Post, UserDto } from '@repo/dto';
@@ -117,7 +116,8 @@ export const useTogglePostLike = (postId: string) => {
     mutationKey: postKeys.like(postId),
     mutationFn: async (like: LikeVariables): Promise<LikeStateResDto | null> => {
       try {
-        return like.isLiked ? await addLike({ postId: like.postId }) : await removeLike(like.postId);
+        if (like.isLiked) return await addLike({ postId: like.postId });
+        return await removeLike(like.postId);
       } catch (error) {
         if (isAlreadyInLikeState(error, like.isLiked)) return null;
         throw error;
@@ -156,12 +156,12 @@ export const useTogglePostLike = (postId: string) => {
     },
   });
 
-  const toggleLike = useCallback(() => {
+  const toggleLike = () => {
     if (queryClient.isMutating({ mutationKey: postKeys.like(postId) }) > 0) return;
     const post = queryClient.getQueryData<Post>(postKeys.detail(postId));
     if (!post) return;
     mutate({ postId, isLiked: !post.isLiked });
-  }, [queryClient, postId, mutate]);
+  };
 
   return { toggleLike, isPending };
 };

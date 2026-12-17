@@ -1,6 +1,6 @@
 'use client';
 
-import { useRef, useCallback, useState, useEffect } from 'react';
+import { useRef, useState, useEffect } from 'react';
 import { X } from 'lucide-react';
 
 import { QueueList, MiniPlayerBar, NowPlaying } from './index';
@@ -19,8 +19,6 @@ export default function RightPanel() {
   useVolumePersistence();
 
   const [isFullPlayerOpen, setIsFullPlayerOpen] = useState(false);
-  const isFullPlayerOpenRef = useRef(isFullPlayerOpen);
-  isFullPlayerOpenRef.current = isFullPlayerOpen;
 
   const queueSectionRef = useRef<HTMLDivElement>(null);
   const [shouldScrollToQueue, setShouldScrollToQueue] = useState(false);
@@ -32,31 +30,31 @@ export default function RightPanel() {
     setShouldScrollToQueue(false);
   }, [isFullPlayerOpen, shouldScrollToQueue]);
 
-  const handleOpenFullPlayer = useCallback(() => {
+  const handleOpenFullPlayer = () => {
     setIsFullPlayerOpen(true);
-  }, []);
+  };
 
-  const handleOpenQueue = useCallback(() => {
+  const handleOpenQueue = () => {
     setShouldScrollToQueue(true);
     setIsFullPlayerOpen(true);
-  }, []);
+  };
 
   // 모바일에서 YouTube 곡은 풀 플레이어가 열려 있을 때만 재생한다 (YouTube 정책: 보이지 않는 플레이어로 재생 금지)
   const { pauseIfHiddenYouTube } = useYouTubeVisiblePlayback({
-    isFullPlayerOpenRef,
+    isFullPlayerOpen,
     openFullPlayer: handleOpenFullPlayer,
   });
 
   // 사용자가 직접 닫는 경로(X, ESC, 뒤로가기, 스와이프). 데스크탑 크기로 커져서 닫힐 때는 패널이 보이므로 거치지 않는다.
-  const handleCloseFullPlayer = useCallback(() => {
+  const handleCloseFullPlayer = () => {
     setIsFullPlayerOpen(false);
     pauseIfHiddenYouTube();
-  }, [pauseIfHiddenYouTube]);
+  };
 
-  // 데스크탑 크기로 커지면 풀 플레이어 닫기
+  // 데스크탑 크기로 커지면 풀 플레이어 닫기(이미 닫혀 있으면 false를 다시 넣어도 다시 그리지 않는다)
   useEffect(() => {
     const onResize = () => {
-      if (window.innerWidth >= 1024 && isFullPlayerOpenRef.current) setIsFullPlayerOpen(false);
+      if (window.innerWidth >= 1024) setIsFullPlayerOpen(false);
     };
     window.addEventListener('resize', onResize);
     return () => window.removeEventListener('resize', onResize);

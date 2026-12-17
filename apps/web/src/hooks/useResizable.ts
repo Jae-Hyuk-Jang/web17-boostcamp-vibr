@@ -1,6 +1,6 @@
 'use client';
 
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useEffect, useState } from 'react';
 import { clamp } from '@/utils/clamp';
 import { readStorage, writeStorage } from '@/utils/storage';
 
@@ -33,10 +33,6 @@ export function useResizable({ defaultWidth, min, max, direction, storageKey }: 
   const [width, setWidth] = useState(defaultWidth);
   const [isDragging, setIsDragging] = useState(false);
 
-  // 드래그 종료 시 최신 너비를 저장하기 위해 ref로 추적
-  const widthRef = useRef(width);
-  widthRef.current = width;
-
   // 마운트 후 저장값 복원 (첫 렌더는 defaultWidth → hydration mismatch 방지)
   useEffect(() => {
     if (!storageKey) return;
@@ -55,33 +51,31 @@ export function useResizable({ defaultWidth, min, max, direction, storageKey }: 
     };
   }, [isDragging]);
 
-  const onPointerDown = useCallback(
-    (e: React.PointerEvent) => {
-      e.preventDefault();
-      const startX = e.clientX;
-      const startWidth = widthRef.current;
+  const onPointerDown = (e: React.PointerEvent) => {
+    e.preventDefault();
+    const startX = e.clientX;
+    // 드래그하는 동안의 너비. 손을 뗄 때 이 값을 저장한다
+    let latestWidth = width;
 
-      (e.target as Element).setPointerCapture(e.pointerId);
-      setIsDragging(true);
+    (e.target as Element).setPointerCapture(e.pointerId);
+    setIsDragging(true);
 
-      const onMove = (ev: PointerEvent) => {
-        const delta = ev.clientX - startX;
-        const next = direction === 'right' ? startWidth + delta : startWidth - delta;
-        setWidth(clamp(next, min, max));
-      };
+    const onMove = (ev: PointerEvent) => {
+      const delta = ev.clientX - startX;
+      latestWidth = clamp(direction === 'right' ? width + delta : width - delta, min, max);
+      setWidth(latestWidth);
+    };
 
-      const onUp = () => {
-        setIsDragging(false);
-        if (storageKey) writeStorage('local', storageKey, String(widthRef.current));
-        window.removeEventListener('pointermove', onMove);
-        window.removeEventListener('pointerup', onUp);
-      };
+    const onUp = () => {
+      setIsDragging(false);
+      if (storageKey) writeStorage('local', storageKey, String(latestWidth));
+      window.removeEventListener('pointermove', onMove);
+      window.removeEventListener('pointerup', onUp);
+    };
 
-      window.addEventListener('pointermove', onMove);
-      window.addEventListener('pointerup', onUp);
-    },
-    [direction, min, max, storageKey],
-  );
+    window.addEventListener('pointermove', onMove);
+    window.addEventListener('pointerup', onUp);
+  };
 
   return { width, isDragging, onPointerDown };
 }

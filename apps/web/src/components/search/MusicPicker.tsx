@@ -91,9 +91,8 @@ function MyPlaylists({ onSelect }: { onSelect: (musics: Music[]) => void }) {
       onSelect(musics);
     } catch {
       setHasDetailError(true);
-    } finally {
-      setLoadingId(null);
     }
+    setLoadingId(null);
   };
 
   const renderList = () => {

@@ -1,6 +1,6 @@
 'use client';
 
-import { PropsWithChildren, ReactNode, Suspense, useState } from 'react';
+import { PropsWithChildren, Suspense, useState } from 'react';
 import { ErrorBoundary } from 'react-error-boundary';
 
 import ErrorScreen from '@/ui/ErrorScreen';
@@ -19,21 +19,9 @@ type DrawerProps = PropsWithChildren<{
   isResizing: boolean;
   /** 리사이즈 핸들 pointerdown 핸들러 */
   onResizePointerDown: (e: React.PointerEvent) => void;
-
-  /** Suspense fallback (옵션) */
-  loadingFallback?: ReactNode;
 }>;
 
-export default function Drawer({
-  isOpen,
-  isSidebarExpanded,
-  title,
-  width,
-  isResizing,
-  onResizePointerDown,
-  children,
-  loadingFallback = <LoadingSpinner />,
-}: DrawerProps) {
+export default function Drawer({ isOpen, isSidebarExpanded, title, width, isResizing, onResizePointerDown, children }: DrawerProps) {
   // 처음 열 때부터 내용을 그리고, 닫아도 남겨 둔다(검색어가 유지된다). 처음부터 그리면 서버가 그린 화면과 어긋난다:
   // Suspense 안의 하이드레이션은 늦게 끝나서, 그 사이 로그인 정보와 알림이 도착하면 다른 내용이 된다
   const [hasOpened, setHasOpened] = useState(isOpen);
@@ -56,7 +44,7 @@ export default function Drawer({
           <h2 className="text-xl font-black text-primary">{title}</h2>
         </div>
       )}
-      <ErrorBoundary FallbackComponent={ErrorScreen}>{hasOpened && <Suspense fallback={loadingFallback}>{children}</Suspense>}</ErrorBoundary>
+      <ErrorBoundary FallbackComponent={ErrorScreen}>{hasOpened && <Suspense fallback={<LoadingSpinner />}>{children}</Suspense>}</ErrorBoundary>
 
       <ResizeHandle side="right" onPointerDown={onResizePointerDown} isDragging={isResizing} />
     </div>

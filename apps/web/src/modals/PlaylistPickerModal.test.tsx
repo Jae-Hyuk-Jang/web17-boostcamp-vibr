@@ -131,7 +131,7 @@ describe('PlaylistPickerModal — 저장/생성 경로 특성화 (playlist-picke
     await waitFor(() => expect(toast.info).toHaveBeenCalledWith('이미 플레이리스트에 있는 곡이에요.'));
   });
 
-  it('저장 실패: 에러 toast를 한 번만 띄우고(공용 오류 처리) 모달을 유지한다', async () => {
+  it('저장 실패: 에러 toast를 한 번만 띄우고(공용 오류 처리) 모달을 유지한다. 저장 중 상태가 풀려 다른 방법으로 다시 시도할 수 있다', async () => {
     addMusicsToPlaylist.mockRejectedValue(new Error('fail'));
     render(<PlaylistPickerModal />, { wrapper: createQueryClientWrapper() });
     await screen.findByRole('button', { name: /내 플레이리스트/ });
@@ -141,6 +141,7 @@ describe('PlaylistPickerModal — 저장/생성 경로 특성화 (playlist-picke
     await waitFor(() => expect(toast.error).toHaveBeenCalledWith('플레이리스트에 곡을 저장하지 못했습니다.'));
     expect(toast.error).toHaveBeenCalledTimes(1);
     expect(useModalStore.getState().isOpen).toBe(true);
+    await waitFor(() => expect(screen.getByRole('button', { name: '새 플레이리스트 만들고 저장' })).toBeEnabled());
   });
 
   it('생성+저장 성공: 새 플레이리스트를 만든 뒤 그 id로 저장한다', async () => {
@@ -167,6 +168,8 @@ describe('PlaylistPickerModal — 저장/생성 경로 특성화 (playlist-picke
     await waitFor(() => expect(toast.error).toHaveBeenCalledWith('플레이리스트를 만들지 못했습니다.'));
     expect(toast.error).toHaveBeenCalledTimes(1);
     expect(addMusicsToPlaylist).not.toHaveBeenCalled();
+    // 만드는 중 상태가 풀려 다시 누를 수 있다
+    await waitFor(() => expect(screen.getByRole('button', { name: '새 플레이리스트 만들고 저장' })).toBeEnabled());
   });
 
   it('저장이 진행 중일 때 같은 플레이리스트를 다시 클릭해도 중복 호출되지 않는다', async () => {

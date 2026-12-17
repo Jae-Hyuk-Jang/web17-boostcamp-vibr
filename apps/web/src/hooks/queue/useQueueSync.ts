@@ -56,10 +56,7 @@ export const useQueueSync = ({ enabled }: Options) => {
 
   const debouncedQueue = useDebouncedValue(queue, QUEUE_SYNC_DEBOUNCE_MS);
 
-  // 처음 채우기가 끝나기 전에 debouncedQueue 변화로 이 effect가 다시 돌지 않도록, mutate는 ref로만 참조한다
-  const saveQueueRef = useRef(saveQueue);
-  saveQueueRef.current = saveQueue;
-
+  // saveQueue(useMutation의 mutate)는 바뀌지 않는다. 바뀌어 다시 돌더라도 이미 보낸 큐는 위 비교에서 걸러진다
   useEffect(() => {
     if (!enabled || !hydratedRef.current) return;
 
@@ -67,6 +64,6 @@ export const useQueueSync = ({ enabled }: Options) => {
     if (ids === syncedIdsRef.current) return;
 
     syncedIdsRef.current = ids;
-    saveQueueRef.current(debouncedQueue);
-  }, [enabled, debouncedQueue]);
+    saveQueue(debouncedQueue);
+  }, [enabled, debouncedQueue, saveQueue]);
 };

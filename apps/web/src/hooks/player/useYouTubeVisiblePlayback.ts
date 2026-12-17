@@ -1,14 +1,13 @@
 'use client';
 
-import { useCallback, useEffect, useRef, type RefObject } from 'react';
+import { useEffect } from 'react';
 import { MusicProvider } from '@repo/dto/values';
 
 import useIsMobile from '@/hooks/useIsMobile';
 import { usePlayerStore } from '@/stores';
 
 type Params = {
-  /** 풀 플레이어가 열려 있는지. 렌더 시점과 무관하게 최신 값을 읽기 위해 ref로 받는다. */
-  isFullPlayerOpenRef: RefObject<boolean>;
+  isFullPlayerOpen: boolean;
   openFullPlayer: () => void;
 };
 
@@ -22,25 +21,24 @@ type Params = {
  *
  * 데스크톱에서는 패널이 항상 보이므로 아무것도 하지 않는다. iTunes 미리듣기는 대상이 아니다.
  */
-export function useYouTubeVisiblePlayback({ isFullPlayerOpenRef, openFullPlayer }: Params) {
+export function useYouTubeVisiblePlayback({ isFullPlayerOpen, openFullPlayer }: Params) {
   const isMobile = useIsMobile();
-  const isMobileRef = useRef(isMobile);
-  isMobileRef.current = isMobile;
 
   const isYouTubePlaying = usePlayerStore((s) => s.isPlaying && s.currentMusic?.provider === MusicProvider.YOUTUBE);
 
   useEffect(() => {
-    if (!isMobile || !isYouTubePlaying || isFullPlayerOpenRef.current) return;
+    if (!isMobile || !isYouTubePlaying || isFullPlayerOpen) return;
     openFullPlayer();
-  }, [isMobile, isYouTubePlaying, isFullPlayerOpenRef, openFullPlayer]);
+  }, [isMobile, isYouTubePlaying, isFullPlayerOpen, openFullPlayer]);
 
   // 사용자가 풀 플레이어를 닫는 모든 경로(X, ESC, 뒤로가기, 스와이프)에서 호출한다.
-  const pauseIfHiddenYouTube = useCallback(() => {
-    if (!isMobileRef.current) return;
+  // 닫기와 일시정지가 한 번에 그려지므로, 위 effect가 닫힌 풀 플레이어를 다시 열지 않는다
+  const pauseIfHiddenYouTube = () => {
+    if (!isMobile) return;
 
     const { isPlaying, currentMusic, pause } = usePlayerStore.getState();
     if (isPlaying && currentMusic?.provider === MusicProvider.YOUTUBE) pause();
-  }, []);
+  };
 
   return { pauseIfHiddenYouTube };
 }

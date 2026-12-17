@@ -94,6 +94,9 @@ describe('MusicPicker — 내 플레이리스트', () => {
     fireEvent.click(await playlistButton('p1'));
     expect(await screen.findByText(DETAIL_ERROR)).toBeInTheDocument();
     expect(onAddMusics).not.toHaveBeenCalled();
+    // 불러오는 중 표시가 풀려 같은 플레이리스트를 다시 고를 수 있다
+    expect(await playlistButton('p1')).toHaveTextContent('선택');
+    expect(await playlistButton('p1')).toBeEnabled();
 
     getPlaylistDetail.mockReturnValue(new Promise(() => undefined));
     fireEvent.click(await playlistButton('p2'));
