@@ -12,11 +12,12 @@ import { useLikedUsers } from '@/queries/post';
 export default function LikedUsersModal() {
   const closeModal = useModalStore((s) => s.closeModal);
   const postId = useModalProps(MODAL_TYPES.LIKED_USERS)?.postId ?? '';
-  const { users, isLoading, errorMsg, refetch: onRetry } = useLikedUsers(postId, true);
+  const { data: users, isLoading, refetch } = useLikedUsers(postId);
 
   const renderBody = () => {
     if (isLoading) return <LoadingSpinner hStyle="py-10" />;
-    if (errorMsg) return <StateMessage title={errorMsg} onRetry={onRetry} />;
+    // 전에 받은 목록이 있으면 다시 받기가 실패해도 그 목록을 보여 준다
+    if (!users) return <StateMessage title="좋아요 목록을 불러오지 못했습니다." onRetry={() => void refetch()} />;
     if (users.length === 0) return <StateMessage title="좋아요한 사용자가 없습니다." />;
 
     return (

@@ -11,17 +11,13 @@ type Options = {
   postMusicIds: string[];
 };
 
-type Result = {
-  recordPlayedMusic: (musicId: string) => void;
-};
-
 /**
  * 게시글 상세 모달의 사용 기록(머문 시간, 재생한 곡 수, 곡별 재생 시간)을 모아 한 번 보낸다.
  * 한 게시글을 보는 동안을 한 번으로 센다. 시작할 때 초기화하고, 게시글이 바뀌거나 모달이 화면에서 사라질 때
  * (닫기 버튼, 배경, 뒤로가기, 다른 화면으로 이동 모두) 그 게시글의 기록을 보낸다.
  * 로그인한 사용자만 보낸다(서버 /api/logs가 AuthGuard).
  */
-export default function usePostDetailUxLog({ postId, userId, isPlaying, currentMusicId, postMusicIds }: Options): Result {
+export default function usePostDetailUxLog({ postId, userId, isPlaying, currentMusicId, postMusicIds }: Options) {
   const playedMusicIdsRef = useRef<Set<string>>(new Set());
   const listenMsByMusicRef = useRef<Record<string, number>>({});
   const lastTickRef = useRef<number>(0);

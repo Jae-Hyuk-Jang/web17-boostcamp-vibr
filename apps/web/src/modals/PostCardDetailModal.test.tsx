@@ -132,6 +132,24 @@ describe('게시글 상세 모달 — 받는 동안', () => {
   });
 });
 
+describe('게시글 상세 모달 — 받지 못했을 때', () => {
+  it('게시글을 받지 못하면 서버 문구 대신 한국어 문구와 다시 시도를 보여 주고, 누르면 다시 받는다', async () => {
+    const queryClient = createTestQueryClient();
+    getPostDetail.mockRejectedValueOnce(new Error('Request failed with status code 500')).mockResolvedValueOnce(makePost());
+    seedAuthMe(queryClient, { userId: 'me', isAuthenticated: true });
+    useModalStore.getState().openModal(MODAL_TYPES.POST_DETAIL, { postId: 'post-1' });
+
+    render(<PostCardDetailModal />, { wrapper: createQueryClientWrapper(queryClient) });
+
+    expect(await screen.findByText('게시글을 불러오지 못했습니다.')).toBeInTheDocument();
+    expect(screen.queryByText(/Request failed/)).not.toBeInTheDocument();
+    fireEvent.click(screen.getByRole('button', { name: /다시 시도/ }));
+
+    await waitFor(() => expect(screen.queryByText('게시글을 불러오지 못했습니다.')).not.toBeInTheDocument());
+    expect(getPostDetail).toHaveBeenCalledTimes(2);
+  });
+});
+
 describe('게시글 상세 모달 — 사용 기록', () => {
   it('데스크톱 배경을 눌러 닫으면 사용 기록을 한 번 보낸다', () => {
     const { unmount } = setup();

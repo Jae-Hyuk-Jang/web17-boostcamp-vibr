@@ -41,7 +41,7 @@ function PostDetail({ postId, isInitiallyEditing }: Props) {
   const currentMusicId = usePlayerStore((s) => s.currentMusic?.id ?? null);
   const { userId } = useAuthMe();
   const isMobile = useIsMobile();
-  const { post, isLoading, error } = usePostDetail({ enabled: true, postId });
+  const { data: post, isPending, refetch } = usePostDetail(postId);
   const commentThread = usePostCommentThread(postId);
   const [isEditing, setIsEditing] = useState(isInitiallyEditing);
 
@@ -83,14 +83,15 @@ function PostDetail({ postId, isInitiallyEditing }: Props) {
   return (
     <ModalShell onClose={closeModal} ariaLabel="게시글 상세" size="xl">
       <div className="flex min-h-0 flex-1 flex-col md:flex-row">
-        {isLoading ? (
-          <LoadingSpinner />
-        ) : error ? (
-          <div className="flex-1 bg-gray-4">
-            <StateMessage title={error} />
-          </div>
+        {isPending ? (
+          <LoadingSpinner label="게시글을 불러오는 중..." />
+        ) : post ? (
+          <PostMedia post={post} variant="modal" onPlay={handlePlay} onPlayAll={handlePlayAll} />
         ) : (
-          post && <PostMedia post={post} variant="modal" onPlay={handlePlay} onPlayAll={handlePlayAll} />
+          // 이미 보여 주던 게시글이 있으면 다시 받기가 실패해도 그 게시글을 둔다
+          <div className="flex-1 bg-gray-4">
+            <StateMessage title="게시글을 불러오지 못했습니다." onRetry={() => void refetch()} />
+          </div>
         )}
 
         <div className="w-full md:w-105 flex flex-col bg-white border-l-2 border-primary flex-1 min-h-0">

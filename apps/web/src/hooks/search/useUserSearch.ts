@@ -1,7 +1,6 @@
 'use client';
 
 import { useMemo } from 'react';
-import type { SearchUserDto } from '@repo/dto';
 
 import { useDebouncedValue } from '@/hooks';
 import { ITUNES_SEARCH } from '@/constants';
@@ -15,18 +14,6 @@ type Options = {
   minQueryLength?: number;
 };
 
-type Result = {
-  status: SearchStatus;
-  results: SearchUserDto[];
-  errorMessage: string | null;
-  trimmedQuery: string;
-
-  hasNext: boolean;
-  isLoadingMore: boolean;
-  isLoadMoreError: boolean;
-  loadMore: () => void;
-};
-
 /**
  * 검색 화면이 쓰는 사용자 검색 상태. 입력을 잠시 기다렸다가(디바운스) 앞뒤 공백을 지우고, 최소 글자 수를 넘을 때만 검색한다.
  * 검색 요청과 결과 캐시는 queries/user.ts에 있다.
@@ -36,7 +23,7 @@ export default function useUserSearch({
   enabled = true,
   debounceMs = ITUNES_SEARCH.DEBOUNCE_MS,
   minQueryLength = ITUNES_SEARCH.MIN_QUERY_LENGTH,
-}: Options): Result {
+}: Options) {
   const debounced = useDebouncedValue(query, debounceMs);
   const trimmedQuery = useMemo(() => debounced.trim(), [debounced]);
   const isFetchable = enabled && trimmedQuery.length > 0 && trimmedQuery.length >= minQueryLength;

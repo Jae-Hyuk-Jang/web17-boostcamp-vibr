@@ -457,78 +457,67 @@ describe('댓글 — 목록과 게시글 상세의 댓글 수를 함께 맞춘�
   });
 });
 
-describe('좋아요한 사람 목록 — 열 때마다 새로 받고, 받은 목록은 다시 받기가 실패해도 보여 준다', () => {
+describe('좋아요한 사람 목록 — 열 때마다 새로 받고, 받은 목록은 다시 받기가 실패해도 남는다', () => {
   const likedUser = (id: string) => ({ id, nickname: `사용자 ${id}`, profileImgUrl: null });
 
-  /** 목록을 여닫는 것은 enabled로 흉내 낸다. 캐시는 비운 채로 시작한다 */
-  const setupLikedUsers = (isOpenAtFirst: boolean) => {
-    const queryClient = createTestQueryClient();
-    const view = renderHook(({ isOpen }: { isOpen: boolean }) => useLikedUsers(POST_ID, isOpen), {
-      wrapper: createQueryClientWrapper(queryClient),
-      initialProps: { isOpen: isOpenAtFirst },
-    });
-    return { queryClient, ...view };
-  };
+  /** 목록을 여는 것은 훅을 마운트하는 것으로 흉내 낸다(모달이 열릴 때 마운트된다). 같은 클라이언트로 다시 열 수 있다 */
+  const openLikedUsers = (queryClient = createTestQueryClient()) => ({
+    queryClient,
+    ...renderHook(() => useLikedUsers(POST_ID), { wrapper: createQueryClientWrapper(queryClient) }),
+  });
 
   beforeEach(() => {
     jest.clearAllMocks();
   });
 
-  it('목록을 열기 전에는 받아 오지 않고, 열면 받아 온다', async () => {
+  it('목록을 열면 받아 온다', async () => {
     likeApi.getLikedUsers.mockResolvedValue([likedUser('a')]);
-    const { result, rerender } = setupLikedUsers(false);
-
-    expect(likeApi.getLikedUsers).not.toHaveBeenCalled();
-    expect(result.current).toMatchObject({ users: [], isLoading: false, errorMsg: null });
-
-    rerender({ isOpen: true });
+    const { result } = openLikedUsers();
 
     expect(result.current.isLoading).toBe(true);
-    await waitFor(() => expect(result.current.users).toEqual([likedUser('a')]));
+    await waitFor(() => expect(result.current.data).toEqual([likedUser('a')]));
     expect(likeApi.getLikedUsers).toHaveBeenCalledWith(POST_ID);
-    expect(result.current).toMatchObject({ isLoading: false, errorMsg: null });
   });
 
   it('닫았다 다시 열면 지난 목록을 바로 보여 주면서 새로 받는다(그 사이 다른 사람이 누른 좋아요가 보인다)', async () => {
     likeApi.getLikedUsers.mockResolvedValueOnce([likedUser('a')]).mockResolvedValueOnce([likedUser('a'), likedUser('b')]);
-    const { result, rerender } = setupLikedUsers(true);
-    await waitFor(() => expect(result.current.users).toEqual([likedUser('a')]));
+    const first = openLikedUsers();
+    await waitFor(() => expect(first.result.current.data).toEqual([likedUser('a')]));
+    first.unmount();
 
-    rerender({ isOpen: false });
-    rerender({ isOpen: true });
+    const { result } = openLikedUsers(first.queryClient);
 
-    expect(result.current).toMatchObject({ users: [likedUser('a')], isLoading: false });
-    await waitFor(() => expect(result.current.users).toEqual([likedUser('a'), likedUser('b')]));
+    expect(result.current).toMatchObject({ data: [likedUser('a')], isLoading: false });
+    await waitFor(() => expect(result.current.data).toEqual([likedUser('a'), likedUser('b')]));
     expect(likeApi.getLikedUsers).toHaveBeenCalledTimes(2);
   });
 
-  it('받아 오지 못하면 오류 문구를 주고, 다시 시도하면 받는 동안 로딩으로 바꾼 뒤 목록을 보여 준다', async () => {
+  it('받아 오지 못하면 목록 없이 실패로 끝나고, 다시 시도하면 받는 동안 로딩으로 바꾼 뒤 목록을 준다', async () => {
     likeApi.getLikedUsers.mockRejectedValueOnce(new Error('network'));
-    const { result } = setupLikedUsers(true);
-    await waitFor(() => expect(result.current.errorMsg).toBe('좋아요 목록을 불러오지 못했습니다.'));
-    expect(result.current).toMatchObject({ users: [], isLoading: false });
+    const { result } = openLikedUsers();
+    await waitFor(() => expect(result.current.isError).toBe(true));
+    expect(result.current).toMatchObject({ data: undefined, isLoading: false });
 
     let resolveRetry: (users: unknown[]) => void = () => {};
     likeApi.getLikedUsers.mockReturnValueOnce(new Promise((resolve) => (resolveRetry = resolve)));
-    act(() => result.current.refetch());
+    act(() => void result.current.refetch());
 
-    await waitFor(() => expect(result.current).toMatchObject({ isLoading: true, errorMsg: null }));
+    await waitFor(() => expect(result.current.isLoading).toBe(true));
 
     await act(async () => resolveRetry([likedUser('a')]));
-    await waitFor(() => expect(result.current).toMatchObject({ users: [likedUser('a')], isLoading: false, errorMsg: null }));
+    await waitFor(() => expect(result.current).toMatchObject({ data: [likedUser('a')], isLoading: false, isError: false }));
   });
 
-  it('이미 보여 주던 목록이 있으면, 다시 받기가 실패해도 오류로 바꾸지 않고 그 목록을 보여 준다', async () => {
+  it('이미 받은 목록이 있으면, 다시 받기가 실패해도 그 목록이 남는다', async () => {
     likeApi.getLikedUsers.mockResolvedValueOnce([likedUser('a')]).mockRejectedValueOnce(new Error('network'));
-    const { result, rerender } = setupLikedUsers(true);
-    await waitFor(() => expect(result.current.users).toEqual([likedUser('a')]));
+    const first = openLikedUsers();
+    await waitFor(() => expect(first.result.current.data).toEqual([likedUser('a')]));
+    first.unmount();
 
-    rerender({ isOpen: false });
-    rerender({ isOpen: true });
+    const { result } = openLikedUsers(first.queryClient);
 
-    await waitFor(() => expect(likeApi.getLikedUsers).toHaveBeenCalledTimes(2));
-    await waitFor(() => expect(result.current.isLoading).toBe(false));
-    expect(result.current).toMatchObject({ users: [likedUser('a')], errorMsg: null });
+    await waitFor(() => expect(result.current.isError).toBe(true));
+    expect(result.current.data).toEqual([likedUser('a')]);
   });
 
   it('목록이 열려 있는 동안 좋아요가 바뀌면 목록을 다시 받는다', async () => {
@@ -536,14 +525,14 @@ describe('좋아요한 사람 목록 — 열 때마다 새로 받고, 받은 목
     likeApi.addLike.mockResolvedValue(likeState(true, 1));
     const queryClient = createTestQueryClient();
     queryClient.setQueryData<Post>(postKeys.detail(POST_ID), post);
-    const { result } = renderHook(() => ({ list: useLikedUsers(POST_ID, true), like: useTogglePostLike(POST_ID) }), {
+    const { result } = renderHook(() => ({ list: useLikedUsers(POST_ID), like: useTogglePostLike(POST_ID) }), {
       wrapper: createQueryClientWrapper(queryClient),
     });
     await waitFor(() => expect(likeApi.getLikedUsers).toHaveBeenCalledTimes(1));
 
     act(() => result.current.like.toggleLike());
 
-    await waitFor(() => expect(result.current.list.users).toEqual([likedUser('me')]));
+    await waitFor(() => expect(result.current.list.data).toEqual([likedUser('me')]));
     expect(likeApi.getLikedUsers).toHaveBeenCalledTimes(2);
   });
 });
@@ -559,10 +548,10 @@ describe('게시글 상세 읽기', () => {
       const wrapper = createQueryClientWrapper(queryClient);
       renderHook(() => usePostCacheSync(POST_ID, post), { wrapper });
 
-      const { result } = renderHook(() => usePostDetail({ enabled: true, postId: POST_ID }), { wrapper });
+      const { result } = renderHook(() => usePostDetail(POST_ID), { wrapper });
 
-      expect(result.current.post).toEqual(post);
-      expect(result.current.isLoading).toBe(false);
+      expect(result.current.data).toEqual(post);
+      expect(result.current.isPending).toBe(false);
       expect(api.getPostDetail).not.toHaveBeenCalled();
     });
 
@@ -571,43 +560,42 @@ describe('게시글 상세 읽기', () => {
       queryClient.setQueryData<Post>(postKeys.detail(POST_ID), post, { updatedAt: Date.now() - 61 * 1000 });
       api.getPostDetail.mockResolvedValue({ ...post, likeCount: 9 });
 
-      const { result } = renderHook(() => usePostDetail({ enabled: true, postId: POST_ID }), {
+      const { result } = renderHook(() => usePostDetail(POST_ID), {
         wrapper: createQueryClientWrapper(queryClient),
       });
 
-      expect(result.current.post).toEqual(post);
-      expect(result.current.isLoading).toBe(false);
-      await waitFor(() => expect(result.current.post?.likeCount).toBe(9));
+      expect(result.current.data).toEqual(post);
+      expect(result.current.isPending).toBe(false);
+      await waitFor(() => expect(result.current.data?.likeCount).toBe(9));
       expect(api.getPostDetail).toHaveBeenCalledTimes(1);
     });
 
     it('캐시에 없는 게시글이면 getPostDetail을 호출해 상세를 받아온다', async () => {
       api.getPostDetail.mockResolvedValue(post);
 
-      const { result } = renderHook(() => usePostDetail({ enabled: true, postId: POST_ID }), { wrapper: createQueryClientWrapper() });
+      const { result } = renderHook(() => usePostDetail(POST_ID), { wrapper: createQueryClientWrapper() });
 
-      await waitFor(() => expect(result.current.post).toEqual(post));
+      await waitFor(() => expect(result.current.data).toEqual(post));
       expect(api.getPostDetail).toHaveBeenCalledWith(POST_ID);
       expect(api.getPostDetail).toHaveBeenCalledTimes(1);
     });
 
-    it('getPostDetail 실패 시 post는 null, error에 메시지가 채워진다', async () => {
+    it('getPostDetail이 실패하면 게시글 없이 실패로 끝난다', async () => {
       api.getPostDetail.mockRejectedValue(new Error('network error'));
 
-      const { result } = renderHook(() => usePostDetail({ enabled: true, postId: POST_ID }), { wrapper: createQueryClientWrapper() });
+      const { result } = renderHook(() => usePostDetail(POST_ID), { wrapper: createQueryClientWrapper() });
 
-      await waitFor(() => expect(result.current.isLoading).toBe(false));
-      expect(result.current.post).toBeNull();
-      expect(result.current.error).toBe('network error');
+      await waitFor(() => expect(result.current.isError).toBe(true));
+      expect(result.current.data).toBeUndefined();
     });
 
-    it('이미 보여 주던 게시글이 있으면, 다시 받기가 실패해도 오류로 바꾸지 않고 그 게시글을 그대로 보여 준다', async () => {
+    it('이미 받은 게시글이 있으면, 다시 받기가 실패해도 그 게시글이 남는다', async () => {
       api.getPostDetail.mockResolvedValueOnce(post);
       const queryClient = createTestQueryClient();
-      const { result } = renderHook(() => usePostDetail({ enabled: true, postId: POST_ID }), {
+      const { result } = renderHook(() => usePostDetail(POST_ID), {
         wrapper: createQueryClientWrapper(queryClient),
       });
-      await waitFor(() => expect(result.current.post).toEqual(post));
+      await waitFor(() => expect(result.current.data).toEqual(post));
 
       api.getPostDetail.mockRejectedValueOnce(new Error('network error'));
       await act(async () => {
@@ -615,34 +603,33 @@ describe('게시글 상세 읽기', () => {
       });
 
       await waitFor(() => expect(queryClient.getQueryState(postKeys.detail(POST_ID))?.status).toBe('error'));
-      expect(result.current.post).toEqual(post);
-      expect(result.current.error).toBeNull();
+      expect(result.current.data).toEqual(post);
     });
 
     it('한 번 받아 온 게시글을 닫았다가 60초 안에 다시 열면 캐시를 재사용해 다시 요청하지 않는다', async () => {
       api.getPostDetail.mockResolvedValue(post);
       const wrapper = createQueryClientWrapper(createTestQueryClient());
 
-      const first = renderHook(() => usePostDetail({ enabled: true, postId: POST_ID }), { wrapper });
-      await waitFor(() => expect(first.result.current.post).toEqual(post));
+      const first = renderHook(() => usePostDetail(POST_ID), { wrapper });
+      await waitFor(() => expect(first.result.current.data).toEqual(post));
       first.unmount();
 
-      const second = renderHook(() => usePostDetail({ enabled: true, postId: POST_ID }), { wrapper });
+      const second = renderHook(() => usePostDetail(POST_ID), { wrapper });
 
-      expect(second.result.current.post).toEqual(post);
-      expect(second.result.current.isLoading).toBe(false);
+      expect(second.result.current.data).toEqual(post);
+      expect(second.result.current.isPending).toBe(false);
       expect(api.getPostDetail).toHaveBeenCalledTimes(1);
     });
 
     it('[캐시 미스] 다른 QueryClient(=별도 세션)에서는 캐시를 공유하지 않아 다시 요청한다', async () => {
       api.getPostDetail.mockResolvedValue(post);
 
-      const first = renderHook(() => usePostDetail({ enabled: true, postId: POST_ID }), { wrapper: createQueryClientWrapper() });
-      await waitFor(() => expect(first.result.current.post).toEqual(post));
+      const first = renderHook(() => usePostDetail(POST_ID), { wrapper: createQueryClientWrapper() });
+      await waitFor(() => expect(first.result.current.data).toEqual(post));
       first.unmount();
 
-      const second = renderHook(() => usePostDetail({ enabled: true, postId: POST_ID }), { wrapper: createQueryClientWrapper() });
-      await waitFor(() => expect(second.result.current.post).toEqual(post));
+      const second = renderHook(() => usePostDetail(POST_ID), { wrapper: createQueryClientWrapper() });
+      await waitFor(() => expect(second.result.current.data).toEqual(post));
       expect(api.getPostDetail).toHaveBeenCalledTimes(2);
     });
   });

@@ -13,7 +13,7 @@ type Props = {
 };
 
 export default function PostDetailBody({ postId, commentThread }: Props) {
-  const { post } = usePostDetail({ enabled: true, postId });
+  const { data: post } = usePostDetail(postId);
   const { comments, isLoading: isCommentsLoading } = commentThread;
 
   return (

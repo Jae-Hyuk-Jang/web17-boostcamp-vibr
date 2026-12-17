@@ -3,6 +3,7 @@ import type { LikedUserDto } from '@repo/dto';
 
 import LikedUsersModal from './LikedUsersModal';
 import { MODAL_TYPES, useModalStore } from '@/stores';
+import { postKeys } from '@/queryKeys';
 import { createQueryClientWrapper, createTestQueryClient } from '@/test-utils/QueryClientWrapper';
 import { clickBackdrop } from '@/test-utils/layerTestUtils';
 import { createLinkRouterWrapper } from '@/test-utils/LinkRouterWrapper';
@@ -17,9 +18,9 @@ const { getLikedUsers } = jest.requireMock('@/api/internal/like') as { getLikedU
 
 const user = (id: string, nickname: string): LikedUserDto => ({ id, nickname, profileImgUrl: null });
 
-const renderModal = () => {
+const renderModal = (queryClient = createTestQueryClient()) => {
   useModalStore.getState().openModal(MODAL_TYPES.LIKED_USERS, { postId: 'post-1' });
-  const QueryWrapper = createQueryClientWrapper(createTestQueryClient());
+  const QueryWrapper = createQueryClientWrapper(queryClient);
   const RouterWrapper = createLinkRouterWrapper(mockPush);
   return render(<LikedUsersModal />, {
     wrapper: ({ children }) => (
@@ -55,6 +56,21 @@ describe('LikedUsersModal', () => {
 
     expect(screen.getByText('좋아요 목록을 불러오지 못했습니다.')).toBeInTheDocument();
     await waitFor(() => expect(getLikedUsers).toHaveBeenCalledTimes(2));
+  });
+
+  it('다시 열 때 새로 받기가 실패해도, 전에 받은 목록을 오류 문구 대신 그대로 보여 준다', async () => {
+    getLikedUsers.mockResolvedValueOnce([user('user-1', 'Alice')]).mockRejectedValueOnce(new Error('fail'));
+    const queryClient = createTestQueryClient();
+    const first = renderModal(queryClient);
+    await screen.findByRole('link', { name: 'Alice' });
+    first.unmount();
+
+    renderModal(queryClient);
+
+    await waitFor(() => expect(getLikedUsers).toHaveBeenCalledTimes(2));
+    await waitFor(() => expect(queryClient.getQueryState(postKeys.likedUsers('post-1'))?.status).toBe('error'));
+    expect(screen.getByRole('link', { name: 'Alice' })).toBeInTheDocument();
+    expect(screen.queryByText('좋아요 목록을 불러오지 못했습니다.')).not.toBeInTheDocument();
   });
 
   it('좋아요한 사람이 없으면 빈 상태 문구를 보여 준다', async () => {
