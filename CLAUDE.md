@@ -13,7 +13,7 @@ pnpm workspaces + Turborepo. `apps/*`는 배포 대상, `packages/*`는 `workspa
 - `apps/web` — Next.js 16 (App Router) 프론트엔드, 3000번 포트
 - `apps/api` — NestJS 백엔드, 3002번 포트, prefix `/api`
 - `packages/dto` — **API 계약의 단일 진실 공급원(source of truth).** class-validator/class-transformer 기반 DTO, 공유 enum, 도메인별 요청/응답 타입을 담고 있음(`src/<domain>.dto.ts` 한 파일에 그 도메인의 요청·응답, enum과 상수는 `src/<domain>.values.ts`). `apps/api`, `apps/web`이 `@repo/dto`를 resolve하려면 먼저 빌드(`pnpm dto`)돼야 하므로, DTO를 수정하면 반드시 다시 빌드할 것.
-- `packages/ui`, `packages/eslint-config`, `packages/typescript-config` — 공유 UI 킷 및 lint/tsconfig 베이스
+- `packages/eslint-config`, `packages/typescript-config` — lint/tsconfig 베이스. UI 부품은 웹만 쓰므로 공유 패키지가 아니라 `apps/web/src/components/ui`에 둔다
 
 ## 디렉터리 구조
 
@@ -97,9 +97,8 @@ packages
 │   ├── {feed,music,noti,playlist,privacy}.values.ts   # enum과 상수(데코레이터 클래스와 분리)
 │   ├── index.ts      # @repo/dto: 전부 내보냄
 │   └── values.ts     # @repo/dto/values: 값만 내보냄(웹이 값을 가져올 때 데코레이터 클래스가 딸려 오지 않게)
-├── ui/src            # 공유 UI 컴포넌트 (@repo/ui)
-├── eslint-config      # base.mjs, next.js, react-internal.js
-└── typescript-config   # base.json, nextjs.json, react-library.json
+├── eslint-config      # base.mjs, next.js
+└── typescript-config   # base.json, nextjs.json
 ```
 
 ## 명령어

@@ -15,7 +15,6 @@
   },
   "dependencies": {
     "@repo/dto": "workspace:*",
-    "@repo/ui": "workspace:*",
     "@tailwindcss/postcss": "^4.1.18",
     "@tanstack/react-query": "^5.101.3",
     "axios": "^1.13.2",

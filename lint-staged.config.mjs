@@ -23,7 +23,6 @@ export default {
   'apps/api/**/*.{js,ts}': eslintInWorkspace('apps/api'),
   // apps/web은 #9에서 경고 0건까지 정리 완료 — 회귀 방지를 위해 --max-warnings 0으로 강제
   'apps/web/**/*.{js,jsx,ts,tsx,mjs}': eslintInWorkspace('apps/web', '--max-warnings 0'),
-  'packages/ui/**/*.{js,jsx,ts,tsx}': eslintInWorkspace('packages/ui'),
   'packages/dto/**/*.ts': eslintInWorkspace('packages/dto'),
 
   // 위 워크스페이스에 속하지 않는 루트/공용 설정 파일들(예: packages/eslint-config/*.mjs,
