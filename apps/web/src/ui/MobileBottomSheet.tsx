@@ -53,9 +53,7 @@ export default function MobileBottomSheet({ isOpen, title, onClose, className, c
 
             {/* 콘텐츠. 안에서 스크롤할 영역(댓글 목록 등)이 남은 높이를 채우도록 세로로 쌓는다 */}
             <Drawer.Content className="flex min-h-0 flex-1 flex-col overflow-y-auto">
-              <ErrorBoundary fallbackRender={({ error, resetErrorBoundary }) => <ErrorScreen error={error} reset={resetErrorBoundary} />}>
-                {children}
-              </ErrorBoundary>
+              <ErrorBoundary FallbackComponent={ErrorScreen}>{children}</ErrorBoundary>
             </Drawer.Content>
           </Drawer.Popup>
         </Drawer.Viewport>

@@ -45,7 +45,6 @@ function NowPlayingControlsStaticBase({
         }}
         disabled={!enabled || !canPrev}
         aria-label={canPrev ? '이전 곡' : '이전 곡 없음'}
-        title={canPrev ? '이전 곡' : '이전 곡 없음'}
       >
         <SkipBack />
       </Button>
@@ -58,7 +57,6 @@ function NowPlayingControlsStaticBase({
         }}
         disabled={!enabled}
         aria-label={isPlaying ? '일시정지' : '재생'}
-        title={isPlaying ? '일시정지' : '재생'}
       >
         {enabled && isPlaying ? <Pause /> : <Play className="ml-0.5" />}
       </Button>
@@ -72,7 +70,6 @@ function NowPlayingControlsStaticBase({
         }}
         disabled={!enabled || !canNext}
         aria-label={canNext ? '다음 곡' : '다음 곡 없음'}
-        title={canNext ? '다음 곡' : '다음 곡 없음'}
       >
         <SkipForward />
       </Button>

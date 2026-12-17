@@ -112,7 +112,6 @@ export default function MiniPlayerBar({ onOpenQueue, onOpenFullPlayer }: MiniPla
           onClick={handlePrevClick}
           disabled={!isPrevAvailable}
           aria-label={isPrevAvailable ? '이전 곡' : '이전 곡 없음'}
-          title={isPrevAvailable ? '이전 곡' : '이전 곡 없음'}
         >
           <SkipBack />
         </Button>
@@ -122,7 +121,6 @@ export default function MiniPlayerBar({ onOpenQueue, onOpenFullPlayer }: MiniPla
           onClick={handleTogglePlayClick}
           disabled={!isPlayable}
           aria-label={!isPlayable ? '재생할 음악이 없습니다' : isPlaying ? '일시정지' : '재생'}
-          title={!isPlayable ? '재생할 음악이 없습니다' : isPlaying ? '일시정지' : '재생'}
         >
           {isPlaying ? <Pause /> : <Play className="ml-0.5" />}
         </Button>
@@ -133,42 +131,20 @@ export default function MiniPlayerBar({ onOpenQueue, onOpenFullPlayer }: MiniPla
           onClick={handleNextClick}
           disabled={!isNextAvailable}
           aria-label={isNextAvailable ? '다음 곡' : '다음 곡 없음'}
-          title={isNextAvailable ? '다음 곡' : '다음 곡 없음'}
         >
           <SkipForward />
         </Button>
 
         {/* 재생목록 열기/닫기 */}
-        <Button
-          variant="ghost"
-          size="icon"
-          className="hidden 2xs:inline-flex"
-          onClick={handleOpenQueueClick}
-          aria-label={queueTitle}
-          title={queueTitle}
-        >
+        <Button variant="ghost" size="icon" className="hidden 2xs:inline-flex" onClick={handleOpenQueueClick} aria-label={queueTitle}>
           <ListPlus />
         </Button>
 
-        <Button
-          variant="ghost"
-          size="icon"
-          className="hidden sm:inline-flex"
-          onClick={handleSaveClick}
-          aria-label="보관함에 추가"
-          title="보관함에 추가"
-        >
+        <Button variant="ghost" size="icon" className="hidden sm:inline-flex" onClick={handleSaveClick} aria-label="보관함에 추가">
           <Box />
         </Button>
 
-        <Button
-          variant="ghost"
-          size="icon"
-          className="hidden sm:inline-flex"
-          onClick={handlePostClick}
-          aria-label="추천 글 작성"
-          title="추천 글 작성"
-        >
+        <Button variant="ghost" size="icon" className="hidden sm:inline-flex" onClick={handlePostClick} aria-label="추천 글 작성">
           <Plus />
         </Button>
       </div>

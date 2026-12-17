@@ -49,10 +49,10 @@ export default function TrackItem({ mode, item, isAuthenticated }: TrackItemProp
       onClick={() => void addMusicToPlayer(item)}
       after={
         <>
-          <Button variant="secondary" size="icon-sm" onClick={handleArchiveClick} aria-label="보관함에 추가" title="보관함에 추가">
+          <Button variant="secondary" size="icon-sm" onClick={handleArchiveClick} aria-label="보관함에 추가">
             <Box />
           </Button>
-          <Button variant="secondary" size="icon-sm" onClick={() => void handleWriteClick()} aria-label="추천 글 작성" title="추천 글 작성">
+          <Button variant="secondary" size="icon-sm" onClick={() => void handleWriteClick()} aria-label="추천 글 작성">
             <Plus />
           </Button>
         </>

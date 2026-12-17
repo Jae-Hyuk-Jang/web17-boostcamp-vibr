@@ -93,7 +93,7 @@ export default function RightPanel() {
           <div className="flex-1" />
           <div className="w-10 h-1 rounded-full bg-gray-3" />
           <div className="flex-1 flex justify-end">
-            <Button variant="ghost" size="icon" onClick={handleCloseFullPlayer} aria-label="닫기" title="닫기">
+            <Button variant="ghost" size="icon" onClick={handleCloseFullPlayer} aria-label="닫기">
               <X />
             </Button>
           </div>

@@ -63,7 +63,7 @@ export default function Menu({ label, items }: MenuProps) {
 
   return (
     <div ref={areaRef} className="relative shrink-0" onClick={(e) => e.stopPropagation()} onBlur={handleBlur}>
-      <Button ref={buttonRef} variant="ghost" size="icon" onClick={handleToggle} aria-label={label} aria-expanded={isOpen} title={label}>
+      <Button ref={buttonRef} variant="ghost" size="icon" onClick={handleToggle} aria-label={label} aria-expanded={isOpen}>
         <MoreHorizontal />
       </Button>
       {isOpen && (

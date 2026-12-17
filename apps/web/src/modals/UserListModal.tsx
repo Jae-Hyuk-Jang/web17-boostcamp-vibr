@@ -9,7 +9,6 @@ import StateMessage from '@/ui/StateMessage';
 import { ProfileActionButton } from '@/components/profile';
 import { MODAL_TYPES, useModalProps, useModalStore } from '@/stores';
 import { useAuthMe } from '@/hooks/auth/client';
-import { useRouter } from 'next/navigation';
 import { useFollowList } from '@/queries/follow';
 import type { FollowListType } from '@/queries/follow';
 
@@ -26,18 +25,11 @@ export default function UserListModal({ type }: UserListModalProps) {
   const profileUserId = useModalProps(MODAL_TYPE_OF[type])?.profileUserId ?? '';
   const title = TITLES[type];
 
-  const router = useRouter();
   const { userId: loggedInUserId } = useAuthMe();
 
   const { data, isPending, isFetchNextPageError, refetch, fetchNextPage, hasNextPage, isFetchingNextPage } = useFollowList(profileUserId, type);
 
   const items = data?.pages.flatMap((p) => p.items) ?? [];
-
-  /** 프로필 클릭 시 해당 프로필 페이지 내비게이션 함수 */
-  const handleProfileClick = (profileUserId: string) => {
-    closeModal();
-    router.push(`/profile/${profileUserId}`);
-  };
 
   return (
     <ModalShell onClose={closeModal} title={title}>
@@ -55,7 +47,8 @@ export default function UserListModal({ type }: UserListModalProps) {
                 media={<Avatar src={user.profileImgUrl} alt="" />}
                 title={user.nickname}
                 actionTitle="프로필 보기"
-                onClick={() => handleProfileClick(user.id)}
+                href={`/profile/${user.id}`}
+                onClick={closeModal}
                 // 팔로우 여부는 훅이 이 목록의 캐시에서 고친다
                 after={
                   <ProfileActionButton loggedInUserId={loggedInUserId} profileUserId={user.id} isFollowing={user.isFollowing} renderIn="modal" />

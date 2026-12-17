@@ -32,7 +32,7 @@ export default function ModalContainer() {
       resetKeys={[modalType, modalProps]}
       fallbackRender={({ error, resetErrorBoundary }) => (
         <ModalShell onClose={closeModal} title="오류" size="sm">
-          <ErrorScreen error={error} reset={resetErrorBoundary} />
+          <ErrorScreen error={error} resetErrorBoundary={resetErrorBoundary} />
         </ModalShell>
       )}
     >

@@ -5,12 +5,9 @@ import LikedUsersModal from './LikedUsersModal';
 import { MODAL_TYPES, useModalStore } from '@/stores';
 import { createQueryClientWrapper, createTestQueryClient } from '@/test-utils/QueryClientWrapper';
 import { clickBackdrop } from '@/test-utils/layerTestUtils';
+import { createLinkRouterWrapper } from '@/test-utils/LinkRouterWrapper';
 
 const mockPush = jest.fn();
-
-jest.mock('next/navigation', () => ({
-  useRouter: () => ({ push: mockPush }),
-}));
 
 jest.mock('react-toastify', () => ({ toast: { error: jest.fn() } }));
 
@@ -22,7 +19,15 @@ const user = (id: string, nickname: string): LikedUserDto => ({ id, nickname, pr
 
 const renderModal = () => {
   useModalStore.getState().openModal(MODAL_TYPES.LIKED_USERS, { postId: 'post-1' });
-  return render(<LikedUsersModal />, { wrapper: createQueryClientWrapper(createTestQueryClient()) });
+  const QueryWrapper = createQueryClientWrapper(createTestQueryClient());
+  const RouterWrapper = createLinkRouterWrapper(mockPush);
+  return render(<LikedUsersModal />, {
+    wrapper: ({ children }) => (
+      <QueryWrapper>
+        <RouterWrapper>{children}</RouterWrapper>
+      </QueryWrapper>
+    ),
+  });
 };
 
 const isModalOpen = () => useModalStore.getState().isOpen;
@@ -58,14 +63,16 @@ describe('LikedUsersModal', () => {
     expect(await screen.findByText('좋아요한 사용자가 없습니다.')).toBeInTheDocument();
   });
 
-  it('사람을 누르면 닫고 그 사람의 프로필로 간다', async () => {
+  it('사람은 그 사람의 프로필로 가는 링크이고, 누르면 닫고 이동한다', async () => {
     getLikedUsers.mockResolvedValue([user('user-1', 'Alice')]);
     renderModal();
 
-    fireEvent.click(await screen.findByRole('button', { name: 'Alice' }));
+    const link = await screen.findByRole('link', { name: 'Alice' });
+    expect(link).toHaveAttribute('href', '/profile/user-1');
+    fireEvent.click(link);
 
     expect(isModalOpen()).toBe(false);
-    expect(mockPush).toHaveBeenCalledWith('/profile/user-1');
+    expect(mockPush).toHaveBeenCalledWith('/profile/user-1', expect.anything());
   });
 
   it('배경을 누르면 닫고, 패널 안을 누르면 닫지 않는다', () => {

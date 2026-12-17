@@ -1,7 +1,5 @@
 'use client';
 
-import { useRouter } from 'next/navigation';
-
 import Avatar from '@/ui/Avatar';
 import ListRow from '@/ui/ListRow';
 import LoadingSpinner from '@/ui/LoadingSpinner';
@@ -14,13 +12,7 @@ import { useLikedUsers } from '@/queries/post';
 export default function LikedUsersModal() {
   const closeModal = useModalStore((s) => s.closeModal);
   const postId = useModalProps(MODAL_TYPES.LIKED_USERS)?.postId ?? '';
-  const router = useRouter();
   const { users, isLoading, errorMsg, refetch: onRetry } = useLikedUsers(postId, true);
-
-  const handleUserClick = (userId: string) => {
-    closeModal();
-    router.push(`/profile/${userId}`);
-  };
 
   const renderBody = () => {
     if (isLoading) return <LoadingSpinner hStyle="py-10" />;
@@ -35,7 +27,8 @@ export default function LikedUsersModal() {
             media={<Avatar src={u.profileImgUrl} alt="" />}
             title={u.nickname}
             actionTitle="프로필 보기"
-            onClick={() => handleUserClick(u.id)}
+            href={`/profile/${u.id}`}
+            onClick={closeModal}
           />
         ))}
       </ul>

@@ -56,9 +56,7 @@ export default function Drawer({
           <h2 className="text-xl font-black text-primary">{title}</h2>
         </div>
       )}
-      <ErrorBoundary fallbackRender={({ error, resetErrorBoundary }) => <ErrorScreen error={error} reset={resetErrorBoundary} />}>
-        {hasOpened && <Suspense fallback={loadingFallback}>{children}</Suspense>}
-      </ErrorBoundary>
+      <ErrorBoundary FallbackComponent={ErrorScreen}>{hasOpened && <Suspense fallback={loadingFallback}>{children}</Suspense>}</ErrorBoundary>
 
       <ResizeHandle side="right" onPointerDown={onResizePointerDown} isDragging={isResizing} />
     </div>

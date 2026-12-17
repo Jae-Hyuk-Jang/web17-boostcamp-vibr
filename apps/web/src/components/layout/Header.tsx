@@ -31,7 +31,7 @@ export default function Header() {
       </button>
 
       {/* 모바일 전용 알림 버튼 */}
-      <Button variant="ghost" size="icon" className="lg:hidden" onClick={openNoti} aria-label="알림" title="알림">
+      <Button variant="ghost" size="icon" className="lg:hidden" onClick={openNoti} aria-label="알림">
         <Bell />
         {unreadNotiCount > 0 && (
           <span className="absolute top-1 right-1 min-w-4 h-4 px-0.5 rounded-full bg-accent-pink text-white text-[9px] flex items-center justify-center">

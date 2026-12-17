@@ -40,7 +40,7 @@ export default function MobileNotiOverlay() {
               <Drawer.Title className="text-xl font-black text-primary">알림</Drawer.Title>
             </div>
             <Drawer.Content className="flex-1 overflow-y-auto">
-              <ErrorBoundary fallbackRender={({ error, resetErrorBoundary }) => <ErrorScreen error={error} reset={resetErrorBoundary} />}>
+              <ErrorBoundary FallbackComponent={ErrorScreen}>
                 <Suspense fallback={<LoadingSpinner />}>
                   <NotiDrawerContent />
                 </Suspense>

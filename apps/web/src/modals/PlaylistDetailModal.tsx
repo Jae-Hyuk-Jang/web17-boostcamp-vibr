@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from 'react';
 import Image from 'next/image';
-import { GripVertical, Music, Pencil, Play, Trash2 } from 'lucide-react';
+import { Music, Pencil, Play, Trash2 } from 'lucide-react';
 import { toast } from 'react-toastify';
 import type { GetPlaylistDetailResDto, MusicResponseDto } from '@repo/dto';
 
@@ -135,14 +135,7 @@ function PlaylistSongs({ playlist: { id: playlistId, musics: songs } }: Props) {
                 key={song.id}
                 {...getDragProps(index)}
                 before={
-                  <>
-                    <GripVertical aria-hidden className="size-4 cursor-grab text-gray-2 active:cursor-grabbing" />
-                    <Checkbox
-                      checked={selectedIds.includes(song.id)}
-                      onChange={() => handleToggleSelect(song.id)}
-                      aria-label={`${song.title} 선택`}
-                    />
-                  </>
+                  <Checkbox checked={selectedIds.includes(song.id)} onChange={() => handleToggleSelect(song.id)} aria-label={`${song.title} 선택`} />
                 }
                 media={
                   <div className="relative size-10 shrink-0">

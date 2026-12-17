@@ -11,7 +11,7 @@ export default function GlobalError({ error, reset }: { error: Error; reset: () 
   return (
     <html lang="ko">
       <body>
-        <ErrorScreen error={error} reset={reset} className="h-dvh" />
+        <ErrorScreen error={error} resetErrorBoundary={reset} className="h-dvh" />
       </body>
     </html>
   );

@@ -33,6 +33,25 @@ describe('Button', () => {
     expect(screen.getByRole('button', { name: '닫기' })).toHaveClass('size-10');
   });
 
+  it('아이콘 버튼은 마우스를 올리면 aria-label을 안내로 보여 주고, title을 주면 그 문구를 쓴다', () => {
+    render(
+      <>
+        <Button size="icon" aria-label="닫기">
+          <X />
+        </Button>
+        <Button size="icon" aria-label="전송" title="로그인 후 사용 가능">
+          <X />
+        </Button>
+        <Button aria-label="전체 재생, 3곡">전체 재생</Button>
+      </>,
+    );
+
+    expect(screen.getByRole('button', { name: '닫기' })).toHaveAttribute('title', '닫기');
+    expect(screen.getByRole('button', { name: '전송' })).toHaveAttribute('title', '로그인 후 사용 가능');
+    // 글자가 있는 버튼은 글자가 보이므로 안내를 덧붙이지 않는다
+    expect(screen.getByRole('button', { name: '전체 재생, 3곡' })).not.toHaveAttribute('title');
+  });
+
   it('아이콘 버튼에 aria-label이 없으면 타입 검사가 막는다', () => {
     // @ts-expect-error 아이콘만 있는 버튼은 읽을 글자가 없어 aria-label을 꼭 받는다
     render(<Button size="icon" />);

@@ -1,6 +1,6 @@
 'use client';
 
-import { Box, Plus, ListPlus, XCircle, GripVertical } from 'lucide-react';
+import { Box, Plus, ListPlus, XCircle } from 'lucide-react';
 import { useMusicActions } from '@/hooks';
 import { useDragReorder } from '@/hooks/useDragReorder';
 import { useAuthMe } from '@/hooks/auth/client';
@@ -72,24 +72,11 @@ export default function QueueList() {
         </h3>
 
         <div className="flex items-center gap-2">
-          <Button
-            variant="secondary"
-            size="icon-sm"
-            onClick={handleArchive}
-            disabled={isEmpty}
-            aria-label="현재 재생목록을 보관함에 추가"
-            title="현재 재생목록을 보관함에 추가"
-          >
+          <Button variant="secondary" size="icon-sm" onClick={handleArchive} disabled={isEmpty} aria-label="현재 재생목록을 보관함에 추가">
             <Box />
           </Button>
 
-          <Button
-            size="icon-sm"
-            onClick={handleAdd}
-            disabled={isEmpty}
-            aria-label="현재 재생목록으로 추천 글 작성"
-            title="현재 재생목록으로 추천 글 작성"
-          >
+          <Button size="icon-sm" onClick={handleAdd} disabled={isEmpty} aria-label="현재 재생목록으로 추천 글 작성">
             <Plus />
           </Button>
 
@@ -109,12 +96,7 @@ export default function QueueList() {
               key={`${music.id}-${index}`}
               {...getDragProps(index)}
               isActive={currentMusicId === music.id}
-              before={
-                <>
-                  <GripVertical aria-hidden className="size-4 cursor-grab text-gray-2 active:cursor-grabbing" />
-                  <span className="w-6 text-center text-sm font-bold text-gray-1">{index + 1}</span>
-                </>
-              }
+              before={<span className="w-6 text-center text-sm font-bold text-gray-1">{index + 1}</span>}
               media={<AlbumCover src={music.albumCoverUrl} />}
               title={music.title}
               subtitle={music.artistName}

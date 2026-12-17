@@ -37,14 +37,7 @@ export default function SearchField({ value, onChange, placeholder, id, onFocus 
       />
       <Search className="pointer-events-none absolute left-3 top-1/2 size-5 -translate-y-1/2 text-gray-2" />
       {value && (
-        <Button
-          variant="ghost"
-          size="icon-sm"
-          className="absolute right-2 top-1/2 -translate-y-1/2"
-          onClick={handleClear}
-          aria-label="검색어 지우기"
-          title="검색어 지우기"
-        >
+        <Button variant="ghost" size="icon-sm" className="absolute right-2 top-1/2 -translate-y-1/2" onClick={handleClear} aria-label="검색어 지우기">
           <XCircle />
         </Button>
       )}
