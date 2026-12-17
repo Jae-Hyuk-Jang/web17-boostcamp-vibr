@@ -6,7 +6,7 @@ import { Home, Box, Plus, Search, User } from 'lucide-react';
 
 import { NAV_Z_INDEX, SidebarItemType } from '@/constants';
 import { useModalStore, MODAL_TYPES } from '@/stores';
-import { useAuthMe } from '@/hooks/useAuthMe';
+import { useRequireLogin } from '@/hooks/useAuthMe';
 import LoadingSpinner from '@/ui/LoadingSpinner';
 import MobileBottomSheet from '@/ui/MobileBottomSheet';
 
@@ -31,7 +31,7 @@ export default function MobileBottomNav() {
   const router = useRouter();
   const pathname = usePathname();
   const openModal = useModalStore((s) => s.openModal);
-  const { isAuthenticated, userId } = useAuthMe();
+  const requireLogin = useRequireLogin();
 
   const [isSearchOpen, setIsSearchOpen] = useState(false);
 
@@ -45,7 +45,7 @@ export default function MobileBottomNav() {
   const activeItem = pathname === '/' ? SidebarItemType.HOME : (pathname.split('/')[1] as string);
 
   const handleItemClick = useCallback(
-    (key: string) => {
+    async (key: string) => {
       switch (key) {
         case SidebarItemType.HOME:
           setIsSearchOpen(false);
@@ -53,34 +53,25 @@ export default function MobileBottomNav() {
           break;
         case SidebarItemType.ARCHIVE:
           setIsSearchOpen(false);
-          if (!isAuthenticated) {
-            openModal(MODAL_TYPES.LOGIN);
-            return;
-          }
-          router.push('/archive');
+          if (await requireLogin()) router.push('/archive');
           break;
         case 'create':
           setIsSearchOpen(false);
-          if (!isAuthenticated) {
-            openModal(MODAL_TYPES.LOGIN);
-            return;
-          }
-          openModal(MODAL_TYPES.WRITE);
+          if (await requireLogin()) openModal(MODAL_TYPES.WRITE);
           break;
         case SidebarItemType.SEARCH:
           setIsSearchOpen((prev) => !prev);
           break;
         case SidebarItemType.PROFILE:
           setIsSearchOpen(false);
-          if (!isAuthenticated) {
-            openModal(MODAL_TYPES.LOGIN);
-            return;
+          {
+            const meId = await requireLogin();
+            if (meId) router.push(`/profile/${meId}`);
           }
-          router.push(`/profile/${userId}`);
           break;
       }
     },
-    [isAuthenticated, openModal, router, userId],
+    [requireLogin, openModal, router],
   );
 
   return (

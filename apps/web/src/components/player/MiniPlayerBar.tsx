@@ -1,10 +1,7 @@
 'use client';
 
 import { Box, Pause, Play, Plus, SkipBack, SkipForward, ListPlus } from 'lucide-react';
-import { useModalStore, MODAL_TYPES } from '@/stores/useModalStore';
 import { useMusicActions, usePlayerNavigation } from '@/hooks';
-import { enqueueLog, makeArchiveAddMusicLog, makePostAddMusicLog } from '@/api/internal/log';
-import { useAuthMe } from '@/hooks/useAuthMe';
 
 import AlbumCover from '@/ui/AlbumCover';
 import TickerText from '@/ui/TickerText';
@@ -26,11 +23,9 @@ export default function MiniPlayerBar({ onOpenQueue, onOpenFullPlayer }: MiniPla
    * - 사용자가 보관함 추가와 컨텐츠 생성 버튼을 누를 때 로그인 유무로 지원한다.
    * - 보관함을 누르면 로그인한 사용자 Id로 보관함 리스트 모달을 불러온다.
    */
-  const { isAuthenticated } = useAuthMe();
-  const openModal = useModalStore((s) => s.openModal);
 
   /** 보관함 추가와 컨텐츠 생성을 위한 함수  */
-  const { openWriteModalWithMusic, addMusicToArchive } = useMusicActions();
+  const { openWriteModal, addToArchive } = useMusicActions();
 
   const handleTogglePlayClick = () => {
     if (!isPlayable) {
@@ -57,30 +52,7 @@ export default function MiniPlayerBar({ onOpenQueue, onOpenFullPlayer }: MiniPla
     onOpenQueue();
   };
 
-  const handlePostClick = async () => {
-    if (!isAuthenticated) {
-      openModal(MODAL_TYPES.LOGIN);
-      return;
-    }
-    if (!currentMusic) return;
-
-    enqueueLog(makePostAddMusicLog({ musicIds: [currentMusic.id] }));
-
-    // DB upsert 포함(내부 ensureMusicInDb)
-    await openWriteModalWithMusic(currentMusic);
-  };
-
-  const handleSaveClick = async () => {
-    if (!isAuthenticated) {
-      openModal(MODAL_TYPES.LOGIN);
-      return;
-    }
-    if (!currentMusic) return;
-
-    enqueueLog(makeArchiveAddMusicLog({ musicIds: [currentMusic.id] }));
-    // DB upsert 포함(내부 ensureMusicInDb)
-    await addMusicToArchive(currentMusic);
-  };
+  const currentMusics = currentMusic ? [currentMusic] : [];
 
   const queueTitle = '재생목록 보기';
 
@@ -139,11 +111,23 @@ export default function MiniPlayerBar({ onOpenQueue, onOpenFullPlayer }: MiniPla
           <ListPlus />
         </Button>
 
-        <Button variant="ghost" size="icon" className="hidden sm:inline-flex" onClick={handleSaveClick} aria-label="보관함에 추가">
+        <Button
+          variant="ghost"
+          size="icon"
+          className="hidden sm:inline-flex"
+          onClick={() => void addToArchive(currentMusics)}
+          aria-label="보관함에 추가"
+        >
           <Box />
         </Button>
 
-        <Button variant="ghost" size="icon" className="hidden sm:inline-flex" onClick={handlePostClick} aria-label="추천 글 작성">
+        <Button
+          variant="ghost"
+          size="icon"
+          className="hidden sm:inline-flex"
+          onClick={() => void openWriteModal(currentMusics)}
+          aria-label="추천 글 작성"
+        >
           <Plus />
         </Button>
       </div>

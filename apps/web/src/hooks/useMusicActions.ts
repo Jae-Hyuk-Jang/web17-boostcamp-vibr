@@ -2,18 +2,21 @@
 
 import { MODAL_TYPES, useModalStore, usePlayerStore } from '@/stores';
 import type { MusicResponseDto as Music } from '@repo/dto';
+import { enqueueLog, makeArchiveAddMusicLog, makePostAddMusicLog } from '@/api/internal/log';
 import { useRegisterMusics } from '@/queries/music';
 import { uniqueById } from '@/utils';
+import { useRequireLogin } from './useAuthMe';
 
 /**
- * NOTE:
- * - 검색(iTunes) 결과는 id가 외부 trackId일 수 있음
- * - 서버에서 upsert 후 반환된 DB UUID를 받아 플레이어/모달에서 사용
- * - 등록에 실패하면 이어지는 동작(재생, 모달 열기)을 하지 않는다. 실패 알림은 공용 오류 처리가 한 번 띄운다
+ * 곡으로 하는 일(재생, 보관함에 담기, 글쓰기). 플레이어, 재생목록, 검색 결과가 함께 쓴다.
+ * - 검색 결과의 id는 외부 id(iTunes 트랙 번호, YouTube 영상 id)라서, 먼저 서버에 등록하고 받은 곡(DB id)으로 넘긴다
+ * - 등록에 실패하면 이어지는 동작을 하지 않는다. 실패 알림은 공용 오류 처리가 한 번 띄운다
+ * - 보관함에 담기와 글쓰기는 로그인해야 한다. 로그인하지 않았으면 로그인 창을 연다
  */
 export default function useMusicActions() {
   const playMusic = usePlayerStore((s) => s.playMusic);
   const openModal = useModalStore((s) => s.openModal);
+  const requireLogin = useRequireLogin();
   const { mutateAsync: registerMusics } = useRegisterMusics();
 
   /** 곡들을 DB에 보장한다. 실패하면 null */
@@ -38,40 +41,23 @@ export default function useMusicActions() {
     playMusic(ensured);
   };
 
-  /** 작성 모달(단일): DB에 보장 후 initialMusics(1개짜리 배열)로 전달 */
-  const openWriteModalWithMusic = async (track: Music) => {
-    const ensured = await ensureMusicInDb(track);
-    if (!ensured) return;
-    openModal(MODAL_TYPES.WRITE, { initialMusics: [ensured] });
-  };
-
-  /** 보관함 저장(단일): music DB에 보장 후 플레이리스트 선택 모달 오픈 */
-  const addMusicToArchive = async (track: Music) => {
-    const ensured = await ensureMusicInDb(track);
-    if (!ensured) return;
-    openModal(MODAL_TYPES.PLAYLIST_PICKER, { musics: [ensured] });
-  };
-
-  /** 작성 모달(큐 전체) */
-  const openWriteModalWithQueue = async (tracks: Music[]) => {
+  /** 이 곡들로 추천 글쓰기 창을 연다 */
+  const openWriteModal = async (tracks: Music[]) => {
+    if (!(await requireLogin()) || tracks.length === 0) return;
     const ensured = await ensureMusicsInDb(tracks);
     if (!ensured || ensured.length === 0) return;
+    enqueueLog(makePostAddMusicLog({ musicIds: ensured.map((m) => m.id) }));
     openModal(MODAL_TYPES.WRITE, { initialMusics: ensured });
   };
 
-  /** 보관함 저장(큐 전체) */
-  const addQueueToArchive = async (tracks: Music[]) => {
+  /** 이 곡들을 담을 보관함을 고르는 창을 연다 */
+  const addToArchive = async (tracks: Music[]) => {
+    if (!(await requireLogin()) || tracks.length === 0) return;
     const ensured = await ensureMusicsInDb(tracks);
     if (!ensured || ensured.length === 0) return;
+    enqueueLog(makeArchiveAddMusicLog({ musicIds: ensured.map((m) => m.id) }));
     openModal(MODAL_TYPES.PLAYLIST_PICKER, { musics: ensured });
   };
 
-  return {
-    ensureMusicInDb,
-    addMusicToPlayer,
-    openWriteModalWithMusic,
-    addMusicToArchive,
-    openWriteModalWithQueue,
-    addQueueToArchive,
-  };
+  return { ensureMusicInDb, addMusicToPlayer, openWriteModal, addToArchive };
 }

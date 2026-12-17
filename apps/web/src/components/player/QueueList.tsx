@@ -3,11 +3,9 @@
 import { Box, Plus, ListPlus, XCircle } from 'lucide-react';
 import { useMusicActions } from '@/hooks';
 import { useDragReorder } from '@/hooks/useDragReorder';
-import { useAuthMe } from '@/hooks/useAuthMe';
-import { useModalStore, MODAL_TYPES, usePlayerStore } from '@/stores';
+import { usePlayerStore } from '@/stores';
 
 // UX 로그
-import { enqueueLog, makeArchiveAddMusicLog, makePostAddMusicLog } from '@/api/internal/log';
 
 import AlbumCover from '@/ui/AlbumCover';
 import Button from '@/ui/Button';
@@ -25,41 +23,12 @@ export default function QueueList() {
 
   const isEmpty = queue.length === 0;
 
-  const { isAuthenticated } = useAuthMe();
-  const openModal = useModalStore((s) => s.openModal);
-
-  const { openWriteModalWithQueue, addQueueToArchive } = useMusicActions();
+  const { openWriteModal, addToArchive } = useMusicActions();
   const getDragProps = useDragReorder(onMove);
 
   const handleClearClick = () => {
     if (isEmpty) return;
     onClear();
-  };
-
-  const handleArchive = async () => {
-    if (!isAuthenticated) {
-      openModal(MODAL_TYPES.LOGIN);
-      return;
-    }
-    if (isEmpty) return;
-
-    // 큐 전체 보관함 저장 로그
-    enqueueLog(makeArchiveAddMusicLog({ musicIds: queue.map((m) => m.id) }));
-
-    await addQueueToArchive(queue);
-  };
-
-  const handleAdd = async () => {
-    if (!isAuthenticated) {
-      openModal(MODAL_TYPES.LOGIN);
-      return;
-    }
-    if (isEmpty) return;
-
-    // 큐 전체 포스트 추가 로그
-    enqueueLog(makePostAddMusicLog({ musicIds: queue.map((m) => m.id) }));
-
-    await openWriteModalWithQueue(queue);
   };
 
   return (
@@ -71,11 +40,17 @@ export default function QueueList() {
         </h3>
 
         <div className="flex items-center gap-2">
-          <Button variant="secondary" size="icon-sm" onClick={handleArchive} disabled={isEmpty} aria-label="현재 재생목록을 보관함에 추가">
+          <Button
+            variant="secondary"
+            size="icon-sm"
+            onClick={() => void addToArchive(queue)}
+            disabled={isEmpty}
+            aria-label="현재 재생목록을 보관함에 추가"
+          >
             <Box />
           </Button>
 
-          <Button size="icon-sm" onClick={handleAdd} disabled={isEmpty} aria-label="현재 재생목록으로 추천 글 작성">
+          <Button size="icon-sm" onClick={() => void openWriteModal(queue)} disabled={isEmpty} aria-label="현재 재생목록으로 추천 글 작성">
             <Plus />
           </Button>
 

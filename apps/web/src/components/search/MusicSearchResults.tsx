@@ -8,14 +8,13 @@ import { ContentSearchMode } from '@/hooks/search/search.types';
 type Props = {
   mode: ContentSearchMode;
   items: Music[];
-  isAuthenticated: boolean;
 };
 
-function MusicSearchResults({ mode, items, isAuthenticated }: Props) {
+function MusicSearchResults({ mode, items }: Props) {
   return (
     <ul className="space-y-1">
       {items.map((item) => (
-        <TrackItem key={`${mode}-${item.id}`} mode={mode} item={item} isAuthenticated={isAuthenticated} />
+        <TrackItem key={`${mode}-${item.id}`} mode={mode} item={item} />
       ))}
     </ul>
   );

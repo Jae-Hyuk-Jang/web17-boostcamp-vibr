@@ -36,11 +36,11 @@ export default function SearchDrawerContent({ enabled = true }: Props) {
     if (active.status === 'empty') return <StateMessage icon={Search} title="검색 결과가 없습니다." />;
 
     if (mode === 'music') {
-      return <MusicSearchResults mode={mode} items={itunes.results} isAuthenticated={isAuthenticated} />;
+      return <MusicSearchResults mode={mode} items={itunes.results} />;
     }
 
     if (mode === 'video') {
-      return <MusicSearchResults mode={mode} items={videos.results} isAuthenticated={isAuthenticated} />;
+      return <MusicSearchResults mode={mode} items={videos.results} />;
     }
 
     return (

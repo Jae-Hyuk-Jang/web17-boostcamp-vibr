@@ -7,7 +7,7 @@ import { LogIn, LogOut, Menu, Plus } from 'lucide-react';
 import { menuItems, SIDEBAR_WIDTH_EXPANDED, SIDEBAR_WIDTH_SHRINKED } from '@/constants';
 import { drawerTypes, SidebarItemType, type SidebarItemTypeValues } from '@/constants';
 import { useModalStore, usePlayerStore, MODAL_TYPES } from '@/stores';
-import { useAuthMe } from '@/hooks/useAuthMe';
+import { useAuthMe, useRequireLogin } from '@/hooks/useAuthMe';
 import { clearGuestQueueSession, hasOpenLayer, useOutsideMouseDown, useResizable } from '@/hooks';
 
 import Drawer from './Drawer';
@@ -29,7 +29,8 @@ export default function Sidebar() {
   const pathname = usePathname();
 
   const openModal = useModalStore((s) => s.openModal);
-  const { userId, isAuthenticated, isLoading } = useAuthMe();
+  const { isAuthenticated, isLoading } = useAuthMe();
+  const requireLogin = useRequireLogin();
 
   const { unreadCount: unreadNotiCount } = useNotifications();
 
@@ -76,11 +77,13 @@ export default function Sidebar() {
     [isExpanded],
   );
 
-  const handleMyProfileNavigate = useCallback(() => {
-    if (!userId) return;
-    setActiveItem(SidebarItemType.PROFILE);
-    router.push(`/profile/${userId}`);
-  }, [router, userId]);
+  const handleMyProfileNavigate = useCallback(
+    (meId: string) => {
+      setActiveItem(SidebarItemType.PROFILE);
+      router.push(`/profile/${meId}`);
+    },
+    [router],
+  );
 
   const handleNavigate = useCallback(
     (type: SidebarItemTypeValues) => {
@@ -91,7 +94,7 @@ export default function Sidebar() {
   );
 
   const handleItemClick = useCallback(
-    (type: SidebarItemTypeValues) => {
+    async (type: SidebarItemTypeValues) => {
       // 드로어 아이콘 클릭 시 토글 로직 수행
       if (isDrawerItem(type)) {
         setActiveItem(type);
@@ -102,24 +105,18 @@ export default function Sidebar() {
       // 일반 메뉴 아이템 클릭 시, 열려 있는 드로어를 닫고 페이지 이동/모달 오픈
       handleCloseDrawer();
 
-      if (needLogin(type) && !isAuthenticated) {
-        openModal(MODAL_TYPES.LOGIN);
-        return;
-      }
+      const meId = needLogin(type) ? await requireLogin() : null;
+      if (needLogin(type) && !meId) return;
 
-      if (type === SidebarItemType.PROFILE) handleMyProfileNavigate();
+      if (type === SidebarItemType.PROFILE && meId) handleMyProfileNavigate(meId);
       else handleNavigate(type);
     },
-    [handleCloseDrawer, handleOpenDrawer, isAuthenticated, openModal, handleMyProfileNavigate, handleNavigate],
+    [handleCloseDrawer, handleOpenDrawer, requireLogin, handleMyProfileNavigate, handleNavigate],
   );
 
-  const handleOpenWriteModal = useCallback(() => {
-    if (!isAuthenticated) {
-      openModal(MODAL_TYPES.LOGIN);
-      return;
-    }
-    openModal(MODAL_TYPES.WRITE);
-  }, [isAuthenticated, openModal]);
+  const handleOpenWriteModal = useCallback(async () => {
+    if (await requireLogin()) openModal(MODAL_TYPES.WRITE);
+  }, [requireLogin, openModal]);
 
   const handleLoginButtonClick = useCallback(() => {
     if (isLoading) return;

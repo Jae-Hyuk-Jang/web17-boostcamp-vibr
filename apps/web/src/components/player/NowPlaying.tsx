@@ -3,9 +3,7 @@
 import { MusicProvider } from '@repo/dto/values';
 import { useCallback } from 'react';
 import { useMusicActions, usePlayerNavigation } from '@/hooks';
-import { useAuthMe } from '@/hooks/useAuthMe';
-import { useModalStore, MODAL_TYPES, usePlayerStore } from '@/stores';
-import { enqueueLog, makeArchiveAddMusicLog, makePostAddMusicLog } from '@/api/internal/log';
+import { usePlayerStore } from '@/stores';
 
 import { NowPlayingCoverPlayback, NowPlayingProgressTick, NowPlayingMetaActions, NowPlayingControlsStatic, PlaybackProvider } from './index';
 
@@ -17,9 +15,7 @@ export default function NowPlaying() {
   const playError = usePlayerStore((s) => s.playError);
   const setPlayError = usePlayerStore((s) => s.setPlayError);
 
-  const { isAuthenticated } = useAuthMe();
-  const openModal = useModalStore((s) => s.openModal);
-  const { openWriteModalWithMusic, addMusicToArchive } = useMusicActions();
+  const { openWriteModal, addToArchive } = useMusicActions();
 
   const isPlayable = Boolean(currentMusic);
   const isYouTube = currentMusic?.provider === MusicProvider.YOUTUBE;
@@ -44,27 +40,7 @@ export default function NowPlaying() {
     onNext();
   }, [isNextAvailable, clearPlayError, onNext]);
 
-  const handlePost = useCallback(async () => {
-    if (!isAuthenticated) {
-      openModal(MODAL_TYPES.LOGIN);
-      return;
-    }
-    if (!currentMusic) return;
-
-    enqueueLog(makePostAddMusicLog({ musicIds: [currentMusic.id] }));
-    await openWriteModalWithMusic(currentMusic);
-  }, [isAuthenticated, openModal, currentMusic, openWriteModalWithMusic]);
-
-  const handleSave = useCallback(async () => {
-    if (!isAuthenticated) {
-      openModal(MODAL_TYPES.LOGIN);
-      return;
-    }
-    if (!currentMusic) return;
-
-    enqueueLog(makeArchiveAddMusicLog({ musicIds: [currentMusic.id] }));
-    await addMusicToArchive(currentMusic);
-  }, [isAuthenticated, openModal, currentMusic, addMusicToArchive]);
+  const currentMusics = currentMusic ? [currentMusic] : [];
 
   return (
     <div className="p-4 py-8 border-b-2 border-primary">
@@ -72,7 +48,12 @@ export default function NowPlaying() {
 
       <PlaybackProvider>
         <NowPlayingCoverPlayback currentMusic={currentMusic} isYouTube={isYouTube} />
-        <NowPlayingMetaActions currentMusic={currentMusic} playError={playError} onPost={handlePost} onSave={handleSave} />
+        <NowPlayingMetaActions
+          currentMusic={currentMusic}
+          playError={playError}
+          onPost={() => void openWriteModal(currentMusics)}
+          onSave={() => void addToArchive(currentMusics)}
+        />
         <NowPlayingProgressTick currentMusic={currentMusic} />
       </PlaybackProvider>
 
