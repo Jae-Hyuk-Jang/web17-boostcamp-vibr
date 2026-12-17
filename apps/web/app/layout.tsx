@@ -9,7 +9,6 @@ import LoadingSpinner from '@/ui/LoadingSpinner';
 import MobileNotiOverlay from '@/components/layout/MobileNotiOverlay';
 import { Suspense } from 'react';
 import { ToastContainer } from 'react-toastify';
-import NotiPollingGate from '@/components/noti/NotiPollingGate';
 import { TOAST_Z_INDEX } from '@/constants';
 import Providers from './Providers';
 
@@ -55,7 +54,6 @@ export default function RootLayout({
           </Suspense>
           <ModalContainer />
           <PrivacyConsentGate />
-          <NotiPollingGate />
 
           <div className="flex h-dvh overflow-hidden">
             {/* 좌측 사이드바 (데스크탑 전용) */}

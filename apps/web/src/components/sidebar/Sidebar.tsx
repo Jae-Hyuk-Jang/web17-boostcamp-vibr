@@ -16,7 +16,7 @@ import { NotiDrawerContent } from '../noti';
 
 import { APP_ACCESS_TOKEN_STORAGE_KEY } from '@/constants/auth';
 import { removeStorage } from '@/utils/storage';
-import useNotifications from '@/hooks/noti/useNotifications';
+import { useUnreadNotiCount } from '@/queries/noti';
 
 const SearchDrawerContent = lazy(() => import('@/components/search/SearchDrawerContent'));
 const isDrawerItem = (type: SidebarItemTypeValues): boolean => (drawerTypes as readonly SidebarItemTypeValues[]).includes(type);
@@ -32,7 +32,7 @@ export default function Sidebar() {
   const { isAuthenticated, isLoading } = useAuthMe();
   const requireLogin = useRequireLogin();
 
-  const { unreadCount: unreadNotiCount } = useNotifications();
+  const { data: unreadNotiCount = 0 } = useUnreadNotiCount();
 
   const initialActiveItem = pathname === '/' ? SidebarItemType.HOME : (pathname.split('/')[1] as SidebarItemTypeValues);
 

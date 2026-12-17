@@ -4,7 +4,7 @@ import { usePathname, useRouter } from 'next/navigation';
 import { Bell } from 'lucide-react';
 import { useQueryClient } from '@tanstack/react-query';
 
-import useNotifications from '@/hooks/noti/useNotifications';
+import { useUnreadNotiCount } from '@/queries/noti';
 import { useNotiOverlayStore } from '@/stores/useNotiOverlayStore';
 import { feedKeys } from '@/queryKeys';
 import Button from '@/ui/Button';
@@ -12,7 +12,7 @@ import Button from '@/ui/Button';
 export default function Header() {
   const pathname = usePathname();
   const router = useRouter();
-  const { unreadCount: unreadNotiCount } = useNotifications();
+  const { data: unreadNotiCount = 0 } = useUnreadNotiCount();
   const openNoti = useNotiOverlayStore((s) => s.open);
   const queryClient = useQueryClient();
 

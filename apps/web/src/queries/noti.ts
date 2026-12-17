@@ -2,6 +2,7 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import type { NotiResponseDto } from '@repo/dto';
 
 import { deleteAllNotis, getNotis, markAllNotiRead, markNotiRead } from '@/api/internal/noti';
+import { useAuthMeQuery } from '@/queries/auth';
 import { notiKeys } from '@/queryKeys';
 
 /*
@@ -13,14 +14,26 @@ import { notiKeys } from '@/queryKeys';
 
 const NOTI_POLLING_INTERVAL_MS = 5000;
 
-/** 내 알림 목록. enabled가 false면(비로그인) 받지 않고 폴링도 하지 않는다 */
-export const useNotiList = (enabled: boolean) =>
-  useQuery({
+/** 알림 목록 조회 설정. 로그인했을 때만 받고 폴링한다(로그인 정보를 받는 중에도 받지 않는다) */
+const useNotiListOptions = () => {
+  const { data: me } = useAuthMeQuery();
+  const isLoggedIn = Boolean(me);
+  return {
     queryKey: notiKeys.list(),
     queryFn: getNotis,
-    enabled,
-    refetchInterval: enabled ? NOTI_POLLING_INTERVAL_MS : false,
-  });
+    enabled: isLoggedIn,
+    refetchInterval: isLoggedIn ? NOTI_POLLING_INTERVAL_MS : false,
+  } as const;
+};
+
+/** 내 알림 목록 */
+export const useNotiList = () => useQuery(useNotiListOptions());
+
+/**
+ * 읽지 않은 알림 수. 헤더와 사이드바의 배지가 쓴다. 목록과 같은 캐시를 보되 수만 골라,
+ * 폴링으로 목록이 바뀌어도 수가 같으면 배지를 다시 그리지 않는다. 늘 마운트돼 있어 폴링을 켜 두는 것도 이 둘이다.
+ */
+export const useUnreadNotiCount = () => useQuery({ ...useNotiListOptions(), select: (notis) => notis.filter((noti) => !noti.isRead).length });
 
 /**
  * 알림 목록 캐시를 먼저 고치는 변경. 폴링이 늦게 끝나며 고친 값을 덮지 않게 진행 중인 조회를 먼저 취소하고,

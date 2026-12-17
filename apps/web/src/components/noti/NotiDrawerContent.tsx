@@ -6,7 +6,8 @@ import NotiItem from './NotiItem';
 import type { NotiResponseDto } from '@repo/dto';
 import { MODAL_TYPES, useModalStore } from '@/stores';
 import { useRouter } from 'next/navigation';
-import useNotifications from '@/hooks/noti/useNotifications';
+import { useAuthMe } from '@/hooks/useAuthMe';
+import { useDeleteAllNotis, useNotiList, useReadAllNotis, useReadNoti } from '@/queries/noti';
 import ConfirmOverlay from '@/ui/ConfirmOverlay';
 import Button from '@/ui/Button';
 import LoadingSpinner from '@/ui/LoadingSpinner';
@@ -16,10 +17,14 @@ export default function NotiDrawerContent({ onNavigate }: { onNavigate?: () => v
   const openModal = useModalStore((s) => s.openModal);
   const router = useRouter();
 
-  const { notis: rawNotis, status: notiFetchStatus, readNoti, readAllNotis, deleteAllNotis } = useNotifications();
+  const { isAuthenticated } = useAuthMe();
+  const { data: rawNotis, isError } = useNotiList();
+  const { mutate: readNoti } = useReadNoti();
+  const { mutate: readAllNotis } = useReadAllNotis();
+  const { mutate: deleteAllNotis } = useDeleteAllNotis();
   const [isConfirmOpen, setIsConfirmOpen] = useState(false);
 
-  const notis = [...rawNotis].sort((a, b) => Date.parse(b.createdAt) - Date.parse(a.createdAt));
+  const notis = rawNotis && [...rawNotis].sort((a, b) => Date.parse(b.createdAt) - Date.parse(a.createdAt));
 
   const handleClickNoti = (noti: NotiResponseDto) => {
     if (!noti.isRead) {
@@ -40,9 +45,9 @@ export default function NotiDrawerContent({ onNavigate }: { onNavigate?: () => v
   };
 
   const renderBody = () => {
-    if (notiFetchStatus === 'no-login') return <StateMessage title="로그인 후 확인해 주세요." />;
-    if (notiFetchStatus === 'loading') return <LoadingSpinner label="알림을 불러오는 중..." />;
-    if (notiFetchStatus === 'error') return <StateMessage title="알림을 불러오지 못했습니다." />;
+    if (!isAuthenticated) return <StateMessage title="로그인 후 확인해 주세요." />;
+    // 받은 목록이 있으면 폴링 한 번이 실패해도 그대로 보여 준다(다음 폴링이 다시 받는다)
+    if (!notis) return isError ? <StateMessage title="알림을 불러오지 못했습니다." /> : <LoadingSpinner label="알림을 불러오는 중..." />;
     if (notis.length === 0) return <StateMessage title="알림이 없습니다." />;
     return (
       <div className="space-y-4 p-2">
@@ -53,8 +58,8 @@ export default function NotiDrawerContent({ onNavigate }: { onNavigate?: () => v
     );
   };
 
-  const hasNotis = notis.length > 0;
-  const hasUnread = notis.some((noti) => !noti.isRead);
+  const hasNotis = Boolean(notis?.length);
+  const hasUnread = Boolean(notis?.some((noti) => !noti.isRead));
 
   return (
     <div className="flex flex-col h-full">
