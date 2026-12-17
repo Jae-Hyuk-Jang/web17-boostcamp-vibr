@@ -1,26 +1,9 @@
 'use client';
 
-import { ConsentType } from '@repo/dto/values';
-import type { ConsentItemDto } from '@repo/dto';
 import { useRecentConsents } from '@/queries/privacy';
 import PrivacyConsentForm from './PrivacyConsentForm';
 import LoadingSpinner from '@/ui/LoadingSpinner';
 import StateMessage from '@/ui/StateMessage';
-
-interface ConsentState {
-  terms: boolean;
-  privacy: boolean;
-}
-
-const toConsentState = (items: ConsentItemDto[]) =>
-  items.reduce<ConsentState>(
-    (acc, { type, agreed }) => {
-      if (type === ConsentType.TERMS_OF_SERVICE) acc.terms = agreed;
-      if (type === ConsentType.PRIVACY_POLICY) acc.privacy = agreed;
-      return acc;
-    },
-    { terms: false, privacy: false },
-  );
 
 export default function PrivacyConsentView() {
   // 저장한 뒤의 기준값도 이 캐시에서 온다(저장 훅이 캐시를 고친다). 화면 상태로 복사해 두지 않는다
@@ -34,7 +17,7 @@ export default function PrivacyConsentView() {
   return (
     <div className="mx-auto px-8 py-14 max-w-4xl">
       <h1 className="mb-12 text-2xl font-semibold text-center">서비스 이용 약관 확인 및 철회</h1>
-      <PrivacyConsentForm submitButtonText="동의 변경하기" initialState={toConsentState(consents)} />
+      <PrivacyConsentForm submitButtonText="동의 변경하기" initialConsents={consents} />
     </div>
   );
 }

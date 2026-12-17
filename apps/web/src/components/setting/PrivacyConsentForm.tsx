@@ -4,6 +4,7 @@ import { useState } from 'react';
 import { toast } from 'react-toastify';
 import { useUpdateConsents } from '@/queries/privacy';
 import { ConsentType } from '@repo/dto/values';
+import type { ConsentItemDto } from '@repo/dto';
 import { PRIVACY_POLICY_TEXT, TERMS_OF_SERVICE_TEXT } from '@/constants';
 import Button from '@/ui/Button';
 import Checkbox from '@/ui/Checkbox';
@@ -15,6 +16,17 @@ interface ConsentState {
 
 const NOTHING_AGREED: ConsentState = { terms: false, privacy: false };
 
+/** 서버의 동의 내역을 폼의 체크 상태로 바꾼다. 내역에 없는 항목은 동의하지 않은 것이다 */
+const toConsentState = (items: ConsentItemDto[]) =>
+  items.reduce<ConsentState>(
+    (acc, { type, agreed }) => {
+      if (type === ConsentType.TERMS_OF_SERVICE) acc.terms = agreed;
+      if (type === ConsentType.PRIVACY_POLICY) acc.privacy = agreed;
+      return acc;
+    },
+    { ...NOTHING_AGREED },
+  );
+
 const TERMS = [
   { key: 'terms', label: '[선택] 이용약관 동의', text: TERMS_OF_SERVICE_TEXT },
   { key: 'privacy', label: '[선택] 개인정보 수집 및 이용', text: PRIVACY_POLICY_TEXT },
@@ -24,15 +36,14 @@ interface PrivacyConsentFormProps {
   /** 저장에 성공한 뒤 부를 것(모달 닫기 등). 저장한 값은 동의 내역 캐시에 들어간다 */
   onSuccess?: () => void;
   submitButtonText?: string;
-  initialState?: ConsentState;
+  /** 지금 동의 내역. 없으면(처음 동의) 아무것도 동의하지 않은 상태로 시작한다 */
+  initialConsents?: ConsentItemDto[];
 }
 
 /** 약관 동의 폼. 처음 동의를 받는 모달과 설정의 동의 변경 화면이 함께 쓴다 */
-export default function PrivacyConsentForm({
-  onSuccess,
-  submitButtonText = '동의하고 시작하기',
-  initialState = NOTHING_AGREED,
-}: PrivacyConsentFormProps) {
+export default function PrivacyConsentForm({ onSuccess, submitButtonText = '동의하고 시작하기', initialConsents }: PrivacyConsentFormProps) {
+  // 저장하면 동의 내역 캐시가 바뀌고, 바뀐 내역이 다시 기준값이 된다
+  const initialState = initialConsents ? toConsentState(initialConsents) : NOTHING_AGREED;
   const { mutate: updateConsents, isPending: isLoading } = useUpdateConsents();
   const [agreements, setAgreements] = useState(initialState);
   const isAllAgreed = agreements.terms && agreements.privacy;
