@@ -76,6 +76,14 @@ describe('FeedView — 출처별 선반', () => {
     expect(within(shelfSection('지금 인기')).getByText('주인 t1')).toBeInTheDocument();
   });
 
+  it('받는 동안에는 피드를 불러오는 중이라고 알린다', () => {
+    getFeedShelves.mockReturnValue(new Promise(() => undefined));
+
+    renderFeedView();
+
+    expect(screen.getByRole('status')).toHaveTextContent('피드를 불러오는 중...');
+  });
+
   it('보여 줄 선반이 없으면 빈 상태를 보여 준다', async () => {
     getFeedShelves.mockResolvedValue({ shelves: [] });
 

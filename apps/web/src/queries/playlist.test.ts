@@ -92,13 +92,28 @@ describe('플레이리스트 변경 훅 — 바꾼 뒤 갱신되는 캐시', () 
 
   it('[경우 2] 이름을 바꾸면 상세 제목을 바로 고치고, 보관함·게시글 상세·피드·프로필을 갱신한다', async () => {
     api.editTitleOfPlaylist.mockResolvedValue({ ok: true });
-    const { queryClient, result } = setup(useRenamePlaylist);
+    const { queryClient, result } = setup(() => useRenamePlaylist(PLAYLIST_ID));
+    const onSuccess = jest.fn();
 
-    await act(() => result.current.mutateAsync({ playlistId: PLAYLIST_ID, title: '새 제목' }));
+    act(() => result.current('새 제목', { onSuccess }));
 
+    await waitFor(() => expect(onSuccess).toHaveBeenCalled());
     expect(api.editTitleOfPlaylist).toHaveBeenCalledWith(PLAYLIST_ID, '새 제목');
     expect(detailOf(queryClient)?.title).toBe('새 제목');
     expect(invalidatedCaches(queryClient)).toEqual(['보관함 목록', '게시글 상세', '피드 선반', '프로필 그리드', '프로필 게시물 피드']);
+  });
+
+  it('같은 플레이리스트의 이름 바꾸기가 진행 중이면, 같은 틱에 다시 불러도 요청을 한 번만 보낸다', async () => {
+    api.editTitleOfPlaylist.mockResolvedValue({ ok: true });
+    const { result } = setup(() => useRenamePlaylist(PLAYLIST_ID));
+
+    act(() => {
+      result.current('첫 제목');
+      result.current('두 번째 제목');
+    });
+
+    await waitFor(() => expect(api.editTitleOfPlaylist).toHaveBeenCalledTimes(1));
+    expect(api.editTitleOfPlaylist).toHaveBeenCalledWith(PLAYLIST_ID, '첫 제목');
   });
 
   it('[경우 2] 곡 순서를 바꾸면 상세에 바로 반영하고, 커버는 다음에 다시 받도록 상세를 오래된 것으로 표시한다', async () => {

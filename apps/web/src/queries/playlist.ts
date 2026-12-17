@@ -79,17 +79,26 @@ export const useCreatePlaylist = () => {
   });
 };
 
-/** 플레이리스트 이름 바꾸기 */
-export const useRenamePlaylist = () => {
+/**
+ * 플레이리스트 이름 바꾸기. 같은 플레이리스트의 이름 바꾸기가 진행 중이면 무시한다.
+ * 진행 중 여부는 요청을 보내는 순간 기록되므로, Enter를 빠르게 두 번 눌러도 한 번만 보낸다.
+ */
+export const useRenamePlaylist = (playlistId: string) => {
   const queryClient = useQueryClient();
-  return useMutation({
-    mutationFn: ({ playlistId, title }: { playlistId: string; title: string }) => editTitleOfPlaylist(playlistId, title),
+  const { mutate } = useMutation({
+    mutationKey: playlistKeys.rename(playlistId),
+    mutationFn: (title: string) => editTitleOfPlaylist(playlistId, title),
     meta: { errorMessage: '플레이리스트 이름을 바꾸지 못했습니다.' },
-    onSuccess: async (_data, { playlistId, title }) => {
+    onSuccess: async (_data, title) => {
       await updateDetail(queryClient, playlistId, (prev) => ({ ...prev, title }));
       await invalidateTargets(queryClient, invalidationTargets.playlistChanged());
     },
   });
+
+  return (title: string, options?: { onSuccess?: () => void }) => {
+    if (queryClient.isMutating({ mutationKey: playlistKeys.rename(playlistId) }) > 0) return;
+    mutate(title, options);
+  };
 };
 
 /** 플레이리스트 삭제 */

@@ -3,10 +3,11 @@ import { toast } from 'react-toastify';
 
 import ModalShell from '@/components/ui/ModalShell';
 import ModalPanel from '@/components/ui/ModalPanel';
-import MusicPickerSearch from '@/components/search/picker/MusicPickerSearch';
+import { MusicPickerSearch } from '@/components/search';
 import { useAddPlaylistMusics, usePlaylistDetail } from '@/queries/playlist';
 import { useModalStore } from '@/stores';
-import { Header, SongList } from './components';
+import { Header } from './Header';
+import { SongList } from './SongList';
 
 /**
  * 플레이리스트 상세 모달. 하위 컴포넌트가 서버 데이터를 각자 쿼리 훅으로 읽고, 화면 상태도 쓰는 곳이 가진다

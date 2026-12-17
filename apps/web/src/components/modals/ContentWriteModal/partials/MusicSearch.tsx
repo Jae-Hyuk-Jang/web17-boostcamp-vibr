@@ -8,7 +8,7 @@ import { useMusicActions, usePlaylistRecommendations } from '@/hooks';
 
 import { PlaylistRecommendationSection } from './PlaylistSectionInner';
 
-import MusicPickerSearch from '@/components/search/picker/MusicPickerSearch';
+import { MusicPickerSearch } from '@/components/search';
 
 type Props = {
   /** 서버에 등록된 곡(DB id)만 넘긴다 */

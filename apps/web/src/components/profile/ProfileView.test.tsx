@@ -157,7 +157,7 @@ describe('ProfileView — 무한스크롤/쿼리 무효화 특성화(#166)', () 
 
     renderProfileView('user-1');
 
-    expect(screen.getByRole('status')).toBeInTheDocument();
+    expect(screen.getByRole('status')).toHaveTextContent('프로필을 불러오는 중...');
     expect(screen.queryByTestId('profile-info')).not.toBeInTheDocument();
 
     await act(async () => {

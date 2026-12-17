@@ -1,7 +1,7 @@
 'use client';
 
 import LoginRequestScreen from '@/components/ui/LoginRequestScreen';
-import { ProfileSkeleton } from '@/components/skeleton';
+import LoadingSpinner from '@/components/ui/LoadingSpinner';
 import { useAuthMe } from '@/hooks/auth/client';
 import { useRouter } from 'next/navigation';
 import { useEffect } from 'react';
@@ -17,9 +17,9 @@ export default function Profile() {
     }
   }, [isLoading, userId, router]);
 
-  // 아직 로그인 여부 모르면 스켈레톤 UI
+  // 아직 로그인 여부를 모르면
   if (isLoading) {
-    return <ProfileSkeleton />;
+    return <LoadingSpinner hStyle="py-16" label="프로필을 불러오는 중..." />;
   }
 
   // 로그인 안 한 상태 → 로그인 컴포넌트
