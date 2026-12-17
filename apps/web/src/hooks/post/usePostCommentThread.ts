@@ -2,23 +2,11 @@
 
 import { useState } from 'react';
 import { useQueryClient } from '@tanstack/react-query';
-import type { CommentDto } from '@repo/dto';
 import { useAuthMeQuery } from '@/queries/auth';
 import { useCreateComment, usePostComments } from '@/queries/post';
 import { postKeys } from '@/queryKeys';
 
 const COMMENT_REFETCH_INTERVAL_MS = 5000;
-
-export type PostCommentThread = {
-  comments: CommentDto[];
-  isLoading: boolean;
-  isAuthenticated: boolean;
-  /** 입력 중인 댓글 */
-  draft: string;
-  setDraft: (value: string) => void;
-  submit: () => void;
-  isSubmitting: boolean;
-};
 
 /**
  * 게시글 상세 모달의 댓글 목록과 입력 중인 댓글. 모달에 하나만 두고 모바일 시트와 데스크톱 화면이 함께 쓴다
@@ -26,7 +14,7 @@ export type PostCommentThread = {
  * 목록은 주기적으로 다시 받아 다른 사람의 댓글을 보여 주되, 입력 중이거나 보내는 중에는 받지 않는다. 보내는 동안 받으면
  * 서버에 아직 저장되지 않은 목록이 방금 넣은 댓글을 덮는다. 숨겨진 탭에서는 TanStack Query가 주기적으로 받지 않는다.
  */
-export function usePostCommentThread(postId: string): PostCommentThread {
+export function usePostCommentThread(postId: string) {
   const queryClient = useQueryClient();
   const { data: me } = useAuthMeQuery();
   const [draft, setDraft] = useState('');

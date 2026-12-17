@@ -2,7 +2,9 @@ import { render, screen } from '@testing-library/react';
 import type { PostResponseDto as Post } from '@repo/dto';
 
 import PostDetailBody from './PostDetailBody';
-import type { PostCommentThread } from '@/hooks';
+import type { usePostCommentThread } from '@/hooks';
+
+type PostCommentThread = ReturnType<typeof usePostCommentThread>;
 import type { CommentDto } from '@repo/dto';
 import { postKeys } from '@/queryKeys';
 import { createQueryClientWrapper, createTestQueryClient } from '@/test-utils/QueryClientWrapper';

@@ -15,18 +15,12 @@ import { cursorPageOptions } from '@/utils/cursorPage';
  * - 팔로우 여부와 팔로워·팔로잉 수를 바꾸는 것은 queries/follow.ts가 맡는다.
  */
 
-// 세션 중 잦은 변경 대상이 아니므로, 같은 userId를 다른 진입점에서 다시 열어도 이 시간 내에는
-// 캐시를 그대로 재사용한다(불필요한 재요청 방지). usePlaylistDetail/usePostDetail과 동일한 근거로
-// 같은 값을 쓴다.
-export const PROFILE_STALE_TIME_MS = 60 * 1000;
-
-/** 프로필 정보 */
+/** 프로필 정보. 같은 사용자를 다른 진입점에서 다시 열어도 앱 기본값(queryClient.ts의 staleTime, 60초) 동안은 캐시를 쓴다 */
 export const useProfile = (userId: string, enabled: boolean = true) =>
   useQuery({
     queryKey: profileKeys.detail(userId),
     queryFn: () => getUser(userId),
     enabled: enabled && Boolean(userId),
-    staleTime: PROFILE_STALE_TIME_MS,
   });
 
 /**

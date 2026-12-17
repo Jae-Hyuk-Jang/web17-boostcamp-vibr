@@ -2,7 +2,9 @@ import { fireEvent, render, screen } from '@testing-library/react';
 import { COMMENT_MAX_LENGTH } from '@repo/dto/values';
 
 import PostDetailCommentComposer from './PostDetailCommentComposer';
-import type { PostCommentThread } from '@/hooks';
+import type { usePostCommentThread } from '@/hooks';
+
+type PostCommentThread = ReturnType<typeof usePostCommentThread>;
 
 const COMMENT_PLACEHOLDER = '댓글 달기... (Enter 전송 / Shift+Enter 줄바꿈)';
 

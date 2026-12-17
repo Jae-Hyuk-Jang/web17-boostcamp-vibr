@@ -637,7 +637,7 @@ describe('게시글 상세 읽기', () => {
     it('넘겨받은 게시글을 즉시 보여 주고 받아 오지 않는다', () => {
       const { result } = renderHook(() => usePostCacheSync(POST_ID, post), { wrapper: createQueryClientWrapper() });
 
-      expect(result.current.post).toEqual(post);
+      expect(result.current.data).toEqual(post);
       expect(api.getPostDetail).not.toHaveBeenCalled();
     });
 
@@ -653,14 +653,14 @@ describe('게시글 상세 읽기', () => {
     it('다른 곳에서 같은 게시글의 캐시를 고치면 그 값을 보여 준다', async () => {
       const queryClient = createTestQueryClient();
       const { result } = renderHook(() => usePostCacheSync(POST_ID, post), { wrapper: createQueryClientWrapper(queryClient) });
-      expect(result.current.post.likeCount).toBe(0);
+      expect(result.current.data.likeCount).toBe(0);
 
       act(() => {
         queryClient.setQueryData(postKeys.detail(POST_ID), { ...post, likeCount: 5, isLiked: true });
       });
 
-      await waitFor(() => expect(result.current.post.likeCount).toBe(5));
-      expect(result.current.post.isLiked).toBe(true);
+      await waitFor(() => expect(result.current.data.likeCount).toBe(5));
+      expect(result.current.data.isLiked).toBe(true);
     });
   });
 });

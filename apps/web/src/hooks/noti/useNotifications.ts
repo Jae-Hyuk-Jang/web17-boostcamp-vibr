@@ -23,9 +23,7 @@ export default function useNotifications() {
     notis,
     unreadCount,
     status,
-    readNoti: (notiId: string) => {
-      readNoti(notiId);
-    },
+    readNoti,
     readAllNotis: () => {
       if (notis.length === 0 || notis.every((n) => n.isRead)) return;
       readAllNotis();

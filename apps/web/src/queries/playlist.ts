@@ -124,12 +124,9 @@ export const useAddPlaylistMusics = () => {
   });
 };
 
-const idsOf = (musics: MusicResponseDto[]) => musics.map((music) => music.id).join(',');
-
 /**
  * 곡 순서 변경과 곡 삭제. 남길 곡 목록 전체를 순서대로 보낸다.
- * 화면에 바로 반영하고(낙관적 업데이트), 실패하면 이 요청 전의 목록으로 되돌린다. 그 사이 다른 변경이 목록을
- * 또 바꿨으면(연달아 옮기기) 그 목록을 둔다. 캐시의 목록은 구조 공유로 새 배열이 될 수 있어 곡 id 순서로 비교한다.
+ * 화면에 바로 반영하고(낙관적 업데이트), 실패해도 되돌리지 않는다(기존 동작).
  */
 export const useUpdatePlaylistMusics = () => {
   const queryClient = useQueryClient();
@@ -137,21 +134,7 @@ export const useUpdatePlaylistMusics = () => {
     mutationFn: ({ playlistId, musics }: { playlistId: string; musics: MusicResponseDto[] }) =>
       changeMusicOrderOfPlaylist(playlistId, { musicIds: musics.map((music) => music.id) }),
     meta: { errorMessage: '곡 목록을 바꾸지 못했습니다.' },
-    onMutate: async ({ playlistId, musics }) => {
-      let prevMusics: MusicResponseDto[] | undefined;
-      await updateDetail(queryClient, playlistId, (prev) => {
-        prevMusics = prev.musics;
-        return { ...prev, musics };
-      });
-      return { prevMusics };
-    },
-    onError: (_error, { playlistId, musics }, context) => {
-      const prevMusics = context?.prevMusics;
-      if (!prevMusics) return;
-      queryClient.setQueryData<GetPlaylistDetailResDto>(playlistKeys.detail(playlistId), (detail) =>
-        detail && idsOf(detail.musics) === idsOf(musics) ? { ...detail, musics: prevMusics } : detail,
-      );
-    },
+    onMutate: ({ playlistId, musics }) => updateDetail(queryClient, playlistId, (prev) => ({ ...prev, musics })),
     onSuccess: (_data, { playlistId }) => {
       void markDetailStale(queryClient, playlistId);
       return invalidateTargets(queryClient, invalidationTargets.playlistChanged());

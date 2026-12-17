@@ -4,13 +4,7 @@ import { useQueryClient } from '@tanstack/react-query';
 import { authMeQueryOptions, useAuthMeQuery } from '@/queries/auth';
 import { MODAL_TYPES, useModalStore } from '@/stores';
 
-type AuthMeState = {
-  userId: string | null;
-  isAuthenticated: boolean;
-  isLoading: boolean;
-};
-
-export function useAuthMe(): AuthMeState {
+export function useAuthMe() {
   const { data, isPending, isError } = useAuthMeQuery();
 
   if (isPending) return { userId: null, isAuthenticated: false, isLoading: true };

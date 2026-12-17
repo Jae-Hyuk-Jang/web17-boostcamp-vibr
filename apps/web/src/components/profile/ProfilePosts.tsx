@@ -40,7 +40,7 @@ export default function ProfilePosts({ posts, isMyProfile, userId }: { posts: Po
 
 /** 격자 한 칸. 좋아요·댓글 수는 게시글 상세 캐시에서 읽어, 다른 화면에서 바꾼 값이 다시 받지 않아도 보인다 */
 function PostTile({ post: listedPost, onOpen }: { post: Post; onOpen: (postId: string) => void }) {
-  const { post } = usePostCacheSync(listedPost.id, listedPost);
+  const { data: post } = usePostCacheSync(listedPost.id, listedPost);
   const isMoreThanOneMusic = post.musics.length > 1;
 
   return (

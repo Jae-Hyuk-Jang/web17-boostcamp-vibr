@@ -3,7 +3,6 @@ export { default as useIsMobile } from './useIsMobile';
 export { default as useMusicActions } from './useMusicActions';
 export { useHorizontalScrollEdges } from './useHorizontalScrollEdges';
 export * from './player';
-export * from './post/usePostMedia';
 export * from './queue/useQueueSync';
 export * from './queue/useGuestQueueSession';
 export * from './search';

@@ -39,14 +39,5 @@ export default function useUserSearch({
   // 요청 실패의 기술 문구("Request failed with status code 500")를 화면에 보이지 않는다
   const errorMessage = status === 'error' ? '사용자를 검색하지 못했습니다.' : null;
 
-  return {
-    status,
-    results: items,
-    errorMessage,
-    trimmedQuery,
-    hasNext: Boolean(hasNextPage),
-    isLoadingMore: isFetchingNextPage,
-    isLoadMoreError: isFetchNextPageError,
-    loadMore: () => void fetchNextPage(),
-  };
+  return { status, results: items, errorMessage, trimmedQuery, hasNextPage, isFetchingNextPage, isFetchNextPageError, fetchNextPage };
 }

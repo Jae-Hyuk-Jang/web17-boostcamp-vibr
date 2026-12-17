@@ -9,10 +9,10 @@ import { getLengthError } from '@/utils/textLength';
 import Button from '@/ui/Button';
 import TextField from '@/ui/TextField';
 
-import type { PostCommentThread } from '@/hooks';
+import type { usePostCommentThread } from '@/hooks';
 
 type Props = {
-  commentThread: PostCommentThread;
+  commentThread: ReturnType<typeof usePostCommentThread>;
 };
 
 export default function PostDetailCommentComposer({ commentThread }: Props) {

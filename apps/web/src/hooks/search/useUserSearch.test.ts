@@ -55,11 +55,11 @@ describe('useUserSearch — 검색 초기 로드 실패 시 에러 상태 노출
     searchUsers.mockRejectedValueOnce(new Error('network error'));
 
     const { result } = renderHook(() => useUserSearch({ query: 'abcd', debounceMs: 0 }), { wrapper: createQueryClientWrapper() });
-    await waitFor(() => expect(result.current.hasNext).toBe(true));
+    await waitFor(() => expect(result.current.hasNextPage).toBe(true));
 
-    act(() => result.current.loadMore());
+    act(() => void result.current.fetchNextPage());
 
-    await waitFor(() => expect(result.current.isLoadMoreError).toBe(true));
+    await waitFor(() => expect(result.current.isFetchNextPageError).toBe(true));
     expect(result.current.status).toBe('success');
     expect(result.current.results).toHaveLength(1);
   });

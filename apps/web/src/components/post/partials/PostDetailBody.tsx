@@ -4,12 +4,12 @@ import Avatar from '@/ui/Avatar';
 import LoadingSpinner from '@/ui/LoadingSpinner';
 import StateMessage from '@/ui/StateMessage';
 import { formatRelativeTime } from '@/utils';
-import type { PostCommentThread } from '@/hooks';
+import type { usePostCommentThread } from '@/hooks';
 import { usePostDetail } from '@/queries/post';
 
 type Props = {
   postId: string;
-  commentThread: PostCommentThread;
+  commentThread: ReturnType<typeof usePostCommentThread>;
 };
 
 export default function PostDetailBody({ postId, commentThread }: Props) {

@@ -1,5 +1,6 @@
 'use client';
 
+import { useState } from 'react';
 import { AlertTriangle, Search } from 'lucide-react';
 
 import FilterTabs from '@/ui/FilterTabs';
@@ -11,7 +12,8 @@ import MusicSearchResults from './MusicSearchResults';
 import UserSearchResults from './UserSearchResults';
 
 import { getHintMessage } from '@/utils';
-import { useSearchDrawer } from '@/hooks';
+import { useItunesSearch, useUserSearch, useYoutubeSearch } from '@/hooks';
+import type { SearchMode } from '@/hooks/search/search.types';
 import { useAuthMe } from '@/hooks/useAuthMe';
 
 const SEARCH_MODES = [
@@ -24,7 +26,13 @@ type Props = { enabled?: boolean };
 
 export default function SearchDrawerContent({ enabled = true }: Props) {
   const { userId, isAuthenticated } = useAuthMe();
-  const { query, setQuery, mode, setMode, itunes, users, videos, active } = useSearchDrawer({ enabled });
+  const [query, setQuery] = useState('');
+  const [mode, setMode] = useState<SearchMode>('music');
+
+  const itunes = useItunesSearch({ query, enabled: enabled && mode === 'music' });
+  const users = useUserSearch({ query, enabled: enabled && mode === 'user' });
+  const videos = useYoutubeSearch({ query, enabled: enabled && mode === 'video' });
+  const active = mode === 'user' ? users : mode === 'video' ? videos : itunes;
 
   const renderBody = () => {
     if (active.status === 'idle')
@@ -35,18 +43,18 @@ export default function SearchDrawerContent({ enabled = true }: Props) {
     }
     if (active.status === 'empty') return <StateMessage icon={Search} title="검색 결과가 없습니다." />;
 
-    if (mode === 'music') {
-      return <MusicSearchResults mode={mode} items={itunes.results} />;
-    }
-
-    if (mode === 'video') {
-      return <MusicSearchResults mode={mode} items={videos.results} />;
-    }
+    if (mode === 'music') return <MusicSearchResults mode={mode} items={itunes.results} />;
+    if (mode === 'video') return <MusicSearchResults mode={mode} items={videos.results} />;
 
     return (
       <>
         <UserSearchResults users={users.results} meId={userId} isAuthenticated={isAuthenticated} />
-        <LoadMore hasNextPage={users.hasNext} isFetching={users.isLoadingMore} isError={users.isLoadMoreError} onLoadMore={() => users.loadMore()} />
+        <LoadMore
+          hasNextPage={users.hasNextPage}
+          isFetching={users.isFetchingNextPage}
+          isError={users.isFetchNextPageError}
+          onLoadMore={() => void users.fetchNextPage()}
+        />
       </>
     );
   };

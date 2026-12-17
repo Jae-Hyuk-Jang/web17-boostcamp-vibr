@@ -39,10 +39,8 @@ export const usePostDetail = (postId: string) => useQuery(postDetailQuery(postId
  * 목록 항목(카드)이 게시글 상세 캐시를 구독만 한다. 받아 오지 않고(enabled: false) 넘겨받은 게시글로 캐시를 채워,
  * 상세 모달이나 좋아요가 같은 캐시를 고치면 그 값을 그대로 보여 준다.
  */
-export const usePostCacheSync = (postId: string, passedPost: Post): { post: Post } => {
-  const { data } = useQuery({ ...postDetailQuery(postId), enabled: false, initialData: passedPost });
-  return { post: data ?? passedPost };
-};
+export const usePostCacheSync = (postId: string, passedPost: Post) =>
+  useQuery({ ...postDetailQuery(postId), enabled: false, initialData: passedPost });
 
 /** 플레이리스트가 바뀌었을 때의 갱신 범위에, 연결된 플레이리스트의 상세를 더한다 */
 const targetsOfLinkedPlaylist = (playlistId: string) => [...invalidationTargets.playlistChanged(), playlistKeys.detail(playlistId)];
