@@ -68,23 +68,23 @@ app
 
 src
 ├── api
-│   ├── internal/     # apps/api 호출 래퍼 (client.ts + 도메인별 파일)
+│   ├── internal/     # apps/api 호출 래퍼 (client.ts + 도메인별 파일, 사용 기록을 모아 보내는 log.ts)
 │   ├── itunes/ youtube/   # 서드파티 음악 검색 직접 호출
 ├── components
 │   ├── archive/ feed/ layout/ noti/ player/(nowPlaying) playlist/
 │   ├── post/ profile/(ProfileInfo) search/ setting/ sidebar/
-├── constants          # auth, player, playlist, search, sidebar, terms, mock/
+├── constants          # auth, player, playlist, search, sidebar, terms
 ├── hooks
 │   ├── auth/{client,config,server}   # 클라이언트/서버 인증 훅 분리
 │   ├── feed/ noti/ player/(youtube) post/ privacy/ queue/ search/   # 화면 상태를 다루는 훅
-├── mappers            # itunes/youtube 트랙 → 내부 Music 타입 정규화
+├── mappers            # itunes/youtube 트랙 → 내부 Music 타입 정규화, 서버에 보낼 곡(musicToRequestDto)
 ├── modals             # 모달 하나 = 파일 하나(ContentWriteModal, LoginModal, PostCardDetailModal 등)와 이들을 여는 ModalContainer
 ├── queries            # 서버 데이터를 읽고 바꾸는 훅, 엔터티별 한 파일(playlist, post, follow, profile, user, feed, noti, nowPlaylist, privacy, music, auth)
 ├── queryClient.ts     # TanStack Query 클라이언트 생성과 공용 정책(쿼리 기본값, mutation 실패 알림)
 ├── queryKeys.ts       # TanStack Query 쿼리 키 (엔터티별 키 객체를 한 파일에 모음)
 ├── stores             # Zustand: player, modal, notiOverlay
 ├── ui                 # 앱 데이터를 모르는 부품. 부품 하나 = 파일 하나(Button, ModalShell, SearchField, ListRow, Menu 등)
-├── utils
+├── utils              # 화면과 서버를 모르는 함수(브라우저 저장소, 링크 복사, 커서 페이지, clamp 등). components·modals·ui·stores·queries·api·hooks를 가져오면 lint가 막는다
 ```
 
 ### `packages`
@@ -178,7 +178,7 @@ Next.js App Router 구조로, `app/`에는 라우트/레이아웃과 레이아�
   - `TextField`: 이름표가 있는 입력칸. 한 줄은 `input`, `rows`를 주면 `textarea`입니다. 글자 수가 넘친 것처럼 고쳐야 할 것은 `error`에 주면 칸 아래에 보이고 스크린리더도 읽습니다(길이 문구는 `utils/textLength.ts`의 `getLengthError`). 문구가 있으면 저장 버튼을 끕니다.
   - `SearchField`: 검색 입력칸(`TextField`와 같은 테두리). 곡을 골라 담는 검색은 이 입력칸 아래에 `search/MusicPickerResults`를 둡니다.
   - `StateMessage`: 비어 있음, 조회 실패(`onRetry`), 로그인 필요, 검색 전의 안내. 받는 동안에는 `LoadingSpinner`. 조회 실패를 "없습니다"로 보여 주지 않게, 비어 있음은 실패가 아닐 때만 그립니다.
-  - `LoadMore`: 세로 목록 끝에 두면 이어서 받습니다. 실패하면 저절로 다시 부르지 않고 다시 시도 버튼을 보여 줍니다(`useInfiniteQuery`의 `isFetchNextPageError`를 준다). 홈 피드의 가로 선반만 `useInfiniteScrollTrigger`를 직접 씁니다.
+  - `LoadMore`: 세로 목록 끝에 두면 이어서 받습니다. 실패하면 저절로 다시 부르지 않고 다시 시도 버튼을 보여 줍니다(`useInfiniteQuery`의 `isFetchNextPageError`를 준다). 홈 피드의 가로 선반만 `useInfiniteScrollTrigger`를 직접 씁니다. 커서로 이어 받는 조회 훅은 페이지 모양 `CursorPage`와 첫 페이지·다음 커서를 정하는 `cursorPageOptions`를 `utils/cursorPage.ts`에서 가져옵니다(홈 피드 선반은 시작 커서가 있어 따로 정한다).
   - `ListRow`: 곡·사용자 목록의 한 줄. `ul` 안에 두고, 누르는 동작은 `onClick`, 끝의 버튼은 `after`에 줍니다. 버튼 영역과 `after`가 나뉘어 있어 `stopPropagation`이 필요 없습니다. 다른 화면으로 가는 줄(사용자 목록)은 `href`를 주면 링크가 되어 새 탭으로도 열 수 있고, 함께 준 `onClick`(모달 닫기)은 앱 안에서 이동할 때만 불립니다. 끌어서 옮기는 줄(`draggable`)의 손잡이는 `ListRow`가 그립니다.
   - `Avatar`(프로필 사진), `AlbumCover`(곡의 작은 표지. 상세 머리의 큰 표지는 `next/image`), `Slider`(재생 위치·볼륨. 막대 어디를 눌러도 그 자리로 가고 키보드로도 옮긴다), `Checkbox`, `FilterTabs`(검색 대상처럼 하나만 고르는 버튼 묶음), `Menu`(더보기 메뉴. 바깥 클릭, Escape, Tab으로 닫기와 여는 방향을 맡는다).
 - 누를 수 있는 것은 `button`이나 `a`로 그립니다. `div`에 `onClick`만 달면 키보드와 스크린리더로 쓸 수 없습니다. 안에 다른 버튼이 있는 행은 행을 덮는 버튼을 따로 둡니다(`noti/NotiItem.tsx`, `archive/PlaylistItem.tsx`).
@@ -194,7 +194,7 @@ Next.js App Router 구조로, `app/`에는 라우트/레이아웃과 레이아�
 ### 상태 관리 방식 (Zustand)
 
 - 파일당 스토어 1개, `stores/use{Domain}Store.ts` 네이밍. `State`/`Actions` 인터페이스를 분리 정의한 뒤 교집합 타입(`type XxxStore = XxxState & XxxActions`)으로 합쳐 `create<XxxStore>((set, get) => ({...}))`를 호출하는 형태를 따르세요 (`stores/usePlayerStore.ts` 참고).
-- `persist`/`devtools` 등 zustand 미들웨어는 쓰지 않습니다 — 새 스토어도 순수 `create()`만 씁니다(#54에서 검토). 새로 고친 뒤에도 남아야 하는 값은 값마다 남기는 곳이 다릅니다: 로그인한 사용자의 재생 큐는 서버(`hooks/queue/useQueueSync.ts`), 게스트의 재생 큐는 탭마다 sessionStorage(`hooks/queue/useGuestQueueSession.ts`), 볼륨과 드로어 너비는 localStorage(`hooks/player/useVolumePersistence.ts`, `hooks/useResizable.ts`). `persist`는 스토어 하나에 저장소 하나라 같은 플레이어 스토어 안에서 이렇게 나누기 어렵고, 로그인한 사용자의 큐까지 브라우저에 남기면 서버 큐를 받을 때 합쳐져서 다른 기기에서 지운 곡이 되살아납니다. 브라우저 저장소의 값은 마운트한 뒤에 읽습니다(첫 렌더부터 읽으면 서버가 그린 화면과 어긋납니다). `devtools`는 스토어가 셋뿐이고 스토어마다 테스트가 있어 들이지 않았습니다.
+- `persist`/`devtools` 등 zustand 미들웨어는 쓰지 않습니다 — 새 스토어도 순수 `create()`만 씁니다(#54에서 검토). 새로 고친 뒤에도 남아야 하는 값은 값마다 남기는 곳이 다릅니다: 로그인한 사용자의 재생 큐는 서버(`hooks/queue/useQueueSync.ts`), 게스트의 재생 큐는 탭마다 sessionStorage(`hooks/queue/useGuestQueueSession.ts`), 볼륨과 드로어 너비는 localStorage(`hooks/player/useVolumePersistence.ts`, `hooks/useResizable.ts`). `persist`는 스토어 하나에 저장소 하나라 같은 플레이어 스토어 안에서 이렇게 나누기 어렵고, 로그인한 사용자의 큐까지 브라우저에 남기면 서버 큐를 받을 때 합쳐져서 다른 기기에서 지운 곡이 되살아납니다. 브라우저 저장소의 값은 마운트한 뒤에 읽습니다(첫 렌더부터 읽으면 서버가 그린 화면과 어긋납니다). `localStorage`·`sessionStorage`를 직접 부르지 말고 `utils/storage.ts`(`readStorage`, `writeStorage`, `removeStorage`)를 씁니다. 쿠키를 모두 막은 브라우저는 저장소 이름에 접근하는 것만으로 예외를 내서, 직접 부르면 앱 전체가 오류 화면이 됩니다. `devtools`는 스토어가 셋뿐이고 스토어마다 테스트가 있어 들이지 않았습니다.
 - zustand는 **서버에 없는 전역 UI 상태**에만 씁니다. 지금 스토어는 셋입니다: 모달(`useModalStore`), 재생과 재생 큐(`usePlayerStore`), 모바일 알림 오버레이(`useNotiOverlayStore`). 서버에서 온 값은 스토어에 두지 않습니다. 로그인한 사용자는 쿼리 캐시(`authKeys.me`)에 있고, 좋아요/댓글수/본문처럼 여러 화면이 같은 값을 보여야 하면 `postKeys.detail` 캐시로 맞춥니다(`queries/post.ts`의 `usePostCacheSync`, `useTogglePostLike`). 게시글 삭제처럼 "다른 화면에 알려야 하는 변경"도 스토어 신호가 아니라 변경 훅의 캐시 무효화로 전합니다(`useDeletePost`). 폼 입력값 등 컴포넌트 로컬 상태는 `useState`로 두고, 저장할 때 변경 훅을 부릅니다(`components/profile/ProfileInfo`).
 - 스토어를 읽는 방법은 둘입니다. 컴포넌트와 훅은 선택자로 필요한 값 하나만 구독합니다(`useModalStore((s) => s.openModal)`). 선택자 없이 `useModalStore()`로 부르면 스토어의 어떤 값이 바뀌어도 다시 그려지므로 쓰지 않습니다(lint가 막습니다). 값이 여러 개 필요하면 선택자를 여러 번 부릅니다. React 밖(`api/internal/client.ts`, `hooks/auth/client/logout.ts`)이나, 이벤트 핸들러·effect 안에서 그 순간의 값만 필요할 때는 `useModalStore.getState()`로 구독 없이 읽습니다.
 - 패널이 열려 있는지는 그 패널을 여는 곳과 그리는 곳이 같은 컴포넌트면 그 컴포넌트의 `useState`에 둡니다(데스크톱 검색·알림 드로어는 `Sidebar`, 모바일 검색 시트는 `MobileBottomNav`). 둘이 떨어져 있을 때만 스토어에 둡니다(모바일 알림 오버레이: `Header`의 종 버튼이 열고 `MobileNotiOverlay`가 그린다). 데스크톱과 모바일의 패널 상태는 하나로 합치지 않습니다. 두 레이아웃은 CSS로 가려질 뿐 함께 마운트돼 있고 닫는 규칙이 달라서(데스크톱은 바깥 클릭과 Escape, 모바일은 뒤로가기와 경로 이동), 합치면 가려진 쪽의 리스너가 보이는 쪽 패널을 닫습니다.
@@ -205,7 +205,7 @@ Next.js App Router 구조로, `app/`에는 라우트/레이아웃과 레이아�
 ### 서버 상태 관리 (TanStack Query)
 
 - `@tanstack/react-query`가 도입되어 있습니다. `QueryClientProvider`는 `app/Providers.tsx`에서 앱 전체에 하나만 마운트됩니다(레이아웃은 서버 컴포넌트라 `QueryClient`를 직접 넘길 수 없어 이 클라이언트 파일을 거친다). 쿼리 기본값(`staleTime`)과 mutation 실패 알림 정책은 `src/queryClient.ts`의 `createQueryClient`에 있고, 테스트도 같은 함수로 클라이언트를 만듭니다. mutation 실패 토스트는 이곳에서 한 번만 띄우므로, 훅에서는 문구만 `meta.errorMessage`로 정하고(사용자가 직접 하지 않은 요청은 `meta.silent`) 컴포넌트에서 따로 실패 토스트를 띄우지 마세요.
-- **어디에 두나**: 서버 데이터를 읽고 바꾸는 훅(`useQuery`·`useMutation`·`useInfiniteQuery`)은 `src/queries/{entity}.ts`에 엔터티별로 한 파일씩 모읍니다(`playlist.ts`, `post.ts`, `follow.ts`, `profile.ts`, `user.ts`, `feed.ts`, `noti.ts`, `nowPlaylist.ts`, `privacy.ts`, `music.ts`, `auth.ts`). 화면은 이 훅을 쓰고 쓰기 API를 직접 부르지 않습니다. `src/hooks/`에는 화면 상태를 다루는 훅을 두고(입력 중인 글, 모달 열림, "이어 불러오기를 요청했는지" 등), 그 훅이 `queries`의 훅을 조합합니다(`hooks/noti/useNotifications.ts`, `hooks/feed/useFeedShelfItems.ts`, `hooks/post/usePostCommentThread.ts`). `queries`가 `hooks`를 import하지는 않습니다. 요청 함수(`src/api/internal/*`)는 React 없이 둡니다. 테스트가 이 경계에서 요청을 바꿔 끼우고(`jest.mock('@/api/internal/post')`), React 밖의 코드(로그 큐)도 부릅니다. 이 함수들은 브라우저용이라(`internalClient`가 상대 주소 `/api`와 sessionStorage 토큰을 쓴다) 서버에서는 부르지 않습니다. route handler가 하는 요청은 `hooks/auth/server`에 둡니다(`googleExchange`).
+- **어디에 두나**: 서버 데이터를 읽고 바꾸는 훅(`useQuery`·`useMutation`·`useInfiniteQuery`)은 `src/queries/{entity}.ts`에 엔터티별로 한 파일씩 모읍니다(`playlist.ts`, `post.ts`, `follow.ts`, `profile.ts`, `user.ts`, `feed.ts`, `noti.ts`, `nowPlaylist.ts`, `privacy.ts`, `music.ts`, `auth.ts`). 화면은 이 훅을 쓰고 쓰기 API를 직접 부르지 않습니다. `src/hooks/`에는 화면 상태를 다루는 훅을 두고(입력 중인 글, 모달 열림, "이어 불러오기를 요청했는지" 등), 그 훅이 `queries`의 훅을 조합합니다(`hooks/noti/useNotifications.ts`, `hooks/feed/useFeedShelfItems.ts`, `hooks/post/usePostCommentThread.ts`). `queries`가 `hooks`를 import하지는 않습니다. 요청 함수(`src/api/internal/*`)는 React 없이 둡니다. 테스트가 이 경계에서 요청을 바꿔 끼우고(`jest.mock('@/api/internal/post')`), React 밖의 코드도 부릅니다. 사용 기록을 모아 보내는 코드도 서버에 보내는 일이라 여기에 둡니다(`api/internal/log.ts`의 `enqueueLog`). 이 함수들은 브라우저용이라(`internalClient`가 상대 주소 `/api`와 sessionStorage 토큰을 쓴다) 서버에서는 부르지 않습니다. route handler가 하는 요청은 `hooks/auth/server`에 둡니다(`googleExchange`).
 - **쿼리 키**: 엔터티별 키 객체(`playlistKeys`, `postKeys`, `feedKeys`, `profileKeys` 등)로 `src/queryKeys.ts` 한 파일에 모으고, 새 키도 이 파일에 추가합니다 — 문자열 배열을 훅 안에 직접 하드코딩하지 마세요. 키 객체마다 엔터티 전체를 가리키는 `all`과 구체적인 키 함수(`detail(id)` 등)를 두고, 배열은 `[엔터티, 종류, ...인자]` 순서로 만듭니다. 그래서 `all`이나 `[엔터티, 종류]` 접두사 하나로 관련 캐시를 한꺼번에 무효화할 수 있습니다. 같은 대상의 요청이 진행 중인지 확인하는 데 쓰는 mutation 키(`postKeys.like(postId)`, `userKeys.follow(userId)`)도 같은 파일에 둡니다.
 - **변경 뒤 갱신**: 서버 데이터를 바꾼 뒤 갱신할 캐시는 `src/queryKeys.ts`의 `invalidationTargets`에 변경별로 모아 두고, mutation 훅이 `src/utils/invalidateTargets.ts`로 실행합니다. 새 캐시를 추가하면 어떤 변경 뒤에 갱신돼야 하는지도 이 목록에서 함께 정하세요. 목록에서 빼고 훅이 따로 다루는 캐시는 그 이유를 목록의 주석에 적습니다(바뀐 플레이리스트 자신의 상세, 열려 있는 팔로우 목록, 고친 사람의 프로필과 로그인 사용자 캐시). 무효화는 화면에 떠 있고 조회가 켜진 쿼리만 바로 다시 받습니다. `enabled: false`로 구독만 하는 캐시(카드가 보는 게시글 상세, `usePostCacheSync`)는 무효화해도 다시 받지 않으므로, 응답에 담긴 값으로 고치거나 `fetchQuery`로 직접 받습니다.
 - **단일 소스**: 서버에서 온 값은 쿼리 캐시가 렌더링의 유일한 소스입니다. `useState`로 복사해 두고 `useEffect`로 맞추지 마세요. 여러 화면이 같은 값을 보여 주면 같은 캐시를 보게 합니다(카드와 상세 모달은 `postKeys.detail`). 한 값이 여러 캐시에 들어 있을 수밖에 없으면(팔로우 여부: 프로필, 팔로우 목록, 검색 결과) 변경 훅이 그 캐시들을 함께 고칩니다(`queries/follow.ts`). 다른 파일의 변경 훅이 캐시를 직접 고치면, 그 캐시의 모양 타입은 조회 훅이 있는 파일에서 내보내고 변경 훅이 그 타입을 씁니다(`queries/user.ts`의 `UserSearchPage`를 `queries/follow.ts`가 씀). 모양을 따로 적어 두면 한쪽만 바뀌어도 타입 검사가 잡지 못합니다.
@@ -238,6 +238,6 @@ Next.js App Router 구조로, `app/`에는 라우트/레이아웃과 레이아�
 - **파일명과 폴더명은 kebab-case**입니다 (`check-file/filename-naming-convention`, `folder-naming-convention` lint 규칙이 error로 강제), 예: `user.controller.ts`, `feed-source.interface.ts`. Next.js 예약 파일(`app/**/{page,layout,loading,error,...}.tsx`)은 예외입니다. 단, 이 kebab-case 규칙은 `packages/eslint-config/base.mjs`에서 `"**/*.{ts,js,json}"`에만 적용되고 **`.tsx` 파일은 대상에서 빠져 있어** `apps/web/src/components` 아래 컴포넌트 파일은 `PostCard.tsx`, `FeedShelf.tsx`처럼 컴포넌트명 그대로 PascalCase로 짓는 것이 실제 관례입니다.
 - TypeScript 네이밍은 `packages/eslint-config/base.mjs`의 `@typescript-eslint/naming-convention`으로 강제됩니다: 변수는 `camelCase`/`PascalCase`/`UPPER_CASE`, 타입/클래스/인터페이스는 `PascalCase`(`I` 접두사 금지), boolean 변수는 `is`/`has`/`should` 접두사 필수.
 - 화면 상태를 다루는 커스텀 훅은 `use{도메인}{동작}.ts`로 명명하고 `hooks/{domain}/` 아래 둡니다(`hooks/post/usePostCommentThread.ts`, `hooks/feed/useFeedShelfItems.ts`, `hooks/queue/useQueueSync.ts`). 서버 데이터를 읽고 바꾸는 훅은 파일을 나누지 않고 `queries/{entity}.ts` 한 파일에 이름 붙인 export로 모읍니다(`useTogglePostLike`, `useFollowList`). 이벤트 핸들러는 예외 없이 `handleXxx` 접두사를 씁니다(`handleToggleLike`, `handleOpenDetail` 등).
-- 타입을 모아 두는 전역 폴더(`src/types`)는 없습니다. 타입은 그 값을 만들거나 쓰는 코드 옆에 둡니다. 서버와 주고받는 모양은 `@repo/dto`, 한 파일만 쓰면 그 파일 안, 한 도메인의 여러 파일이 쓰면 그 폴더의 `{domain}.types.ts`(`hooks/player/player.types.ts`, `hooks/search/search.types.ts`, `components/noti/noti.types.ts`), 값과 함께 정의되는 타입은 그 값 옆입니다(`constants/sidebar.ts`의 `SidebarItemType`, `queryKeys.ts`의 `FollowListType`). 상수는 `UPPER_SNAKE_CASE`로 `constants/{domain}.ts` + `constants/index.ts` 배럴에 두고, mock 데이터는 `constants/mock/` 하위에 별도로 둡니다.
+- 타입을 모아 두는 전역 폴더(`src/types`)는 없습니다. 타입은 그 값을 만들거나 쓰는 코드 옆에 둡니다. 서버와 주고받는 모양은 `@repo/dto`, 한 파일만 쓰면 그 파일 안, 한 도메인의 여러 파일이 쓰면 그 폴더의 `{domain}.types.ts`(`hooks/player/player.types.ts`, `hooks/search/search.types.ts`, `components/noti/noti.types.ts`), 값과 함께 정의되는 타입은 그 값 옆입니다(`constants/sidebar.ts`의 `SidebarItemType`, `queryKeys.ts`의 `FollowListType`). 상수는 `UPPER_SNAKE_CASE`로 `constants/{domain}.ts` + `constants/index.ts` 배럴에 둡니다.
 - DTO 변경은 `apps/api`나 `apps/web`에 임의로 중복 작성하지 말고 `packages/dto`에서 하세요 — 두 앱 모두 요청/응답/enum 타입을 `@repo/dto`에서 import합니다. DTO는 그 도메인의 `<domain>.dto.ts`에 더하고(DTO마다 파일을 만들지 않습니다), enum과 상수는 `<domain>.values.ts`에 둡니다. `*.values.ts`는 `*.dto.ts`를 import하지 않습니다. 글자 수 제한(닉네임, 소개, 댓글, 플레이리스트 제목과 소개=게시글 본문)도 `*.values.ts`에 한 번 두고 DB 열 길이, DTO 검증, 웹 입력칸이 함께 씁니다. 웹이 같은 값으로 저장 전에 막아서, 서버가 거절한 뒤의 토스트가 아니라 입력칸 아래 안내로 보여 줍니다. 새 파일을 만들면 `src/index.ts`에(값 파일은 `src/values.ts`에도) 한 줄을 더하세요.
 - `AuthGuard` vs `AuthOptionalGuard`: 엔드포인트가 비로그인 요청을 반드시 거부해야 하는지, 아니면 로그인 시에만 개인화되는 식으로 자연스럽게 동작해야 하는지에 따라 선택하세요(예: 로그인 시 개인화되는 공개 피드).
