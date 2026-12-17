@@ -189,7 +189,7 @@ Next.js App Router 구조로, `app/`에는 라우트/레이아웃과 그것만 �
 - 순서를 바꾸는 목록은 위·아래 버튼을 `src/ui/ListRowControls`로, 끌어서 놓기를 `hooks/useDragReorder.ts`로 만들고, 실제로 옮기는 계산과 중복 제거는 `utils/list.ts`(`moveItem`, `uniqueById`)를 씁니다(재생 목록, 플레이리스트 상세, 글쓰기).
 - 고치기 시작할 때 폼을 그리고 끝나면 치웁니다(`PlaylistTitleForm`, `PostDetailEditForm`, `ProfileEditForm`). 폼이 그려질 때 지금 값으로 시작하므로 초깃값을 맞추는 코드나 편집 상태를 다루는 훅이 필요 없습니다. 모달 안의 폼이 Escape로 취소되면 `stopPropagation`으로 모달이 함께 닫히지 않게 합니다.
 - 열린 것을 바깥 클릭으로 닫을 때는 `hooks/useOutsideMouseDown.ts`를 쓰고 `document` 리스너를 직접 쓰지 마세요.
-- React Compiler가 켜져 있어(`next.config`의 `reactCompiler`) 컴포넌트와 훅의 값·함수·요소를 알아서 기억합니다. `memo`·`useMemo`·`useCallback`은 쓰지 않습니다. 예외는 컴파일러가 기억하지 못하는 곳입니다. `.map()` 콜백이나 그리기 함수 안에서 만든 요소는 부모가 다시 그릴 때마다 새로 만들어지므로, 부모가 글자 입력마다 다시 그리는데 항목이 많은 목록은 `memo`로 감싸고 이유를 주석으로 적습니다(`search/UserSearchResults`, `search/MusicSearchResults`). 컴파일러가 함수를 건너뛰거나 넓게 기억하면 아무 경고 없이 다시 그리기가 늘어나므로 세 가지를 지킵니다. 그리는 중에 ref를 읽거나 쓰지 않습니다(`xRef.current = x` 대신 값을 그대로 넘긴다). 훅을 하나도 부르지 않는 `use*` 함수는 컴파일러가 훅으로 보지 않으니, 함수를 돌려주기만 하는 훅을 따로 두지 않고 부르는 훅 안에 씁니다. 함수 안에서 객체의 속성을 조건부로 읽으면 객체 전체에 기대게 되므로, 자주 바뀌는 객체(재생 위치)의 속성은 함수 밖에서 꺼내 둡니다(`hooks/player/useItunesHook.ts`의 `durationMs`). 지금 컴파일러가 건너뛰는 것은 #260/#261에서 바꿀 검색 훅 둘뿐입니다.
+- React Compiler가 켜져 있어(`next.config`의 `reactCompiler`) 컴포넌트와 훅의 값·함수·요소를 알아서 기억합니다. `memo`·`useMemo`·`useCallback`은 쓰지 않습니다. 예외는 컴파일러가 기억하지 못하는 곳입니다. `.map()` 콜백이나 그리기 함수 안에서 만든 요소는 부모가 다시 그릴 때마다 새로 만들어지므로, 부모가 글자 입력마다 다시 그리는데 항목이 많은 목록은 `memo`로 감싸고 이유를 주석으로 적습니다(`search/UserSearchResults`, `search/MusicSearchResults`). 컴파일러가 함수를 건너뛰거나 넓게 기억하면 아무 경고 없이 다시 그리기가 늘어나므로 세 가지를 지킵니다. 그리는 중에 ref를 읽거나 쓰지 않습니다(`xRef.current = x` 대신 값을 그대로 넘긴다). 훅을 하나도 부르지 않는 `use*` 함수는 컴파일러가 훅으로 보지 않으니, 함수를 돌려주기만 하는 훅을 따로 두지 않고 부르는 훅 안에 씁니다. 함수 안에서 객체의 속성을 조건부로 읽으면 객체 전체에 기대게 되므로, 자주 바뀌는 객체(재생 위치)의 속성은 함수 밖에서 꺼내 둡니다(`hooks/player/useItunesHook.ts`의 `durationMs`). 지금 컴파일러가 건너뛰는 함수는 없지만, lint는 아직 이것을 잡지 못합니다(#352).
 - 스타일링은 Tailwind 클래스를 문자열로 직접 조합합니다(`cn`/`clsx` 유틸은 저장소 전체에 없음). 조건부 클래스는 배열 `.join(' ')` 또는 삼항 템플릿 문자열로 작성하세요 (`components/post/partials/PostActions.tsx`의 `heartClassName`, `components/sidebar/Sidebar.tsx` 참고). 색은 `app/globals.css`의 `@theme`에 있는 이름만 씁니다. 없는 이름(`bg-secondary`, `text-md` 등)을 써도 오류 없이 무시돼 눈에 띄지 않습니다.
 - 화면 위에 뜨는 대화상자(모달, 확인창)는 `src/ui/ModalShell`로 그립니다. 모달은 제목(`title`), 크기(`size`), 배경을 눌러 닫을지(`closeOnBackdrop`), 내용만 넘기고, 배경·패널(테두리, 그림자, 등장 효과, 최대 높이)·제목줄(제목과 닫기 버튼)·층(z-index)은 `ModalShell`이 정합니다. 모달마다 배경이나 패널 클래스를 따로 쓰지 마세요. 좁은 화면에서 아래에서 올라오는 시트는 `src/ui/MobileBottomSheet`입니다(모바일 검색, 게시글 상세의 댓글). 층(z-index)은 `constants/modal.ts`에서만 정합니다(모바일 알림 화면 < 하단 내비 < 시트·풀 플레이어 < 모달 < 토스트). 모달은 시트보다 위라서 검색 시트에서 연 보관함 저장 모달이 시트에 가려지지 않습니다.
 - 대화상자의 안쪽은 Base UI(`@base-ui/react`)입니다: `ModalShell`은 `Dialog`, `MobileBottomSheet`와 `MobileNotiOverlay`는 `Drawer`. 포커스를 안에 가두고 닫을 때 돌려주는 일, 뒤의 화면을 스크린리더에서 숨기는 일, 밀어서 닫기와 목록 스크롤의 구분을 맡깁니다. 이 세 파일 밖에서 Base UI를 직접 쓰지 마세요. 메뉴·탭·체크박스는 직접 만든 부품으로 충분해 쓰지 않습니다. 모바일과 데스크톱 모양이 다른 대화상자는 둘 다 그려 CSS로 가리지 말고 `useIsMobile`로 하나만 그립니다(가려진 쪽도 포커스를 가둡니다). 풀 플레이어는 YouTube iframe이 들어 있어 옮겨 그리면 재생이 끊기므로 Base UI로 바꾸지 않습니다.
@@ -221,7 +221,7 @@ Next.js App Router 구조로, `app/`에는 라우트/레이아웃과 그것만 �
   4. 같은 대상에 대한 요청이 겹치지 않게 막습니다. mutation에 `mutationKey`를 주고, 보내기 전에 `queryClient.isMutating`으로 확인합니다. 진행 중 여부는 요청을 보내는 순간 기록되므로 같은 틱의 연타와 다른 화면에서 누른 것까지 막고, 버튼의 진행 중 표시는 `useIsMutating`으로 여러 화면이 함께 봅니다.
 - **백그라운드 저장**(재생 큐, `queries/nowPlaylist.ts`): 사용자가 직접 하지 않은 저장은 실패를 알리지 않되(`meta.silent`) 멈추지도 않습니다. 실패하면 간격을 늘려 다시 시도하고, 그래도 안 되면 다음 기회(다음 변경, 주기적인 다시 받기)에 다시 합니다. 서버가 받은 값으로 통째로 바꾸는 저장이 이어질 수 있으면 mutation에 `scope`를 줘서 한 줄로 보냅니다. 동시에 보내면 늦게 끝난 옛 값이 서버 값을 정합니다. 저장된 값을 받기 전에는 저장하지 않습니다(받기 전의 로컬 값으로 저장된 값을 지우게 됩니다).
 - **테스트**: `src/test-utils/QueryClientWrapper.tsx`의 `createTestQueryClient`로 앱과 같은 정책의 클라이언트를 만듭니다. 캐시가 바뀐 뒤 화면이 다시 그려지는 것은 한 틱 뒤라서, 누른 직후의 값은 `waitFor`로 확인합니다. 변경 훅의 테스트는 "어떤 캐시가 갱신 대상이 되는가"를 캐시 이름 목록으로 확인합니다(`queries/post.test.ts`의 `invalidatedCaches`).
-- **수동 패턴이 남은 곳**(`useState`+`useEffect`로 직접 조회): `hooks/search/useItunesSearch.ts`/`useYoutubeSearch.ts`(서드파티 검색 API, `useYoutubeSearch`는 컴포넌트 로컬 `Map` 캐시도 별도로 구현). 새 조회를 이 방식으로 추가하지 마세요. 이 파일들을 다른 작업 중에 건드리게 되면 React Query 전환 여부를 먼저 판단하세요(자동 전환 대상은 아님 — 관련 이슈 #260/#261).
+- **외부 검색**(iTunes·YouTube)도 쿼리로 받습니다(`queries/music.ts`). `useState`+`useEffect`로 직접 조회하지 마세요. 같은 검색어의 결과는 다시 받지 않고(`staleTime: Infinity`), 실패하면 다시 보내지 않고 바로 알립니다. YouTube는 검색 한 번이 하루 할당량을 크게 쓰므로, 받은 결과를 페이지를 새로 열 때까지 남깁니다(`gcTime: Infinity`). 입력 기다리기·최소 글자 수·상태 판단은 화면 상태 훅이 맡습니다(`hooks/search/use*Search.ts`).
 
 ### API 호출 패턴
 
@@ -236,7 +236,6 @@ Next.js App Router 구조로, `app/`에는 라우트/레이아웃과 그것만 �
 
 - **Props 타입 선언**: `interface {ComponentName}Props`(약 30개 파일)와 `type Props = {...}`(약 21개 파일)가 혼용됩니다. 최상위 export 컴포넌트는 `interface`, 내부 보조 컴포넌트는 `type`을 쓰는 경향이 있지만 엄격히 지켜지진 않습니다.
 - **컴포넌트 분리 방식**: 같은 저장소 안에서 `partials/` 하위 폴더에 보조 컴포넌트를 모으는 방식(`components/post/partials/`)과, 폴더명을 그대로 쓰고 그 안에 개별 파일을 나열하는 방식(`components/profile/ProfileInfo/`)이 둘 다 쓰입니다. 어느 도메인이 어떤 방식을 쓸지에 대한 명시적 기준은 없습니다(모달은 파일 하나로 정했다).
-- **서버 상태 페칭 전략**: 대부분 도메인은 TanStack Query로 마이그레이션됐지만 서드파티 검색은 아직 `useState`+`useEffect` 수동 패턴입니다. 자세한 목록은 위 "서버 상태 관리(TanStack Query)" 절 참고.
 
 ## 컨벤션
 
