@@ -9,10 +9,10 @@ import { useAddPlaylistMusics, useCreatePlaylist, usePlaylists } from '@/queries
 
 import type { MusicRequestDto, MusicResponseDto as Music } from '@repo/dto';
 import { PlaylistBriefItem } from '@/components/playlist';
-import Button from '@/components/ui/Button';
-import LoadingSpinner from '@/components/ui/LoadingSpinner';
-import ModalShell from '@/components/ui/ModalShell';
-import StateMessage from '@/components/ui/StateMessage';
+import Button from '@/ui/Button';
+import LoadingSpinner from '@/ui/LoadingSpinner';
+import ModalShell from '@/ui/ModalShell';
+import StateMessage from '@/ui/StateMessage';
 
 const toMusicRequestDto = (m: Music): MusicRequestDto => ({
   id: m.id,

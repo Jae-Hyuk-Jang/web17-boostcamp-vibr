@@ -1,7 +1,7 @@
 'use client';
 
 import { useEffect, useState } from 'react';
-import Button from '@/components/ui/Button';
+import Button from '@/ui/Button';
 
 const DISMISSED_KEY = 'pwa-install-dismissed';
 const DISMISS_TTL_MS = 7 * 24 * 60 * 60 * 1000; // 7일

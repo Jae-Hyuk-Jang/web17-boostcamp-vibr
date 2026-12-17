@@ -2,8 +2,8 @@
 
 import PlaylistItem from './PlaylistItem';
 import ArchiveViewHeader from './ArchiveViewHeader';
-import LoadingSpinner from '@/components/ui/LoadingSpinner';
-import StateMessage from '@/components/ui/StateMessage';
+import LoadingSpinner from '@/ui/LoadingSpinner';
+import StateMessage from '@/ui/StateMessage';
 import { LoginRequestScreen } from '@/components/layout';
 import { useAuthMe } from '@/hooks/auth/client';
 import { usePlaylists } from '@/queries/playlist';

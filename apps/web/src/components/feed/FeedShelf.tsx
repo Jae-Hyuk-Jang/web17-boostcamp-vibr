@@ -3,10 +3,10 @@
 import type { FeedShelfDto } from '@repo/dto';
 import { FEED_SHELF_TITLES } from '@/constants';
 import { useFeedShelfItems, useInfiniteScrollTrigger } from '@/hooks';
-import HorizontalScroller from '../ui/HorizontalScroller';
-import LoadingSpinner from '../ui/LoadingSpinner';
+import HorizontalScroller from '@/ui/HorizontalScroller';
+import LoadingSpinner from '@/ui/LoadingSpinner';
 import FeedShelfCard from './FeedShelfCard';
-import Button from '@/components/ui/Button';
+import Button from '@/ui/Button';
 
 type Props = {
   shelf: FeedShelfDto;

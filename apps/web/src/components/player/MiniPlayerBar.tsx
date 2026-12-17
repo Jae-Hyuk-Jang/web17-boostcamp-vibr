@@ -8,8 +8,8 @@ import { enqueueLog } from '@/utils';
 import { makeArchiveAddMusicLog, makePostAddMusicLog } from '@/utils/logEvents';
 import { useAuthMe } from '@/hooks/auth/client';
 
-import TickerText from '@/components/ui/TickerText';
-import Button from '@/components/ui/Button';
+import TickerText from '@/ui/TickerText';
+import Button from '@/ui/Button';
 
 interface MiniPlayerBarProps {
   onOpenQueue: () => void;

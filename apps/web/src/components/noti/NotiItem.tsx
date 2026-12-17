@@ -7,8 +7,8 @@ import { useRouter } from 'next/navigation';
 import { NotiView } from './noti.types';
 import { DEFAULT_IMAGES } from '@/constants';
 import { coalesceImageSrc } from '@/utils';
-import Avatar from '@/components/ui/Avatar';
-import Button from '@/components/ui/Button';
+import Avatar from '@/ui/Avatar';
+import Button from '@/ui/Button';
 
 function NotiItem({ noti, onClick, onMarkRead }: { noti: NotiView; onClick: (noti: NotiView) => void; onMarkRead: (noti: NotiView) => void }) {
   const router = useRouter();

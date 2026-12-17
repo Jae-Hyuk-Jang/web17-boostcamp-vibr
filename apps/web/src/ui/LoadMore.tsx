@@ -1,6 +1,6 @@
 'use client';
 
-import { useInfiniteScrollTrigger } from '@/hooks';
+import { useInfiniteScrollTrigger } from '@/hooks/useInfiniteScrollTrigger';
 import LoadingSpinner from './LoadingSpinner';
 import StateMessage from './StateMessage';
 

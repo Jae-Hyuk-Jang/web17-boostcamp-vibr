@@ -3,8 +3,8 @@
 import { lazy, Suspense } from 'react';
 import { ErrorBoundary } from 'react-error-boundary';
 import { useModalProps, useModalStore, MODAL_TYPES } from '@/stores/useModalStore';
-import ErrorScreen from '@/components/ui/ErrorScreen';
-import ModalShell from '@/components/ui/ModalShell';
+import ErrorScreen from '@/ui/ErrorScreen';
+import ModalShell from '@/ui/ModalShell';
 
 // 모달은 열 때 받는다. 처음부터 받으면 모든 화면의 첫 JS가 약 30KB(gzip) 늘어난다
 const ContentWriteModal = lazy(() => import('./ContentWriteModal').then((m) => ({ default: m.ContentWriteModal })));

@@ -2,11 +2,11 @@
 
 import { AlertTriangle, Search } from 'lucide-react';
 
-import FilterTabs from '@/components/ui/FilterTabs';
-import LoadingSpinner from '@/components/ui/LoadingSpinner';
-import LoadMore from '@/components/ui/LoadMore';
-import SearchField from '@/components/ui/SearchField';
-import StateMessage from '@/components/ui/StateMessage';
+import FilterTabs from '@/ui/FilterTabs';
+import LoadingSpinner from '@/ui/LoadingSpinner';
+import LoadMore from '@/ui/LoadMore';
+import SearchField from '@/ui/SearchField';
+import StateMessage from '@/ui/StateMessage';
 import MusicSearchResults from './MusicSearchResults';
 import UserSearchResults from './UserSearchResults';
 

@@ -8,7 +8,7 @@ import { useMusicActions, useOutsideMouseDown, usePlaylistRecommendations } from
 import { PlaylistRecommendationSection } from './PlaylistSectionInner';
 
 import { MusicPickerResults } from '@/components/search';
-import SearchField from '@/components/ui/SearchField';
+import SearchField from '@/ui/SearchField';
 
 type Props = {
   /** 서버에 등록된 곡(DB id)만 넘긴다 */

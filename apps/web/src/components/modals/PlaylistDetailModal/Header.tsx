@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { MAX_PLAYLIST_TITLE_LENGTH, DEFAULT_IMAGES } from '@/constants';
 import { Check, Pencil, Play, X } from 'lucide-react';
 import Image from 'next/image';
-import Button from '@/components/ui/Button';
+import Button from '@/ui/Button';
 import { usePlaylistDetail, useRenamePlaylist } from '@/queries/playlist';
 import { usePlayerStore } from '@/stores';
 

@@ -1,8 +1,8 @@
 'use client';
 
-import Avatar from '@/components/ui/Avatar';
-import LoadingSpinner from '@/components/ui/LoadingSpinner';
-import StateMessage from '@/components/ui/StateMessage';
+import Avatar from '@/ui/Avatar';
+import LoadingSpinner from '@/ui/LoadingSpinner';
+import StateMessage from '@/ui/StateMessage';
 import { EMPTY_POST } from '@/constants';
 import { formatRelativeTime } from '@/utils';
 import type { PostCommentThread } from '@/hooks';

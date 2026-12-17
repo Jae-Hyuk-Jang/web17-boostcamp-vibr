@@ -1,9 +1,9 @@
 import Image from 'next/image';
 import { Music as MusicIcon } from 'lucide-react';
 import type { MusicResponseDto as Music } from '@repo/dto';
-import ListRow from '@/components/ui/ListRow';
-import ListRowControls from '@/components/ui/ListRowControls';
-import StateMessage from '@/components/ui/StateMessage';
+import ListRow from '@/ui/ListRow';
+import ListRowControls from '@/ui/ListRowControls';
+import StateMessage from '@/ui/StateMessage';
 
 type Props = {
   musics: Music[];

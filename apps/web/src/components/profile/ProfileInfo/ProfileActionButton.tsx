@@ -1,7 +1,7 @@
 'use client';
 
 import { useCallback, useState } from 'react';
-import Button from '@/components/ui/Button';
+import Button from '@/ui/Button';
 import { useToggleFollow } from '@/queries/follow';
 
 interface ProfileActionButtonProps {

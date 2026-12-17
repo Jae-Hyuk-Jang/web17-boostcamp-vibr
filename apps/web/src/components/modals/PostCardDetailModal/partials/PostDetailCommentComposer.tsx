@@ -3,7 +3,7 @@
 import { Send } from 'lucide-react';
 import { useAutoResizeTextarea } from '@/hooks';
 import { handleEnterSubmitWithShiftNewline } from '@/utils';
-import Button from '@/components/ui/Button';
+import Button from '@/ui/Button';
 
 import type { PostCommentThread } from '@/hooks';
 

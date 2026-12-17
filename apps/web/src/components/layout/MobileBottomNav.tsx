@@ -7,8 +7,8 @@ import { Home, Box, Plus, Search, User } from 'lucide-react';
 import { NAV_Z_INDEX, SidebarItemType } from '@/constants';
 import { useModalStore, MODAL_TYPES } from '@/stores';
 import { useAuthMe } from '@/hooks/auth/client';
-import LoadingSpinner from '@/components/ui/LoadingSpinner';
-import MobileBottomSheet from '@/components/ui/MobileBottomSheet';
+import LoadingSpinner from '@/ui/LoadingSpinner';
+import MobileBottomSheet from '@/ui/MobileBottomSheet';
 
 const SearchDrawerContent = lazy(() => import('@/components/search/SearchDrawerContent'));
 

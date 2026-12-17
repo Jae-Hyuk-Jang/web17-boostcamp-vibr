@@ -4,9 +4,9 @@ import { useAuthMe } from '@/hooks/auth/client';
 import { useProfile, useProfileGrid } from '@/queries/profile';
 import { ProfileInfo } from './ProfileInfo';
 import ProfilePosts from './ProfilePosts';
-import LoadingSpinner from '@/components/ui/LoadingSpinner';
-import LoadMore from '@/components/ui/LoadMore';
-import StateMessage from '@/components/ui/StateMessage';
+import LoadingSpinner from '@/ui/LoadingSpinner';
+import LoadMore from '@/ui/LoadMore';
+import StateMessage from '@/ui/StateMessage';
 
 export default function ProfileView({ userId }: { userId: string }) {
   const { userId: loggedInUserId } = useAuthMe();

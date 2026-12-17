@@ -3,7 +3,7 @@
 import React, { memo } from 'react';
 import { Pause, Play, SkipBack, SkipForward } from 'lucide-react';
 import VolumeControl from '../VolumeControl';
-import Button from '@/components/ui/Button';
+import Button from '@/ui/Button';
 
 type Props = {
   enabled: boolean;

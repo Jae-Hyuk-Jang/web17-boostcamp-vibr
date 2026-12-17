@@ -5,7 +5,7 @@ import { MODAL_TYPES, useModalProps, useModalStore } from '@/stores/useModalStor
 import { getAuthErrorMessage } from '@/hooks/auth/client/authErrorMessage';
 import { GoogleLoginButton } from './GoogleLoginButton';
 import { TmpLoginButton } from './TmpLoginButton';
-import ModalShell from '@/components/ui/ModalShell';
+import ModalShell from '@/ui/ModalShell';
 
 export const LoginModal = () => {
   const closeModal = useModalStore((s) => s.closeModal);

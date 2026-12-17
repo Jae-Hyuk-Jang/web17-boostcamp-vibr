@@ -6,7 +6,7 @@ import { X } from 'lucide-react';
 import { QueueList, MiniPlayerBar, NowPlaying } from './index';
 import { useQueueSync, useGuestQueueSession, useYouTubeVisiblePlayback, useCloseOnBackOrEscape, useVolumePersistence } from '@/hooks';
 import { useAuthMe } from '@/hooks/auth/client';
-import Button from '@/components/ui/Button';
+import Button from '@/ui/Button';
 import { PANEL_Z_INDEX } from '@/constants';
 
 export default function RightPanel() {

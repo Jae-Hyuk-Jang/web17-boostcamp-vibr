@@ -6,8 +6,8 @@ import { useUpdateConsents } from '@/queries/privacy';
 import { usePrivacyAgreements } from './usePrivacyAgreements';
 import { ConsentType } from '@repo/dto/values';
 import { PRIVACY_POLICY_TEXT, TERMS_OF_SERVICE_TEXT } from '@/constants';
-import Button from '@/components/ui/Button';
-import Checkbox from '@/components/ui/Checkbox';
+import Button from '@/ui/Button';
+import Checkbox from '@/ui/Checkbox';
 
 interface ConsentState {
   terms: boolean;

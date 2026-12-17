@@ -3,7 +3,7 @@
 import React, { useState } from 'react';
 import Image from 'next/image';
 
-import Button from '@/components/ui/Button';
+import Button from '@/ui/Button';
 
 const GOOGLE_AUTH_START_PATH = '/auth/google';
 

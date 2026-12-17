@@ -8,11 +8,11 @@ import { useProfilePostsFeed } from '@/queries/profile';
 import useIsMobile from '@/hooks/useIsMobile';
 import { useModalStore, MODAL_TYPES, usePlayerStore } from '@/stores';
 import { PostCard } from '@/components/post';
-import LoadingSpinner from '@/components/ui/LoadingSpinner';
-import LoadMore from '@/components/ui/LoadMore';
+import LoadingSpinner from '@/ui/LoadingSpinner';
+import LoadMore from '@/ui/LoadMore';
 import type { PostResponseDto as Post, MusicResponseDto as Music } from '@repo/dto';
-import Button from '@/components/ui/Button';
-import StateMessage from '@/components/ui/StateMessage';
+import Button from '@/ui/Button';
+import StateMessage from '@/ui/StateMessage';
 
 interface Props {
   userId: string;

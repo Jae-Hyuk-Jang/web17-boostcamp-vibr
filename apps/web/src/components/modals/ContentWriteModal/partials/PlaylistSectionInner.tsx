@@ -2,8 +2,8 @@ import { Sparkles } from 'lucide-react';
 import type { PlaylistBriefResDto } from '@repo/dto';
 
 import { PlaylistBriefItem } from '@/components/playlist';
-import LoadingSpinner from '@/components/ui/LoadingSpinner';
-import StateMessage from '@/components/ui/StateMessage';
+import LoadingSpinner from '@/ui/LoadingSpinner';
+import StateMessage from '@/ui/StateMessage';
 import type { ListStatus } from '@/hooks';
 
 interface PlaylistRecommendationSectionProps {

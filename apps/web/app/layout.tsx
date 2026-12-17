@@ -5,7 +5,7 @@ import { Header, MobileBottomNav, PwaInstallBanner, PwaRegister } from '@/compon
 import { Sidebar } from '@/components/sidebar';
 import { ResizableRightPanel } from '@/components/player';
 import ModalContainer from '@/components/modals/ModalContainer';
-import LoadingSpinner from '@/components/ui/LoadingSpinner';
+import LoadingSpinner from '@/ui/LoadingSpinner';
 import MobileNotiOverlay from '@/components/layout/MobileNotiOverlay';
 import { Suspense } from 'react';
 import { ToastContainer } from 'react-toastify';

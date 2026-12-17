@@ -1,6 +1,6 @@
 'use client';
 
-import MobileBottomSheet from '@/components/ui/MobileBottomSheet';
+import MobileBottomSheet from '@/ui/MobileBottomSheet';
 import type { PostCommentThread } from '@/hooks';
 
 import PostDetailBody from './PostDetailBody';

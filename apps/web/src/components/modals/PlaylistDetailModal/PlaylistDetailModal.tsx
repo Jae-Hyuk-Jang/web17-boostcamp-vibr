@@ -1,8 +1,8 @@
 import { useEffect, useState } from 'react';
 import { toast } from 'react-toastify';
 
-import ModalShell from '@/components/ui/ModalShell';
-import SearchField from '@/components/ui/SearchField';
+import ModalShell from '@/ui/ModalShell';
+import SearchField from '@/ui/SearchField';
 import { MusicPickerResults } from '@/components/search';
 import { useAddPlaylistMusics, usePlaylistDetail } from '@/queries/playlist';
 import { useModalStore } from '@/stores';

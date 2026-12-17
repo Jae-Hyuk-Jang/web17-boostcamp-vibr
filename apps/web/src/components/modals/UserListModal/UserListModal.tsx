@@ -1,11 +1,11 @@
 'use client';
 
-import Avatar from '@/components/ui/Avatar';
-import ListRow from '@/components/ui/ListRow';
-import LoadingSpinner from '@/components/ui/LoadingSpinner';
-import LoadMore from '@/components/ui/LoadMore';
-import ModalShell from '@/components/ui/ModalShell';
-import StateMessage from '@/components/ui/StateMessage';
+import Avatar from '@/ui/Avatar';
+import ListRow from '@/ui/ListRow';
+import LoadingSpinner from '@/ui/LoadingSpinner';
+import LoadMore from '@/ui/LoadMore';
+import ModalShell from '@/ui/ModalShell';
+import StateMessage from '@/ui/StateMessage';
 import { ProfileActionButton } from '@/components/profile';
 import { MODAL_TYPES, useModalProps, useModalStore } from '@/stores';
 import { useAuthMe } from '@/hooks/auth/client';

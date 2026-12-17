@@ -57,6 +57,25 @@ export default [
     },
   },
 
+  // src/ui는 앱의 데이터를 모르는 부품이다. 스토어나 쿼리를 쓰는 것은 components/{domain}에 둔다
+  {
+    files: ['src/ui/**/*.{ts,tsx}'],
+    rules: {
+      'no-restricted-imports': [
+        'error',
+        {
+          patterns: [
+            {
+              regex: '^@/(components|stores|queries|api|mappers)(/|$)|^@/hooks$',
+              message:
+                'src/ui의 부품은 앱의 데이터를 모릅니다. 값은 props로 받고, 훅은 묶음(@/hooks)이 아니라 파일에서 바로 가져오세요(@/hooks/useIsMobile).',
+            },
+          ],
+        },
+      ],
+    },
+  },
+
   // next.config.js는 브라우저가 아니라 Node(빌드 타임)에서 실행되므로 process 전역이 필요
   {
     files: ['next.config.js'],

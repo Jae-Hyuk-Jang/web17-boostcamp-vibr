@@ -10,9 +10,9 @@ import { useNotiOverlayStore } from '@/stores/useNotiOverlayStore';
 import { dismissWith, useCloseOnBackOrEscape } from '@/hooks/useCloseOnBackOrEscape';
 import useIsMobile from '@/hooks/useIsMobile';
 import { NotiDrawerContent } from '@/components/noti';
-import ErrorScreen from '@/components/ui/ErrorScreen';
-import LoadingSpinner from '@/components/ui/LoadingSpinner';
-import Button from '@/components/ui/Button';
+import ErrorScreen from '@/ui/ErrorScreen';
+import LoadingSpinner from '@/ui/LoadingSpinner';
+import Button from '@/ui/Button';
 import { NOTI_OVERLAY_Z_INDEX } from '@/constants';
 
 /**

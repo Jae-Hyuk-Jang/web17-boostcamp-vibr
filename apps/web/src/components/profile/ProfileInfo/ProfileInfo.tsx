@@ -9,7 +9,7 @@ import { DEFAULT_IMAGES } from '@/constants/defaultImages';
 import { GetUserDto as Profile } from '@repo/dto';
 import { EditTextarea, EditInput } from './ProfileInputs';
 import { useUpdateProfile } from '@/queries/profile';
-import Button from '@/components/ui/Button';
+import Button from '@/ui/Button';
 
 export default function ProfileInfo({ profile, loggedInUserId }: { profile: Profile; loggedInUserId: string | null }) {
   const isOwner = loggedInUserId === profile.id;

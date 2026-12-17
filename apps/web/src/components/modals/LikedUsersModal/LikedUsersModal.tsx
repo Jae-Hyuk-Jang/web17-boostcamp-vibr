@@ -2,11 +2,11 @@
 
 import { useRouter } from 'next/navigation';
 
-import Avatar from '@/components/ui/Avatar';
-import ListRow from '@/components/ui/ListRow';
-import LoadingSpinner from '@/components/ui/LoadingSpinner';
-import ModalShell from '@/components/ui/ModalShell';
-import StateMessage from '@/components/ui/StateMessage';
+import Avatar from '@/ui/Avatar';
+import ListRow from '@/ui/ListRow';
+import LoadingSpinner from '@/ui/LoadingSpinner';
+import ModalShell from '@/ui/ModalShell';
+import StateMessage from '@/ui/StateMessage';
 import { MODAL_TYPES, useModalProps, useModalStore } from '@/stores';
 import { useLikedUsers } from '@/queries/post';
 

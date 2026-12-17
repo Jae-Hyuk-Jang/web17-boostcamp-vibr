@@ -8,10 +8,10 @@ import { NotiView } from './noti.types';
 import { MODAL_TYPES, useModalStore } from '@/stores';
 import { useRouter } from 'next/navigation';
 import useNotifications from '@/hooks/noti/useNotifications';
-import ConfirmOverlay from '@/components/ui/ConfirmOverlay';
-import Button from '@/components/ui/Button';
-import LoadingSpinner from '@/components/ui/LoadingSpinner';
-import StateMessage from '@/components/ui/StateMessage';
+import ConfirmOverlay from '@/ui/ConfirmOverlay';
+import Button from '@/ui/Button';
+import LoadingSpinner from '@/ui/LoadingSpinner';
+import StateMessage from '@/ui/StateMessage';
 
 export default function NotiDrawerContent({ onNavigate }: { onNavigate?: () => void }) {
   const openModal = useModalStore((s) => s.openModal);

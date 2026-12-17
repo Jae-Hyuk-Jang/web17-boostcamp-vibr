@@ -2,8 +2,8 @@ import { useState } from 'react';
 import { toast } from 'react-toastify';
 import type { MusicResponseDto as Music } from '@repo/dto';
 
-import ModalShell from '@/components/ui/ModalShell';
-import Button from '@/components/ui/Button';
+import ModalShell from '@/ui/ModalShell';
+import Button from '@/ui/Button';
 import { DEFAULT_IMAGES } from '@/constants';
 import { useCreatePost } from '@/queries/post';
 import { MODAL_TYPES, useModalProps, useModalStore } from '@/stores';

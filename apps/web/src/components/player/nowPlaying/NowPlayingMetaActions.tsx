@@ -3,8 +3,8 @@
 import type { MusicResponseDto as Music } from '@repo/dto';
 import React, { memo } from 'react';
 import { Box, Plus } from 'lucide-react';
-import TickerText from '@/components/ui/TickerText';
-import Button from '@/components/ui/Button';
+import TickerText from '@/ui/TickerText';
+import Button from '@/ui/Button';
 
 type Props = {
   currentMusic: Music | null;

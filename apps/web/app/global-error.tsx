@@ -1,7 +1,7 @@
 'use client';
 
 import './globals.css';
-import ErrorScreen from '@/components/ui/ErrorScreen';
+import ErrorScreen from '@/ui/ErrorScreen';
 
 /**
  * 루트 레이아웃(헤더, 사이드바, 플레이어, 하단 내비)에서 난 오류를 받는다. app/error.tsx는 페이지만 감싸서 이 오류를 받지 못한다.

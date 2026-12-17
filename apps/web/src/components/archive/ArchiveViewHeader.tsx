@@ -1,6 +1,6 @@
 import { useCreatePlaylist } from '@/queries/playlist';
 import { Plus } from 'lucide-react';
-import Button from '@/components/ui/Button';
+import Button from '@/ui/Button';
 
 export default function ArchiveViewHeader() {
   const createPlaylist = useCreatePlaylist();

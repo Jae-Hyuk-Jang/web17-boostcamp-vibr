@@ -1,6 +1,6 @@
 import { fireEvent, render, screen } from '@testing-library/react';
 import { Pencil, Trash2 } from 'lucide-react';
-import { useCloseOnBackOrEscape } from '@/hooks';
+import { useCloseOnBackOrEscape } from '@/hooks/useCloseOnBackOrEscape';
 import Menu from './Menu';
 
 const renderMenu = (onCardClick = jest.fn()) => {

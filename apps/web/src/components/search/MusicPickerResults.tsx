@@ -7,10 +7,10 @@ import type { MusicResponseDto as Music } from '@repo/dto';
 import { useItunesSearch, useYoutubeSearch } from '@/hooks';
 import type { ContentSearchMode } from '@/hooks/search/search.types';
 import { getHintMessage } from '@/utils';
-import FilterTabs from '@/components/ui/FilterTabs';
-import ListRow from '@/components/ui/ListRow';
-import LoadingSpinner from '@/components/ui/LoadingSpinner';
-import StateMessage from '@/components/ui/StateMessage';
+import FilterTabs from '@/ui/FilterTabs';
+import ListRow from '@/ui/ListRow';
+import LoadingSpinner from '@/ui/LoadingSpinner';
+import StateMessage from '@/ui/StateMessage';
 
 const SEARCH_MODES = [
   { value: 'music', label: '음원' },

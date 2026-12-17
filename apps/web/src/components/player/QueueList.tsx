@@ -12,10 +12,10 @@ import { useState } from 'react';
 import { enqueueLog } from '@/utils/logQueue';
 import { makeArchiveAddMusicLog, makePostAddMusicLog } from '@/utils/logEvents';
 
-import Button from '@/components/ui/Button';
-import ListRow from '@/components/ui/ListRow';
-import ListRowControls from '@/components/ui/ListRowControls';
-import StateMessage from '@/components/ui/StateMessage';
+import Button from '@/ui/Button';
+import ListRow from '@/ui/ListRow';
+import ListRowControls from '@/ui/ListRowControls';
+import StateMessage from '@/ui/StateMessage';
 
 export default function QueueList() {
   const queue = usePlayerStore((s) => s.queue);

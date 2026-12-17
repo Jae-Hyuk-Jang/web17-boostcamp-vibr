@@ -2,8 +2,8 @@ import { useState } from 'react';
 import { Library, Pencil, Trash2 } from 'lucide-react';
 import type { PlaylistBriefResDto } from '@repo/dto';
 
-import ConfirmOverlay from '@/components/ui/ConfirmOverlay';
-import Menu from '@/components/ui/Menu';
+import ConfirmOverlay from '@/ui/ConfirmOverlay';
+import Menu from '@/ui/Menu';
 import { PlaylistCover } from '@/components/playlist';
 import { MAX_PLAYLIST_TITLE_LENGTH } from '@/constants';
 import { useDeletePlaylist, useRenamePlaylist } from '@/queries/playlist';

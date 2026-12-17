@@ -2,7 +2,7 @@
 
 import { useRef, type ReactNode } from 'react';
 import { ChevronLeft, ChevronRight } from 'lucide-react';
-import { useHorizontalScrollEdges } from '@/hooks';
+import { useHorizontalScrollEdges } from '@/hooks/useHorizontalScrollEdges';
 import Button from './Button';
 
 interface HorizontalScrollerProps {

@@ -5,9 +5,9 @@ import { Pencil, Trash2 } from 'lucide-react';
 import { formatRelativeTime } from '@/utils';
 import type { PostResponseDto } from '@repo/dto';
 import { useDeletePost } from '@/queries/post';
-import Avatar from '@/components/ui/Avatar';
-import ConfirmOverlay from '@/components/ui/ConfirmOverlay';
-import Menu, { type MenuItem } from '@/components/ui/Menu';
+import Avatar from '@/ui/Avatar';
+import ConfirmOverlay from '@/ui/ConfirmOverlay';
+import Menu, { type MenuItem } from '@/ui/Menu';
 import { toast } from 'react-toastify';
 
 type Props = {

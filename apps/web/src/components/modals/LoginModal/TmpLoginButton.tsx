@@ -4,7 +4,7 @@ import React from 'react';
 import { useTmpLogin } from '@/queries/auth';
 import { APP_ACCESS_TOKEN_STORAGE_KEY } from '@/constants/auth';
 
-import Button from '@/components/ui/Button';
+import Button from '@/ui/Button';
 
 // DEV 전용 시드 유저 (apps/api SEED_USERS와 동일)
 const DEV_USERS = [

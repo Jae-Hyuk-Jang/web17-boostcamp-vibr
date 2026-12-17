@@ -1,8 +1,8 @@
 'use client';
 
 import { useFeedShelves } from '@/queries/feed';
-import LoadingSpinner from '@/components/ui/LoadingSpinner';
-import StateMessage from '@/components/ui/StateMessage';
+import LoadingSpinner from '@/ui/LoadingSpinner';
+import StateMessage from '@/ui/StateMessage';
 import FeedShelf from './FeedShelf';
 
 /** 홈 피드: 서버가 정한 순서대로 출처별 선반을 보여 준다 */

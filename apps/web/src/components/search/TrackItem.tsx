@@ -7,8 +7,8 @@ import { useModalStore, MODAL_TYPES } from '@/stores';
 import { useMusicActions } from '@/hooks';
 import { ContentSearchMode } from '@/hooks/search/search.types';
 import type { MusicResponseDto as Music } from '@repo/dto';
-import ListRow from '@/components/ui/ListRow';
-import Button from '@/components/ui/Button';
+import ListRow from '@/ui/ListRow';
+import Button from '@/ui/Button';
 
 interface TrackItemProps {
   mode: ContentSearchMode;

@@ -5,10 +5,10 @@ import Image from 'next/image';
 import type { DragEvent } from 'react';
 import { useState } from 'react';
 
-import Checkbox from '@/components/ui/Checkbox';
-import ListRow from '@/components/ui/ListRow';
-import ListRowControls from '@/components/ui/ListRowControls';
-import StateMessage from '@/components/ui/StateMessage';
+import Checkbox from '@/ui/Checkbox';
+import ListRow from '@/ui/ListRow';
+import ListRowControls from '@/ui/ListRowControls';
+import StateMessage from '@/ui/StateMessage';
 import { usePlaylistDetail, useUpdatePlaylistMusics } from '@/queries/playlist';
 import { reorder } from '@/utils';
 import { Toolbar } from './Toolbar';

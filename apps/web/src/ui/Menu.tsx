@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useRef, useState, type FocusEvent, type MouseEvent as ReactMouseEvent } from 'react';
 import { MoreHorizontal, type LucideIcon } from 'lucide-react';
-import { useOutsideMouseDown } from '@/hooks';
+import { useOutsideMouseDown } from '@/hooks/useOutsideMouseDown';
 import Button from './Button';
 
 export interface MenuItem {
