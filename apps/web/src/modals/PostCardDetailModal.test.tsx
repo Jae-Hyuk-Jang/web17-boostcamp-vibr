@@ -43,7 +43,7 @@ jest.mock('@/api/internal/like', () => ({ addLike: jest.fn(), removeLike: jest.f
 const { enqueueLog } = jest.requireMock('@/api/internal/log') as { enqueueLog: jest.Mock };
 const { toast } = jest.requireMock('react-toastify') as { toast: { success: jest.Mock; error: jest.Mock } };
 const { authMe } = jest.requireMock('@/api/internal/auth') as { authMe: jest.Mock };
-const { updatePost } = jest.requireMock('@/api/internal/post') as { updatePost: jest.Mock };
+const { updatePost, getPostDetail } = jest.requireMock('@/api/internal/post') as { updatePost: jest.Mock; getPostDetail: jest.Mock };
 const { getComments, createComment } = jest.requireMock('@/api/internal/comment') as { getComments: jest.Mock; createComment: jest.Mock };
 const { addLike, getLikedUsers } = jest.requireMock('@/api/internal/like') as { addLike: jest.Mock; getLikedUsers: jest.Mock };
 
@@ -115,6 +115,21 @@ beforeEach(() => {
 
 afterEach(() => {
   jest.useRealTimers();
+});
+
+describe('게시글 상세 모달 — 받는 동안', () => {
+  it('게시글을 받는 동안에는 머리와 본문을 그리지 않는다(빈 글의 작성일이 1970년으로 나오지 않는다)', () => {
+    const queryClient = createTestQueryClient();
+    getPostDetail.mockReturnValueOnce(new Promise(() => {}));
+    seedAuthMe(queryClient, { userId: 'me', isAuthenticated: true });
+    useModalStore.getState().openModal(MODAL_TYPES.POST_DETAIL, { postId: 'post-1' });
+
+    render(<PostCardDetailModal />, { wrapper: createQueryClientWrapper(queryClient) });
+
+    const dialog = screen.getByRole('dialog');
+    expect(dialog).not.toHaveTextContent(/일 전|방금 전/);
+    expect(screen.queryByRole('button', { name: /전체 재생/ })).not.toBeInTheDocument();
+  });
 });
 
 describe('게시글 상세 모달 — 사용 기록', () => {

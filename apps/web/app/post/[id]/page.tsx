@@ -1,5 +1,6 @@
 import { notFound } from 'next/navigation';
 import { Metadata } from 'next';
+import type { PostResponseDto } from '@repo/dto';
 import { FeedView } from '@/components/feed';
 import { SharedPostDetailOpener } from '@/components/post';
 
@@ -8,7 +9,7 @@ interface Props {
 }
 
 // 데이터 페칭 (서버 동작)
-async function getPost(id: string) {
+async function getPost(id: string): Promise<PostResponseDto | undefined> {
   const res = await fetch(`${process.env.INTERNAL_API_URL}/post/${id}`, {
     cache: 'no-store',
   });
@@ -28,7 +29,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     title: `VIBR - ${post.author.nickname}님의 추천 음악`,
     description: post.content,
     openGraph: {
-      title: mainMusic ? `${mainMusic.title} - ${mainMusic.artist}` : 'VIBR',
+      title: mainMusic ? `${mainMusic.title} - ${mainMusic.artistName}` : 'VIBR',
       description: post.content,
       images: mainMusic ? [{ url: mainMusic.albumCoverUrl, width: 800, height: 600 }] : [],
     },

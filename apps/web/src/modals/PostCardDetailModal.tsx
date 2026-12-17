@@ -5,7 +5,6 @@ import { useRouter } from 'next/navigation';
 import type { MusicResponseDto as Music } from '@repo/dto';
 
 import { PostDetailActions, PostDetailBody, PostDetailCommentComposer, PostDetailEditForm, PostHeader, PostMedia } from '@/components/post';
-import { EMPTY_POST } from '@/constants';
 import { usePostCommentThread, usePostDetailMobileRedirect, usePostDetailUxLog } from '@/hooks';
 import { useAuthMe } from '@/hooks/useAuthMe';
 import useIsMobile from '@/hooks/useIsMobile';
@@ -79,7 +78,6 @@ function PostDetail({ postId, isInitiallyEditing }: Props) {
     );
   }
 
-  const shownPost = post ?? EMPTY_POST;
   const isOwner = userId === post?.author.id;
 
   return (
@@ -92,13 +90,16 @@ function PostDetail({ postId, isInitiallyEditing }: Props) {
             <StateMessage title={error} />
           </div>
         ) : (
-          <PostMedia post={shownPost} variant="modal" onPlay={handlePlay} onPlayAll={handlePlayAll} />
+          post && <PostMedia post={post} variant="modal" onPlay={handlePlay} onPlayAll={handlePlayAll} />
         )}
 
         <div className="w-full md:w-105 flex flex-col bg-white border-l-2 border-primary flex-1 min-h-0">
-          <div className="mt-4 px-4 py-2 border-b-2 border-primary/10">
-            <PostHeader post={shownPost} isOwner={isOwner} onUserClick={handleUserClick} onEditPost={() => setIsEditing(true)} isDeletable={false} />
-          </div>
+          {/* 받는 동안에는 머리를 그리지 않는다(빈 글을 그리면 작성일이 1970년으로 나온다) */}
+          {post && (
+            <div className="mt-4 px-4 py-2 border-b-2 border-primary/10">
+              <PostHeader post={post} isOwner={isOwner} onUserClick={handleUserClick} onEditPost={() => setIsEditing(true)} isDeletable={false} />
+            </div>
+          )}
 
           {isEditing && post ? (
             <PostDetailEditForm post={post} onClose={() => setIsEditing(false)} />

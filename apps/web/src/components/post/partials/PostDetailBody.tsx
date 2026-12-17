@@ -3,7 +3,6 @@
 import Avatar from '@/ui/Avatar';
 import LoadingSpinner from '@/ui/LoadingSpinner';
 import StateMessage from '@/ui/StateMessage';
-import { EMPTY_POST } from '@/constants';
 import { formatRelativeTime } from '@/utils';
 import type { PostCommentThread } from '@/hooks';
 import { usePostDetail } from '@/queries/post';
@@ -17,19 +16,22 @@ export default function PostDetailBody({ postId, commentThread }: Props) {
   const { post } = usePostDetail({ enabled: true, postId });
   const { comments, isLoading: isCommentsLoading } = commentThread;
 
-  const { author, content } = post ?? EMPTY_POST;
-
   return (
     <div className="flex-1 overflow-y-auto p-4 space-y-6">
-      <div className="flex space-x-3">
-        <Avatar src={author.profileImgUrl} alt="" size="sm" />
-        <div className="text-sm min-w-0">
-          <p className="font-bold text-primary mb-1">{author.nickname}</p>
-          <p className="text-primary/80 leading-relaxed font-medium whitespace-pre-wrap">{content}</p>
-        </div>
-      </div>
+      {/* 게시글을 받는 동안에는 본문 자리를 비워 둔다(빈 작성자를 그리지 않는다) */}
+      {post && (
+        <>
+          <div className="flex space-x-3">
+            <Avatar src={post.author.profileImgUrl} alt="" size="sm" />
+            <div className="text-sm min-w-0">
+              <p className="font-bold text-primary mb-1">{post.author.nickname}</p>
+              <p className="text-primary/80 leading-relaxed font-medium whitespace-pre-wrap">{post.content}</p>
+            </div>
+          </div>
 
-      <div className="h-px bg-gray-100" />
+          <div className="h-px bg-gray-100" />
+        </>
+      )}
 
       <div className="space-y-6">
         {isCommentsLoading ? (
