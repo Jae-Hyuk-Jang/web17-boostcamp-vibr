@@ -64,13 +64,16 @@ export default function RightPanel() {
 
   useCloseOnBackOrEscape({ isOpen: isFullPlayerOpen, onClose: handleCloseFullPlayer });
 
-  // 스와이프 다운으로 닫기
-  const touchStartY = useRef(0);
+  // 스와이프 다운으로 닫기. 스크롤한 재생 목록을 다시 올리려고 손가락을 내리는 것과 구분해, 맨 위에 있을 때 시작한 것만 본다.
+  // YouTube 플레이어가 안에 있어 다른 곳으로 옮겨 그리는 시트(MobileBottomSheet)로 바꿀 수 없다(iframe이 다시 로드된다)
+  const scrollAreaRef = useRef<HTMLDivElement>(null);
+  const swipeStartY = useRef<number | null>(null);
   const handleTouchStart = (e: React.TouchEvent) => {
-    touchStartY.current = e.touches[0]?.clientY ?? 0;
+    swipeStartY.current = scrollAreaRef.current?.scrollTop ? null : (e.touches[0]?.clientY ?? null);
   };
   const handleTouchMove = (e: React.TouchEvent) => {
-    if ((e.touches[0]?.clientY ?? 0) - touchStartY.current > 80) {
+    if (swipeStartY.current === null) return;
+    if ((e.touches[0]?.clientY ?? 0) - swipeStartY.current > 80) {
       handleCloseFullPlayer();
     }
   };
@@ -97,7 +100,7 @@ export default function RightPanel() {
         </div>
       )}
 
-      <div className="flex-1 overflow-y-auto min-h-0">
+      <div ref={scrollAreaRef} className="flex-1 overflow-y-auto min-h-0">
         <NowPlaying />
 
         <div ref={queueSectionRef}>

@@ -117,6 +117,17 @@ describe('RightPanel — 모바일에서 YouTube 곡은 풀 플레이어가 열�
     expect(usePlayerStore.getState().isPlaying).toBe(false);
   });
 
+  it('스크롤한 재생 목록을 다시 올리려고 손가락을 내리는 것으로는 닫히지 않는다', () => {
+    playOnMobile(youtubeSong);
+    const nowPlaying = screen.getByTestId('now-playing');
+    nowPlaying.parentElement!.scrollTop = 120;
+
+    fireEvent.touchStart(nowPlaying, { touches: [{ clientY: 0 }] });
+    fireEvent.touchMove(nowPlaying, { touches: [{ clientY: 200 }] });
+
+    expect(isFullPlayerOpen()).toBe(true);
+  });
+
   it('iTunes 곡은 풀 플레이어를 자동으로 열지 않고, 닫아도 계속 재생된다', () => {
     playOnMobile(itunesSong);
     expect(isFullPlayerOpen()).toBe(false);
