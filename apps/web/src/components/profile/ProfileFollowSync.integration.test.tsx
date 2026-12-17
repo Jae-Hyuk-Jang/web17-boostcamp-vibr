@@ -62,10 +62,9 @@ describe('프로필 쓰기 전파 통합 테스트 — UserListModal ↔ Profile
     getFollowUsers.mockResolvedValue({ items: [mockListUser({ isFollowing: false })] });
   });
 
-  it('UserListModal에서 내 프로필을 대상으로 팔로우하면, 같은 화면의 ProfileView 팔로잉 수가 즉시 갱신되고 요청이 끝나면 서버 값으로 맞춰진다', async () => {
+  it('UserListModal에서 내 프로필을 대상으로 팔로우하면, 응답이 온 뒤 같은 화면의 ProfileView 팔로잉 수가 응답 값으로 바뀌고 프로필을 다시 받지 않는다', async () => {
     const queryClient = createTestQueryClient();
     seedAuthMe(queryClient, { userId: 'my-id', isAuthenticated: true });
-    // 응답 전에 반영되는지 보려고 응답을 붙잡아 둔다
     let resolveAddFollow: (state: FollowStateResDto) => void = () => undefined;
     addFollow.mockReturnValue(
       new Promise<FollowStateResDto>((resolve) => {
@@ -85,15 +84,14 @@ describe('프로필 쓰기 전파 통합 테스트 — UserListModal ↔ Profile
 
     fireEvent.click(screen.getByTitle('팔로우'));
 
+    // 응답 전에는 그대로다(먼저 반영하지 않는다)
     await waitFor(() => expect(addFollow).toHaveBeenCalledWith('other-user'));
-    await waitFor(() => expect(screen.getByText('6')).toBeInTheDocument());
-    expect(screen.queryByText('5')).not.toBeInTheDocument();
+    expect(screen.getByText('5')).toBeInTheDocument();
 
-    // 요청이 끝나면 응답에 담긴 수로 맞춘다. 서버의 팔로잉 수는 다른 기기에서 한 팔로우까지 더해 7이다
+    // 서버의 팔로잉 수는 다른 기기에서 한 팔로우까지 더해 7이다
     await act(async () => resolveAddFollow({ userId: 'other-user', isFollowing: true, followerCount: 1, myFollowingCount: 7 }));
 
     await waitFor(() => expect(screen.getByText('7')).toBeInTheDocument());
-    // 프로필은 다시 받지 않는다
     expect(getUser).toHaveBeenCalledTimes(1);
   });
 });

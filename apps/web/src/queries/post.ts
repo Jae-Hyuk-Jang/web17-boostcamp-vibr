@@ -1,8 +1,7 @@
 'use client';
 
-import { isAxiosError } from 'axios';
 import { queryOptions, useIsMutating, useMutation, useQuery, useQueryClient, type QueryClient, type UseQueryResult } from '@tanstack/react-query';
-import type { CommentDto, LikeStateResDto, PostResponseDto as Post, UserDto } from '@repo/dto';
+import type { CommentDto, PostResponseDto as Post, UserDto } from '@repo/dto';
 import { createPost, deletePost, getPostDetail, updatePost } from '@/api/internal/post';
 import { addLike, getLikedUsers, removeLike } from '@/api/internal/like';
 import { createComment, getComments } from '@/api/internal/comment';
@@ -84,24 +83,12 @@ export const useUpdatePostContent = () => {
 
 type LikeVariables = { postId: string; isLiked: boolean };
 
-/** 서버가 "이미 그 상태"라며 거절했는지. 다른 탭·기기에서 먼저 바꾼 경우로, 좋아요는 409, 취소는 404가 온다 */
-const isAlreadyInLikeState = (error: unknown, isLiked: boolean) => isAxiosError(error) && error.response?.status === (isLiked ? 409 : 404);
-
 /**
- * 게시글 상세를 서버에서 다시 받아 캐시를 덮는다. 카드와 카드에서 연 모달은 상세 조회를 꺼 두어(enabled: false)
- * 무효화로는 다시 받지 않으므로 직접 받는다. 실패하면 지금 값을 그대로 둔다.
- */
-const refetchPostDetail = (queryClient: QueryClient, postId: string) =>
-  queryClient.fetchQuery({ ...postDetailQuery(postId), staleTime: 0 }).catch(() => undefined);
-
-/**
- * 좋아요 토글. 순서는 "먼저 반영 → 요청 → 서버 값으로 맞추기"다.
- * - 먼저 반영: 게시글 상세 캐시의 좋아요 상태를 바꾼다(카드와 상세 모달이 같은 캐시를 본다).
- * - 성공: 서버가 좋아요를 반영한 같은 트랜잭션에서 읽어 응답에 담아 준 상태로 덮는다(그 사이 다른 사람의 좋아요 포함).
- * - 이미 그 상태(409·404): 실패가 아니다. 원하던 상태 그대로 두고, 정확한 숫자는 상세를 다시 받아 맞춘다.
- * - 그 밖의 실패: 좋아요 상태만 누르기 전으로 되돌리고 알린다.
- * 같은 게시글의 좋아요 요청이 진행 중이면 어느 화면에서 눌러도 무시한다. 겹치면 서버가 거절하고, 응답으로 맞출 때
- * 순서가 뒤바뀔 수 있기 때문이다. 진행 중 여부는 요청을 보내는 순간 기록되므로 같은 틱의 연타도 막는다.
+ * 좋아요 토글. 누르면 게시글 상세 캐시(카드와 상세 모달이 같이 본다)에 먼저 반영하고, 응답에 담긴 반영 직후의 상태로
+ * 덮는다(그 사이 다른 사람의 좋아요 포함). 서버는 이미 그 상태여도 거절하지 않고 지금 상태를 돌려준다.
+ * 실패하면 좋아요 상태만 누르기 전으로 되돌리고 알린다.
+ * 같은 게시글의 좋아요 요청이 진행 중이면 어느 화면에서 눌러도 무시한다. 좋아요와 취소가 겹치면 응답 순서가 뒤바뀌어
+ * 마지막에 누른 것과 다른 상태로 덮일 수 있기 때문이다. 진행 중 여부는 요청을 보내는 순간 기록되므로 같은 틱의 연타도 막는다.
  */
 export const useTogglePostLike = (postId: string) => {
   const queryClient = useQueryClient();
@@ -109,15 +96,7 @@ export const useTogglePostLike = (postId: string) => {
 
   const { mutate } = useMutation({
     mutationKey: postKeys.like(postId),
-    mutationFn: async (like: LikeVariables): Promise<LikeStateResDto | null> => {
-      try {
-        if (like.isLiked) return await addLike({ postId: like.postId });
-        return await removeLike(like.postId);
-      } catch (error) {
-        if (isAlreadyInLikeState(error, like.isLiked)) return null;
-        throw error;
-      }
-    },
+    mutationFn: (like: LikeVariables) => (like.isLiked ? addLike({ postId: like.postId }) : removeLike(like.postId)),
     meta: { errorMessage: '좋아요를 반영하지 못했습니다.' },
     onMutate: async (like) => {
       const queryKey = postKeys.detail(like.postId);
@@ -137,15 +116,10 @@ export const useTogglePostLike = (postId: string) => {
         post ? { ...post, isLiked: prev.isLiked, likeCount: prev.likeCount } : post,
       );
     },
-    onSuccess: async (state, like) => {
-      const queryKey = postKeys.detail(like.postId);
-      if (state) {
-        // 요청을 기다리는 동안 시작된 상세 조회가 옛 값을 들고 늦게 끝나며 덮지 않게 먼저 취소한다
-        await queryClient.cancelQueries({ queryKey });
-        queryClient.setQueryData<Post>(queryKey, (post) => (post ? { ...post, isLiked: state.isLiked, likeCount: state.likeCount } : post));
-      } else {
-        void refetchPostDetail(queryClient, like.postId);
-      }
+    onSuccess: (state, like) => {
+      queryClient.setQueryData<Post>(postKeys.detail(like.postId), (post) =>
+        post ? { ...post, isLiked: state.isLiked, likeCount: state.likeCount } : post,
+      );
       // 화면은 이미 바뀌었으므로 기다리지 않는다(기다리면 다른 화면을 다시 받는 동안 버튼이 잠긴다)
       void invalidateTargets(queryClient, invalidationTargets.likeChanged());
     },

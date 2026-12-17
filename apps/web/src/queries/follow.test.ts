@@ -118,12 +118,12 @@ const heldRequest = <T = void>() => {
   return { promise, settle: (value: T) => settle(value), fail: (error: Error) => fail(error) };
 };
 
-describe('팔로우 — 팔로우 여부가 보이는 캐시에 먼저 반영하고, 요청이 끝나면 응답의 상태로 맞춘다', () => {
+describe('팔로우 — 먼저 반영하지 않고, 응답의 상태로 팔로우가 보이는 캐시를 맞춘다', () => {
   beforeEach(() => {
     jest.clearAllMocks();
   });
 
-  it('[경우 6] 검색 결과에서 팔로우하면 응답 전에 검색 결과·프로필·팔로우 목록에 반영하고, 끝나면 응답의 수로 맞추고 "팔로우한 사람" 선반만 다시 받게 한다', async () => {
+  it('[경우 6] 검색 결과에서 팔로우하면 응답 전에는 진행 중으로만 보이고, 응답이 오면 그 상태로 검색 결과·프로필·팔로우 목록을 맞추고 "팔로우한 사람" 선반만 다시 받게 한다', async () => {
     const request = heldRequest<FollowStateResDto>();
     followApi.addFollow.mockReturnValue(request.promise);
     const { queryClient, wrapper } = setup();
@@ -131,30 +131,29 @@ describe('팔로우 — 팔로우 여부가 보이는 캐시에 먼저 반영하
 
     act(() => result.current.toggleFollow(false));
 
-    // 응답 전: 팔로우 여부가 보이는 모든 곳과 숫자가 먼저 바뀐다
-    await waitFor(() => expect(flagIn(queryClient, SEARCH_KEY, TARGET)).toBe(true));
-    expect(flagIn(queryClient, MY_FOLLOWING_KEY, TARGET)).toBe(true);
-    expect(profileIn(queryClient, TARGET)).toMatchObject({ isFollowing: true, followerCount: 4 });
-    expect(profileIn(queryClient, ME)).toMatchObject({ followingCount: 6 });
-    // 다른 사용자의 팔로우 여부는 그대로다
-    expect(flagIn(queryClient, SEARCH_KEY, OTHER)).toBe(false);
+    // 응답 전: 진행 중으로만 보이고 캐시는 그대로다
+    await waitFor(() => expect(result.current.isPending).toBe(true));
     expect(followApi.addFollow).toHaveBeenCalledWith(TARGET);
-    expect(invalidatedCaches(queryClient)).toEqual([]);
+    expect(flagIn(queryClient, SEARCH_KEY, TARGET)).toBe(false);
+    expect(profileIn(queryClient, TARGET)).toMatchObject({ isFollowing: false, followerCount: 3 });
 
     // 서버가 센 수에는 그 사이 다른 사람의 팔로우도 들어 있다
     await act(async () => request.settle(followState(TARGET, true, 10, 7)));
 
-    await waitFor(() => expect(profileIn(queryClient, TARGET)).toMatchObject({ isFollowing: true, followerCount: 10 }));
+    await waitFor(() => expect(result.current.isPending).toBe(false));
+    expect(profileIn(queryClient, TARGET)).toMatchObject({ isFollowing: true, followerCount: 10 });
     expect(profileIn(queryClient, ME)).toMatchObject({ followingCount: 7 });
+    expect(flagIn(queryClient, SEARCH_KEY, TARGET)).toBe(true);
+    expect(flagIn(queryClient, MY_FOLLOWING_KEY, TARGET)).toBe(true);
+    // 다른 사용자의 팔로우 여부는 그대로다
+    expect(flagIn(queryClient, SEARCH_KEY, OTHER)).toBe(false);
     // 프로필은 응답으로 맞췄으니 다시 받지 않는다. 팔로우 목록은 다음에 열 때 받고, 선반은 다시 받는다
     expect(invalidatedCaches(queryClient)).toEqual(['내 팔로잉 목록', '상대 팔로워 목록', '피드 선반']);
-    expect(flagIn(queryClient, SEARCH_KEY, TARGET)).toBe(true);
     expect(toast.error).not.toHaveBeenCalled();
-    expect(followApi.removeFollow).not.toHaveBeenCalled();
   });
 
-  it('팔로우 중인 사용자를 누르면 취소 요청을 보내고 숫자를 줄인다', async () => {
-    followApi.removeFollow.mockReturnValue(new Promise(() => undefined));
+  it('팔로우 중인 사용자를 누르면 취소 요청을 보내고, 응답의 수로 맞춘다', async () => {
+    followApi.removeFollow.mockResolvedValue(followState(TARGET, false, 2, 4));
     const { queryClient, wrapper } = setup();
     queryClient.setQueryData(profileKeys.detail(TARGET), profileOf(TARGET, { isFollowing: true }));
     queryClient.setQueryData(SEARCH_KEY, pagesOf([listUser(TARGET, true)]));
@@ -162,153 +161,45 @@ describe('팔로우 — 팔로우 여부가 보이는 캐시에 먼저 반영하
 
     act(() => result.current.toggleFollow(true));
 
-    await waitFor(() => expect(followApi.removeFollow).toHaveBeenCalledWith(TARGET));
+    await waitFor(() => expect(profileIn(queryClient, TARGET)).toMatchObject({ isFollowing: false, followerCount: 2 }));
+    expect(followApi.removeFollow).toHaveBeenCalledWith(TARGET);
     expect(followApi.addFollow).not.toHaveBeenCalled();
     expect(flagIn(queryClient, SEARCH_KEY, TARGET)).toBe(false);
-    expect(profileIn(queryClient, TARGET)).toMatchObject({ isFollowing: false, followerCount: 2 });
     expect(profileIn(queryClient, ME)).toMatchObject({ followingCount: 4 });
   });
 
-  it('팔로우가 실패하면 먼저 반영한 값을 되돌리고 한 번 알리며, 서버 값을 다시 받게 한다', async () => {
-    const request = heldRequest();
-    followApi.addFollow.mockReturnValue(request.promise);
+  it('팔로우가 실패하면 아무 캐시도 바꾸지 않고 한 번 알린다', async () => {
+    followApi.addFollow.mockRejectedValue(new Error('fail'));
     const { queryClient, wrapper } = setup();
     const { result } = renderHook(() => useToggleFollow(TARGET), { wrapper });
 
     act(() => result.current.toggleFollow(false));
-    await waitFor(() => expect(flagIn(queryClient, SEARCH_KEY, TARGET)).toBe(true));
-    // 응답을 기다리는 동안 상대가 닉네임을 바꾼 프로필을 다시 받았다
-    queryClient.setQueryData<Profile>(profileKeys.detail(TARGET), (prev) => (prev ? { ...prev, nickname: '새 닉네임' } : prev));
-
-    await act(async () => request.fail(new Error('fail')));
 
     await waitFor(() => expect(toast.error).toHaveBeenCalledWith('팔로우 상태를 바꾸지 못했습니다.'));
     expect(toast.error).toHaveBeenCalledTimes(1);
+    expect(profileIn(queryClient, TARGET)).toEqual(profileOf(TARGET));
+    expect(profileIn(queryClient, ME)).toEqual(profileOf(ME));
     expect(flagIn(queryClient, SEARCH_KEY, TARGET)).toBe(false);
-    expect(flagIn(queryClient, MY_FOLLOWING_KEY, TARGET)).toBe(false);
-    // 팔로우 여부와 팔로워 수만 되돌리고 그 사이 바뀐 닉네임은 둔다
-    expect(profileIn(queryClient, TARGET)).toMatchObject({ isFollowing: false, followerCount: 3, nickname: '새 닉네임' });
-    expect(profileIn(queryClient, ME)).toMatchObject({ followingCount: 5 });
-    // 실패해도 화면이 서버와 어긋나 있을 수 있으므로(이미 팔로우한 사용자 등) 다시 받게 한다
-    expect(invalidatedCaches(queryClient)).toContain('상대 프로필');
-    expect(invalidatedCaches(queryClient)).toContain('사용자 검색');
+    expect(invalidatedCaches(queryClient)).toEqual([]);
+    await waitFor(() => expect(result.current.isPending).toBe(false));
   });
 
-  it('같은 사용자에 대한 팔로우 요청이 진행 중이면 다른 화면(검색·프로필)에서 눌러도 무시하고, 두 화면 모두 진행 중으로 보인다', async () => {
-    const request = heldRequest();
+  it('같은 사용자에 대한 팔로우 요청이 진행 중이면 다른 화면(검색·프로필)의 버튼도 함께 진행 중으로 보인다', async () => {
+    const request = heldRequest<FollowStateResDto>();
     followApi.addFollow.mockReturnValue(request.promise);
     const { wrapper } = setup();
     const search = renderHook(() => useToggleFollow(TARGET), { wrapper });
     const profile = renderHook(() => useToggleFollow(TARGET), { wrapper });
+    const other = renderHook(() => useToggleFollow(OTHER), { wrapper });
 
-    act(() => {
-      search.result.current.toggleFollow(false);
-      profile.result.current.toggleFollow(false); // 같은 틱, 다른 화면
-    });
+    act(() => search.result.current.toggleFollow(false));
 
     await waitFor(() => expect(profile.result.current.isPending).toBe(true));
     expect(search.result.current.isPending).toBe(true);
-    await waitFor(() => expect(followApi.addFollow).toHaveBeenCalledTimes(1));
-    expect(followApi.removeFollow).not.toHaveBeenCalled();
+    expect(other.result.current.isPending).toBe(false);
 
-    await act(async () => request.settle());
-    await waitFor(() => expect(search.result.current.isPending).toBe(false));
-    expect(profile.result.current.isPending).toBe(false);
-  });
-
-  it('두 사용자를 연달아 팔로우하면 먼저 끝난 요청은 내 팔로잉 수를 덮지 않고, 마지막 요청이 끝날 때 맞추고 선반을 한 번 다시 받게 한다', async () => {
-    const first = heldRequest<FollowStateResDto>();
-    const second = heldRequest<FollowStateResDto>();
-    followApi.addFollow.mockImplementation((userId: string) => (userId === TARGET ? first.promise : second.promise));
-    const { queryClient, wrapper } = setup();
-    const target = renderHook(() => useToggleFollow(TARGET), { wrapper });
-    const other = renderHook(() => useToggleFollow(OTHER), { wrapper });
-
-    act(() => {
-      target.result.current.toggleFollow(false);
-      other.result.current.toggleFollow(false);
-    });
-    await waitFor(() => expect(followApi.addFollow).toHaveBeenCalledTimes(2));
-    expect(profileIn(queryClient, ME)).toMatchObject({ followingCount: 7 });
-
-    // 첫 응답의 팔로잉 수(6)는 서버에 아직 닿지 않은 두 번째 팔로우를 세지 않았다
-    await act(async () => first.settle(followState(TARGET, true, 4, 6)));
-    await waitFor(() => expect(target.result.current.isPending).toBe(false));
-    expect(profileIn(queryClient, TARGET)).toMatchObject({ followerCount: 4 });
-    expect(profileIn(queryClient, ME)).toMatchObject({ followingCount: 7 });
-    expect(invalidatedCaches(queryClient)).toEqual([]);
-    expect(flagIn(queryClient, SEARCH_KEY, OTHER)).toBe(true);
-
-    await act(async () => second.settle(followState(OTHER, true, 1, 7)));
-    await waitFor(() => expect(invalidatedCaches(queryClient)).toContain('피드 선반'));
-    expect(profileIn(queryClient, ME)).toMatchObject({ followingCount: 7 });
-  });
-
-  it('한 사용자의 팔로우가 실패해도, 그 사이 다른 사용자에게 먼저 반영한 값은 되돌리지 않는다', async () => {
-    const first = heldRequest();
-    followApi.addFollow.mockImplementation((userId: string) => (userId === TARGET ? first.promise : new Promise(() => undefined)));
-    const { queryClient, wrapper } = setup();
-    const target = renderHook(() => useToggleFollow(TARGET), { wrapper });
-    const other = renderHook(() => useToggleFollow(OTHER), { wrapper });
-
-    act(() => {
-      target.result.current.toggleFollow(false);
-      other.result.current.toggleFollow(false);
-    });
-    await waitFor(() => expect(followApi.addFollow).toHaveBeenCalledTimes(2));
-
-    await act(async () => first.fail(new Error('fail')));
-    await waitFor(() => expect(target.result.current.isPending).toBe(false));
-
-    expect(flagIn(queryClient, SEARCH_KEY, TARGET)).toBe(false);
-    expect(flagIn(queryClient, SEARCH_KEY, OTHER)).toBe(true);
-    expect(flagIn(queryClient, TARGET_FOLLOWER_KEY, OTHER)).toBe(true);
-    // 내 팔로잉 수: 5 + 1(TARGET) + 1(OTHER) - 1(TARGET 실패)
-    expect(profileIn(queryClient, ME)).toMatchObject({ followingCount: 6 });
-  });
-
-  it('누르기 전에 시작된 검색 결과 조회가 옛 값을 들고 늦게 끝나도, 먼저 반영한 팔로우 여부를 덮지 않는다', async () => {
-    followApi.addFollow.mockReturnValue(new Promise(() => undefined));
-    const staleSearch = heldRequest<InfiniteData<UserPage>>();
-    const { queryClient, wrapper } = setup();
-    const { result } = renderHook(() => useToggleFollow(TARGET), { wrapper });
-    // 창 포커스 때 다시 받기처럼, 팔로우하기 전의 값을 읽어 가는 조회
-    void queryClient.fetchQuery({ queryKey: SEARCH_KEY, queryFn: () => staleSearch.promise, staleTime: 0 }).catch(() => undefined);
-    await waitFor(() => expect(queryClient.getQueryState(SEARCH_KEY)?.fetchStatus).toBe('fetching'));
-
-    act(() => result.current.toggleFollow(false));
-    await waitFor(() => expect(flagIn(queryClient, SEARCH_KEY, TARGET)).toBe(true));
-    await act(async () => staleSearch.settle(pagesOf([listUser(TARGET, false), listUser(OTHER, false)])));
-
-    expect(flagIn(queryClient, SEARCH_KEY, TARGET)).toBe(true);
-  });
-
-  it('처음 받는 중인(아직 데이터가 없는) 프로필 조회는 취소하지 않는다(취소하면 다시 받지 않아 로딩에서 멈춘다)', async () => {
-    followApi.addFollow.mockReturnValue(new Promise(() => undefined));
-    const firstLoad = heldRequest<Profile>();
-    const { queryClient, wrapper } = setup();
-    queryClient.removeQueries({ queryKey: profileKeys.detail(TARGET) });
-    const { result } = renderHook(() => useToggleFollow(TARGET), { wrapper });
-    void queryClient.fetchQuery({ queryKey: profileKeys.detail(TARGET), queryFn: () => firstLoad.promise }).catch(() => undefined);
-
-    act(() => result.current.toggleFollow(false));
-    await waitFor(() => expect(followApi.addFollow).toHaveBeenCalledTimes(1));
-
-    expect(queryClient.getQueryState(profileKeys.detail(TARGET))?.fetchStatus).toBe('fetching');
-    await act(async () => firstLoad.settle(profileOf(TARGET, { isFollowing: true, followerCount: 4 })));
-    await waitFor(() => expect(profileIn(queryClient, TARGET)).toMatchObject({ isFollowing: true, followerCount: 4 }));
-  });
-
-  it('로그인 정보가 없으면 내 팔로잉 수는 건드리지 않는다', async () => {
-    followApi.addFollow.mockReturnValue(new Promise(() => undefined));
-    const { queryClient, wrapper } = setup();
-    seedAuthMe(queryClient, { userId: null, isAuthenticated: false });
-    const { result } = renderHook(() => useToggleFollow(TARGET), { wrapper });
-
-    act(() => result.current.toggleFollow(false));
-
-    await waitFor(() => expect(flagIn(queryClient, SEARCH_KEY, TARGET)).toBe(true));
-    expect(profileIn(queryClient, ME)).toMatchObject({ followingCount: 5 });
+    await act(async () => request.settle(followState(TARGET, true, 4, 6)));
+    await waitFor(() => expect(profile.result.current.isPending).toBe(false));
   });
 });
 

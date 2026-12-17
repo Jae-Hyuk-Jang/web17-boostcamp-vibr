@@ -88,8 +88,6 @@ describe('UserListModal — 무한스크롤/팔로우 토글 특성화(#166)', (
     jest.clearAllMocks();
     mockUseInView.mockReturnValue({ ref: jest.fn(), inView: false });
     followApi.getFollowUsers.mockResolvedValue(listOf([]));
-    // 응답 전에 반영되는지 보려고 응답을 붙잡아 둔다
-    followApi.addFollow.mockReturnValue(new Promise(() => undefined));
   });
 
   it('팔로워 목록이면 제목과 함께 팔로워를 받아 와 렌더링한다', async () => {
@@ -114,45 +112,24 @@ describe('UserListModal — 무한스크롤/팔로우 토글 특성화(#166)', (
     expect(followApi.getFollowUsers).not.toHaveBeenCalledWith('follower', 'profile-owner', undefined);
   });
 
-  it('팔로우 버튼을 누르면 목록 항목의 팔로우 여부가 응답 전에 바뀌고, 그 값은 팔로우 목록 캐시에 있다', async () => {
-    followApi.getFollowUsers.mockResolvedValue(listOf([mockUser({ id: 'user-a', isFollowing: false })]));
-    const queryClient = createTestQueryClient();
-
-    renderModal({ queryClient });
-    await waitFor(() => expect(screen.getByTitle('팔로우')).toBeInTheDocument());
-
-    fireEvent.click(screen.getByTitle('팔로우'));
-
-    await waitFor(() => expect(screen.getByTitle('팔로우 취소')).toBeInTheDocument());
-    expect(followApi.addFollow).toHaveBeenCalledWith('user-a');
-    const cached = queryClient.getQueryData<InfiniteData<{ items: UserWithFollowStatusDto[] }>>(profileKeys.followList('user-1', 'follower'));
-    expect(cached?.pages[0]?.items[0]).toMatchObject({ id: 'user-a', isFollowing: true });
-  });
-
-  it('내 프로필에서 팔로우 토글 시 profile 캐시(팔로잉 수)가 증가한다 (profile-info-caching #204)', async () => {
+  it('팔로우 버튼을 누르면 응답이 온 뒤 항목이 "팔로우 취소"로 바뀌고(값은 팔로우 목록 캐시에 있다), 남의 프로필 목록에서도 내 팔로잉 수가 응답 값이 된다', async () => {
     const queryClient = createTestQueryClient();
     queryClient.setQueryData(profileKeys.detail('my-id'), myProfile);
     followApi.getFollowUsers.mockResolvedValue(listOf([mockUser({ id: 'user-a', isFollowing: false })]));
-
-    renderModal({ profileUserId: 'my-id', queryClient, loggedInUserId: 'my-id' });
-    await waitFor(() => expect(screen.getByTitle('팔로우')).toBeInTheDocument());
-
-    fireEvent.click(screen.getByTitle('팔로우'));
-
-    await waitFor(() => expect(queryClient.getQueryData<{ followingCount: number }>(profileKeys.detail('my-id'))?.followingCount).toBe(6));
-  });
-
-  it('남의 프로필 목록에서 팔로우해도 내 팔로잉 수가 오른다(예전에는 내 목록에서 팔로우할 때만 올랐다)', async () => {
-    const queryClient = createTestQueryClient();
-    queryClient.setQueryData(profileKeys.detail('my-id'), myProfile);
-    followApi.getFollowUsers.mockResolvedValue(listOf([mockUser({ id: 'user-a', isFollowing: false })]));
+    followApi.addFollow.mockResolvedValue({ userId: 'user-a', isFollowing: true, followerCount: 1, myFollowingCount: 6 });
 
     renderModal({ profileUserId: 'someone-elses-profile', queryClient, loggedInUserId: 'my-id' });
     await waitFor(() => expect(screen.getByTitle('팔로우')).toBeInTheDocument());
 
     fireEvent.click(screen.getByTitle('팔로우'));
 
-    await waitFor(() => expect(queryClient.getQueryData<{ followingCount: number }>(profileKeys.detail('my-id'))?.followingCount).toBe(6));
+    await waitFor(() => expect(screen.getByTitle('팔로우 취소')).toBeInTheDocument());
+    expect(followApi.addFollow).toHaveBeenCalledWith('user-a');
+    const cached = queryClient.getQueryData<InfiniteData<{ items: UserWithFollowStatusDto[] }>>(
+      profileKeys.followList('someone-elses-profile', 'follower'),
+    );
+    expect(cached?.pages[0]?.items[0]).toMatchObject({ id: 'user-a', isFollowing: true });
+    expect(queryClient.getQueryData<{ followingCount: number }>(profileKeys.detail('my-id'))?.followingCount).toBe(6);
   });
 
   it('목록을 받지 못하면 "사용자가 없습니다" 대신 오류를 알리고, 다시 시도하면 목록을 보여 준다', async () => {

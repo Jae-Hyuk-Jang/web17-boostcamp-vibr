@@ -48,9 +48,9 @@ describe('useUserSearchQuery', () => {
     expect(searchUsers).not.toHaveBeenCalled();
   });
 
-  it('검색 결과에서 팔로우하면 응답을 기다리지 않고 결과의 팔로우 여부가 바뀐다(팔로우 훅이 이 캐시의 모양대로 고친다)', async () => {
+  it('검색 결과에서 팔로우하면 응답이 오고 결과의 팔로우 여부가 바뀐다(팔로우 훅이 이 캐시의 모양대로 고친다)', async () => {
     searchUsers.mockResolvedValue({ items: [user('target'), user('other')] });
-    addFollow.mockReturnValue(new Promise(() => undefined));
+    addFollow.mockResolvedValue({ userId: 'target', isFollowing: true, followerCount: 1, myFollowingCount: 1 });
     const wrapper = createQueryClientWrapper(createTestQueryClient());
     const search = renderHook(() => useUserSearchQuery({ query: 'ab', enabled: true }), { wrapper });
     const follow = renderHook(() => useToggleFollow('target'), { wrapper });

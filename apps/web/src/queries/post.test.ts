@@ -95,10 +95,6 @@ const comment = (id: string): CommentDto => ({ id, content: `댓글 ${id}`, crea
 /** 좋아요 API가 돌려주는, 반영된 직후의 좋아요 상태 */
 const likeState = (isLiked: boolean, likeCount: number) => ({ postId: POST_ID, isLiked, likeCount });
 
-/** 서버가 상태 코드와 함께 거절한 오류(axios 오류 모양) */
-const httpError = (status: number) =>
-  Object.assign(new Error(`Request failed with status code ${status}`), { isAxiosError: true, response: { status } });
-
 const setup = <T>(useHook: () => T) => {
   const queryClient = createTestQueryClient();
   seedCaches(queryClient);
@@ -207,92 +203,6 @@ describe('좋아요 — 게시글 상세 캐시에 먼저 반영하고, 요청�
     expect(likeApi.addLike).not.toHaveBeenCalled();
     await waitFor(() => expect(invalidatedCaches(queryClient)).toEqual(['좋아요한 사람 목록']));
     expect(detailOf(queryClient)).toMatchObject({ isLiked: false, likeCount: 2 });
-  });
-
-  it('요청을 기다리는 동안 시작된 상세 조회가 옛 값을 들고 늦게 끝나도, 응답으로 맞춘 값을 덮지 않는다', async () => {
-    let resolveLike: (state: ReturnType<typeof likeState>) => void = () => undefined;
-    likeApi.addLike.mockReturnValue(
-      new Promise((resolve) => {
-        resolveLike = resolve;
-      }),
-    );
-    let resolveDetail: (detail: Post) => void = () => undefined;
-    api.getPostDetail.mockReturnValue(
-      new Promise((resolve) => {
-        resolveDetail = resolve;
-      }),
-    );
-    const { queryClient, result } = setup(() => useTogglePostLike(POST_ID));
-
-    act(() => result.current.toggleLike());
-    await waitFor(() => expect(likeApi.addLike).toHaveBeenCalledTimes(1));
-    // 좋아요 요청이 서버에 닿기 전의 값을 읽어 가는 상세 조회(창 포커스 때 다시 받기 등)
-    void queryClient
-      .fetchQuery({ queryKey: postKeys.detail(POST_ID), queryFn: () => api.getPostDetail(POST_ID) as Promise<Post>, staleTime: 0 })
-      .catch(() => undefined);
-    await waitFor(() => expect(api.getPostDetail).toHaveBeenCalledTimes(1));
-
-    await act(async () => {
-      resolveLike(likeState(true, 1));
-    });
-    await waitFor(() => expect(invalidatedCaches(queryClient)).toEqual(['좋아요한 사람 목록']));
-    await act(async () => {
-      resolveDetail({ ...post, isLiked: false, likeCount: 0 });
-    });
-
-    expect(detailOf(queryClient)).toMatchObject({ isLiked: true, likeCount: 1 });
-  });
-
-  it('다른 탭·기기에서 이미 좋아요한 게시글이면(409) 실패로 보지 않고, 좋아요 상태를 두고 상세를 다시 받아 수를 맞춘다', async () => {
-    likeApi.addLike.mockRejectedValue(httpError(409));
-    // 서버에는 이미 좋아요가 반영돼 있고, 수는 5다
-    api.getPostDetail.mockResolvedValue({ ...post, isLiked: true, likeCount: 5 });
-    const { queryClient, result } = setup(() => useTogglePostLike(POST_ID));
-    queryClient.setQueryData<Post>(postKeys.detail(POST_ID), { ...post, isLiked: false, likeCount: 3 });
-
-    act(() => result.current.toggleLike());
-
-    await waitFor(() => expect(detailOf(queryClient)).toMatchObject({ isLiked: true, likeCount: 5 }));
-    expect(api.getPostDetail).toHaveBeenCalledWith(POST_ID);
-    expect(toast.error).not.toHaveBeenCalled();
-    expect(invalidatedCaches(queryClient)).toEqual(['좋아요한 사람 목록']);
-  });
-
-  it('다른 탭·기기에서 이미 취소한 좋아요면(404) 실패로 보지 않고, 취소 상태를 두고 상세를 다시 받아 수를 맞춘다', async () => {
-    likeApi.removeLike.mockRejectedValue(httpError(404));
-    api.getPostDetail.mockResolvedValue({ ...post, isLiked: false, likeCount: 1 });
-    const { queryClient, result } = setup(() => useTogglePostLike(POST_ID));
-    queryClient.setQueryData<Post>(postKeys.detail(POST_ID), { ...post, isLiked: true, likeCount: 3 });
-
-    act(() => result.current.toggleLike());
-
-    await waitFor(() => expect(detailOf(queryClient)).toMatchObject({ isLiked: false, likeCount: 1 }));
-    expect(toast.error).not.toHaveBeenCalled();
-  });
-
-  it('이미 그 상태(409)인데 상세를 다시 받지 못해도, 먼저 반영한 값을 두고 알리지 않는다', async () => {
-    likeApi.addLike.mockRejectedValue(httpError(409));
-    api.getPostDetail.mockRejectedValue(new Error('network error'));
-    const { queryClient, result } = setup(() => useTogglePostLike(POST_ID));
-    queryClient.setQueryData<Post>(postKeys.detail(POST_ID), { ...post, isLiked: false, likeCount: 3 });
-
-    act(() => result.current.toggleLike());
-
-    await waitFor(() => expect(api.getPostDetail).toHaveBeenCalledTimes(1));
-    await act(async () => undefined);
-    expect(detailOf(queryClient)).toMatchObject({ isLiked: true, likeCount: 4 });
-    expect(toast.error).not.toHaveBeenCalled();
-  });
-
-  it('반대 방향의 거절(좋아요에 404, 취소에 409)은 이미 그 상태가 아니므로 실패로 처리해 되돌린다', async () => {
-    likeApi.addLike.mockRejectedValue(httpError(404));
-    const { queryClient, result } = setup(() => useTogglePostLike(POST_ID));
-
-    act(() => result.current.toggleLike());
-
-    await waitFor(() => expect(toast.error).toHaveBeenCalledWith('좋아요를 반영하지 못했습니다.'));
-    expect(detailOf(queryClient)).toMatchObject({ isLiked: false, likeCount: 0 });
-    expect(api.getPostDetail).not.toHaveBeenCalled();
   });
 
   it('좋아요가 실패하면 좋아요 상태만 되돌리고(그 사이 바뀐 댓글 수는 둔다) 한 번 알린다', async () => {
