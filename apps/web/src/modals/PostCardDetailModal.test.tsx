@@ -284,6 +284,15 @@ describe('게시글 상세 모달 — 창 폭이 바뀔 때', () => {
   });
 });
 
+it('작성자를 누르면 모달을 닫고 그 사람의 프로필로 간다', () => {
+  setup();
+
+  fireEvent.click(screen.getAllByText('author')[0]!);
+
+  expect(useModalStore.getState().isOpen).toBe(false);
+  expect(mockPush).toHaveBeenCalledWith('/profile/author-1');
+});
+
 describe('게시글 상세 모달 — 좋아요', () => {
   it('좋아요 수는 게시글 상세 캐시의 값이고, 누르면 바로 반영한 뒤 서버 값으로 맞춘다', async () => {
     addLike.mockResolvedValue({ postId: 'post-1', isLiked: true, likeCount: 10 });

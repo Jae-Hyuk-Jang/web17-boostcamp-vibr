@@ -66,6 +66,7 @@ function PostDetail({ postId, isInitiallyEditing }: Props) {
   };
 
   const handleUserClick = (authorId: string) => {
+    closeModal();
     router.push(`/profile/${authorId}`);
   };
 
