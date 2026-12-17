@@ -28,7 +28,7 @@ describe('useUserSearch — 검색 초기 로드 실패 시 에러 상태 노출
 
     await waitFor(() => expect(searchUsers).toHaveBeenCalled());
     await waitFor(() => expect(result.current.status).toBe('error'));
-    expect(result.current.errorMessage).toBeTruthy();
+    expect(result.current.errorMessage).toBe('사용자를 검색하지 못했습니다.');
     expect(result.current.results).toHaveLength(0);
   });
 

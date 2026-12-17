@@ -73,7 +73,7 @@ describe('useNotifications — 알림 폴링/낙관적 갱신 특성화 테스�
     expect(result.current.unreadCount).toBe(1);
   });
 
-  it('조회 실패 시 status가 error이고 errorMessage가 채워진다', async () => {
+  it('조회 실패 시 status가 error다', async () => {
     const queryClient = createTestQueryClient();
     seedAuthMe(queryClient, { userId: 'me', isAuthenticated: true });
     fetchNotis.mockRejectedValue(new Error('network error'));
@@ -81,7 +81,6 @@ describe('useNotifications — 알림 폴링/낙관적 갱신 특성화 테스�
     const { result } = renderHook(() => useNotifications(), { wrapper: createQueryClientWrapper(queryClient) });
 
     await waitFor(() => expect(result.current.status).toBe('error'));
-    expect(result.current.errorMessage).toBe('network error');
   });
 
   it('readNoti 성공 시 해당 알림만 낙관적으로 isRead=true가 되고 unreadCount가 줄어든다', async () => {

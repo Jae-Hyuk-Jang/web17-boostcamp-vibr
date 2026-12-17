@@ -11,7 +11,6 @@ type Result = {
   notis: NotiResponseDto[];
   unreadCount: number;
   status: NotiFetchState;
-  errorMessage: string | null;
   readNoti: (notiId: string) => void;
   readAllNotis: () => void;
   deleteAllNotis: () => void;
@@ -22,23 +21,21 @@ type Result = {
  * 알림을 읽고 바꾸는 요청은 queries/noti.ts에 있다.
  */
 export default function useNotifications(): Result {
-  const { isAuthenticated, isLoading } = useAuthMe();
-  const isEnabled = isAuthenticated && !isLoading;
+  // 로그인 정보를 받는 중에는 isAuthenticated가 false라 받지 않는다
+  const { isAuthenticated: isEnabled } = useAuthMe();
 
-  const { data: notis = [], isLoading: isNotisLoading, isError, error } = useNotiList(isEnabled);
+  const { data: notis = [], isLoading: isNotisLoading, isError } = useNotiList(isEnabled);
   const { mutate: readNoti } = useReadNoti();
   const { mutate: readAllNotis } = useReadAllNotis();
   const { mutate: deleteAllNotis } = useDeleteAllNotis();
 
   const status: NotiFetchState = !isEnabled ? 'no-login' : isNotisLoading ? 'loading' : isError ? 'error' : 'success';
-  const errorMessage = isError ? ((error as Error)?.message ?? '알림을 불러오지 못했습니다.') : null;
   const unreadCount = notis.filter((n) => !n.isRead).length;
 
   return {
     notis,
     unreadCount,
     status,
-    errorMessage,
     readNoti: (notiId: string) => {
       readNoti(notiId);
     },

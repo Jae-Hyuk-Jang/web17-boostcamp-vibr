@@ -41,16 +41,10 @@ export default function useUserSearch({
   const trimmedQuery = useMemo(() => debounced.trim(), [debounced]);
   const isFetchable = enabled && trimmedQuery.length > 0 && trimmedQuery.length >= minQueryLength;
 
-  const {
-    data,
-    isPending,
-    isError,
-    error: queryError,
-    fetchNextPage,
-    hasNextPage,
-    isFetchingNextPage,
-    isFetchNextPageError,
-  } = useUserSearchQuery({ query: trimmedQuery, enabled: isFetchable });
+  const { data, isPending, isError, fetchNextPage, hasNextPage, isFetchingNextPage, isFetchNextPageError } = useUserSearchQuery({
+    query: trimmedQuery,
+    enabled: isFetchable,
+  });
 
   const items = useMemo(() => data?.pages.flatMap((p) => p.items) ?? [], [data]);
 
@@ -65,10 +59,8 @@ export default function useUserSearch({
     return 'success';
   }, [isFetchable, isPending, isError, items.length]);
 
-  const errorMessage = useMemo(() => {
-    if (status !== 'error') return null;
-    return queryError instanceof Error ? queryError.message : '검색 중 오류가 발생했습니다.';
-  }, [status, queryError]);
+  // 요청 실패의 기술 문구("Request failed with status code 500")를 화면에 보이지 않는다
+  const errorMessage = status === 'error' ? '사용자를 검색하지 못했습니다.' : null;
 
   return {
     status,
