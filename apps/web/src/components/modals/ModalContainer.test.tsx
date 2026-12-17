@@ -26,34 +26,36 @@ describe('ModalContainer — 모달 안에서 난 오류', () => {
     jest.restoreAllMocks();
   });
 
-  it('앱 전체가 아니라 모달 틀 안에 오류 화면을 그리고, 닫을 수 있다', () => {
+  it('앱 전체가 아니라 모달 틀 안에 오류 화면을 그리고, 닫을 수 있다', async () => {
     render(<ModalContainer />);
 
     act(() => useModalStore.getState().openModal(MODAL_TYPES.LOGIN));
 
-    const dialog = screen.getByRole('dialog', { name: '오류' });
+    const dialog = await screen.findByRole('dialog', { name: '오류' });
     expect(within(dialog).getByText('로그인 모달 오류')).toBeInTheDocument();
 
     fireEvent.click(within(dialog).getByRole('button', { name: '닫기' }));
     expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
   });
 
-  it('다른 모달을 열면 오류 상태를 비우고 그 모달을 그린다', () => {
+  it('다른 모달을 열면 오류 상태를 비우고 그 모달을 그린다', async () => {
     render(<ModalContainer />);
     act(() => useModalStore.getState().openModal(MODAL_TYPES.LOGIN));
+    await screen.findByRole('dialog', { name: '오류' });
 
     act(() => useModalStore.getState().openModal(MODAL_TYPES.LIKED_USERS, { postId: 'post-1' }));
 
-    expect(screen.getByText('좋아요한 사람')).toBeInTheDocument();
+    expect(await screen.findByText('좋아요한 사람')).toBeInTheDocument();
     expect(screen.queryByRole('dialog', { name: '오류' })).not.toBeInTheDocument();
   });
 
-  it('다시 시도하면 모달을 다시 그린다', () => {
+  it('다시 시도하면 모달을 다시 그린다', async () => {
     render(<ModalContainer />);
     act(() => useModalStore.getState().openModal(MODAL_TYPES.LOGIN));
 
+    const retry = await screen.findByRole('button', { name: '다시 시도' });
     shouldLoginThrow = false;
-    fireEvent.click(screen.getByRole('button', { name: '다시 시도' }));
+    fireEvent.click(retry);
 
     expect(screen.getByText('로그인 모달')).toBeInTheDocument();
   });
