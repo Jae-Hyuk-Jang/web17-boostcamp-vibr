@@ -90,20 +90,20 @@ describe('플레이리스트 변경 훅 — 바꾼 뒤 갱신되는 캐시', () 
   });
 
   it('[경우 2] 이름을 바꾸면 상세 제목을 바로 고치고, 보관함·게시글 상세·피드·프로필을 갱신한다', async () => {
-    api.editTitleOfPlaylist.mockResolvedValue({ ok: true });
+    api.editTitleOfPlaylist.mockResolvedValue(undefined);
     const { queryClient, result } = setup(() => useRenamePlaylist(PLAYLIST_ID));
     const onSuccess = jest.fn();
 
     act(() => result.current('새 제목', { onSuccess }));
 
     await waitFor(() => expect(onSuccess).toHaveBeenCalled());
-    expect(api.editTitleOfPlaylist).toHaveBeenCalledWith(PLAYLIST_ID, '새 제목');
+    expect(api.editTitleOfPlaylist).toHaveBeenCalledWith(PLAYLIST_ID, { title: '새 제목' });
     expect(detailOf(queryClient)?.title).toBe('새 제목');
     expect(invalidatedCaches(queryClient)).toEqual(['보관함 목록', '게시글 상세', '피드 선반', '프로필 게시물 목록']);
   });
 
   it('같은 플레이리스트의 이름 바꾸기가 진행 중이면, 같은 틱에 다시 불러도 요청을 한 번만 보낸다', async () => {
-    api.editTitleOfPlaylist.mockResolvedValue({ ok: true });
+    api.editTitleOfPlaylist.mockResolvedValue(undefined);
     const { result } = setup(() => useRenamePlaylist(PLAYLIST_ID));
 
     act(() => {
@@ -112,22 +112,22 @@ describe('플레이리스트 변경 훅 — 바꾼 뒤 갱신되는 캐시', () 
     });
 
     await waitFor(() => expect(api.editTitleOfPlaylist).toHaveBeenCalledTimes(1));
-    expect(api.editTitleOfPlaylist).toHaveBeenCalledWith(PLAYLIST_ID, '첫 제목');
+    expect(api.editTitleOfPlaylist).toHaveBeenCalledWith(PLAYLIST_ID, { title: '첫 제목' });
   });
 
   it('[경우 2] 곡 순서를 바꾸면 상세에 바로 반영하고, 커버는 다음에 다시 받도록 상세를 오래된 것으로 표시한다', async () => {
-    api.changeMusicOrderOfPlaylist.mockResolvedValue({ ok: true });
+    api.changeMusicOrderOfPlaylist.mockResolvedValue(undefined);
     const { queryClient, result } = setup(useUpdatePlaylistMusics);
 
     await act(() => result.current.mutateAsync({ playlistId: PLAYLIST_ID, musics: [music('s2'), music('s1')] }));
 
-    expect(api.changeMusicOrderOfPlaylist).toHaveBeenCalledWith(PLAYLIST_ID, ['s2', 's1']);
+    expect(api.changeMusicOrderOfPlaylist).toHaveBeenCalledWith(PLAYLIST_ID, { musicIds: ['s2', 's1'] });
     expect(detailOf(queryClient)?.musics.map((m) => m.id)).toEqual(['s2', 's1']);
     expect(invalidatedCaches(queryClient)).toEqual(['보관함 목록', '플레이리스트 상세', '게시글 상세', '피드 선반', '프로필 게시물 목록']);
   });
 
   it('곡 순서를 바꿔도 열려 있는 화면의 상세는 다시 받지 않는다(연달아 바꿀 때 이전 순서로 되돌아가 보이지 않게)', async () => {
-    api.changeMusicOrderOfPlaylist.mockResolvedValue({ ok: true });
+    api.changeMusicOrderOfPlaylist.mockResolvedValue(undefined);
     const { queryClient, result } = setup(useUpdatePlaylistMusics);
     const fetchDetail = jest.fn();
     // 열려 있는 편집 모달처럼 상세를 구독한다
@@ -144,7 +144,7 @@ describe('플레이리스트 변경 훅 — 바꾼 뒤 갱신되는 캐시', () 
   });
 
   it('상세를 다시 받는 중에 곡 순서를 바꾸면, 늦게 도착한 옛 응답이 바꾼 순서를 덮지 않는다', async () => {
-    api.changeMusicOrderOfPlaylist.mockResolvedValue({ ok: true });
+    api.changeMusicOrderOfPlaylist.mockResolvedValue(undefined);
     const { queryClient, result } = setup(useUpdatePlaylistMusics);
     const oldDetail = detailOf(queryClient)!;
     let resolveOldFetch: (detail: GetPlaylistDetailResDto) => void = () => undefined;
@@ -173,14 +173,40 @@ describe('플레이리스트 변경 훅 — 바꾼 뒤 갱신되는 캐시', () 
     unsubscribe();
   });
 
-  it('곡 순서 변경이 실패해도 화면에 반영한 순서는 되돌리지 않는다(기존 동작)', async () => {
+  it('곡 순서 변경이 실패하면 화면에 반영한 순서를 되돌린다', async () => {
     api.changeMusicOrderOfPlaylist.mockRejectedValue(new Error('fail'));
     const { queryClient, result } = setup(useUpdatePlaylistMusics);
 
     await act(() => result.current.mutateAsync({ playlistId: PLAYLIST_ID, musics: [music('s2'), music('s1')] }).catch(() => undefined));
 
-    expect(detailOf(queryClient)?.musics.map((m) => m.id)).toEqual(['s2', 's1']);
+    expect(detailOf(queryClient)?.musics.map((m) => m.id)).toEqual(['s1', 's2']);
     expect(invalidatedCaches(queryClient)).toEqual([]);
+  });
+
+  it('실패한 변경 뒤에 다른 변경이 곡 목록을 또 바꿨으면, 실패해도 그 목록을 그대로 둔다', async () => {
+    let rejectFirst: (error: Error) => void = () => undefined;
+    api.changeMusicOrderOfPlaylist
+      .mockImplementationOnce(
+        () =>
+          new Promise<void>((_resolve, reject) => {
+            rejectFirst = reject;
+          }),
+      )
+      .mockResolvedValueOnce(undefined);
+    const { queryClient, result } = setup(useUpdatePlaylistMusics);
+
+    let first: Promise<unknown> = Promise.resolve();
+    await act(async () => {
+      first = result.current.mutateAsync({ playlistId: PLAYLIST_ID, musics: [music('s2'), music('s1')] }).catch(() => undefined);
+      await Promise.resolve();
+    });
+    await act(() => result.current.mutateAsync({ playlistId: PLAYLIST_ID, musics: [music('s2')] }));
+    await act(async () => {
+      rejectFirst(new Error('fail'));
+      await first;
+    });
+
+    expect(detailOf(queryClient)?.musics.map((m) => m.id)).toEqual(['s2']);
   });
 
   it('[경우 2] 곡을 추가하면 서버가 저장한 곡을 상세에 붙이고 관련 캐시를 갱신한다', async () => {
@@ -194,7 +220,7 @@ describe('플레이리스트 변경 훅 — 바꾼 뒤 갱신되는 캐시', () 
   });
 
   it('플레이리스트를 지우면 관련 캐시를 갱신하되, 지운 플레이리스트의 상세는 다시 받지 않는다', async () => {
-    api.deletePlaylist.mockResolvedValue({ ok: true });
+    api.deletePlaylist.mockResolvedValue(undefined);
     const { queryClient, result } = setup(useDeletePlaylist);
 
     await act(() => result.current.mutateAsync(PLAYLIST_ID));

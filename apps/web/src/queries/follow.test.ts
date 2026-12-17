@@ -13,8 +13,7 @@ jest.mock('react-intersection-observer', () => ({
 jest.mock('@/api/internal/follow', () => ({
   addFollow: jest.fn(),
   removeFollow: jest.fn(),
-  getFollowerUsers: jest.fn(),
-  getFollowingUsers: jest.fn(),
+  getFollowUsers: jest.fn(),
 }));
 
 jest.mock('react-toastify', () => ({
@@ -24,8 +23,7 @@ jest.mock('react-toastify', () => ({
 const followApi = jest.requireMock('@/api/internal/follow') as {
   addFollow: jest.Mock;
   removeFollow: jest.Mock;
-  getFollowerUsers: jest.Mock;
-  getFollowingUsers: jest.Mock;
+  getFollowUsers: jest.Mock;
 };
 const { toast } = jest.requireMock('react-toastify') as { toast: { error: jest.Mock } };
 
@@ -306,8 +304,9 @@ describe('팔로우 목록 읽기', () => {
   });
 
   it('종류에 따라 팔로워 목록 또는 팔로잉 목록을 받아 오고, 둘을 따로 캐시한다', async () => {
-    followApi.getFollowerUsers.mockResolvedValue({ items: [listUser('follower-1')] });
-    followApi.getFollowingUsers.mockResolvedValue({ items: [listUser('following-1', true)] });
+    followApi.getFollowUsers.mockImplementation(async (type: string) =>
+      type === 'follower' ? { items: [listUser('follower-1')] } : { items: [listUser('following-1', true)] },
+    );
     const { queryClient, wrapper } = setup();
 
     const follower = renderHook(() => useFollowList('profile-owner', 'follower'), { wrapper });
@@ -315,14 +314,14 @@ describe('팔로우 목록 읽기', () => {
 
     await waitFor(() => expect(follower.result.current.data?.pages[0]?.items).toEqual([listUser('follower-1')]));
     await waitFor(() => expect(following.result.current.data?.pages[0]?.items).toEqual([listUser('following-1', true)]));
-    expect(followApi.getFollowerUsers).toHaveBeenCalledWith('profile-owner', undefined);
-    expect(followApi.getFollowingUsers).toHaveBeenCalledWith('profile-owner', undefined);
+    expect(followApi.getFollowUsers).toHaveBeenCalledWith('follower', 'profile-owner', undefined);
+    expect(followApi.getFollowUsers).toHaveBeenCalledWith('following', 'profile-owner', undefined);
     expect(flagIn(queryClient, profileKeys.followList('profile-owner', 'follower'), 'follower-1')).toBe(false);
     expect(flagIn(queryClient, profileKeys.followList('profile-owner', 'following'), 'following-1')).toBe(true);
   });
 
   it('열려 있는 내 팔로잉 목록에서 팔로우를 취소하면 그 사람을 목록에 남겨 두고(다시 누를 수 있게), 다음에 열 때 다시 받게 한다', async () => {
-    followApi.getFollowingUsers.mockResolvedValue({ items: [listUser(TARGET, true)] });
+    followApi.getFollowUsers.mockResolvedValue({ items: [listUser(TARGET, true)] });
     followApi.removeFollow.mockResolvedValue(undefined);
     const queryClient = createTestQueryClient();
     seedAuthMe(queryClient, { userId: ME, isAuthenticated: true });
@@ -332,12 +331,12 @@ describe('팔로우 목록 읽기', () => {
     const { result } = renderHook(() => useToggleFollow(TARGET), { wrapper });
 
     // 서버 목록에서는 이제 빠진다
-    followApi.getFollowingUsers.mockResolvedValue({ items: [] });
+    followApi.getFollowUsers.mockResolvedValue({ items: [] });
     act(() => result.current.toggleFollow(true));
 
     await waitFor(() => expect(queryClient.getQueryState(MY_FOLLOWING_KEY)?.isInvalidated).toBe(true));
     await act(async () => undefined);
     expect(list.result.current.data?.pages[0]?.items).toEqual([listUser(TARGET, false)]);
-    expect(followApi.getFollowingUsers).toHaveBeenCalledTimes(1);
+    expect(followApi.getFollowUsers).toHaveBeenCalledTimes(1);
   });
 });

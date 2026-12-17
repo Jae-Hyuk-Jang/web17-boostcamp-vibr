@@ -7,7 +7,7 @@ import { seedAuthMe } from '@/test-utils/authMeTestUtils';
 import { createTestQueryClient, createQueryClientWrapper } from '@/test-utils/QueryClientWrapper';
 
 jest.mock('@/api/internal/noti', () => ({
-  fetchNotis: jest.fn(),
+  getNotis: jest.fn(),
   markNotiRead: jest.fn(),
   markAllNotiRead: jest.fn(),
   deleteAllNotis: jest.fn(),
@@ -21,8 +21,8 @@ jest.mock('react-toastify', () => ({
   toast: { error: jest.fn() },
 }));
 
-const { fetchNotis, markNotiRead, markAllNotiRead, deleteAllNotis } = jest.requireMock('@/api/internal/noti') as {
-  fetchNotis: jest.Mock;
+const { getNotis, markNotiRead, markAllNotiRead, deleteAllNotis } = jest.requireMock('@/api/internal/noti') as {
+  getNotis: jest.Mock;
   markNotiRead: jest.Mock;
   markAllNotiRead: jest.Mock;
   deleteAllNotis: jest.Mock;
@@ -49,7 +49,7 @@ describe('useNotifications — 알림 폴링/낙관적 갱신 특성화 테스�
     const { result } = renderHook(() => useNotifications(), { wrapper: createQueryClientWrapper(queryClient) });
 
     expect(result.current.status).toBe('no-login');
-    expect(fetchNotis).not.toHaveBeenCalled();
+    expect(getNotis).not.toHaveBeenCalled();
   });
 
   it('인증 로딩 중이면(isLoading=true) no-login 상태로 취급하고 조회하지 않는다', () => {
@@ -58,13 +58,13 @@ describe('useNotifications — 알림 폴링/낙관적 갱신 특성화 테스�
 
     renderHook(() => useNotifications(), { wrapper: createQueryClientWrapper(queryClient) });
 
-    expect(fetchNotis).not.toHaveBeenCalled();
+    expect(getNotis).not.toHaveBeenCalled();
   });
 
   it('로그인 상태면 알림을 조회하고 unreadCount를 파생한다', async () => {
     const queryClient = createTestQueryClient();
     seedAuthMe(queryClient, { userId: 'me', isAuthenticated: true });
-    fetchNotis.mockResolvedValue([mockNoti({ id: 'a', isRead: false }), mockNoti({ id: 'b', isRead: true })]);
+    getNotis.mockResolvedValue([mockNoti({ id: 'a', isRead: false }), mockNoti({ id: 'b', isRead: true })]);
 
     const { result } = renderHook(() => useNotifications(), { wrapper: createQueryClientWrapper(queryClient) });
 
@@ -76,7 +76,7 @@ describe('useNotifications — 알림 폴링/낙관적 갱신 특성화 테스�
   it('조회 실패 시 status가 error다', async () => {
     const queryClient = createTestQueryClient();
     seedAuthMe(queryClient, { userId: 'me', isAuthenticated: true });
-    fetchNotis.mockRejectedValue(new Error('network error'));
+    getNotis.mockRejectedValue(new Error('network error'));
 
     const { result } = renderHook(() => useNotifications(), { wrapper: createQueryClientWrapper(queryClient) });
 
@@ -215,20 +215,20 @@ describe('useNotifications — 알림 폴링/낙관적 갱신 특성화 테스�
     jest.useFakeTimers();
     const queryClient = createTestQueryClient();
     seedAuthMe(queryClient, { userId: 'me', isAuthenticated: true });
-    fetchNotis.mockResolvedValue([]);
+    getNotis.mockResolvedValue([]);
 
     renderHook(() => useNotifications(), { wrapper: createQueryClientWrapper(queryClient) });
 
     await act(async () => {
       await Promise.resolve();
     });
-    expect(fetchNotis).toHaveBeenCalledTimes(1);
+    expect(getNotis).toHaveBeenCalledTimes(1);
 
     await act(async () => {
       jest.advanceTimersByTime(5000);
       await Promise.resolve();
     });
-    expect(fetchNotis).toHaveBeenCalledTimes(2);
+    expect(getNotis).toHaveBeenCalledTimes(2);
 
     jest.useRealTimers();
   });

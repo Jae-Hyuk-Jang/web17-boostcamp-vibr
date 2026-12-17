@@ -145,7 +145,7 @@ describe('프로필 수정 — 닉네임이 보이는 화면을 함께 갱신한
 
   it('[경우 7] 닉네임을 고치면 내 프로필과 로그인 사용자 캐시에 반영하고, 닉네임이 보이는 게시글·댓글·피드·팔로우 목록·검색 결과를 갱신한다', async () => {
     // 서버는 수정된 프로필이 아니라 { success: true }만 돌려준다
-    updateProfile.mockResolvedValue({ success: true });
+    updateProfile.mockResolvedValue(undefined);
     const { queryClient, result } = setup();
 
     act(() => result.current.mutate({ userId: ME, nickname: '새 닉네임', bio: '새 소개' }));

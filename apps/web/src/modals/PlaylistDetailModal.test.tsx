@@ -135,7 +135,7 @@ describe('PlaylistDetailModal — 특성화 테스트 (playlist-detail-caching #
     fireEvent.change(input, { target: { value: '새 제목' } });
     fireEvent.click(screen.getByRole('button', { name: '저장' }));
 
-    await waitFor(() => expect(editTitleOfPlaylist).toHaveBeenCalledWith('pl-1', '새 제목'));
+    await waitFor(() => expect(editTitleOfPlaylist).toHaveBeenCalledWith('pl-1', { title: '새 제목' }));
     expect(await screen.findByText('새 제목')).toBeInTheDocument();
   });
 
@@ -197,7 +197,7 @@ describe('PlaylistDetailModal — 특성화 테스트 (playlist-detail-caching #
     // 로컬 useState만큼 완전히 동기적이지 않으므로 waitFor로 확인한다 — API 응답 전 반영이라는 사실 자체는
     // 아래 changeMusicOrderOfPlaylist 호출 검증과 함께 여전히 낙관적 업데이트임을 보장한다.
     await waitFor(() => expect(screen.getAllByRole('listitem')[0]).toHaveTextContent('Song2'));
-    await waitFor(() => expect(changeMusicOrderOfPlaylist).toHaveBeenCalledWith('pl-1', ['s2', 's1', 's3']));
+    await waitFor(() => expect(changeMusicOrderOfPlaylist).toHaveBeenCalledWith('pl-1', { musicIds: ['s2', 's1', 's3'] }));
   });
 
   it('곡 순서 변경: 서버 응답 전에 playlistDetail 캐시에 낙관적으로 반영된다 (playlist-detail-caching #191)', async () => {
@@ -216,18 +216,25 @@ describe('PlaylistDetailModal — 특성화 테스트 (playlist-detail-caching #
     );
   });
 
-  it('곡 순서 변경 실패 시 에러 toast를 띄우지만, 낙관적으로 바뀐 로컬 순서는 롤백하지 않는다 (현재 동작)', async () => {
-    changeMusicOrderOfPlaylist.mockRejectedValue(new Error('fail'));
+  it('곡 순서 변경이 실패하면 에러 toast를 띄우고, 화면에 먼저 반영한 순서를 되돌린다', async () => {
+    // 먼저 반영된 순서를 본 뒤에 실패시키려고 응답을 붙잡아 둔다
+    let rejectOrder: (error: Error) => void = () => undefined;
+    changeMusicOrderOfPlaylist.mockReturnValue(
+      new Promise<void>((_resolve, reject) => {
+        rejectOrder = reject;
+      }),
+    );
     renderModal();
     await screen.findByText('내 플레이리스트');
 
     const items = screen.getAllByRole('listitem');
     fireEvent.click(within(items[1]!).getByRole('button', { name: '위로' }));
+    await waitFor(() => expect(screen.getAllByRole('listitem')[0]).toHaveTextContent('Song2'));
+    act(() => rejectOrder(new Error('fail')));
 
     await waitFor(() => expect(toast.error).toHaveBeenCalledWith('곡 목록을 바꾸지 못했습니다.'));
     expect(toast.error).toHaveBeenCalledTimes(1);
-    // 롤백이 없다 — Song2가 여전히 맨 앞에 남아있다
-    expect(screen.getAllByRole('listitem')[0]).toHaveTextContent('Song2');
+    await waitFor(() => expect(screen.getAllByRole('listitem')[0]).toHaveTextContent('Song1'));
   });
 
   it('드래그로 곡 순서를 옮기면 API를 호출한다', async () => {
@@ -240,7 +247,7 @@ describe('PlaylistDetailModal — 특성화 테스트 (playlist-detail-caching #
     fireEvent.dragOver(items[2]!, { dataTransfer: fakeDataTransfer() });
     fireEvent.drop(items[2]!, { dataTransfer: fakeDataTransfer() });
 
-    await waitFor(() => expect(changeMusicOrderOfPlaylist).toHaveBeenCalledWith('pl-1', ['s2', 's3', 's1']));
+    await waitFor(() => expect(changeMusicOrderOfPlaylist).toHaveBeenCalledWith('pl-1', { musicIds: ['s2', 's3', 's1'] }));
   });
 
   it('곡 선택 후 삭제하면 서버 응답 전에 목록에서 사라지고 API를 호출한다', async () => {
@@ -255,7 +262,7 @@ describe('PlaylistDetailModal — 특성화 테스트 (playlist-detail-caching #
     fireEvent.click(screen.getByText('삭제하기'));
 
     await waitFor(() => expect(screen.getAllByRole('listitem')).toHaveLength(2));
-    await waitFor(() => expect(changeMusicOrderOfPlaylist).toHaveBeenCalledWith('pl-1', ['s2', 's3']));
+    await waitFor(() => expect(changeMusicOrderOfPlaylist).toHaveBeenCalledWith('pl-1', { musicIds: ['s2', 's3'] }));
   });
 
   it('곡 추가: 낙관적 업데이트 없이 API 성공 응답을 받은 뒤에만 목록에 반영된다', async () => {
@@ -266,7 +273,9 @@ describe('PlaylistDetailModal — 특성화 테스트 (playlist-detail-caching #
     fireEvent.click(screen.getByText('곡 추가 트리거'));
 
     // 검색 결과의 id는 onSelect 호출부에서 undefined로 지워진 뒤(UnsavedMusic) 서버로 전달된다
-    await waitFor(() => expect(addMusicsToPlaylist).toHaveBeenCalledWith('pl-1', [expect.objectContaining({ title: 'New Song', id: undefined })]));
+    await waitFor(() =>
+      expect(addMusicsToPlaylist).toHaveBeenCalledWith('pl-1', { musics: [expect.objectContaining({ title: 'New Song', id: undefined })] }),
+    );
     expect(await screen.findByText('New Song')).toBeInTheDocument();
     expect(screen.getAllByRole('listitem')).toHaveLength(4);
   });
@@ -407,7 +416,7 @@ describe('PlaylistDetailModal — 특성화 테스트 (playlist-detail-caching #
     );
     fireEvent.click(screen.getByRole('button', { name: '저장' }));
 
-    await waitFor(() => expect(editTitleOfPlaylist).toHaveBeenCalledWith('pl-1', '짧은 제목'));
+    await waitFor(() => expect(editTitleOfPlaylist).toHaveBeenCalledWith('pl-1', { title: '짧은 제목' }));
   });
 
   it('곡을 고를 때만 선택 개수와 삭제하기가 보이고, 삭제하면 선택이 비워진다', async () => {
@@ -425,7 +434,7 @@ describe('PlaylistDetailModal — 특성화 테스트 (playlist-detail-caching #
 
     fireEvent.click(screen.getByText('삭제하기'));
 
-    await waitFor(() => expect(changeMusicOrderOfPlaylist).toHaveBeenCalledWith('pl-1', ['s1', 's2']));
+    await waitFor(() => expect(changeMusicOrderOfPlaylist).toHaveBeenCalledWith('pl-1', { musicIds: ['s1', 's2'] }));
     expect(screen.queryByText('삭제하기')).not.toBeInTheDocument();
     expect(screen.getAllByRole('listitem')).toHaveLength(2);
   });

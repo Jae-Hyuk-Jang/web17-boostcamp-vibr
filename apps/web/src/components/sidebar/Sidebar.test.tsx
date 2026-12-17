@@ -7,7 +7,7 @@ import Sidebar from './Sidebar';
 
 jest.mock('next/navigation', () => ({ useRouter: () => ({ push: jest.fn() }), usePathname: () => '/' }));
 jest.mock('@/api/internal/noti', () => ({
-  fetchNotis: jest.fn().mockResolvedValue([
+  getNotis: jest.fn().mockResolvedValue([
     {
       id: 'n1',
       type: 'FOLLOW',

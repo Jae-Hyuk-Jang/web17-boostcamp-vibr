@@ -23,8 +23,7 @@ jest.mock('@/api/internal/post', () => ({
 jest.mock('@/api/internal/follow', () => ({
   addFollow: jest.fn(),
   removeFollow: jest.fn(),
-  getFollowerUsers: jest.fn(),
-  getFollowingUsers: jest.fn(),
+  getFollowUsers: jest.fn(),
 }));
 
 jest.mock('@/api/internal/user', () => ({
@@ -32,7 +31,7 @@ jest.mock('@/api/internal/user', () => ({
 }));
 
 const { getUserProfilePosts } = jest.requireMock('@/api/internal/post') as { getUserProfilePosts: jest.Mock };
-const { addFollow, getFollowingUsers } = jest.requireMock('@/api/internal/follow') as { addFollow: jest.Mock; getFollowingUsers: jest.Mock };
+const { addFollow, getFollowUsers } = jest.requireMock('@/api/internal/follow') as { addFollow: jest.Mock; getFollowUsers: jest.Mock };
 const { getUser } = jest.requireMock('@/api/internal/user') as { getUser: jest.Mock };
 
 const myProfile = {
@@ -60,7 +59,7 @@ describe('프로필 쓰기 전파 통합 테스트 — UserListModal ↔ Profile
     useModalStore.setState({ isOpen: true, modalType: MODAL_TYPES.FOLLOWING_USER, modalProps: { profileUserId: 'my-id' } });
     getUser.mockResolvedValue(myProfile);
     getUserProfilePosts.mockResolvedValue({ items: [] });
-    getFollowingUsers.mockResolvedValue({ items: [mockListUser({ isFollowing: false })] });
+    getFollowUsers.mockResolvedValue({ items: [mockListUser({ isFollowing: false })] });
   });
 
   it('UserListModal에서 내 프로필을 대상으로 팔로우하면, 같은 화면의 ProfileView 팔로잉 수가 즉시 갱신되고 요청이 끝나면 서버 값으로 맞춰진다', async () => {

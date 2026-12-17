@@ -26,15 +26,13 @@ jest.mock('react-toastify', () => ({
 jest.mock('@/api/internal/follow', () => ({
   addFollow: jest.fn(),
   removeFollow: jest.fn(),
-  getFollowerUsers: jest.fn(),
-  getFollowingUsers: jest.fn(),
+  getFollowUsers: jest.fn(),
 }));
 
 const followApi = jest.requireMock('@/api/internal/follow') as {
   addFollow: jest.Mock;
   removeFollow: jest.Mock;
-  getFollowerUsers: jest.Mock;
-  getFollowingUsers: jest.Mock;
+  getFollowUsers: jest.Mock;
 };
 
 const mockUser = (overrides: Partial<UserWithFollowStatusDto> = {}): UserWithFollowStatusDto => ({
@@ -65,7 +63,7 @@ describe('UserListModal — 배경 클릭/닫기 버튼 특성화 테스트 (#66
   beforeEach(() => {
     jest.clearAllMocks();
     mockUseInView.mockReturnValue({ ref: jest.fn(), inView: false });
-    followApi.getFollowerUsers.mockResolvedValue(listOf([]));
+    followApi.getFollowUsers.mockResolvedValue(listOf([]));
   });
 
   it('배경을 클릭하면 모달이 닫힌다', () => {
@@ -89,36 +87,35 @@ describe('UserListModal — 무한스크롤/팔로우 토글 특성화(#166)', (
   beforeEach(() => {
     jest.clearAllMocks();
     mockUseInView.mockReturnValue({ ref: jest.fn(), inView: false });
-    followApi.getFollowerUsers.mockResolvedValue(listOf([]));
-    followApi.getFollowingUsers.mockResolvedValue(listOf([]));
+    followApi.getFollowUsers.mockResolvedValue(listOf([]));
     // 응답 전에 반영되는지 보려고 응답을 붙잡아 둔다
     followApi.addFollow.mockReturnValue(new Promise(() => undefined));
   });
 
   it('팔로워 목록이면 제목과 함께 팔로워를 받아 와 렌더링한다', async () => {
-    followApi.getFollowerUsers.mockResolvedValue(listOf([mockUser({ id: 'user-a' })]));
+    followApi.getFollowUsers.mockResolvedValue(listOf([mockUser({ id: 'user-a' })]));
 
     renderModal({ type: 'follower', profileUserId: 'profile-owner' });
 
     await waitFor(() => expect(screen.getByText('userA')).toBeInTheDocument());
     expect(screen.getByText('팔로워 목록')).toBeInTheDocument();
-    expect(followApi.getFollowerUsers).toHaveBeenCalledWith('profile-owner', undefined);
-    expect(followApi.getFollowingUsers).not.toHaveBeenCalled();
+    expect(followApi.getFollowUsers).toHaveBeenCalledWith('follower', 'profile-owner', undefined);
+    expect(followApi.getFollowUsers).not.toHaveBeenCalledWith('following', 'profile-owner', undefined);
   });
 
   it('팔로잉 목록이면 제목과 함께 팔로잉을 받아 온다', async () => {
-    followApi.getFollowingUsers.mockResolvedValue(listOf([mockUser({ id: 'user-a', isFollowing: true })]));
+    followApi.getFollowUsers.mockResolvedValue(listOf([mockUser({ id: 'user-a', isFollowing: true })]));
 
     renderModal({ type: 'following', profileUserId: 'profile-owner' });
 
     await waitFor(() => expect(screen.getByText('userA')).toBeInTheDocument());
     expect(screen.getByText('팔로잉 목록')).toBeInTheDocument();
-    expect(followApi.getFollowingUsers).toHaveBeenCalledWith('profile-owner', undefined);
-    expect(followApi.getFollowerUsers).not.toHaveBeenCalled();
+    expect(followApi.getFollowUsers).toHaveBeenCalledWith('following', 'profile-owner', undefined);
+    expect(followApi.getFollowUsers).not.toHaveBeenCalledWith('follower', 'profile-owner', undefined);
   });
 
   it('팔로우 버튼을 누르면 목록 항목의 팔로우 여부가 응답 전에 바뀌고, 그 값은 팔로우 목록 캐시에 있다', async () => {
-    followApi.getFollowerUsers.mockResolvedValue(listOf([mockUser({ id: 'user-a', isFollowing: false })]));
+    followApi.getFollowUsers.mockResolvedValue(listOf([mockUser({ id: 'user-a', isFollowing: false })]));
     const queryClient = createTestQueryClient();
 
     renderModal({ queryClient });
@@ -135,7 +132,7 @@ describe('UserListModal — 무한스크롤/팔로우 토글 특성화(#166)', (
   it('내 프로필에서 팔로우 토글 시 profile 캐시(팔로잉 수)가 증가한다 (profile-info-caching #204)', async () => {
     const queryClient = createTestQueryClient();
     queryClient.setQueryData(profileKeys.detail('my-id'), myProfile);
-    followApi.getFollowerUsers.mockResolvedValue(listOf([mockUser({ id: 'user-a', isFollowing: false })]));
+    followApi.getFollowUsers.mockResolvedValue(listOf([mockUser({ id: 'user-a', isFollowing: false })]));
 
     renderModal({ profileUserId: 'my-id', queryClient, loggedInUserId: 'my-id' });
     await waitFor(() => expect(screen.getByTitle('팔로우')).toBeInTheDocument());
@@ -148,7 +145,7 @@ describe('UserListModal — 무한스크롤/팔로우 토글 특성화(#166)', (
   it('남의 프로필 목록에서 팔로우해도 내 팔로잉 수가 오른다(예전에는 내 목록에서 팔로우할 때만 올랐다)', async () => {
     const queryClient = createTestQueryClient();
     queryClient.setQueryData(profileKeys.detail('my-id'), myProfile);
-    followApi.getFollowerUsers.mockResolvedValue(listOf([mockUser({ id: 'user-a', isFollowing: false })]));
+    followApi.getFollowUsers.mockResolvedValue(listOf([mockUser({ id: 'user-a', isFollowing: false })]));
 
     renderModal({ profileUserId: 'someone-elses-profile', queryClient, loggedInUserId: 'my-id' });
     await waitFor(() => expect(screen.getByTitle('팔로우')).toBeInTheDocument());
@@ -159,12 +156,12 @@ describe('UserListModal — 무한스크롤/팔로우 토글 특성화(#166)', (
   });
 
   it('목록을 받지 못하면 "사용자가 없습니다" 대신 오류를 알리고, 다시 시도하면 목록을 보여 준다', async () => {
-    followApi.getFollowerUsers.mockRejectedValue(new Error('fail'));
+    followApi.getFollowUsers.mockRejectedValue(new Error('fail'));
     renderModal();
     expect(await screen.findByText('목록을 불러오지 못했습니다.')).toBeInTheDocument();
     expect(screen.queryByText('사용자가 없습니다.')).not.toBeInTheDocument();
 
-    followApi.getFollowerUsers.mockResolvedValue(listOf([mockUser({ id: 'user-a', isFollowing: false })]));
+    followApi.getFollowUsers.mockResolvedValue(listOf([mockUser({ id: 'user-a', isFollowing: false })]));
     fireEvent.click(screen.getByRole('button', { name: '다시 시도' }));
 
     expect(await screen.findByTitle('팔로우')).toBeInTheDocument();

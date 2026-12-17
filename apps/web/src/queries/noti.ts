@@ -1,7 +1,7 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import type { NotiResponseDto } from '@repo/dto';
 
-import { deleteAllNotis, fetchNotis, markAllNotiRead, markNotiRead } from '@/api/internal/noti';
+import { deleteAllNotis, getNotis, markAllNotiRead, markNotiRead } from '@/api/internal/noti';
 import { notiKeys } from '@/queryKeys';
 
 /*
@@ -17,7 +17,7 @@ const NOTI_POLLING_INTERVAL_MS = 5000;
 export const useNotiList = (enabled: boolean) =>
   useQuery({
     queryKey: notiKeys.list(),
-    queryFn: async () => (await fetchNotis()) as NotiResponseDto[],
+    queryFn: getNotis,
     enabled,
     refetchInterval: enabled ? NOTI_POLLING_INTERVAL_MS : false,
   });

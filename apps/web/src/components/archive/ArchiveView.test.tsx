@@ -75,8 +75,8 @@ describe('ArchiveView', () => {
     jest.clearAllMocks();
     useModalStore.setState({ isOpen: false, modalType: null, modalProps: {} });
     authMe.mockResolvedValue({ id: 'me' });
-    editTitleOfPlaylist.mockResolvedValue({ ok: true });
-    deletePlaylist.mockResolvedValue({ ok: true });
+    editTitleOfPlaylist.mockResolvedValue(undefined);
+    deletePlaylist.mockResolvedValue(undefined);
   });
 
   describe('로그인', () => {
@@ -286,7 +286,7 @@ describe('ArchiveView', () => {
       fireEvent.change(input, { target: { value: '  새 제목  ' } });
       fireEvent.keyDown(input, { key: 'Enter' });
 
-      await waitFor(() => expect(editTitleOfPlaylist).toHaveBeenCalledWith('pl-1', '새 제목'));
+      await waitFor(() => expect(editTitleOfPlaylist).toHaveBeenCalledWith('pl-1', { title: '새 제목' }));
       await waitFor(() => expect(screen.queryByRole('textbox')).not.toBeInTheDocument());
       expect(editTitleOfPlaylist).toHaveBeenCalledTimes(1);
       expect(openedModal()).toBeNull();
@@ -299,7 +299,7 @@ describe('ArchiveView', () => {
       fireEvent.change(input, { target: { value: '새 제목' } });
       fireEvent.blur(input);
 
-      await waitFor(() => expect(editTitleOfPlaylist).toHaveBeenCalledWith('pl-1', '새 제목'));
+      await waitFor(() => expect(editTitleOfPlaylist).toHaveBeenCalledWith('pl-1', { title: '새 제목' }));
       await waitFor(() => expect(screen.queryByRole('textbox')).not.toBeInTheDocument());
     });
 
@@ -353,7 +353,7 @@ describe('ArchiveView', () => {
       ).not.toBeInTheDocument();
       fireEvent.keyDown(input, { key: 'Enter' });
 
-      await waitFor(() => expect(editTitleOfPlaylist).toHaveBeenCalledWith('pl-1', '짧은 제목'));
+      await waitFor(() => expect(editTitleOfPlaylist).toHaveBeenCalledWith('pl-1', { title: '짧은 제목' }));
     });
 
     it('편집 중에는 항목이나 입력칸을 눌러도 상세 모달을 열지 않는다', async () => {
@@ -384,7 +384,7 @@ describe('ArchiveView', () => {
 
     it('저장하는 동안 Enter를 다시 눌러도 요청은 한 번만 보낸다', async () => {
       let finish: () => void = () => undefined;
-      editTitleOfPlaylist.mockReturnValue(new Promise((resolve) => (finish = () => resolve({ ok: true }))));
+      editTitleOfPlaylist.mockReturnValue(new Promise((resolve) => (finish = () => resolve(undefined))));
       await renderArchive();
       const input = startRename('플리1');
 

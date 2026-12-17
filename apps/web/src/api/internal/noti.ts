@@ -1,7 +1,8 @@
+import type { NotiResponseDto } from '@repo/dto';
 import { internalClient } from './client';
 
-export async function fetchNotis() {
-  const { data } = await internalClient.get('/noti');
+export async function getNotis() {
+  const { data } = await internalClient.get<NotiResponseDto[]>('/noti');
   return data;
 }
 

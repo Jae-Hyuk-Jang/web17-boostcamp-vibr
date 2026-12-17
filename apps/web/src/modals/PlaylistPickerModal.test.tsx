@@ -106,7 +106,7 @@ describe('PlaylistPickerModal — 저장/생성 경로 특성화 (playlist-picke
 
     fireEvent.click(screen.getByRole('button', { name: /내 플레이리스트/ }));
 
-    await waitFor(() => expect(addMusicsToPlaylist).toHaveBeenCalledWith('pl-1', expect.any(Array)));
+    await waitFor(() => expect(addMusicsToPlaylist).toHaveBeenCalledWith('pl-1', { musics: expect.any(Array) }));
     await waitFor(() => expect(toast.success).toHaveBeenCalledWith('보관함에 저장했어요.'));
     expect(useModalStore.getState().isOpen).toBe(false);
   });
@@ -118,7 +118,7 @@ describe('PlaylistPickerModal — 저장/생성 경로 특성화 (playlist-picke
 
     fireEvent.click(await screen.findByRole('button', { name: /내 플레이리스트/ }));
 
-    await waitFor(() => expect(addMusicsToPlaylist).toHaveBeenCalledWith('pl-1', [expect.objectContaining({ id: MUSIC_ID })]));
+    await waitFor(() => expect(addMusicsToPlaylist).toHaveBeenCalledWith('pl-1', { musics: [expect.objectContaining({ id: MUSIC_ID })] }));
   });
 
   it('저장 성공(중복 곡, addedMusics 빈 배열): 안내 toast를 띄운다', async () => {
@@ -153,7 +153,7 @@ describe('PlaylistPickerModal — 저장/생성 경로 특성화 (playlist-picke
     fireEvent.click(screen.getByText('새 플레이리스트 만들고 저장'));
 
     await waitFor(() => expect(createNewPlaylist).toHaveBeenCalled());
-    await waitFor(() => expect(addMusicsToPlaylist).toHaveBeenCalledWith('pl-new', expect.any(Array)));
+    await waitFor(() => expect(addMusicsToPlaylist).toHaveBeenCalledWith('pl-new', { musics: expect.any(Array) }));
     await waitFor(() => expect(toast.success).toHaveBeenCalledWith('보관함에 저장했어요.'));
     expect(useModalStore.getState().isOpen).toBe(false);
   });

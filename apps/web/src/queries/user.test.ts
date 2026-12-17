@@ -9,8 +9,7 @@ jest.mock('@/api/internal/user', () => ({ searchUsers: jest.fn() }));
 jest.mock('@/api/internal/follow', () => ({
   addFollow: jest.fn(),
   removeFollow: jest.fn(),
-  getFollowerUsers: jest.fn(),
-  getFollowingUsers: jest.fn(),
+  getFollowUsers: jest.fn(),
 }));
 
 const { searchUsers } = jest.requireMock('@/api/internal/user') as { searchUsers: jest.Mock };

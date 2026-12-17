@@ -1,5 +1,13 @@
 import { internalClient } from './client';
-import type { PlaylistResDto, GetAllPlaylistsResDto, GetPlaylistDetailResDto, MusicRequestDto, AddMusicsToPlaylistResDto } from '@repo/dto';
+import type {
+  AddMusicsToPlaylistReqDto,
+  AddMusicsToPlaylistResDto,
+  GetAllPlaylistsResDto,
+  GetPlaylistDetailResDto,
+  PlaylistResDto,
+  UpdateMusicsOrderOfPlaylistReqDto,
+  UpdateTitlePlaylitReqDto,
+} from '@repo/dto';
 
 // 보관함 목록 가져오기 (미리보기)
 export const getAllPlaylists = async (): Promise<GetAllPlaylistsResDto['playlists']> => {
@@ -20,25 +28,22 @@ export const createNewPlaylist = async (): Promise<PlaylistResDto> => {
 };
 
 // 플리 제목 수정
-export const editTitleOfPlaylist = async (playlistId: string, title: string): Promise<{ ok: true }> => {
-  const { data } = await internalClient.patch<{ ok: true }>(`/playlist/${playlistId}`, { title });
-  return data;
+export const editTitleOfPlaylist = async (playlistId: string, dto: UpdateTitlePlaylitReqDto): Promise<void> => {
+  await internalClient.patch(`/playlist/${playlistId}`, dto);
 };
 
 // 플리 삭제
-export const deletePlaylist = async (playlistId: string): Promise<{ ok: true }> => {
-  const { data } = await internalClient.delete<{ ok: true }>(`/playlist/${playlistId}`);
-  return data;
+export const deletePlaylist = async (playlistId: string): Promise<void> => {
+  await internalClient.delete(`/playlist/${playlistId}`);
 };
 
 // 플리에 음악 추가
-export const addMusicsToPlaylist = async (playlistId: string, musics: MusicRequestDto[]): Promise<AddMusicsToPlaylistResDto> => {
-  const { data } = await internalClient.post<AddMusicsToPlaylistResDto>(`/playlist/${playlistId}/music`, { musics });
+export const addMusicsToPlaylist = async (playlistId: string, dto: AddMusicsToPlaylistReqDto): Promise<AddMusicsToPlaylistResDto> => {
+  const { data } = await internalClient.post<AddMusicsToPlaylistResDto>(`/playlist/${playlistId}/music`, dto);
   return data;
 };
 
 // 플리 음악 순서 변경
-export const changeMusicOrderOfPlaylist = async (playlistId: string, musicIds: string[]): Promise<{ ok: true }> => {
-  const { data } = await internalClient.put<{ ok: true }>(`/playlist/${playlistId}/music`, { musicIds });
-  return data;
+export const changeMusicOrderOfPlaylist = async (playlistId: string, dto: UpdateMusicsOrderOfPlaylistReqDto): Promise<void> => {
+  await internalClient.put(`/playlist/${playlistId}/music`, dto);
 };

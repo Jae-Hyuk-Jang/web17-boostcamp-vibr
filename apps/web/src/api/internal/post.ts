@@ -1,4 +1,4 @@
-import type { CursorPageDto, PostResponseDto as Post } from '@repo/dto';
+import type { CursorPageDto, PostResponseDto as Post, UpdatePostRequestDto } from '@repo/dto';
 import { internalClient } from './client';
 
 const DEFAULT_PROFILE_POSTS_LIMIT = 12;
@@ -30,6 +30,6 @@ export const deletePost = async (postId: string) => {
 };
 
 /** [PATCH] 게시글 수정 (content만 수정) */
-export const updatePost = async (postId: string, data: { content: string }) => {
-  await internalClient.patch(`/post/${postId}`, data);
+export const updatePost = async (postId: string, dto: UpdatePostRequestDto) => {
+  await internalClient.patch(`/post/${postId}`, dto);
 };

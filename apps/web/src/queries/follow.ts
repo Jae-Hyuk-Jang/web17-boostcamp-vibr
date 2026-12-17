@@ -1,7 +1,7 @@
 import { useInfiniteQuery, useIsMutating, useMutation, useQueryClient, type InfiniteData, type Query, type QueryClient } from '@tanstack/react-query';
 import type { CursorPageDto, GetUserDto as Profile, UserDto, UserWithFollowStatusDto } from '@repo/dto';
 
-import { addFollow, getFollowerUsers, getFollowingUsers, removeFollow } from '@/api/internal/follow';
+import { addFollow, getFollowUsers, removeFollow } from '@/api/internal/follow';
 import { authKeys, invalidationTargets, profileKeys, userKeys, type FollowListType } from '@/queryKeys';
 import { invalidateTargets } from '@/utils/invalidateTargets';
 import { cursorPageOptions } from '@/utils/cursorPage';
@@ -19,16 +19,11 @@ export type { FollowListType };
 
 type FollowListPage = CursorPageDto<UserWithFollowStatusDto>;
 
-const FOLLOW_LIST_FETCHERS = {
-  follower: getFollowerUsers,
-  following: getFollowingUsers,
-} satisfies Record<FollowListType, typeof getFollowerUsers>;
-
 /** 한 사용자의 팔로워 목록 또는 팔로잉 목록(커서 기반 무한 스크롤) */
 export const useFollowList = (profileUserId: string, type: FollowListType) =>
   useInfiniteQuery({
     queryKey: profileKeys.followList(profileUserId, type),
-    queryFn: ({ pageParam }: { pageParam: string | undefined }): Promise<FollowListPage> => FOLLOW_LIST_FETCHERS[type](profileUserId, pageParam),
+    queryFn: ({ pageParam }: { pageParam: string | undefined }): Promise<FollowListPage> => getFollowUsers(type, profileUserId, pageParam),
     ...cursorPageOptions,
   });
 
