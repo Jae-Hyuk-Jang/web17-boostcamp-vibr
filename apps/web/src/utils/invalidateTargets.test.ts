@@ -65,8 +65,12 @@ describe('invalidationTargets — 변경별로 갱신되는 캐시', () => {
     expect(await invalidatedCachesBy(invalidationTargets.likeChanged())).toEqual(['좋아요한 사람 목록']);
   });
 
-  it('팔로우가 바뀌면: 프로필 정보, 사용자 검색, 피드(팔로우 목록은 훅이 오래된 것으로만 표시한다)', async () => {
-    expect(await invalidatedCachesBy(invalidationTargets.followChanged())).toEqual(['피드 선반', '피드 선반 카드', '프로필 정보', '사용자 검색']);
+  it('팔로우가 바뀌면: 피드만(프로필의 수는 응답으로 덮고, 검색 결과는 훅이 먼저 고치며, 팔로우 목록은 오래된 것으로만 표시한다)', async () => {
+    expect(await invalidatedCachesBy(invalidationTargets.followChanged())).toEqual(['피드 선반', '피드 선반 카드']);
+  });
+
+  it('팔로우 요청이 실패하면: 서버의 상태를 모르므로 프로필 정보, 사용자 검색, 피드', async () => {
+    expect(await invalidatedCachesBy(invalidationTargets.followFailed())).toEqual(['피드 선반', '피드 선반 카드', '프로필 정보', '사용자 검색']);
   });
 
   it('프로필을 고치면: 닉네임이 보이는 게시글 상세·댓글·좋아요한 사람 목록, 피드, 프로필 게시물 목록, 팔로우 목록, 사용자 검색(고친 프로필은 훅이 직접 고친다)', async () => {

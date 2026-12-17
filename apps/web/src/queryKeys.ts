@@ -143,11 +143,14 @@ export const invalidationTargets = {
    */
   likeChanged: (): QueryKey[] => [postKeys.likedUserLists()],
   /**
-   * 팔로우가 바뀌었을 때. 팔로워·팔로잉 수, 검색 결과의 팔로우 여부, "팔로우한 사람" 선반.
-   * 팔로우 목록은 여기서 다시 받지 않고 훅이 오래된 것으로만 표시한다(queries/follow.ts). 열려 있는 목록을 바로
+   * 팔로우가 바뀌었을 때. "팔로우한 사람" 선반만 다시 받는다. 팔로워·팔로잉 수는 응답에 담긴 반영 직후의 값으로 덮고,
+   * 검색 결과의 팔로우 여부는 훅이 먼저 고쳐 둔다(queries/follow.ts).
+   * 팔로우 목록은 여기서 다시 받지 않고 훅이 오래된 것으로만 표시한다. 열려 있는 목록을 바로
    * 다시 받으면 방금 팔로우를 취소한 사람이 목록에서 사라져, 잘못 눌렀을 때 되돌릴 수 없다.
    */
-  followChanged: (): QueryKey[] => [profileKeys.details(), userKeys.all, feedKeys.all],
+  followChanged: (): QueryKey[] => [feedKeys.all],
+  /** 팔로우 요청이 실패했을 때. 서버의 상태를 모르므로 수와 팔로우 여부가 보이는 프로필, 검색 결과도 다시 받는다 */
+  followFailed: (): QueryKey[] => [profileKeys.details(), userKeys.all, feedKeys.all],
   /**
    * 프로필(닉네임·소개)을 고쳤을 때. 닉네임이 작성자로 보이는 게시글 상세와 댓글, 피드 카드, 프로필 게시물 피드,
    * 팔로우 목록, 검색 결과. 고친 사람의 프로필 정보와 로그인 사용자 캐시는 훅이 직접 고친다(queries/profile.ts).

@@ -27,6 +27,10 @@ const mockFollow = (
   followingUser: mockUser(followerId, 'FollowerUser'), // getFollowers용 (나를 팔로우한 사람 정보)
 });
 
+/** mock이 처음 불린 순서. 불린 적이 없으면 -1 */
+const firstCallOrder = (mock: jest.Mock) =>
+  mock.mock.invocationCallOrder[0] ?? -1;
+
 describe('FollowService', () => {
   let service: FollowService;
   let repository: FollowRepository;
@@ -37,6 +41,8 @@ describe('FollowService', () => {
     removeFollow: jest.fn(),
     getFollowings: jest.fn(),
     getFollowers: jest.fn(),
+    countFollowers: jest.fn(),
+    countFollowing: jest.fn(),
   };
 
   // DataSource Mock 정의 (Service 생성자에서 요구하므로)
@@ -69,11 +75,13 @@ describe('FollowService', () => {
   });
 
   describe('addFollow', () => {
-    it('should call repository.createFollow and return success message', async () => {
+    it('팔로우를 저장하고, 반영한 뒤에 센 상대의 팔로워 수와 내 팔로잉 수를 돌려준다', async () => {
       const userId = 'user-1';
       const dto: CreateFollowDto = { otherUserId: 'user-2' };
 
       mockFollowRepository.createFollow.mockResolvedValue(undefined);
+      mockFollowRepository.countFollowers.mockResolvedValue(4);
+      mockFollowRepository.countFollowing.mockResolvedValue(6);
 
       const result = await service.addFollow(userId, dto);
 
@@ -81,16 +89,32 @@ describe('FollowService', () => {
         userId,
         dto.otherUserId,
       );
-      expect(result).toEqual({ message: '팔로우 성공' });
+      expect(mockFollowRepository.countFollowers).toHaveBeenCalledWith(
+        'user-2',
+      );
+      expect(mockFollowRepository.countFollowing).toHaveBeenCalledWith(
+        'user-1',
+      );
+      expect(firstCallOrder(mockFollowRepository.createFollow)).toBeLessThan(
+        firstCallOrder(mockFollowRepository.countFollowers),
+      );
+      expect(result).toEqual({
+        userId: 'user-2',
+        isFollowing: true,
+        followerCount: 4,
+        myFollowingCount: 6,
+      });
     });
   });
 
   describe('removeFollow', () => {
-    it('should call repository.removeFollow and return success message', async () => {
+    it('팔로우를 지우고, 반영한 뒤에 센 수와 함께 팔로우하지 않은 상태를 돌려준다', async () => {
       const userId = 'user-1';
       const dto: DeleteFollowDto = { otherUserId: 'user-2' };
 
       mockFollowRepository.removeFollow.mockResolvedValue(undefined);
+      mockFollowRepository.countFollowers.mockResolvedValue(2);
+      mockFollowRepository.countFollowing.mockResolvedValue(4);
 
       const result = await service.removeFollow(userId, dto);
 
@@ -98,7 +122,15 @@ describe('FollowService', () => {
         userId,
         dto.otherUserId,
       );
-      expect(result).toEqual({ message: '팔로우 해제 성공' });
+      expect(firstCallOrder(mockFollowRepository.removeFollow)).toBeLessThan(
+        firstCallOrder(mockFollowRepository.countFollowing),
+      );
+      expect(result).toEqual({
+        userId: 'user-2',
+        isFollowing: false,
+        followerCount: 2,
+        myFollowingCount: 4,
+      });
     });
   });
 

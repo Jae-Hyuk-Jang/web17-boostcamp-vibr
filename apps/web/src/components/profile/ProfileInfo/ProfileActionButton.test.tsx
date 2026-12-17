@@ -39,7 +39,7 @@ describe('ProfileActionButton — 특성화 테스트 (profile-info-caching #198
   });
 
   it('팔로우 중이 아니면 [팔로우] 버튼을 누르면 addFollow를 호출한다', async () => {
-    addFollow.mockResolvedValue(undefined);
+    addFollow.mockResolvedValue({ userId: 'other', isFollowing: true, followerCount: 1, myFollowingCount: 1 });
 
     renderButton({ isFollowing: false });
 
@@ -50,7 +50,7 @@ describe('ProfileActionButton — 특성화 테스트 (profile-info-caching #198
   });
 
   it('팔로우 중이면 [팔로잉] 버튼을 누르면 removeFollow를 호출한다', async () => {
-    removeFollow.mockResolvedValue(undefined);
+    removeFollow.mockResolvedValue({ userId: 'other', isFollowing: false, followerCount: 0, myFollowingCount: 0 });
 
     renderButton({ isFollowing: true });
 

@@ -1,6 +1,6 @@
 import { act, render, screen, fireEvent, waitFor } from '@testing-library/react';
 import { useInView } from 'react-intersection-observer';
-import type { UserWithFollowStatusDto } from '@repo/dto';
+import type { FollowStateResDto, UserWithFollowStatusDto } from '@repo/dto';
 
 import ProfileView from './ProfileView';
 import UserListModal from '@/modals/UserListModal';
@@ -66,9 +66,9 @@ describe('프로필 쓰기 전파 통합 테스트 — UserListModal ↔ Profile
     const queryClient = createTestQueryClient();
     seedAuthMe(queryClient, { userId: 'my-id', isAuthenticated: true });
     // 응답 전에 반영되는지 보려고 응답을 붙잡아 둔다
-    let resolveAddFollow: () => void = () => undefined;
+    let resolveAddFollow: (state: FollowStateResDto) => void = () => undefined;
     addFollow.mockReturnValue(
-      new Promise<void>((resolve) => {
+      new Promise<FollowStateResDto>((resolve) => {
         resolveAddFollow = resolve;
       }),
     );
@@ -89,11 +89,11 @@ describe('프로필 쓰기 전파 통합 테스트 — UserListModal ↔ Profile
     await waitFor(() => expect(screen.getByText('6')).toBeInTheDocument());
     expect(screen.queryByText('5')).not.toBeInTheDocument();
 
-    // 요청이 끝나면 프로필을 서버에서 다시 받아 맞춘다. 서버의 팔로잉 수는 다른 기기에서 한 팔로우까지 더해 7이다
-    getUser.mockResolvedValue({ ...myProfile, followingCount: 7 });
-    await act(async () => resolveAddFollow());
+    // 요청이 끝나면 응답에 담긴 수로 맞춘다. 서버의 팔로잉 수는 다른 기기에서 한 팔로우까지 더해 7이다
+    await act(async () => resolveAddFollow({ userId: 'other-user', isFollowing: true, followerCount: 1, myFollowingCount: 7 }));
 
     await waitFor(() => expect(screen.getByText('7')).toBeInTheDocument());
-    expect(getUser).toHaveBeenCalledTimes(2);
+    // 프로필은 다시 받지 않는다
+    expect(getUser).toHaveBeenCalledTimes(1);
   });
 });

@@ -2,7 +2,13 @@ import { Injectable } from '@nestjs/common';
 import { DataSource } from 'typeorm';
 import { FollowRepository } from './follow.repository';
 import { Follow } from './entities/follow.entity';
-import { CreateFollowDto, DeleteFollowDto, UserDto, NotiType } from '@repo/dto';
+import {
+  CreateFollowDto,
+  DeleteFollowDto,
+  FollowStateResDto,
+  UserDto,
+  NotiType,
+} from '@repo/dto';
 import type { CursorPageDto, UserWithFollowStatusDto } from '@repo/dto';
 import { toCursorPage } from 'src/common/cursor-page';
 import { NotiService } from '../noti/noti.service';
@@ -15,7 +21,10 @@ export class FollowService {
     private readonly notiService: NotiService,
   ) {}
 
-  async addFollow(userId: string, createFollowDto: CreateFollowDto) {
+  async addFollow(
+    userId: string,
+    createFollowDto: CreateFollowDto,
+  ): Promise<FollowStateResDto> {
     const { otherUserId } = createFollowDto;
 
     await this.followRepository.createFollow(userId, otherUserId);
@@ -26,14 +35,38 @@ export class FollowService {
       actorId: userId,
     });
 
-    return { message: '팔로우 성공' };
+    return this.followStateAfterChange(userId, otherUserId, true);
   }
 
-  async removeFollow(userId: string, deleteFollowDto: DeleteFollowDto) {
+  async removeFollow(
+    userId: string,
+    deleteFollowDto: DeleteFollowDto,
+  ): Promise<FollowStateResDto> {
     const { otherUserId } = deleteFollowDto;
 
     await this.followRepository.removeFollow(userId, otherUserId);
-    return { message: '팔로우 해제 성공' };
+    return this.followStateAfterChange(userId, otherUserId, false);
+  }
+
+  /**
+   * 팔로우·취소를 반영한 뒤에 센 상대의 팔로워 수와 내 팔로잉 수. 웹은 프로필을 다시 받지 않고 이 값으로 맞춘다
+   * (그 사이 다른 사람의 팔로우도 들어 있다)
+   */
+  private async followStateAfterChange(
+    userId: string,
+    otherUserId: string,
+    isFollowing: boolean,
+  ): Promise<FollowStateResDto> {
+    const [followerCount, myFollowingCount] = await Promise.all([
+      this.followRepository.countFollowers(otherUserId),
+      this.followRepository.countFollowing(userId),
+    ]);
+    return {
+      userId: otherUserId,
+      isFollowing,
+      followerCount,
+      myFollowingCount,
+    };
   }
 
   async getFollowingIds(

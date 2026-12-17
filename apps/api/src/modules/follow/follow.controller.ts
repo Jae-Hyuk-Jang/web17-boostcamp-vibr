@@ -17,7 +17,11 @@ import { FollowService } from './follow.service';
 import { AuthGuard } from 'src/common/guards/auth.guard';
 import { UserId } from 'src/common/decorators/user-id.decorator';
 import { CreateFollowDto, DeleteFollowDto } from '@repo/dto';
-import type { CursorPageDto, UserWithFollowStatusDto } from '@repo/dto';
+import type {
+  CursorPageDto,
+  FollowStateResDto,
+  UserWithFollowStatusDto,
+} from '@repo/dto';
 import { AuthOptionalGuard } from 'src/common/guards/auth.optional-guard';
 import { FollowStreamLogInterceptor } from 'src/common/interceptors/follow-stream-log.interceptor';
 
@@ -32,18 +36,18 @@ export class FollowController {
   async createFollow(
     @UserId() userId: string,
     @Body() createFollowDto: CreateFollowDto,
-  ) {
+  ): Promise<FollowStateResDto> {
     return await this.followService.addFollow(userId, createFollowDto);
   }
 
   @Delete()
   @UseGuards(AuthGuard)
-  @HttpCode(HttpStatus.NO_CONTENT)
+  @HttpCode(HttpStatus.OK)
   @UseInterceptors(FollowStreamLogInterceptor)
   async deleteFollow(
     @UserId() userId: string,
     @Body() deleteFollowDto: DeleteFollowDto,
-  ) {
+  ): Promise<FollowStateResDto> {
     return await this.followService.removeFollow(userId, deleteFollowDto);
   }
 

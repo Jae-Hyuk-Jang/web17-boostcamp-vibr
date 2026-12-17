@@ -66,7 +66,7 @@ describe('UserSearchResults — 검색 결과에서 팔로우하기(#228)', () =
   });
 
   it('요청이 끝나면 버튼이 "팔로우 중"으로 바뀌고, 다시 누르면 취소 요청을 보낸다', async () => {
-    addFollow.mockResolvedValue(undefined);
+    addFollow.mockResolvedValue({ userId: 'user-a', isFollowing: true, followerCount: 1, myFollowingCount: 1 });
     removeFollow.mockReturnValue(new Promise(() => undefined));
     renderResults([searchUser('user-a')]);
 
