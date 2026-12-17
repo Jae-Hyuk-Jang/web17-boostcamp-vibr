@@ -51,6 +51,21 @@ describe('LoginModal — 배경 클릭/닫기 버튼 특성화 테스트 (#66)',
 
     expect(screen.getByText('로그인 세션이 만료됐어요. 다시 시도해주세요.')).toBeInTheDocument();
   });
+
+  it.each([
+    // 로그인한 채로 토큰이 만료되면 api/internal/client.ts가 이 코드로 연다
+    ['session_expired', '로그인이 만료됐어요. 다시 로그인해주세요.'],
+    // google_error_로 시작해도 따로 적어 둔 문구가 먼저다
+    ['google_error_access_denied', 'Google 로그인 권한이 거부되었어요.'],
+    ['google_error_server_error', 'Google 로그인에 실패했어요.'],
+    ['unknown_code', '로그인에 실패했어요. 잠시 후 다시 시도해주세요.'],
+  ])('오류 코드 %s는 "%s"로 보여 준다', (authError, message) => {
+    useModalStore.getState().openModal(MODAL_TYPES.LOGIN, { authError });
+
+    render(<LoginModal />, { wrapper: createQueryClientWrapper() });
+
+    expect(screen.getByText(message)).toBeInTheDocument();
+  });
 });
 
 describe('LoginModal — 개발용 임시 로그인', () => {
