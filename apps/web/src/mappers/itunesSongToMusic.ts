@@ -1,12 +1,12 @@
-import type { ItunesSongResult } from '@/api';
+import type { ItunesSongResult } from '@/api/itunes/searchSongs';
 import type { MusicResponseDto as Music } from '@repo/dto';
 import { MusicProvider } from '@repo/dto/values';
-
-const FALLBACK_COVER_URL = 'https://via.placeholder.com/400?text=No+Cover';
+import { DEFAULT_IMAGES } from '@/constants';
 
 const toHighResArtworkUrl = (artworkUrl100?: string): string => {
+  // 표지가 없으면 앱의 기본 앨범 이미지를 쓴다. 이미지 주소는 next.config.js에 허용된 곳이어야 한다
   if (!artworkUrl100) {
-    return FALLBACK_COVER_URL;
+    return DEFAULT_IMAGES.ALBUM;
   }
   return artworkUrl100.replace('100x100bb', '600x600bb');
 };

@@ -70,6 +70,7 @@ export const UserListModal = ({ type }: UserListModalProps) => {
                           src={user.profileImgUrl || DEFAULT_IMAGES.PROFILE}
                           alt={user.nickname}
                           fill
+                          sizes="40px"
                           className="rounded-full border border-primary object-cover"
                         />
                       </button>

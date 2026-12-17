@@ -7,6 +7,7 @@ import { QueueList, MiniPlayerBar, NowPlaying } from './index';
 import { useQueueSync, useGuestQueueSession, useYouTubeVisiblePlayback, useCloseOnBackOrEscape, useVolumePersistence } from '@/hooks';
 import { useAuthMe } from '@/hooks/auth/client';
 import Button from '@/components/ui/Button';
+import { PANEL_Z_INDEX } from '@/constants';
 
 export default function RightPanel() {
   const { isAuthenticated, isLoading } = useAuthMe();
@@ -78,7 +79,7 @@ export default function RightPanel() {
     <section
       className={
         isFullPlayerOpen
-          ? 'lg:hidden flex flex-col bg-white fixed inset-0 z-[10001] animate-slide-up'
+          ? `lg:hidden flex flex-col bg-white fixed inset-0 ${PANEL_Z_INDEX} animate-slide-up`
           : 'hidden lg:flex flex-col h-full w-full bg-white'
       }
       onTouchStart={isFullPlayerOpen ? handleTouchStart : undefined}

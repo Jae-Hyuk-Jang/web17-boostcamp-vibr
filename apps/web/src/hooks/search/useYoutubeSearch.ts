@@ -1,7 +1,7 @@
 'use client';
 
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { searchYoutubeVideos } from '@/api';
+import { searchYoutubeVideos } from '@/api/youtube/searchVideos';
 import { youtubeVideoToMusic } from '@/mappers';
 import { useDebouncedValue } from '@/hooks';
 import { YOUTUBE_SEARCH } from '@/constants';

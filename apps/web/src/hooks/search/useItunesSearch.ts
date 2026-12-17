@@ -2,7 +2,7 @@
 
 import { useEffect, useMemo, useRef, useState } from 'react';
 
-import { searchItunesSongs } from '@/api';
+import { searchItunesSongs } from '@/api/itunes/searchSongs';
 import { itunesSongToMusic } from '@/mappers';
 import { useDebouncedValue } from '@/hooks';
 import { ITUNES_SEARCH } from '@/constants';

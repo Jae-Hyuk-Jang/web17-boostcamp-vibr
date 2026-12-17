@@ -1,11 +1,9 @@
-// import { logout as logoutApi } from '@/api/internal/auth';
 import { usePlayerStore, useModalStore } from '@/stores';
 import { clearGuestQueueSession } from '@/hooks';
 import { APP_ACCESS_TOKEN_STORAGE_KEY } from '@/constants/auth';
 
 export async function performLogout() {
-  // 1) 서버에 쿠키 삭제 요청 (jwt 제거)
-  // await logoutApi(); // 현재는 필요 없음
+  // 1) 토큰 지우기(토큰은 sessionStorage에만 있어 서버에 알릴 것이 없다)
   sessionStorage.removeItem(APP_ACCESS_TOKEN_STORAGE_KEY);
 
   // 2) FE 상태 초기화

@@ -1,8 +1,9 @@
 import React from 'react';
 import Image from 'next/image';
-import { ChevronUp, ChevronDown, Trash2, Music as MusicIcon } from 'lucide-react';
+import { Music as MusicIcon } from 'lucide-react';
 import type { MusicResponseDto as Music } from '@repo/dto';
 import TickerText from '@/components/ui/TickerText';
+import ListRowControls from '@/components/ui/ListRowControls';
 
 type Props = {
   musics: Music[];
@@ -33,33 +34,15 @@ export const SelectedMusicList = ({ musics, onRemove, onMove }: Props) => {
                 <TickerText text={music.artistName} className="text-xs text-gray-1" />
               </div>
 
-              {/* 컨트롤 버튼 그룹 */}
-              <div className="flex items-center ml-2 space-x-1">
-                <div className="flex flex-col">
-                  <button
-                    onClick={() => onMove(idx, 'up')}
-                    disabled={idx === 0}
-                    className="p-0.5 text-gray-1 hover:text-accent-cyan disabled:opacity-30 disabled:hover:text-gray-1 transition-colors"
-                  >
-                    <ChevronUp className="w-4 h-4" />
-                  </button>
-                  <button
-                    onClick={() => onMove(idx, 'down')}
-                    disabled={idx === musics.length - 1}
-                    className="p-0.5 text-gray-1 hover:text-accent-cyan disabled:opacity-30 disabled:hover:text-gray-1 transition-colors"
-                  >
-                    <ChevronDown className="w-4 h-4" />
-                  </button>
-                </div>
-                <button
-                  onClick={() => onRemove(music.id)}
-                  aria-label="곡 빼기"
-                  title="곡 빼기"
-                  className="p-1.5 text-gray-2 hover:text-accent-pink rounded-full hover:bg-gray-4 transition-colors"
-                >
-                  <Trash2 className="w-4 h-4" />
-                </button>
-              </div>
+              <ListRowControls
+                isFirst={idx === 0}
+                isLast={idx === musics.length - 1}
+                onMoveUp={() => onMove(idx, 'up')}
+                onMoveDown={() => onMove(idx, 'down')}
+                onRemove={() => onRemove(music.id)}
+                removeLabel="곡 빼기"
+                className="ml-2"
+              />
             </div>
           ))
         )}

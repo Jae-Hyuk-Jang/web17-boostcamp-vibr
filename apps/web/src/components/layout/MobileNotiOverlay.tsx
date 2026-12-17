@@ -10,6 +10,7 @@ import { useCloseOnBackOrEscape } from '@/hooks/useCloseOnBackOrEscape';
 import { NotiDrawerContent } from '@/components/noti';
 import LoadingSpinner from '@/components/ui/LoadingSpinner';
 import Button from '@/components/ui/Button';
+import { NOTI_OVERLAY_Z_INDEX } from '@/constants';
 
 export default function MobileNotiOverlay() {
   const isOpen = useNotiOverlayStore((s) => s.isOpen);
@@ -114,7 +115,7 @@ export default function MobileNotiOverlay() {
   return createPortal(
     <div
       ref={panelRef}
-      className="fixed inset-0 z-[9999] bg-white flex flex-col"
+      className={`fixed inset-0 ${NOTI_OVERLAY_Z_INDEX} bg-white flex flex-col`}
       style={{ transform: 'translateX(100%)' }}
       onTouchStart={handlePanelTouchStart}
       onTouchMove={handlePanelTouchMove}

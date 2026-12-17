@@ -1,7 +1,7 @@
 'use client';
 
 import Image from 'next/image';
-import { Box, Plus, ListPlus, Trash2, ChevronUp, ChevronDown, XCircle, GripVertical } from 'lucide-react';
+import { Box, Plus, ListPlus, XCircle, GripVertical } from 'lucide-react';
 import { useMusicActions } from '@/hooks';
 import { useAuthMe } from '@/hooks/auth/client';
 import { useModalStore, MODAL_TYPES, usePlayerStore } from '@/stores';
@@ -10,10 +10,11 @@ import { useState } from 'react';
 
 // UX 로그
 import { enqueueLog } from '@/utils/logQueue';
-import { makeArchiveAddMusicLog, makePostAddMusicLog } from '@/api/internal/logging';
+import { makeArchiveAddMusicLog, makePostAddMusicLog } from '@/utils/logEvents';
 
 import TickerText from '@/components/ui/TickerText';
 import Button from '@/components/ui/Button';
+import ListRowControls from '@/components/ui/ListRowControls';
 
 export default function QueueList() {
   const queue = usePlayerStore((s) => s.queue);
@@ -191,30 +192,14 @@ export default function QueueList() {
                   </div>
                 </button>
 
-                <div className="flex flex-col">
-                  <button
-                    type="button"
-                    onClick={handleMoveUpClick}
-                    disabled={index === 0}
-                    title="위로"
-                    className="p-1 text-gray-1 hover:text-primary disabled:opacity-30 disabled:cursor-not-allowed"
-                  >
-                    <ChevronUp className="w-4 h-4" />
-                  </button>
-                  <button
-                    type="button"
-                    onClick={handleMoveDownClick}
-                    disabled={index === queue.length - 1}
-                    title="아래로"
-                    className="p-1 text-gray-1 hover:text-primary disabled:opacity-30 disabled:cursor-not-allowed"
-                  >
-                    <ChevronDown className="w-4 h-4" />
-                  </button>
-                </div>
-
-                <button type="button" onClick={handleRemoveClick} title="삭제" className="p-2 text-gray-2 hover:text-accent-pink">
-                  <Trash2 className="w-4 h-4" />
-                </button>
+                <ListRowControls
+                  isFirst={index === 0}
+                  isLast={index === queue.length - 1}
+                  onMoveUp={handleMoveUpClick}
+                  onMoveDown={handleMoveDownClick}
+                  onRemove={handleRemoveClick}
+                  removeLabel="삭제"
+                />
               </li>
             );
           })}

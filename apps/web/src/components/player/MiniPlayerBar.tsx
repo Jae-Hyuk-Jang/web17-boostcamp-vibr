@@ -5,7 +5,7 @@ import { Box, Pause, Play, Plus, SkipBack, SkipForward, ListPlus } from 'lucide-
 import { useModalStore, MODAL_TYPES } from '@/stores/useModalStore';
 import { useMusicActions, usePlayerNavigation } from '@/hooks';
 import { enqueueLog } from '@/utils';
-import { makeArchiveAddMusicLog, makePostAddMusicLog } from '@/api';
+import { makeArchiveAddMusicLog, makePostAddMusicLog } from '@/utils/logEvents';
 import { useAuthMe } from '@/hooks/auth/client';
 
 import TickerText from '@/components/ui/TickerText';
@@ -89,7 +89,7 @@ export default function MiniPlayerBar({ onOpenQueue, onOpenFullPlayer }: MiniPla
     <section className="relative z-20 flex lg:hidden h-full items-center gap-3 px-4 bg-white">
       <button type="button" onClick={onOpenFullPlayer} className="flex items-center gap-3 min-w-0 flex-1">
         <div className="relative w-10 h-10 overflow-hidden bg-gray-4 shrink-0">
-          {currentMusic ? <Image src={currentMusic.albumCoverUrl} alt={currentMusic.title} fill className="object-cover" /> : null}
+          {currentMusic ? <Image src={currentMusic.albumCoverUrl} alt={currentMusic.title} fill sizes="40px" className="object-cover" /> : null}
         </div>
 
         <div className="min-w-0 flex-1 text-left">

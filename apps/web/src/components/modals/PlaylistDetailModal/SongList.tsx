@@ -1,6 +1,6 @@
 import { usePlayerStore } from '@/stores';
 import type { MusicResponseDto } from '@repo/dto';
-import { CheckSquare, ChevronDown, ChevronUp, GripVertical, Music, Play, Square } from 'lucide-react';
+import { CheckSquare, GripVertical, Music, Play, Square } from 'lucide-react';
 import Image from 'next/image';
 import type { DragEvent } from 'react';
 import { useState } from 'react';
@@ -9,6 +9,7 @@ import TickerText from '@/components/ui/TickerText';
 import { usePlaylistDetail, useUpdatePlaylistMusics } from '@/queries/playlist';
 import { reorder } from '@/utils';
 import { Toolbar } from './Toolbar';
+import ListRowControls from '@/components/ui/ListRowControls';
 
 function SongItem({
   song,
@@ -59,7 +60,7 @@ function SongItem({
       {/* Song Info (Click to play individual) */}
       <div className="flex items-center flex-1 min-w-0 cursor-pointer" onClick={() => playMusic(song)}>
         <div className="relative w-10 h-10 mr-3 shrink-0">
-          <Image src={song.albumCoverUrl} alt="cover" fill className="object-cover" />
+          <Image src={song.albumCoverUrl} alt="cover" fill sizes="40px" className="object-cover" />
           <div className="absolute inset-0 bg-black/0 group-hover:bg-black/10 flex items-center justify-center transition-colors">
             <Play className="w-4 h-4 text-white opacity-0 group-hover:opacity-100 fill-current drop-shadow-md" />
           </div>
@@ -70,15 +71,14 @@ function SongItem({
         </div>
       </div>
 
-      {/* Reorder Controls (Right) */}
-      <div className="flex flex-col ml-2 opacity-0 group-hover:opacity-100 transition-opacity">
-        <button onClick={() => moveSong(idx, 'up')} disabled={idx === 0} className="p-0.5 hover:text-accent disabled:opacity-20">
-          <ChevronUp className="w-3 h-3" />
-        </button>
-        <button onClick={() => moveSong(idx, 'down')} disabled={isLast} className="p-0.5 hover:text-accent disabled:opacity-20">
-          <ChevronDown className="w-3 h-3" />
-        </button>
-      </div>
+      {/* 행에 올리거나 키보드로 들어왔을 때만 보인다 */}
+      <ListRowControls
+        isFirst={idx === 0}
+        isLast={isLast}
+        onMoveUp={() => moveSong(idx, 'up')}
+        onMoveDown={() => moveSong(idx, 'down')}
+        className="ml-2 opacity-0 transition-opacity group-hover:opacity-100 focus-within:opacity-100"
+      />
     </li>
   );
 }

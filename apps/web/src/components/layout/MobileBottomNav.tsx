@@ -4,7 +4,7 @@ import React, { useState, useCallback, lazy, Suspense, useEffect } from 'react';
 import { usePathname, useRouter } from 'next/navigation';
 import { Home, Box, Plus, Search, User } from 'lucide-react';
 
-import { SidebarItemType } from '@/constants';
+import { NAV_Z_INDEX, SidebarItemType } from '@/constants';
 import { useModalStore, MODAL_TYPES } from '@/stores';
 import { useAuthMe } from '@/hooks/auth/client';
 import { useCloseOnBackOrEscape } from '@/hooks/useCloseOnBackOrEscape';
@@ -94,7 +94,7 @@ export default function MobileBottomNav() {
       </MobileBottomSheet>
 
       {/* 하단 네비게이션 바 (flex 흐름 안에 위치) */}
-      <nav className="lg:hidden relative z-[10000] w-full h-16 bg-white border-t-1 border-primary flex">
+      <nav className={`lg:hidden relative ${NAV_Z_INDEX} w-full h-16 bg-white border-t-1 border-primary flex`}>
         {navItems.map(({ key, icon: Icon, label, special }) => {
           const isActive = key === activeItem || (key === SidebarItemType.SEARCH && isSearchOpen);
           return (

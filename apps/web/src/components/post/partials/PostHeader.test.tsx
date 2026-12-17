@@ -1,4 +1,4 @@
-import { render, screen, fireEvent, waitFor } from '@testing-library/react';
+import { render, screen, fireEvent, waitFor, within } from '@testing-library/react';
 import type { PostResponseDto as Post } from '@repo/dto';
 
 import PostHeader from './PostHeader';
@@ -7,10 +7,6 @@ import { createTestQueryClient, createQueryClientWrapper } from '@/test-utils/Qu
 
 jest.mock('react-toastify', () => ({
   toast: { success: jest.fn(), error: jest.fn() },
-}));
-
-jest.mock('@/components/ui/ConfirmToast', () => ({
-  showConfirmToast: (_message: string, onConfirm: () => void) => onConfirm(),
 }));
 
 jest.mock('@/api/internal/post', () => ({
@@ -35,28 +31,57 @@ const mockPost = (overrides: Partial<Post> = {}): Post => ({
   ...overrides,
 });
 
+// 메뉴에서 삭제를 고르고 확인창에서 한 번 더 누른다
+const confirmDelete = () => {
+  fireEvent.click(screen.getByTitle('더보기'));
+  fireEvent.click(screen.getByText('삭제하기'));
+  fireEvent.click(within(screen.getByRole('dialog', { name: '게시글을 삭제할까요?' })).getByRole('button', { name: '삭제' }));
+};
+
 describe('PostHeader — 삭제 동기화', () => {
   beforeEach(() => {
     jest.clearAllMocks();
   });
 
-  it('삭제 성공 시 피드·프로필·보관함과 연결된 플레이리스트 상세를 갱신하고, 알린 뒤 onDeletePost를 부른다', async () => {
-    deletePost.mockResolvedValue(undefined);
-    const post = mockPost();
-    const onDeletePost = jest.fn();
-    const queryClient = createTestQueryClient();
-    const invalidateSpy = jest.spyOn(queryClient, 'invalidateQueries');
-
-    render(<PostHeader post={post} isOwner onUserClick={jest.fn()} onDeletePost={onDeletePost} />, {
-      wrapper: createQueryClientWrapper(queryClient),
-    });
+  it('삭제하기를 고르면 메뉴를 닫고 확인창을 띄우며, 취소하면 지우지 않는다', () => {
+    render(<PostHeader post={mockPost()} isOwner onUserClick={jest.fn()} />, { wrapper: createQueryClientWrapper() });
 
     fireEvent.click(screen.getByTitle('더보기'));
     fireEvent.click(screen.getByText('삭제하기'));
 
-    await waitFor(() => expect(onDeletePost).toHaveBeenCalled());
+    expect(screen.queryByText('수정하기')).not.toBeInTheDocument();
+    const dialog = screen.getByRole('dialog', { name: '게시글을 삭제할까요?' });
+    fireEvent.click(within(dialog).getByRole('button', { name: '취소' }));
+
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+    expect(deletePost).not.toHaveBeenCalled();
+  });
+
+  it('isDeletable이 false면(게시글 상세 모달) 메뉴에 삭제하기가 없다', () => {
+    render(<PostHeader post={mockPost()} isOwner isDeletable={false} onUserClick={jest.fn()} onEditPost={jest.fn()} />, {
+      wrapper: createQueryClientWrapper(),
+    });
+
+    fireEvent.click(screen.getByTitle('더보기'));
+
+    expect(screen.getByText('수정하기')).toBeInTheDocument();
+    expect(screen.queryByText('삭제하기')).not.toBeInTheDocument();
+  });
+
+  it('삭제 성공 시 피드·프로필·보관함과 연결된 플레이리스트 상세를 갱신하고 알린다', async () => {
+    deletePost.mockResolvedValue(undefined);
+    const post = mockPost();
+    const queryClient = createTestQueryClient();
+    const invalidateSpy = jest.spyOn(queryClient, 'invalidateQueries');
+
+    render(<PostHeader post={post} isOwner onUserClick={jest.fn()} />, {
+      wrapper: createQueryClientWrapper(queryClient),
+    });
+
+    confirmDelete();
+
+    await waitFor(() => expect(toast.success).toHaveBeenCalledWith('삭제했습니다.'));
     expect(deletePost).toHaveBeenCalledWith('post-1');
-    expect(toast.success).toHaveBeenCalledWith('삭제했습니다.');
     const invalidatedKeys = invalidateSpy.mock.calls.map(([filters]) => filters?.queryKey);
     expect(invalidatedKeys).toEqual(
       expect.arrayContaining([
@@ -79,8 +104,7 @@ describe('PostHeader — 삭제 동기화', () => {
     );
     const { unmount } = render(<PostHeader post={mockPost()} isOwner onUserClick={jest.fn()} />, { wrapper: createQueryClientWrapper() });
 
-    fireEvent.click(screen.getByTitle('더보기'));
-    fireEvent.click(screen.getByText('삭제하기'));
+    confirmDelete();
     await waitFor(() => expect(deletePost).toHaveBeenCalled());
 
     unmount();
@@ -89,25 +113,22 @@ describe('PostHeader — 삭제 동기화', () => {
     await waitFor(() => expect(toast.success).toHaveBeenCalledWith('삭제했습니다.'));
   });
 
-  it('삭제 실패 시 한 번만 알리고, 캐시를 갱신하지 않으며 onDeletePost를 부르지 않는다', async () => {
+  it('삭제 실패 시 한 번만 알리고, 캐시를 갱신하지 않는다', async () => {
     deletePost.mockRejectedValue(new Error('fail'));
     const post = mockPost();
-    const onDeletePost = jest.fn();
     const queryClient = createTestQueryClient();
     const invalidateSpy = jest.spyOn(queryClient, 'invalidateQueries');
 
-    render(<PostHeader post={post} isOwner onUserClick={jest.fn()} onDeletePost={onDeletePost} />, {
+    render(<PostHeader post={post} isOwner onUserClick={jest.fn()} />, {
       wrapper: createQueryClientWrapper(queryClient),
     });
 
-    fireEvent.click(screen.getByTitle('더보기'));
-    fireEvent.click(screen.getByText('삭제하기'));
+    confirmDelete();
 
     await waitFor(() => expect(toast.error).toHaveBeenCalledWith('게시글을 삭제하지 못했습니다.'));
     expect(toast.error).toHaveBeenCalledTimes(1);
     expect(toast.success).not.toHaveBeenCalled();
     expect(invalidateSpy).not.toHaveBeenCalled();
-    expect(onDeletePost).not.toHaveBeenCalled();
   });
 
   it('isOwner가 false면 더보기 메뉴 버튼이 렌더링되지 않는다', () => {
