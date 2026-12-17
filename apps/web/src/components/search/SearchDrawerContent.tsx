@@ -12,7 +12,7 @@ import UserSearchResults from './UserSearchResults';
 
 import { getHintMessage } from '@/utils';
 import { useSearchDrawer } from '@/hooks';
-import { useAuthMe } from '@/hooks/auth/client';
+import { useAuthMe } from '@/hooks/useAuthMe';
 
 const SEARCH_MODES = [
   { value: 'music', label: '음원' },

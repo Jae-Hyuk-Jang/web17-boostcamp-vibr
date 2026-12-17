@@ -2,7 +2,7 @@
 
 import { LoginRequestScreen } from '@/components/layout';
 import LoadingSpinner from '@/ui/LoadingSpinner';
-import { useAuthMe } from '@/hooks/auth/client';
+import { useAuthMe } from '@/hooks/useAuthMe';
 import { useRouter } from 'next/navigation';
 import { useEffect } from 'react';
 

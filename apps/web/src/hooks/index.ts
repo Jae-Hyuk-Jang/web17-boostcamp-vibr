@@ -10,7 +10,6 @@ export * from './queue/useGuestQueueSession';
 export * from './search';
 export * from './feed';
 export * from './post';
-export * from './privacy';
 export * from './useResizable';
 export * from './useCloseOnBackOrEscape';
 export * from './useOutsideMouseDown';

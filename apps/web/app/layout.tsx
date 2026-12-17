@@ -1,7 +1,7 @@
 import type { Metadata, Viewport } from 'next';
 import './globals.css';
 import 'react-toastify/dist/ReactToastify.css';
-import { Header, MobileBottomNav, PwaInstallBanner, PwaRegister } from '@/components/layout';
+import { AuthLoginQueryHandler, Header, MobileBottomNav, PrivacyConsentGate, PwaInstallBanner, PwaRegister } from '@/components/layout';
 import { Sidebar } from '@/components/sidebar';
 import { ResizableRightPanel } from '@/components/player';
 import ModalContainer from '@/modals/ModalContainer';
@@ -12,8 +12,6 @@ import { ToastContainer } from 'react-toastify';
 import NotiPollingGate from '@/components/noti/NotiPollingGate';
 import { TOAST_Z_INDEX } from '@/constants';
 import Providers from './Providers';
-import { PrivacyConsentGate } from '@/hooks/privacy/PrivacyConsentGate';
-import AuthLoginQueryHandler from '@/hooks/auth/client/AuthLoginQueryHandler';
 
 export const metadata: Metadata = {
   title: 'VIBR - Sharing your Music Vibe',

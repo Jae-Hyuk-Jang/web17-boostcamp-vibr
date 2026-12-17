@@ -3,7 +3,7 @@
 import { Heart, Send } from 'lucide-react';
 import { copyPostLink } from '@/utils/postLink';
 
-import { useAuthMe } from '@/hooks/auth/client';
+import { useAuthMe } from '@/hooks/useAuthMe';
 import { usePostDetail, useTogglePostLike } from '@/queries/post';
 
 type Props = {

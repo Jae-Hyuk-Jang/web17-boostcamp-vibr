@@ -5,7 +5,7 @@ import { X } from 'lucide-react';
 
 import { QueueList, MiniPlayerBar, NowPlaying } from './index';
 import { useQueueSync, useGuestQueueSession, useYouTubeVisiblePlayback, useCloseOnBackOrEscape, useVolumePersistence } from '@/hooks';
-import { useAuthMe } from '@/hooks/auth/client';
+import { useAuthMe } from '@/hooks/useAuthMe';
 import Button from '@/ui/Button';
 import { PANEL_Z_INDEX } from '@/constants';
 

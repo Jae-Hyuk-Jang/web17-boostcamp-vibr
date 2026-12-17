@@ -8,7 +8,7 @@ import { authKeys } from '@/queryKeys';
 // useAuthMe()를 마운트할 때마다 쿼리 옵저버가 새로 재요청한다 — 이미 캐시된 값을 히트하게 하려면 필요.
 const AUTH_ME_STALE_TIME_MS = 5 * 60 * 1000;
 
-/** 로그인한 사용자(/user/me). 로그인 여부만 필요하면 hooks/auth/client의 useAuthMe를 쓴다 */
+/** 로그인한 사용자(/user/me). 로그인 여부만 필요하면 hooks/useAuthMe의 useAuthMe를 쓴다 */
 export const useAuthMeQuery = (enabled: boolean = true) =>
   useQuery({
     queryKey: authKeys.me(),

@@ -18,7 +18,7 @@ jest.mock('@/hooks', () => {
   };
 });
 
-jest.mock('@/hooks/auth/client', () => ({
+jest.mock('@/hooks/useAuthMe', () => ({
   useAuthMe: () => ({ isAuthenticated: false, isLoading: true }),
 }));
 

@@ -1,7 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server';
-import { GOOGLE_AUTH_QUERY_KEYS, GOOGLE_COOKIE_KEYS } from '@/hooks/auth/config/google';
-import { APP_ACCESS_TOKEN_HASH_KEY } from '@/constants/auth';
-import { googleExchange } from '@/hooks/auth/server/googleAuth';
+import { GOOGLE_COOKIE_KEYS, googleExchange } from '../google-oauth';
+import { APP_ACCESS_TOKEN_HASH_KEY, LOGIN_QUERY_KEYS } from '@/constants/auth';
 
 const APP_ORIGIN = process.env.NEXT_PUBLIC_APP_ORIGIN;
 
@@ -41,8 +40,8 @@ function redirectAuthFail(request: NextRequest, reason: string) {
   const origin = APP_ORIGIN ?? request.nextUrl.origin;
 
   const url = new URL('/', origin);
-  url.searchParams.set(GOOGLE_AUTH_QUERY_KEYS.LOGIN, '1');
-  url.searchParams.set(GOOGLE_AUTH_QUERY_KEYS.AUTH_ERROR, reason);
+  url.searchParams.set(LOGIN_QUERY_KEYS.LOGIN, '1');
+  url.searchParams.set(LOGIN_QUERY_KEYS.AUTH_ERROR, reason);
 
   const res = NextResponse.redirect(url);
   deleteTmpCookies(res);

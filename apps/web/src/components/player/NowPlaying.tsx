@@ -3,7 +3,7 @@
 import { MusicProvider } from '@repo/dto/values';
 import { useCallback } from 'react';
 import { useMusicActions, usePlayerNavigation } from '@/hooks';
-import { useAuthMe } from '@/hooks/auth/client';
+import { useAuthMe } from '@/hooks/useAuthMe';
 import { useModalStore, MODAL_TYPES, usePlayerStore } from '@/stores';
 import { enqueueLog, makeArchiveAddMusicLog, makePostAddMusicLog } from '@/api/internal/log';
 

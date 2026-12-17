@@ -5,7 +5,6 @@ import Image from 'next/image';
 
 import { APP_ACCESS_TOKEN_STORAGE_KEY } from '@/constants/auth';
 import { writeStorage } from '@/utils/storage';
-import { getAuthErrorMessage } from '@/hooks/auth/client/authErrorMessage';
 import { useTmpLogin } from '@/queries/auth';
 import { MODAL_TYPES, useModalProps, useModalStore } from '@/stores/useModalStore';
 import Button from '@/ui/Button';
@@ -84,4 +83,22 @@ function TmpLoginButtons() {
       ))}
     </div>
   );
+}
+
+const AUTH_ERROR_MESSAGES: Record<string, string> = {
+  // Google 로그인 콜백(app/auth/google/callback)이 넘기는 이유
+  missing_verifier: '로그인 세션이 만료됐어요. 다시 시도해주세요.',
+  missing_state_cookie: '로그인 세션이 만료됐어요. 다시 시도해주세요.',
+  missing_state_query: '로그인 요청 정보가 누락됐어요. 다시 시도해주세요.',
+  state_mismatch: '로그인 세션이 만료됐어요. 다시 시도해주세요.',
+  no_authorization_code: '로그인 인증 코드가 누락됐어요. 다시 시도해주세요.',
+  token_exchange_failed: '로그인 처리 중 오류가 발생했어요. 다시 시도해주세요.',
+  google_error_access_denied: 'Google 로그인 권한이 거부되었어요.',
+};
+
+/** 로그인 실패 이유(코드)를 문장으로 바꾼다 */
+function getAuthErrorMessage(authError: string) {
+  const key = authError.trim();
+  if (key.startsWith('google_error_')) return 'Google 로그인에 실패했어요.';
+  return AUTH_ERROR_MESSAGES[key] ?? '로그인에 실패했어요. 잠시 후 다시 시도해주세요.';
 }

@@ -1,6 +1,6 @@
 'use client';
 
-import { useAuthMe } from '@/hooks/auth/client';
+import { useAuthMe } from '@/hooks/useAuthMe';
 import { useProfile, useProfileGrid } from '@/queries/profile';
 import { ProfileInfo } from './ProfileInfo';
 import ProfilePosts from './ProfilePosts';

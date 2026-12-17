@@ -3,7 +3,7 @@
 import { Box, Plus, ListPlus, XCircle } from 'lucide-react';
 import { useMusicActions } from '@/hooks';
 import { useDragReorder } from '@/hooks/useDragReorder';
-import { useAuthMe } from '@/hooks/auth/client';
+import { useAuthMe } from '@/hooks/useAuthMe';
 import { useModalStore, MODAL_TYPES, usePlayerStore } from '@/stores';
 
 // UX 로그

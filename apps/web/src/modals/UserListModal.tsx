@@ -8,7 +8,7 @@ import ModalShell from '@/ui/ModalShell';
 import StateMessage from '@/ui/StateMessage';
 import { ProfileActionButton } from '@/components/profile';
 import { MODAL_TYPES, useModalProps, useModalStore } from '@/stores';
-import { useAuthMe } from '@/hooks/auth/client';
+import { useAuthMe } from '@/hooks/useAuthMe';
 import { useFollowList } from '@/queries/follow';
 import type { FollowListType } from '@/queries/follow';
 

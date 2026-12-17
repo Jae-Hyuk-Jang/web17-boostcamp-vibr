@@ -6,7 +6,7 @@ import { PostHeader, PostMedia, PostActions, PostContentPreview } from './index'
 import type { MusicResponseDto as Music, PostResponseDto as Post } from '@repo/dto';
 
 import { usePostCacheSync, useTogglePostLike } from '@/queries/post';
-import { useAuthMe } from '@/hooks/auth/client';
+import { useAuthMe } from '@/hooks/useAuthMe';
 import { useModalStore, MODAL_TYPES } from '@/stores';
 
 interface PostCardProps {

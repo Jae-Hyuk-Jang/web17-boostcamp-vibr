@@ -2,7 +2,7 @@
 
 import type { NotiResponseDto } from '@repo/dto';
 
-import { useAuthMe } from '@/hooks/auth/client';
+import { useAuthMe } from '@/hooks/useAuthMe';
 import { useDeleteAllNotis, useNotiList, useReadAllNotis, useReadNoti } from '@/queries/noti';
 
 type NotiFetchState = 'idle' | 'loading' | 'success' | 'error' | 'no-login';

@@ -4,7 +4,7 @@ import { ConsentType } from '@repo/dto/values';
 import { MODAL_TYPES, useModalStore } from '@/stores';
 import { seedAuthMe } from '@/test-utils/authMeTestUtils';
 import { createQueryClientWrapper, createTestQueryClient } from '@/test-utils/QueryClientWrapper';
-import { PrivacyConsentGate } from './PrivacyConsentGate';
+import PrivacyConsentGate from './PrivacyConsentGate';
 
 jest.mock('@/api/internal/privacy', () => ({
   getRecentConsents: jest.fn(),

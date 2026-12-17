@@ -4,7 +4,7 @@ import { Box, Pause, Play, Plus, SkipBack, SkipForward, ListPlus } from 'lucide-
 import { useModalStore, MODAL_TYPES } from '@/stores/useModalStore';
 import { useMusicActions, usePlayerNavigation } from '@/hooks';
 import { enqueueLog, makeArchiveAddMusicLog, makePostAddMusicLog } from '@/api/internal/log';
-import { useAuthMe } from '@/hooks/auth/client';
+import { useAuthMe } from '@/hooks/useAuthMe';
 
 import AlbumCover from '@/ui/AlbumCover';
 import TickerText from '@/ui/TickerText';

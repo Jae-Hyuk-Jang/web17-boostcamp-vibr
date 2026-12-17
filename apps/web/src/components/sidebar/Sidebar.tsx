@@ -6,15 +6,16 @@ import { LogIn, LogOut, Menu, Plus } from 'lucide-react';
 
 import { menuItems, SIDEBAR_WIDTH_EXPANDED, SIDEBAR_WIDTH_SHRINKED } from '@/constants';
 import { drawerTypes, SidebarItemType, type SidebarItemTypeValues } from '@/constants';
-import { useModalStore, MODAL_TYPES } from '@/stores';
-import { useAuthMe } from '@/hooks/auth/client';
-import { hasOpenLayer, useOutsideMouseDown, useResizable } from '@/hooks';
+import { useModalStore, usePlayerStore, MODAL_TYPES } from '@/stores';
+import { useAuthMe } from '@/hooks/useAuthMe';
+import { clearGuestQueueSession, hasOpenLayer, useOutsideMouseDown, useResizable } from '@/hooks';
 
 import Drawer from './Drawer';
 import MenuButton from './MenuButton';
 import { NotiDrawerContent } from '../noti';
 
-import { performLogout } from '@/hooks/auth/client/logout';
+import { APP_ACCESS_TOKEN_STORAGE_KEY } from '@/constants/auth';
+import { removeStorage } from '@/utils/storage';
 import useNotifications from '@/hooks/noti/useNotifications';
 
 const SearchDrawerContent = lazy(() => import('@/components/search/SearchDrawerContent'));
@@ -120,7 +121,7 @@ export default function Sidebar() {
     openModal(MODAL_TYPES.WRITE);
   }, [isAuthenticated, openModal]);
 
-  const handleOpenLoginModal = useCallback(async () => {
+  const handleLoginButtonClick = useCallback(() => {
     if (isLoading) return;
 
     if (!isAuthenticated) {
@@ -128,7 +129,12 @@ export default function Sidebar() {
       return;
     }
 
-    await performLogout();
+    // 로그아웃: 토큰은 sessionStorage에만 있어 서버에 알릴 것이 없다. 지우고 새로 열어 인증 상태를 다시 읽는다
+    removeStorage('session', APP_ACCESS_TOKEN_STORAGE_KEY);
+    usePlayerStore.getState().clearQueue();
+    useModalStore.getState().closeModal();
+    clearGuestQueueSession();
+    window.location.assign('/');
   }, [isLoading, isAuthenticated, openModal]);
 
   useEffect(() => {
@@ -224,7 +230,7 @@ export default function Sidebar() {
         {/* 로그인/로그아웃 토글 버튼 */}
         <button
           type="button"
-          onClick={handleOpenLoginModal}
+          onClick={handleLoginButtonClick}
           disabled={isLoading}
           className="flex items-center p-6 disabled:opacity-60 disabled:cursor-not-allowed"
           title={isAuthenticated ? '로그아웃' : '로그인'}

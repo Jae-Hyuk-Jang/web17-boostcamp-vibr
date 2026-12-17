@@ -7,7 +7,7 @@ import type { MusicResponseDto as Music } from '@repo/dto';
 import { PostDetailActions, PostDetailBody, PostDetailCommentComposer, PostDetailEditForm, PostHeader, PostMedia } from '@/components/post';
 import { EMPTY_POST } from '@/constants';
 import { usePostCommentThread, usePostDetailMobileRedirect, usePostDetailUxLog } from '@/hooks';
-import { useAuthMe } from '@/hooks/auth/client';
+import { useAuthMe } from '@/hooks/useAuthMe';
 import useIsMobile from '@/hooks/useIsMobile';
 import { usePostDetail } from '@/queries/post';
 import { MODAL_TYPES, useModalProps, useModalStore, usePlayerStore } from '@/stores';

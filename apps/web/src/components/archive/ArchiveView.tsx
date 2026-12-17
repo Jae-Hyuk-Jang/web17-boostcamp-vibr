@@ -5,7 +5,7 @@ import ArchiveViewHeader from './ArchiveViewHeader';
 import LoadingSpinner from '@/ui/LoadingSpinner';
 import StateMessage from '@/ui/StateMessage';
 import { LoginRequestScreen } from '@/components/layout';
-import { useAuthMe } from '@/hooks/auth/client';
+import { useAuthMe } from '@/hooks/useAuthMe';
 import { usePlaylists } from '@/queries/playlist';
 
 export default function ArchiveView() {

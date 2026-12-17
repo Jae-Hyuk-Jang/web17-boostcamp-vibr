@@ -6,7 +6,7 @@ import { usePlayerStore } from '@/stores';
 
 import QueueList from './QueueList';
 
-jest.mock('@/hooks/auth/client', () => ({ useAuthMe: () => ({ isAuthenticated: false }) }));
+jest.mock('@/hooks/useAuthMe', () => ({ useAuthMe: () => ({ isAuthenticated: false }) }));
 jest.mock('@/hooks', () => ({ useMusicActions: () => ({ openWriteModalWithQueue: jest.fn(), addQueueToArchive: jest.fn() }) }));
 
 const music = (id: string): Music => ({
