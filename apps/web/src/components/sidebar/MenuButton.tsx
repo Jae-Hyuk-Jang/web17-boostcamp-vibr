@@ -18,7 +18,10 @@ function MenuButton({ type, Icon, label, onClick, isActive, shouldShowSpan, chil
   }, [onClick, type]);
 
   return (
+    // 이름은 늘 label이다. 접힌 사이드바에서는 버튼 안의 글자가 알림 수("2")뿐이라 그것이 이름이 됐다
     <button
+      type="button"
+      aria-label={label}
       title={label}
       onClick={handleClick}
       className={`relative w-full flex items-center p-3 rounded-xl transition-all duration-200

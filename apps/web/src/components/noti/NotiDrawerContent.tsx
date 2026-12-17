@@ -53,7 +53,7 @@ export default function NotiDrawerContent({ onNavigate }: { onNavigate?: () => v
     return (
       <div className="space-y-4 p-2">
         {notis.map((noti) => (
-          <NotiItem key={noti.id} noti={noti} onClick={handleClickNoti} onMarkRead={handleMarkRead} />
+          <NotiItem key={noti.id} noti={noti} onClick={handleClickNoti} onMarkRead={handleMarkRead} onNavigate={onNavigate} />
         ))}
       </div>
     );

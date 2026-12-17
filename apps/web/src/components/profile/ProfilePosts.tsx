@@ -32,7 +32,14 @@ export default function ProfilePosts({ posts, isMyProfile, userId }: { posts: Po
     <section className="w-full grid grid-cols-2 md:grid-cols-3 2xl:grid-cols-4 gap-6 py-8 border-t border-primary/20">
       {posts.map((post, idx) => {
         return (
-          <article key={`${post.postId}-${idx}`} className="group relative cursor-pointer" onClick={() => handleOpenDetail(post.postId)}>
+          // 키보드와 스크린리더로도 열 수 있게 버튼으로 그린다
+          <button
+            type="button"
+            key={`${post.postId}-${idx}`}
+            className="group relative block w-full cursor-pointer text-left"
+            onClick={() => handleOpenDetail(post.postId)}
+            aria-label={`게시글 보기, 좋아요 ${post.likeCount}개, 댓글 ${post.commentCount}개`}
+          >
             {post.isMoreThanOneMusic && (
               <>
                 <div className="absolute inset-0 bg-gray-3 z-0 transform translate-x-1 translate-y-1 transition-transform duration-200"></div>
@@ -49,12 +56,12 @@ export default function ProfilePosts({ posts, isMyProfile, userId }: { posts: Po
             >
               <Image
                 src={post.coverImgUrl}
-                alt={`사용자 게시물:${post.postId}`}
+                alt=""
                 fill
                 sizes="(min-width: 1536px) 25vw, (min-width: 768px) 33vw, 50vw"
                 className="object-cover transition-transform duration-300 group-hover:scale-110"
               />
-              <div className="absolute inset-0 bg-primary/60 opacity-0 group-hover:opacity-100 transition-opacity duration-200 flex flex-col items-center justify-center text-white space-y-2">
+              <div className="absolute inset-0 bg-primary/60 opacity-0 group-hover:opacity-100 group-focus-visible:opacity-100 transition-opacity duration-200 flex flex-col items-center justify-center text-white space-y-2">
                 <div className="flex items-center space-x-2 font-bold 2xl:text-lg">
                   <Heart className="w-6 h-6 fill-current" />
                   <span>{post.likeCount}</span>
@@ -65,7 +72,7 @@ export default function ProfilePosts({ posts, isMyProfile, userId }: { posts: Po
                 </div>
               </div>
             </div>
-          </article>
+          </button>
         );
       })}
     </section>

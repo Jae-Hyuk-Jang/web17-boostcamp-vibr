@@ -131,22 +131,24 @@ function CoverImgUploader({ fallbackCover, onSelectFile }: CoverImgUploaderProps
 
   return (
     <div className="w-full md:w-1/3 shrink-0">
-      <div
-        className="group relative w-full aspect-square rounded-xl border-2 border-primary overflow-hidden cursor-pointer shadow-sm hover:shadow-md transition-all bg-gray-4"
+      {/* 키보드로도 고를 수 있게 버튼이 숨은 파일 입력칸을 연다 */}
+      <button
+        type="button"
+        aria-label="표지 이미지 변경"
+        className="group relative block w-full aspect-square rounded-xl border-2 border-primary overflow-hidden cursor-pointer shadow-sm hover:shadow-md transition-all bg-gray-4"
         onClick={() => fileInputRef.current?.click()}
       >
         {/* currentCover는 URL.createObjectURL(file)의 blob: URL일 수 있어 next/image의
             기본 로더가 지원하지 않음 — 로컬 파일 미리보기이므로 img 유지 */}
         {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img src={currentCover} alt="Cover" className="w-full h-full object-cover" />
+        <img src={currentCover} alt="" className="w-full h-full object-cover" />
 
-        <div className="absolute inset-0 bg-black/40 opacity-0 group-hover:opacity-100 transition-opacity flex flex-col items-center justify-center text-white">
+        <div className="absolute inset-0 bg-black/40 opacity-0 group-hover:opacity-100 group-focus-visible:opacity-100 transition-opacity flex flex-col items-center justify-center text-white">
           <ImageIcon className="w-8 h-8 mb-2" />
           <span className="text-xs font-bold">이미지 변경</span>
         </div>
-
-        <input type="file" ref={fileInputRef} className="hidden" accept="image/*" onChange={handleFileChange} />
-      </div>
+      </button>
+      <input type="file" ref={fileInputRef} className="hidden" accept="image/*" onChange={handleFileChange} />
     </div>
   );
 }

@@ -2,15 +2,13 @@
 
 import React from 'react';
 import { Check } from 'lucide-react';
-import { useRouter } from 'next/navigation';
+import Link from 'next/link';
 import { NotiView } from './noti.types';
 import AlbumCover from '@/ui/AlbumCover';
 import Avatar from '@/ui/Avatar';
 import Button from '@/ui/Button';
 
-function NotiItem({ noti, onClick, onMarkRead }: { noti: NotiView; onClick: (noti: NotiView) => void; onMarkRead: (noti: NotiView) => void }) {
-  const router = useRouter();
-
+function NotiItem({ noti, onClick, onMarkRead, onNavigate }: NotiItemProps) {
   const containerBase = 'group/item relative flex justify-between items-center gap-4 p-3 rounded-xl transition-colors';
 
   // 읽음/안읽음 차이를 확실히
@@ -35,13 +33,10 @@ function NotiItem({ noti, onClick, onMarkRead }: { noti: NotiView; onClick: (not
       {/* 본문 */}
       <div className="flex-1 min-w-0 pt-0.5">
         <p className="text-sm text-primary leading-snug wrap-break-word">
-          <button
-            type="button"
-            className="relative font-semibold text-primary hover:underline"
-            onClick={() => router.push(`/profile/${noti.actorUserId}`)}
-          >
+          {/* 프로필로 가는 링크(새 탭으로도 열린다). 앱 안에서 이동하면 알림 드로어를 닫는다 */}
+          <Link href={`/profile/${noti.actorUserId}`} onClick={onNavigate} className="relative font-semibold text-primary hover:underline">
             {noti.actorNickname}
-          </button>{' '}
+          </Link>{' '}
           {noti.messageBody}
         </p>
 
@@ -67,7 +62,13 @@ function NotiItem({ noti, onClick, onMarkRead }: { noti: NotiView; onClick: (not
   );
 }
 
-type NotiItemProps = { noti: NotiView; onClick: (noti: NotiView) => void; onMarkRead: (noti: NotiView) => void };
+type NotiItemProps = {
+  noti: NotiView;
+  onClick: (noti: NotiView) => void;
+  onMarkRead: (noti: NotiView) => void;
+  /** 프로필로 이동할 때(드로어 닫기) */
+  onNavigate?: () => void;
+};
 
 export default React.memo(NotiItem, (prev: NotiItemProps, next: NotiItemProps) => {
   return (

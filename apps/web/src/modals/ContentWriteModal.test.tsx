@@ -74,7 +74,8 @@ const rowOf = (title: string) => selectedRows().find((row) => within(row).queryB
 const rowButtons = (title: string) => within(rowOf(title)).getAllByRole('button'); // [위로, 아래로, 빼기]
 const searchInput = () => screen.getByPlaceholderText('어떤 음악을 공유하고 싶나요?');
 const submitButton = () => screen.getByRole('button', { name: '등록' });
-const coverImg = () => screen.getByAltText('Cover') as HTMLImageElement;
+// 표지는 '표지 이미지 변경' 버튼 안의 그림이다(그림 자체는 꾸밈이라 alt가 비어 있다)
+const coverImg = () => screen.getByRole('button', { name: '표지 이미지 변경' }).querySelector('img') as HTMLImageElement;
 
 // 요청은 한 틱 뒤에 나간다. "요청하지 않았다"는 이만큼 기다린 뒤에 확인한다
 const flushRequests = () => act(async () => new Promise((resolve) => setTimeout(resolve, 0)));
