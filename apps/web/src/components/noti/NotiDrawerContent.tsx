@@ -3,8 +3,7 @@
 import { useMemo, useState } from 'react';
 import { CheckCheck, Trash2 } from 'lucide-react';
 import NotiItem from './NotiItem';
-import { toNotiView } from './noti.mapper';
-import { NotiView } from './noti.types';
+import type { NotiResponseDto } from '@repo/dto';
 import { MODAL_TYPES, useModalStore } from '@/stores';
 import { useRouter } from 'next/navigation';
 import useNotifications from '@/hooks/noti/useNotifications';
@@ -20,14 +19,9 @@ export default function NotiDrawerContent({ onNavigate }: { onNavigate?: () => v
   const { notis: rawNotis, status: notiFetchStatus, readNoti, readAllNotis, deleteAllNotis } = useNotifications();
   const [isConfirmOpen, setIsConfirmOpen] = useState(false);
 
-  const notis = useMemo(() => {
-    return rawNotis
-      .map(toNotiView)
-      .slice()
-      .sort((a, b) => new Date(b.createdAtIso).getTime() - new Date(a.createdAtIso).getTime());
-  }, [rawNotis]);
+  const notis = useMemo(() => [...rawNotis].sort((a, b) => Date.parse(b.createdAt) - Date.parse(a.createdAt)), [rawNotis]);
 
-  const handleClickNoti = (noti: NotiView) => {
+  const handleClickNoti = (noti: NotiResponseDto) => {
     if (!noti.isRead) {
       readNoti(noti.id);
     }
@@ -41,7 +35,7 @@ export default function NotiDrawerContent({ onNavigate }: { onNavigate?: () => v
     openModal(MODAL_TYPES.POST_DETAIL, { postId: noti.relatedId });
   };
 
-  const handleMarkRead = (noti: NotiView) => {
+  const handleMarkRead = (noti: NotiResponseDto) => {
     if (!noti.isRead) readNoti(noti.id);
   };
 
