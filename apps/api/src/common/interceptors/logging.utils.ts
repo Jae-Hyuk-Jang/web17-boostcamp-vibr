@@ -1,4 +1,4 @@
-import type { Request } from 'express';
+import type { Request, Response } from 'express';
 import type { AuthenticatedRequest } from 'src/common/types/jwt-payload.type';
 
 export const stripQuery = (url: string): string => {
@@ -45,3 +45,19 @@ export const getSessionIdFromReq = (req: Request): string | undefined => {
   const v = h.trim();
   return v.length > 0 ? v : undefined;
 };
+
+/**
+ * 바꾼 뒤의 상태를 응답으로 돌려준다. 상태를 바꾸지 않은 요청(이미 누른 좋아요, 이미 한 팔로우)이면 표시해 두어
+ * 스트림 로그 인터셉터가 남기지 않게 한다. 남기면 트렌딩 점수(좋아요 +5)가 실제로 바뀌지 않은 만큼 오른다.
+ */
+export const respondWithChange = <TState>(
+  res: Response,
+  { state, isChanged }: { state: TState; isChanged: boolean },
+): TState => {
+  if (!isChanged) res.locals.isUnchanged = true;
+  return state;
+};
+
+/** 상태를 바꾸지 않은 요청인지(respondWithChange가 표시한다) */
+export const isUnchangedRequest = (res: Response): boolean =>
+  res.locals.isUnchanged === true;

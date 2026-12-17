@@ -12,7 +12,9 @@ import {
   DefaultValuePipe,
   ParseIntPipe,
   UseInterceptors,
+  Res,
 } from '@nestjs/common';
+import type { Response } from 'express';
 import { FollowService } from './follow.service';
 import { AuthGuard } from 'src/common/guards/auth.guard';
 import { UserId } from 'src/common/decorators/user-id.decorator';
@@ -24,6 +26,7 @@ import type {
 } from '@repo/dto';
 import { AuthOptionalGuard } from 'src/common/guards/auth.optional-guard';
 import { FollowStreamLogInterceptor } from 'src/common/interceptors/follow-stream-log.interceptor';
+import { respondWithChange } from 'src/common/interceptors/logging.utils';
 
 @Controller('follow')
 export class FollowController {
@@ -36,8 +39,12 @@ export class FollowController {
   async createFollow(
     @UserId() userId: string,
     @Body() createFollowDto: CreateFollowDto,
+    @Res({ passthrough: true }) res: Response,
   ): Promise<FollowStateResDto> {
-    return await this.followService.addFollow(userId, createFollowDto);
+    return respondWithChange(
+      res,
+      await this.followService.addFollow(userId, createFollowDto),
+    );
   }
 
   @Delete()
@@ -47,8 +54,12 @@ export class FollowController {
   async deleteFollow(
     @UserId() userId: string,
     @Body() deleteFollowDto: DeleteFollowDto,
+    @Res({ passthrough: true }) res: Response,
   ): Promise<FollowStateResDto> {
-    return await this.followService.removeFollow(userId, deleteFollowDto);
+    return respondWithChange(
+      res,
+      await this.followService.removeFollow(userId, deleteFollowDto),
+    );
   }
 
   @Get('following/:userId')

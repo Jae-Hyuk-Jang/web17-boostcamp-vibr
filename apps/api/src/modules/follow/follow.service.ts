@@ -13,6 +13,9 @@ import type { CursorPageDto, UserWithFollowStatusDto } from '@repo/dto';
 import { toCursorPage } from 'src/common/cursor-page';
 import { NotiService } from '../noti/noti.service';
 
+/** 팔로우의 반영 직후 상태와, 이 요청이 상태를 바꿨는지(이미 그 상태였으면 false) */
+export type FollowChange = { state: FollowStateResDto; isChanged: boolean };
+
 @Injectable()
 export class FollowService {
   constructor(
@@ -21,31 +24,40 @@ export class FollowService {
     private readonly notiService: NotiService,
   ) {}
 
+  /**
+   * 팔로우. 이미 팔로우한 사람이면 거절하지 않고 지금 상태를 돌려준다(다른 탭에서 먼저 눌렀거나 같은 요청이 겹친 경우).
+   * 새로 한 팔로우만 알린다.
+   */
   async addFollow(
     userId: string,
-    createFollowDto: CreateFollowDto,
-  ): Promise<FollowStateResDto> {
-    const { otherUserId } = createFollowDto;
-
-    await this.followRepository.createFollow(userId, otherUserId);
-
-    await this.notiService.create({
-      type: NotiType.FOLLOW,
-      receiverId: otherUserId,
-      actorId: userId,
-    });
-
-    return this.followStateAfterChange(userId, otherUserId, true);
+    { otherUserId }: CreateFollowDto,
+  ): Promise<FollowChange> {
+    const isChanged = await this.followRepository.createFollowIfAbsent(
+      userId,
+      otherUserId,
+    );
+    if (isChanged) {
+      await this.notiService.create({
+        type: NotiType.FOLLOW,
+        receiverId: otherUserId,
+        actorId: userId,
+      });
+    }
+    const state = await this.followStateAfterChange(userId, otherUserId, true);
+    return { state, isChanged };
   }
 
+  /** 팔로우 취소. 팔로우하지 않은 사람이면 거절하지 않고 지금 상태를 돌려준다 */
   async removeFollow(
     userId: string,
-    deleteFollowDto: DeleteFollowDto,
-  ): Promise<FollowStateResDto> {
-    const { otherUserId } = deleteFollowDto;
-
-    await this.followRepository.removeFollow(userId, otherUserId);
-    return this.followStateAfterChange(userId, otherUserId, false);
+    { otherUserId }: DeleteFollowDto,
+  ): Promise<FollowChange> {
+    const isChanged = await this.followRepository.removeFollow(
+      userId,
+      otherUserId,
+    );
+    const state = await this.followStateAfterChange(userId, otherUserId, false);
+    return { state, isChanged };
   }
 
   /**

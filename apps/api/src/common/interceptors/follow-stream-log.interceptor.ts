@@ -14,6 +14,7 @@ import {
   getUserIdFromReq,
   getSessionIdFromReq,
   normalizePathFromReq,
+  isUnchangedRequest,
 } from './logging.utils';
 
 @Injectable()
@@ -31,6 +32,8 @@ export class FollowStreamLogInterceptor implements NestInterceptor {
         next: () => {
           const statusCode = res.statusCode;
           if (statusCode < 200 || statusCode >= 300) return;
+          // 이미 그 상태여서 아무것도 바꾸지 않은 요청은 남기지 않는다
+          if (isUnchangedRequest(res)) return;
 
           const method = req.method.toUpperCase();
 

@@ -37,7 +37,7 @@ describe('FollowService', () => {
 
   // Repository Mock 정의
   const mockFollowRepository = {
-    createFollow: jest.fn(),
+    createFollowIfAbsent: jest.fn(),
     removeFollow: jest.fn(),
     getFollowings: jest.fn(),
     getFollowers: jest.fn(),
@@ -75,19 +75,18 @@ describe('FollowService', () => {
   });
 
   describe('addFollow', () => {
-    it('팔로우를 저장하고, 반영한 뒤에 센 상대의 팔로워 수와 내 팔로잉 수를 돌려준다', async () => {
-      const userId = 'user-1';
-      const dto: CreateFollowDto = { otherUserId: 'user-2' };
+    const dto: CreateFollowDto = { otherUserId: 'user-2' };
 
-      mockFollowRepository.createFollow.mockResolvedValue(undefined);
+    it('팔로우를 저장하고 알린 뒤, 반영한 뒤에 센 상대의 팔로워 수와 내 팔로잉 수를 돌려준다', async () => {
+      mockFollowRepository.createFollowIfAbsent.mockResolvedValue(true);
       mockFollowRepository.countFollowers.mockResolvedValue(4);
       mockFollowRepository.countFollowing.mockResolvedValue(6);
 
-      const result = await service.addFollow(userId, dto);
+      const result = await service.addFollow('user-1', dto);
 
-      expect(repository.createFollow).toHaveBeenCalledWith(
-        userId,
-        dto.otherUserId,
+      expect(repository.createFollowIfAbsent).toHaveBeenCalledWith(
+        'user-1',
+        'user-2',
       );
       expect(mockFollowRepository.countFollowers).toHaveBeenCalledWith(
         'user-2',
@@ -95,43 +94,74 @@ describe('FollowService', () => {
       expect(mockFollowRepository.countFollowing).toHaveBeenCalledWith(
         'user-1',
       );
-      expect(firstCallOrder(mockFollowRepository.createFollow)).toBeLessThan(
-        firstCallOrder(mockFollowRepository.countFollowers),
-      );
+      expect(
+        firstCallOrder(mockFollowRepository.createFollowIfAbsent),
+      ).toBeLessThan(firstCallOrder(mockFollowRepository.countFollowers));
+      expect(mockNotiService.create).toHaveBeenCalledTimes(1);
       expect(result).toEqual({
-        userId: 'user-2',
-        isFollowing: true,
-        followerCount: 4,
-        myFollowingCount: 6,
+        state: {
+          userId: 'user-2',
+          isFollowing: true,
+          followerCount: 4,
+          myFollowingCount: 6,
+        },
+        isChanged: true,
+      });
+    });
+
+    it('이미 팔로우한 사람이면 거절하지 않고(예전에는 500), 알리지 않은 채 지금 상태를 돌려준다', async () => {
+      mockFollowRepository.createFollowIfAbsent.mockResolvedValue(false);
+      mockFollowRepository.countFollowers.mockResolvedValue(4);
+      mockFollowRepository.countFollowing.mockResolvedValue(6);
+
+      const result = await service.addFollow('user-1', dto);
+
+      expect(mockNotiService.create).not.toHaveBeenCalled();
+      expect(result).toEqual({
+        state: {
+          userId: 'user-2',
+          isFollowing: true,
+          followerCount: 4,
+          myFollowingCount: 6,
+        },
+        isChanged: false,
       });
     });
   });
 
   describe('removeFollow', () => {
-    it('팔로우를 지우고, 반영한 뒤에 센 수와 함께 팔로우하지 않은 상태를 돌려준다', async () => {
-      const userId = 'user-1';
-      const dto: DeleteFollowDto = { otherUserId: 'user-2' };
+    const dto: DeleteFollowDto = { otherUserId: 'user-2' };
 
-      mockFollowRepository.removeFollow.mockResolvedValue(undefined);
-      mockFollowRepository.countFollowers.mockResolvedValue(2);
-      mockFollowRepository.countFollowing.mockResolvedValue(4);
+    it.each([
+      ['팔로우를 지운 뒤', true],
+      ['팔로우하지 않은 사람이어도 거절하지 않고', false],
+    ])(
+      '%s 센 수와 함께 팔로우하지 않은 상태를 돌려준다',
+      async (_name, isDeleted) => {
+        mockFollowRepository.removeFollow.mockResolvedValue(isDeleted);
+        mockFollowRepository.countFollowers.mockResolvedValue(2);
+        mockFollowRepository.countFollowing.mockResolvedValue(4);
 
-      const result = await service.removeFollow(userId, dto);
+        const result = await service.removeFollow('user-1', dto);
 
-      expect(repository.removeFollow).toHaveBeenCalledWith(
-        userId,
-        dto.otherUserId,
-      );
-      expect(firstCallOrder(mockFollowRepository.removeFollow)).toBeLessThan(
-        firstCallOrder(mockFollowRepository.countFollowing),
-      );
-      expect(result).toEqual({
-        userId: 'user-2',
-        isFollowing: false,
-        followerCount: 2,
-        myFollowingCount: 4,
-      });
-    });
+        expect(repository.removeFollow).toHaveBeenCalledWith(
+          'user-1',
+          'user-2',
+        );
+        expect(firstCallOrder(mockFollowRepository.removeFollow)).toBeLessThan(
+          firstCallOrder(mockFollowRepository.countFollowing),
+        );
+        expect(result).toEqual({
+          state: {
+            userId: 'user-2',
+            isFollowing: false,
+            followerCount: 2,
+            myFollowingCount: 4,
+          },
+          isChanged: isDeleted,
+        });
+      },
+    );
   });
 
   describe('getFollowings', () => {
