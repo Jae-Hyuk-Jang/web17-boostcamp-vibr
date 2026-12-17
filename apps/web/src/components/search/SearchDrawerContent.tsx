@@ -58,7 +58,7 @@ export default function SearchDrawerContent({ enabled = true }: Props) {
       </div>
 
       <FilterTabs label="검색 대상" options={SEARCH_MODES} value={mode} onChange={setMode} />
-      <div className="flex-1 overflow-y-auto custom-scrollbar p-2">{renderBody()}</div>
+      <div className="flex-1 overflow-y-auto p-2">{renderBody()}</div>
     </div>
   );
 }

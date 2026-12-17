@@ -20,7 +20,7 @@ export default function PostDetailBody({ postId, commentThread }: Props) {
   const { author, content } = post ?? EMPTY_POST;
 
   return (
-    <div className="flex-1 overflow-y-auto custom-scrollbar p-4 space-y-6">
+    <div className="flex-1 overflow-y-auto p-4 space-y-6">
       <div className="flex space-x-3">
         <Avatar src={author.profileImgUrl} alt="" size="sm" />
         <div className="text-sm min-w-0">

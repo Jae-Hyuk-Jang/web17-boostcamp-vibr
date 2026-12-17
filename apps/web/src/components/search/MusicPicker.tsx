@@ -63,7 +63,7 @@ export default function MusicPicker({ onAddMusics }: MusicPickerProps) {
       />
 
       {isOpen && (
-        <div className="absolute top-full left-0 right-0 mt-2 bg-white border-2 border-primary rounded-xl shadow-lg max-h-60 overflow-y-auto overscroll-contain custom-scrollbar z-20 py-2">
+        <div className="absolute top-full left-0 right-0 mt-2 bg-white border-2 border-primary rounded-xl shadow-lg max-h-60 overflow-y-auto overscroll-contain z-20 py-2">
           {query.trim() ? (
             <MusicPickerResults query={query} onSelect={(music) => void handleSelectMusic(music)} />
           ) : (

@@ -72,7 +72,7 @@ function ContentWriteForm({ initialMusics = [] }: { initialMusics?: Music[] }) {
 
   return (
     <ModalShell onClose={closeModal} closeOnBackdrop={false} title="새 게시물 만들기" size="lg">
-      <div className="flex-1 overflow-y-auto p-6 custom-scrollbar flex flex-col">
+      <div className="flex-1 overflow-y-auto p-6 flex flex-col">
         <div className="flex flex-col md:flex-row gap-6 mb-8">
           <CoverImgUploader fallbackCover={selectedMusics[0]?.albumCoverUrl || DEFAULT_IMAGES.ALBUM} onSelectFile={setCoverFile} />
           <SelectedMusicList musics={selectedMusics} onRemove={handleRemoveMusic} onMove={handleMoveMusic} />
@@ -164,7 +164,7 @@ function SelectedMusicList({ musics, onRemove, onMove }: SelectedMusicListProps)
         선택된 음악 <span className="text-accent-cyan">*</span> ({musics.length})
       </p>
 
-      <div className="h-37.5 overflow-y-auto rounded-xl border-2 border-primary/20 bg-gray-4/50 p-2 custom-scrollbar">
+      <div className="h-37.5 overflow-y-auto rounded-xl border-2 border-primary/20 bg-gray-4/50 p-2">
         {musics.length === 0 ? (
           <StateMessage icon={MusicIcon} title="검색 또는 내 보관함에서 추가해주세요" size="sm" />
         ) : (

@@ -76,7 +76,7 @@ export default function NotiDrawerContent({ onNavigate }: { onNavigate?: () => v
           </Button>
         </div>
       )}
-      <div className="flex-1 overflow-y-auto custom-scrollbar p-2">{renderBody()}</div>
+      <div className="flex-1 overflow-y-auto p-2">{renderBody()}</div>
 
       <ConfirmOverlay
         open={isConfirmOpen}

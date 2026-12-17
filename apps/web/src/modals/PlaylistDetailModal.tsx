@@ -125,7 +125,7 @@ function PlaylistSongs({ playlist: { id: playlistId, musics: songs } }: Props) {
           </Button>
         </div>
       )}
-      <div className="flex-1 overflow-y-auto custom-scrollbar bg-white p-2">
+      <div className="flex-1 overflow-y-auto bg-white p-2">
         {songs.length === 0 ? (
           <StateMessage icon={Music} title="음악을 추가해보세요" />
         ) : (

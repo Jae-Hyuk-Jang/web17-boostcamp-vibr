@@ -102,7 +102,7 @@ export default function PlaylistPickerModal() {
         </Button>
       </div>
 
-      <div className="flex-1 overflow-y-auto p-2 custom-scrollbar">
+      <div className="flex-1 overflow-y-auto p-2">
         {isLoading ? (
           <LoadingSpinner hStyle="py-10" />
         ) : errorMsg ? (

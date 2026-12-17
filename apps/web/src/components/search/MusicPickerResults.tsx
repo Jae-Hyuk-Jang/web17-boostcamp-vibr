@@ -44,7 +44,7 @@ export default function MusicPickerResults({ query, onSelect }: MusicPickerResul
     if (active.status === 'empty') return <StateMessage size="sm" title="검색 결과가 없습니다." />;
 
     return (
-      <ul className="max-h-60 overflow-y-auto p-1 custom-scrollbar">
+      <ul className="max-h-60 overflow-y-auto p-1">
         {active.results.map((music) => (
           <ListRow
             key={music.id}
