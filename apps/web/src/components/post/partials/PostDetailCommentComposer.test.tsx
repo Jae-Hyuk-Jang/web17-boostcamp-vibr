@@ -2,7 +2,7 @@ import { fireEvent, render, screen } from '@testing-library/react';
 import { COMMENT_MAX_LENGTH } from '@repo/dto/values';
 
 import PostDetailCommentComposer from './PostDetailCommentComposer';
-import type { usePostCommentThread } from '@/hooks';
+import type { usePostCommentThread } from '@/hooks/post/usePostCommentThread';
 
 type PostCommentThread = ReturnType<typeof usePostCommentThread>;
 

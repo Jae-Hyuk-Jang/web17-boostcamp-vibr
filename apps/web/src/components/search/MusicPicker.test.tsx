@@ -18,11 +18,14 @@ const searchResult: Music = {
 
 const mockEnsureMusicInDb = jest.fn();
 
-jest.mock('@/hooks', () => ({
-  ...jest.requireActual('@/hooks'),
-  useMusicActions: () => ({ ensureMusicInDb: mockEnsureMusicInDb }),
-  useItunesSearch: () => ({ status: 'success', results: [searchResult], errorMessage: null, trimmedQuery: 'song' }),
-  useYoutubeSearch: () => ({ status: 'idle', results: [], errorMessage: null, trimmedQuery: '' }),
+jest.mock('@/hooks/useMusicActions', () => ({ __esModule: true, default: () => ({ ensureMusicInDb: mockEnsureMusicInDb }) }));
+jest.mock('@/hooks/search/useItunesSearch', () => ({
+  __esModule: true,
+  default: () => ({ status: 'success', results: [searchResult], errorMessage: null, trimmedQuery: 'song' }),
+}));
+jest.mock('@/hooks/search/useYoutubeSearch', () => ({
+  __esModule: true,
+  default: () => ({ status: 'idle', results: [], errorMessage: null, trimmedQuery: '' }),
 }));
 jest.mock('@/api/internal/playlist', () => ({ getAllPlaylists: jest.fn(), getPlaylistDetail: jest.fn() }));
 

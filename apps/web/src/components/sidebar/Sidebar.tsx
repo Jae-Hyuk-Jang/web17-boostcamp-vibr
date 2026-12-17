@@ -8,7 +8,10 @@ import { menuItems, SIDEBAR_WIDTH_EXPANDED, SIDEBAR_WIDTH_SHRINKED } from '@/con
 import { drawerTypes, SidebarItemType, type SidebarItemTypeValues } from '@/constants';
 import { useModalStore, usePlayerStore, MODAL_TYPES } from '@/stores';
 import { useAuthMe, useRequireLogin } from '@/hooks/useAuthMe';
-import { clearGuestQueueSession, hasOpenLayer, useOutsideMouseDown, useResizable } from '@/hooks';
+import { clearGuestQueueSession } from '@/hooks/player/useGuestQueueSession';
+import { hasOpenLayer } from '@/hooks/useCloseOnBackOrEscape';
+import { useOutsideMouseDown } from '@/hooks/useOutsideMouseDown';
+import { useResizable } from '@/hooks/useResizable';
 
 import Drawer from './Drawer';
 import MenuButton from './MenuButton';

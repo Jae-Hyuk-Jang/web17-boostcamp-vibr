@@ -12,7 +12,9 @@ import MusicSearchResults from './MusicSearchResults';
 import UserSearchResults from './UserSearchResults';
 
 import { getHintMessage } from '@/utils';
-import { useItunesSearch, useUserSearch, useYoutubeSearch } from '@/hooks';
+import useItunesSearch from '@/hooks/search/useItunesSearch';
+import useUserSearch from '@/hooks/search/useUserSearch';
+import useYoutubeSearch from '@/hooks/search/useYoutubeSearch';
 import type { SearchMode } from '@/hooks/search/search.types';
 import { useAuthMe } from '@/hooks/useAuthMe';
 

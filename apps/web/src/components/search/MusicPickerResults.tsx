@@ -3,7 +3,8 @@
 import { useState } from 'react';
 import type { MusicResponseDto as Music } from '@repo/dto';
 
-import { useItunesSearch, useYoutubeSearch } from '@/hooks';
+import useItunesSearch from '@/hooks/search/useItunesSearch';
+import useYoutubeSearch from '@/hooks/search/useYoutubeSearch';
 import type { ContentSearchMode } from '@/hooks/search/search.types';
 import { getHintMessage } from '@/utils';
 import AlbumCover from '@/ui/AlbumCover';

@@ -4,7 +4,7 @@ import Avatar from '@/ui/Avatar';
 import LoadingSpinner from '@/ui/LoadingSpinner';
 import StateMessage from '@/ui/StateMessage';
 import { formatRelativeTime } from '@/utils';
-import type { usePostCommentThread } from '@/hooks';
+import type { usePostCommentThread } from '@/hooks/post/usePostCommentThread';
 import { usePostDetail } from '@/queries/post';
 
 type Props = {

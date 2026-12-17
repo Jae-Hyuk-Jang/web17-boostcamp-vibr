@@ -2,14 +2,14 @@
 
 import { Send } from 'lucide-react';
 import { COMMENT_MAX_LENGTH } from '@repo/dto/values';
-import { useAutoResizeTextarea } from '@/hooks';
+import useAutoResizeTextarea from '@/hooks/useAutoResizeTextarea';
 import useIsMobile from '@/hooks/useIsMobile';
 import { handleEnterSubmitWithShiftNewline } from '@/utils';
 import { getLengthError } from '@/utils/textLength';
 import Button from '@/ui/Button';
 import TextField from '@/ui/TextField';
 
-import type { usePostCommentThread } from '@/hooks';
+import type { usePostCommentThread } from '@/hooks/post/usePostCommentThread';
 
 type Props = {
   commentThread: ReturnType<typeof usePostCommentThread>;

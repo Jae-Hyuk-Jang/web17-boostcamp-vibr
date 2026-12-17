@@ -1,7 +1,7 @@
 'use client';
 
 import { Box, Plus, ListPlus, XCircle } from 'lucide-react';
-import { useMusicActions } from '@/hooks';
+import useMusicActions from '@/hooks/useMusicActions';
 import { useDragReorder } from '@/hooks/useDragReorder';
 import { usePlayerStore } from '@/stores';
 

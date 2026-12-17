@@ -9,14 +9,11 @@ import { pressBack } from '@/test-utils/layerTestUtils';
 // 열기/닫기 자체의 특성화는 RightPanel.test.tsx가 실제 하위 컴포넌트로 검증한다.
 // 이 파일은 "모바일에서 YouTube 곡은 풀 플레이어가 열려 있을 때만 재생" 규칙만 보므로,
 // 재생 엔진이 붙는 하위 컴포넌트와 큐 동기화는 대체하고 useYouTubeVisiblePlayback은 실제 구현을 쓴다.
-jest.mock('@/hooks', () => {
-  const actual = jest.requireActual('@/hooks');
-  return {
-    ...actual,
-    useQueueSync: () => {},
-    useGuestQueueSession: () => {},
-  };
-});
+jest.mock('@/hooks/player/useQueueSync', () => ({ useQueueSync: () => {} }));
+jest.mock('@/hooks/player/useGuestQueueSession', () => ({
+  ...jest.requireActual('@/hooks/player/useGuestQueueSession'),
+  useGuestQueueSession: () => {},
+}));
 
 jest.mock('@/hooks/useAuthMe', () => ({
   useAuthMe: () => ({ isAuthenticated: false, isLoading: true }),

@@ -4,7 +4,8 @@ import { useEffect, useState } from 'react';
 import { PlayerProgress } from '@/hooks/player/player.types';
 import { YOUTUBE_PLAYER_TICK_INTERVAL_MS } from '@/constants';
 import { clampMs } from '@/utils';
-import { useYouTubePlayer, useYouTubeSync } from './youtube';
+import { useYouTubePlayer } from './useYouTubePlayer';
+import { useYouTubeSync } from './useYouTubeSync';
 
 export function useYouTubeHook() {
   const [progress, setProgress] = useState<PlayerProgress>({ positionMs: 0, durationMs: 0 });

@@ -1,7 +1,8 @@
 'use client';
 
 import { Box, Pause, Play, Plus, SkipBack, SkipForward, ListPlus } from 'lucide-react';
-import { useMusicActions, usePlayerNavigation } from '@/hooks';
+import useMusicActions from '@/hooks/useMusicActions';
+import { usePlayerNavigation } from '@/hooks/player/usePlayerNavigation';
 
 import AlbumCover from '@/ui/AlbumCover';
 import TickerText from '@/ui/TickerText';

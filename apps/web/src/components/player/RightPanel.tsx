@@ -4,7 +4,11 @@ import { useRef, useState, useEffect } from 'react';
 import { X } from 'lucide-react';
 
 import { QueueList, MiniPlayerBar, NowPlaying } from './index';
-import { useQueueSync, useGuestQueueSession, useYouTubeVisiblePlayback, useCloseOnBackOrEscape, useVolumePersistence } from '@/hooks';
+import { useQueueSync } from '@/hooks/player/useQueueSync';
+import { useGuestQueueSession } from '@/hooks/player/useGuestQueueSession';
+import { useYouTubeVisiblePlayback } from '@/hooks/player/useYouTubeVisiblePlayback';
+import { useCloseOnBackOrEscape } from '@/hooks/useCloseOnBackOrEscape';
+import { useVolumePersistence } from '@/hooks/player/useVolumePersistence';
 import { useAuthMe } from '@/hooks/useAuthMe';
 import Button from '@/ui/Button';
 import { PANEL_Z_INDEX } from '@/constants';

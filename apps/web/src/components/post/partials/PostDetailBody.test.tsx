@@ -2,7 +2,7 @@ import { render, screen } from '@testing-library/react';
 import type { PostResponseDto as Post } from '@repo/dto';
 
 import PostDetailBody from './PostDetailBody';
-import type { usePostCommentThread } from '@/hooks';
+import type { usePostCommentThread } from '@/hooks/post/usePostCommentThread';
 
 type PostCommentThread = ReturnType<typeof usePostCommentThread>;
 import type { CommentDto } from '@repo/dto';

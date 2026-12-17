@@ -66,9 +66,8 @@ export default [
         {
           patterns: [
             {
-              regex: '^@/(components|modals|stores|queries|api|mappers)(/|$)|^@/hooks$',
-              message:
-                'src/ui의 부품은 앱의 데이터를 모릅니다. 값은 props로 받고, 훅은 묶음(@/hooks)이 아니라 파일에서 바로 가져오세요(@/hooks/useIsMobile).',
+              regex: '^@/(components|modals|stores|queries|api|mappers)(/|$)',
+              message: 'src/ui의 부품은 앱의 데이터를 모릅니다. 값은 props로 받으세요.',
             },
           ],
         },

@@ -23,14 +23,14 @@ const mockVideo: Music = {
   durationMs: 180000,
 };
 
-jest.mock('@/hooks', () => {
-  const actual = jest.requireActual('@/hooks');
-  return {
-    ...actual,
-    useItunesSearch: jest.fn(() => ({ status: 'success', results: [mockTrack], errorMessage: null, trimmedQuery: 'song' })),
-    useYoutubeSearch: jest.fn(() => ({ status: 'success', results: [mockVideo], errorMessage: null, trimmedQuery: 'song' })),
-  };
-});
+jest.mock('@/hooks/search/useItunesSearch', () => ({
+  __esModule: true,
+  default: jest.fn(() => ({ status: 'success', results: [mockTrack], errorMessage: null, trimmedQuery: 'song' })),
+}));
+jest.mock('@/hooks/search/useYoutubeSearch', () => ({
+  __esModule: true,
+  default: jest.fn(() => ({ status: 'success', results: [mockVideo], errorMessage: null, trimmedQuery: 'song' })),
+}));
 
 describe('MusicPickerResults — 곡을 고르는 검색의 결과', () => {
   it('query가 비어 있으면 탭/결과 영역을 렌더링하지 않는다', () => {

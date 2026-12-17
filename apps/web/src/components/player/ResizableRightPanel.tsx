@@ -2,7 +2,8 @@
 
 import RightPanel from './RightPanel';
 import { ResizeHandle } from '@/components/layout';
-import { useResizable, useIsMobile } from '@/hooks';
+import { useResizable } from '@/hooks/useResizable';
+import useIsMobile from '@/hooks/useIsMobile';
 
 const MINI_PLAYER_BAR_HEIGHT = 'h-16';
 

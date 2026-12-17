@@ -6,7 +6,8 @@ import { Sparkles } from 'lucide-react';
 import type { MusicResponseDto as Music } from '@repo/dto';
 
 import { PlaylistBriefItem } from '@/components/playlist';
-import { useMusicActions, useOutsideMouseDown } from '@/hooks';
+import useMusicActions from '@/hooks/useMusicActions';
+import { useOutsideMouseDown } from '@/hooks/useOutsideMouseDown';
 import { playlistDetailQuery, usePlaylists } from '@/queries/playlist';
 import LoadingSpinner from '@/ui/LoadingSpinner';
 import SearchField from '@/ui/SearchField';

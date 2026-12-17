@@ -1,6 +1,6 @@
 'use client';
 
-import { useDebouncedValue } from '@/hooks';
+import useDebouncedValue from '@/hooks/useDebouncedValue';
 import { ITUNES_SEARCH } from '@/constants';
 import { SearchStatus } from '@/hooks/search/search.types';
 import { useItunesSearchQuery } from '@/queries/music';

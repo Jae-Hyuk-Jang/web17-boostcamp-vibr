@@ -5,7 +5,9 @@ import { useRouter } from 'next/navigation';
 import type { MusicResponseDto as Music } from '@repo/dto';
 
 import { PostDetailActions, PostDetailBody, PostDetailCommentComposer, PostDetailEditForm, PostHeader, PostMedia } from '@/components/post';
-import { usePostCommentThread, usePostDetailMobileRedirect, usePostDetailUxLog } from '@/hooks';
+import { usePostCommentThread } from '@/hooks/post/usePostCommentThread';
+import { usePostDetailMobileRedirect } from '@/hooks/post/usePostDetailMobileRedirect';
+import usePostDetailUxLog from '@/hooks/post/usePostDetailUxLog';
 import { useAuthMe } from '@/hooks/useAuthMe';
 import useIsMobile from '@/hooks/useIsMobile';
 import { usePostDetail } from '@/queries/post';

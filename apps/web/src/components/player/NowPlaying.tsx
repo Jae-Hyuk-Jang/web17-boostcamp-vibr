@@ -1,7 +1,8 @@
 'use client';
 
 import { MusicProvider } from '@repo/dto/values';
-import { useMusicActions, usePlayerNavigation } from '@/hooks';
+import useMusicActions from '@/hooks/useMusicActions';
+import { usePlayerNavigation } from '@/hooks/player/usePlayerNavigation';
 import { usePlayerStore } from '@/stores';
 
 import { NowPlayingCoverPlayback, NowPlayingProgressTick, NowPlayingMetaActions, NowPlayingControlsStatic, PlaybackProvider } from './index';

@@ -6,7 +6,7 @@ import { nowPlaylistKeys } from '@/queryKeys';
 /*
  * 로그인한 사용자의 저장된 재생 큐를 읽고 쓰는 훅.
  * 재생 큐의 원본은 플레이어 스토어(usePlayerStore)이고, 서버에는 나중에 저장해 두었다가 다음 접속 때 채운다.
- * 언제 받고 언제 저장할지는 hooks/queue/useQueueSync.ts가 정한다.
+ * 언제 받고 언제 저장할지는 hooks/player/useQueueSync.ts가 정한다.
  * 둘 다 사용자가 직접 한 요청이 아니라서 실패를 알리지 않는다. 대신 멈추지 않고 다시 시도한다.
  */
 

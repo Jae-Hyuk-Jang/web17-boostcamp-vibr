@@ -2,7 +2,7 @@
 
 import { Box, Plus } from 'lucide-react';
 
-import { useMusicActions } from '@/hooks';
+import useMusicActions from '@/hooks/useMusicActions';
 import { ContentSearchMode } from '@/hooks/search/search.types';
 import type { MusicResponseDto as Music } from '@repo/dto';
 import AlbumCover from '@/ui/AlbumCover';

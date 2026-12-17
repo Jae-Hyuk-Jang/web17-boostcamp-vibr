@@ -8,13 +8,13 @@ const mockPlayerRef = { current: mockPlayer };
 const mockTicking: { set: (isTicking: boolean) => void } = { set: () => undefined };
 
 // 플레이어를 만들고 재생 상태를 알려 주는 것은 YouTube iframe API라, 재생 중인지 알리는 함수만 붙잡아 둔다
-jest.mock('./youtube', () => ({
+jest.mock('./useYouTubePlayer', () => ({
   useYouTubePlayer: ({ setIsTicking }: { setIsTicking: (isTicking: boolean) => void }) => {
     mockTicking.set = setIsTicking;
     return { containerRef: { current: null }, playerRef: mockPlayerRef, ready: true };
   },
-  useYouTubeSync: () => undefined,
 }));
+jest.mock('./useYouTubeSync', () => ({ useYouTubeSync: () => undefined }));
 
 describe('useYouTubeHook — 재생 위치', () => {
   beforeEach(() => {
