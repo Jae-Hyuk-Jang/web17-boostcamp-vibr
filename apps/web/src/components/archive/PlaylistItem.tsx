@@ -4,9 +4,8 @@ import type { PlaylistBriefResDto } from '@repo/dto';
 
 import ConfirmOverlay from '@/ui/ConfirmOverlay';
 import Menu from '@/ui/Menu';
-import { PlaylistCover } from '@/components/playlist';
-import { MAX_PLAYLIST_TITLE_LENGTH } from '@/constants';
-import { useDeletePlaylist, useRenamePlaylist } from '@/queries/playlist';
+import { PlaylistCover, PlaylistTitleForm } from '@/components/playlist';
+import { useDeletePlaylist } from '@/queries/playlist';
 import { MODAL_TYPES, useModalStore } from '@/stores';
 
 type Props = {
@@ -15,35 +14,14 @@ type Props = {
 
 export default function PlaylistItem({ playlist }: Props) {
   const openModal = useModalStore((s) => s.openModal);
-  const renamePlaylist = useRenamePlaylist(playlist.id);
   const deletePlaylist = useDeletePlaylist();
 
   const [isConfirmOpen, setIsConfirmOpen] = useState(false);
 
   const [isEditingTitle, setIsEditingTitle] = useState(false);
-  const [draftTitle, setDraftTitle] = useState('');
-  const isInvalidTitle = draftTitle.trim().length > MAX_PLAYLIST_TITLE_LENGTH;
 
   const handleOpenDetail = () => {
     openModal(MODAL_TYPES.PLAYLIST_DETAIL, { playlistId: playlist.id });
-  };
-
-  const handleStartRename = () => {
-    setDraftTitle(playlist.title);
-    setIsEditingTitle(true);
-  };
-
-  const handleCommitRename = () => {
-    if (isInvalidTitle) return;
-
-    const nextTitle = draftTitle.trim();
-    if (!nextTitle || nextTitle === playlist.title) {
-      setIsEditingTitle(false);
-      return;
-    }
-    // 이름은 성공한 뒤에만 바뀌고, 실패하면 편집을 그대로 둬 다시 저장할 수 있다(실패 알림은 공용 오류 처리가 띄운다).
-    // 저장 중에 Enter를 다시 누르거나 입력칸을 벗어나면 훅이 무시한다
-    renamePlaylist(nextTitle, { onSuccess: () => setIsEditingTitle(false) });
   };
 
   const handleConfirmDelete = () => {
@@ -65,20 +43,7 @@ export default function PlaylistItem({ playlist }: Props) {
       {/* 플리 정보 */}
       <div className="min-w-0 overflow-hidden">
         {isEditingTitle ? (
-          <>
-            <input
-              autoFocus
-              className="w-full sm:text-lg font-black text-primary rounded-md border-2 border-primary px-2 py-1 focus:outline-none"
-              value={draftTitle}
-              onChange={(e) => setDraftTitle(e.target.value)}
-              onBlur={handleCommitRename}
-              onKeyDown={(e) => {
-                if (e.key === 'Enter') handleCommitRename();
-                if (e.key === 'Escape') setIsEditingTitle(false);
-              }}
-            />
-            {isInvalidTitle && <span className="text-right my-2 text-xs text-error">제목은 최대 {MAX_PLAYLIST_TITLE_LENGTH}자까지 허용합니다.</span>}
-          </>
+          <PlaylistTitleForm playlistId={playlist.id} title={playlist.title} onClose={() => setIsEditingTitle(false)} className="sm:text-lg" />
         ) : (
           <h3 className="max-w-full sm:text-lg font-black text-primary truncate group-hover:text-accent-pink transition-colors">
             {/* 제목 버튼이 카드 전체를 덮어(::after) 어디를 눌러도 상세가 열린다. 더보기만 그 위에 둔다 */}
@@ -99,9 +64,9 @@ export default function PlaylistItem({ playlist }: Props) {
 
       <div className="relative z-30">
         <Menu
-          label="Playlist actions"
+          label="더보기"
           items={[
-            { label: '이름 변경', icon: Pencil, onSelect: handleStartRename },
+            { label: '이름 변경', icon: Pencil, onSelect: () => setIsEditingTitle(true) },
             { label: '삭제', icon: Trash2, onSelect: () => setIsConfirmOpen(true), isDanger: true },
           ]}
         />

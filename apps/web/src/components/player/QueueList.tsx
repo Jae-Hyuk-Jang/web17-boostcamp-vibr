@@ -3,10 +3,9 @@
 import Image from 'next/image';
 import { Box, Plus, ListPlus, XCircle, GripVertical } from 'lucide-react';
 import { useMusicActions } from '@/hooks';
+import { useDragReorder } from '@/hooks/useDragReorder';
 import { useAuthMe } from '@/hooks/auth/client';
 import { useModalStore, MODAL_TYPES, usePlayerStore } from '@/stores';
-import type { DragEvent } from 'react';
-import { useState } from 'react';
 
 // UX 로그
 import { enqueueLog } from '@/utils/logQueue';
@@ -22,8 +21,6 @@ export default function QueueList() {
   const currentMusicId = usePlayerStore((s) => s.currentMusic?.id ?? null);
   const onClear = usePlayerStore((s) => s.clearQueue);
   const onRemove = usePlayerStore((s) => s.removeFromQueue);
-  const onMoveUp = usePlayerStore((s) => s.moveUp);
-  const onMoveDown = usePlayerStore((s) => s.moveDown);
   const onMove = usePlayerStore((s) => s.moveTo);
   const onSelect = usePlayerStore((s) => s.selectMusic);
 
@@ -33,8 +30,7 @@ export default function QueueList() {
   const openModal = useModalStore((s) => s.openModal);
 
   const { openWriteModalWithQueue, addQueueToArchive } = useMusicActions();
-  const [dragIndex, setDragIndex] = useState<number | null>(null);
-  const [dragOverIndex, setDragOverIndex] = useState<number | null>(null);
+  const getDragProps = useDragReorder(onMove);
 
   const handleClearClick = () => {
     if (isEmpty) return;
@@ -108,71 +104,25 @@ export default function QueueList() {
         <StateMessage title="재생목록이 비어있습니다." description="음악을 추가하면 여기에서 관리할 수 있어요." />
       ) : (
         <ul className="flex-1 overflow-y-auto space-y-2 pr-1">
-          {queue.map((music, index) => {
-            const handleDragStart = (event: DragEvent<HTMLLIElement>) => {
-              setDragIndex(index);
-              event.dataTransfer.effectAllowed = 'move';
-              event.dataTransfer.setData('text/plain', String(index));
-            };
-
-            const handleDragOver = (event: DragEvent<HTMLLIElement>) => {
-              event.preventDefault();
-              setDragOverIndex(index);
-              event.dataTransfer.dropEffect = 'move';
-            };
-
-            const handleDrop = (event: DragEvent<HTMLLIElement>) => {
-              event.preventDefault();
-              const from = dragIndex ?? Number(event.dataTransfer.getData('text/plain'));
-              if (!Number.isFinite(from)) {
-                setDragIndex(null);
-                setDragOverIndex(null);
-                return;
+          {queue.map((music, index) => (
+            <ListRow
+              key={`${music.id}-${index}`}
+              {...getDragProps(index)}
+              isActive={currentMusicId === music.id}
+              before={
+                <>
+                  <GripVertical aria-hidden className="size-4 cursor-grab text-gray-2 active:cursor-grabbing" />
+                  <span className="w-6 text-center text-sm font-bold text-gray-1">{index + 1}</span>
+                </>
               }
-              if (from !== index) onMove(from, index);
-              setDragIndex(null);
-              setDragOverIndex(null);
-            };
-
-            const handleDragEnd = () => {
-              setDragIndex(null);
-              setDragOverIndex(null);
-            };
-
-            return (
-              <ListRow
-                key={`${music.id}-${index}`}
-                draggable
-                onDragStart={handleDragStart}
-                onDragOver={handleDragOver}
-                onDrop={handleDrop}
-                onDragEnd={handleDragEnd}
-                isActive={currentMusicId === music.id}
-                className={dragOverIndex === index ? 'border-accent-cyan bg-accent-cyan/10' : undefined}
-                before={
-                  <>
-                    <GripVertical aria-hidden className="size-4 cursor-grab text-gray-2 active:cursor-grabbing" />
-                    <span className="w-6 text-center text-sm font-bold text-gray-1">{index + 1}</span>
-                  </>
-                }
-                media={<Image src={music.albumCoverUrl} alt="" width={40} height={40} className="size-10 shrink-0 object-cover" />}
-                title={music.title}
-                subtitle={music.artistName}
-                actionTitle="재생"
-                onClick={() => onSelect(music)}
-                after={
-                  <ListRowControls
-                    isFirst={index === 0}
-                    isLast={index === queue.length - 1}
-                    onMoveUp={() => onMoveUp(index)}
-                    onMoveDown={() => onMoveDown(index)}
-                    onRemove={() => onRemove(music.id)}
-                    removeLabel="삭제"
-                  />
-                }
-              />
-            );
-          })}
+              media={<Image src={music.albumCoverUrl} alt="" width={40} height={40} className="size-10 shrink-0 object-cover" />}
+              title={music.title}
+              subtitle={music.artistName}
+              actionTitle="재생"
+              onClick={() => onSelect(music)}
+              after={<ListRowControls index={index} count={queue.length} onMove={onMove} onRemove={() => onRemove(music.id)} removeLabel="삭제" />}
+            />
+          ))}
         </ul>
       )}
     </div>

@@ -1,11 +1,11 @@
 'use client';
 
 import { Library } from 'lucide-react';
-import type { PlaylistBrief } from '@/hooks/playlist/usePlaylistRecommendations';
+import type { PlaylistBriefResDto } from '@repo/dto';
 import PlaylistCover from './PlaylistCover';
 
 type Props = {
-  brief: PlaylistBrief;
+  brief: PlaylistBriefResDto;
   onSelect: (playlistId: string) => void;
   isDisabled?: boolean;
   /** 이 플레이리스트를 고른 뒤 기다리는 동안 "선택" 대신 보여 줄 문구 */

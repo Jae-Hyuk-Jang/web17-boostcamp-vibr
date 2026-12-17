@@ -3,6 +3,7 @@
 import { MODAL_TYPES, useModalStore, usePlayerStore } from '@/stores';
 import type { MusicResponseDto as Music } from '@repo/dto';
 import { useRegisterMusics } from '@/queries/music';
+import { uniqueById } from '@/utils';
 
 /**
  * NOTE:
@@ -17,17 +18,8 @@ export default function useMusicActions() {
 
   /** 곡들을 DB에 보장한다. 실패하면 null */
   const ensureMusicsInDb = async (tracks: Music[]): Promise<Music[] | null> => {
-    // 중복(동일 id) 최소화 + 순서 유지
-    const seen = new Set<string>();
-    const unique = tracks.filter((t) => {
-      const key = t.id ?? `${t.provider}:${t.trackUri}`;
-      if (seen.has(key)) return false;
-      seen.add(key);
-      return true;
-    });
-
     try {
-      return await registerMusics(unique);
+      return await registerMusics(uniqueById(tracks));
     } catch {
       return null;
     }

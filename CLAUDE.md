@@ -72,14 +72,13 @@ src
 │   ├── itunes/ youtube/   # 서드파티 음악 검색 직접 호출
 ├── components
 │   ├── archive/ feed/ layout/ noti/ player/(nowPlaying) playlist/
-│   ├── modals/       # ContentWriteModal, LoginModal, PlaylistDetailModal, PlaylistPickerModal,
-│   │                 # PostCardDetailModal, PrivacyConsentModal, UserListModal, ModalContainer
 │   ├── post/ profile/(ProfileInfo) search/ setting/ sidebar/
 ├── constants          # auth, player, playlist, search, sidebar, terms, mock/
 ├── hooks
 │   ├── auth/{client,config,server}   # 클라이언트/서버 인증 훅 분리
-│   ├── feed/ noti/ player/(youtube) playlist/ post/ privacy/ queue/ search/   # 화면 상태를 다루는 훅
+│   ├── feed/ noti/ player/(youtube) post/ privacy/ queue/ search/   # 화면 상태를 다루는 훅
 ├── mappers            # itunes/youtube 트랙 → 내부 Music 타입 정규화
+├── modals             # 모달 하나 = 파일 하나(ContentWriteModal, LoginModal, PostCardDetailModal 등)와 이들을 여는 ModalContainer
 ├── queries            # 서버 데이터를 읽고 바꾸는 훅, 엔터티별 한 파일(playlist, post, follow, profile, user, feed, noti, nowPlaylist, privacy, music, auth)
 ├── queryClient.ts     # TanStack Query 클라이언트 생성과 공용 정책(쿼리 기본값, mutation 실패 알림)
 ├── queryKeys.ts       # TanStack Query 쿼리 키 (엔터티별 키 객체를 한 파일에 모음)
@@ -156,7 +155,7 @@ NestJS, `src/modules/*` 아래 도메인별 모듈 구조 (auth, user, post, com
 
 ## 프론트엔드 아키텍처 (`apps/web`)
 
-Next.js App Router 구조로, `app/`에는 라우트/레이아웃과 레이아웃만 쓰는 클라이언트 Provider(`app/Providers.tsx`)만 두고 나머지(`components`, `hooks`, `stores`, `api`, `mappers`, `constants`, `utils`)는 모두 `src/`에 둡니다. import alias `@/*` → `src/*`.
+Next.js App Router 구조로, `app/`에는 라우트/레이아웃과 레이아웃만 쓰는 클라이언트 Provider(`app/Providers.tsx`)만 두고 나머지(`components`, `modals`, `ui`, `hooks`, `queries`, `stores`, `api`, `mappers`, `constants`, `utils`)는 모두 `src/`에 둡니다. import alias `@/*` → `src/*`.
 
 - **상태 관리**: 전역 UI 상태(재생/모달/알림 오버레이)는 `src/stores`의 Zustand 스토어(player, modal, notiOverlay)에 두고, 서버 상태는 TanStack Query(쿼리 키는 `src/queryKeys.ts` 한 파일에 모음)로 관리합니다. 자세한 도입 범위는 아래 "서버 상태 관리(TanStack Query)" 절 참고.
 - **API 레이어** (`src/api`):
@@ -171,16 +170,19 @@ Next.js App Router 구조로, `app/`에는 라우트/레이아웃과 레이아�
 
 ### 컴포넌트 구현 패턴
 
-- `components/{domain}/` 폴더마다 `index.ts` 배럴 파일로 재export합니다 (예외 없이 모든 도메인 폴더에 존재: `archive`, `feed`, `layout`, `modals`, `noti`, `player`, `playlist`, `post`, `profile`, `search`, `setting`, `sidebar`). 다른 폴더에서 컴포넌트를 가져올 때는 개별 파일 경로가 아니라 배럴(`@/components/post` 등)을 통해 import하세요.
-- 컴포넌트가 커지면 두 가지 분리 방식을 씁니다: ① `partials/` 하위 폴더에 보조 컴포넌트를 두는 방식(`components/post/partials/PostActions.tsx` 등), ② 폴더명을 그대로 쓰고 그 안에 기능 단위 파일을 여러 개 두는 방식(`components/profile/ProfileInfo/FollowStats.tsx`, `ProfileActionButton.tsx` 등). 둘 다 상위 `index.ts`로 묶습니다. 파일 한두 개를 위한 하위 폴더는 만들지 않고 그 파일을 쓰는 컴포넌트 옆에 둡니다(`archive/PlaylistItem.tsx`, `modals/PlaylistDetailModal/Header.tsx`).
+- `components/{domain}/` 폴더마다 `index.ts` 배럴 파일로 재export합니다 (`archive`, `feed`, `layout`, `noti`, `player`, `playlist`, `post`, `profile`, `search`, `setting`, `sidebar`). 다른 폴더에서 컴포넌트를 가져올 때는 개별 파일 경로가 아니라 배럴(`@/components/post` 등)을 통해 import하세요. `src/modals`에는 배럴이 없습니다. 모달은 `ModalContainer`만 불러오고, 배럴로 묶으면 열 때 받는 의미가 없어집니다.
+- 컴포넌트가 커지면 두 가지 분리 방식을 씁니다: ① `partials/` 하위 폴더에 보조 컴포넌트를 두는 방식(`components/post/partials/PostActions.tsx` 등), ② 폴더명을 그대로 쓰고 그 안에 기능 단위 파일을 여러 개 두는 방식(`components/profile/ProfileInfo/FollowStats.tsx`, `ProfileActionButton.tsx` 등). 둘 다 상위 `index.ts`로 묶습니다. 파일 한두 개를 위한 하위 폴더는 만들지 않고 그 파일을 쓰는 컴포넌트 옆에 둡니다(`archive/PlaylistItem.tsx`).
+- 모달은 `src/modals`에 파일 하나로 둡니다(`modals/LoginModal.tsx`). 그 모달만 쓰는 작은 조각은 같은 파일 아래쪽에 함수로 두고(`ContentWriteModal`의 표지와 고른 곡 목록), 다른 화면도 쓰거나 혼자서도 뜻이 통하는 큰 조각은 `components`의 도메인 폴더에 둡니다: 곡 고르기 `search/MusicPicker`, 제목 편집 `playlist/PlaylistTitleForm`, 약관 동의 `setting/PrivacyConsentForm`, 게시글 상세의 본문·댓글 `post/partials/PostDetail*`. 모달마다 폴더를 만들지 않습니다.
 - export되는 최상위 컴포넌트는 `interface {ComponentName}Props`를 쓰는 경향이 있고(`PostCardProps` 등), 내부 partials/보조 컴포넌트는 `type Props = {...}`를 쓰는 경향이 있습니다. 컴포넌트는 `export default function ComponentName(...)` 형태가 기본입니다.
-- 화면을 그리기 전에 `src/ui`에 맞는 부품이 있는지 먼저 봅니다. 여기에는 앱의 데이터(스토어, 쿼리, 로그인 여부)를 모르는 부품만 두고, 부품 하나는 파일 하나로 씁니다(부품마다 폴더나 배럴을 만들지 않고 `@/ui/Menu`처럼 파일에서 바로 가져온다). 로그인 안내 화면처럼 스토어를 쓰는 것은 `layout` 같은 도메인 폴더에 둡니다.
+- 화면을 그리기 전에 `src/ui`에 맞는 부품이 있는지 먼저 봅니다. 여기에는 앱의 데이터(스토어, 쿼리, 로그인 여부)를 모르는 부품만 두고, 부품 하나는 파일 하나로 씁니다(부품마다 폴더나 배럴을 만들지 않고 `@/ui/Menu`처럼 파일에서 바로 가져온다). 로그인 안내 화면처럼 스토어를 쓰는 것은 `layout` 같은 도메인 폴더에 둡니다. `src/ui`에서 `components`·`modals`·`stores`·`queries`·`api`를 가져오면 lint가 막고, 훅은 묶음(`@/hooks`)이 아니라 파일에서 가져옵니다(`@/hooks/useIsMobile`).
   - `SearchField`: 검색 입력칸. 곡을 골라 담는 검색은 이 입력칸 아래에 `search/MusicPickerResults`를 둡니다.
   - `StateMessage`: 비어 있음, 조회 실패(`onRetry`), 로그인 필요, 검색 전의 안내. 받는 동안에는 `LoadingSpinner`. 조회 실패를 "없습니다"로 보여 주지 않게, 비어 있음은 실패가 아닐 때만 그립니다.
   - `LoadMore`: 세로 목록 끝에 두면 이어서 받습니다. 실패하면 저절로 다시 부르지 않고 다시 시도 버튼을 보여 줍니다(`useInfiniteQuery`의 `isFetchNextPageError`를 준다). 홈 피드의 가로 선반만 `useInfiniteScrollTrigger`를 직접 씁니다.
   - `ListRow`: 곡·사용자 목록의 한 줄. `ul` 안에 두고, 누르는 동작은 `onClick`, 끝의 버튼은 `after`에 줍니다. 버튼 영역과 `after`가 나뉘어 있어 `stopPropagation`이 필요 없습니다.
   - `Avatar`(프로필 사진), `Checkbox`, `FilterTabs`(검색 대상처럼 하나만 고르는 버튼 묶음), `Menu`(더보기 메뉴. 바깥 클릭, Escape, Tab으로 닫기와 여는 방향을 맡는다).
 - 누를 수 있는 것은 `button`이나 `a`로 그립니다. `div`에 `onClick`만 달면 키보드와 스크린리더로 쓸 수 없습니다. 안에 다른 버튼이 있는 행은 행을 덮는 버튼을 따로 둡니다(`noti/NotiItem.tsx`, `archive/PlaylistItem.tsx`).
+- 순서를 바꾸는 목록은 위·아래 버튼을 `src/ui/ListRowControls`로, 끌어서 놓기를 `hooks/useDragReorder.ts`로 만들고, 실제로 옮기는 계산과 중복 제거는 `utils/list.ts`(`moveItem`, `uniqueById`)를 씁니다(재생 목록, 플레이리스트 상세, 글쓰기).
+- 고치기 시작할 때 폼을 그리고 끝나면 치웁니다(`PlaylistTitleForm`, `PostDetailEditForm`). 폼이 그려질 때 지금 값으로 시작하므로 초깃값을 맞추는 코드나 편집 상태를 다루는 훅이 필요 없습니다. 모달 안의 폼이 Escape로 취소되면 `stopPropagation`으로 모달이 함께 닫히지 않게 합니다.
 - 열린 것을 바깥 클릭으로 닫을 때는 `hooks/useOutsideMouseDown.ts`를 쓰고 `document` 리스너를 직접 쓰지 마세요.
 - 스타일링은 Tailwind 클래스를 문자열로 직접 조합합니다(`cn`/`clsx` 유틸은 저장소 전체에 없음). 조건부 클래스는 배열 `.join(' ')` 또는 삼항 템플릿 문자열로 작성하세요 (`components/post/partials/PostActions.tsx`의 `heartClassName`, `components/sidebar/Sidebar.tsx` 참고). 색은 `app/globals.css`의 `@theme`에 있는 이름만 씁니다. 없는 이름(`bg-secondary`, `text-md` 등)을 써도 오류 없이 무시돼 눈에 띄지 않습니다.
 - 화면 위에 뜨는 대화상자(모달, 확인창)는 `src/ui/ModalShell`로 그립니다. 모달은 제목(`title`), 크기(`size`), 배경을 눌러 닫을지(`closeOnBackdrop`), 내용만 넘기고, 배경·패널(테두리, 그림자, 등장 효과, 최대 높이)·제목줄(제목과 닫기 버튼)·층(z-index)은 `ModalShell`이 정합니다. 모달마다 배경이나 패널 클래스를 따로 쓰지 마세요. 좁은 화면에서 아래에서 올라오는 시트는 `src/ui/MobileBottomSheet`입니다(모바일 검색, 게시글 상세의 댓글). 층(z-index)은 `constants/modal.ts`에서만 정합니다(모바일 알림 화면 < 하단 내비 < 시트·풀 플레이어 < 모달 < 토스트). 모달은 시트보다 위라서 검색 시트에서 연 보관함 저장 모달이 시트에 가려지지 않습니다.
@@ -197,7 +199,7 @@ Next.js App Router 구조로, `app/`에는 라우트/레이아웃과 레이아�
 - 패널이 열려 있는지는 그 패널을 여는 곳과 그리는 곳이 같은 컴포넌트면 그 컴포넌트의 `useState`에 둡니다(데스크톱 검색·알림 드로어는 `Sidebar`, 모바일 검색 시트는 `MobileBottomNav`). 둘이 떨어져 있을 때만 스토어에 둡니다(모바일 알림 오버레이: `Header`의 종 버튼이 열고 `MobileNotiOverlay`가 그린다). 데스크톱과 모바일의 패널 상태는 하나로 합치지 않습니다. 두 레이아웃은 CSS로 가려질 뿐 함께 마운트돼 있고 닫는 규칙이 달라서(데스크톱은 바깥 클릭과 Escape, 모바일은 뒤로가기와 경로 이동), 합치면 가려진 쪽의 리스너가 보이는 쪽 패널을 닫습니다.
 - 화면 위에 뜨는 것(모달, 확인창, 모바일 검색 시트·알림 오버레이, 풀 플레이어)을 뒤로가기와 Escape로 닫는 처리는 `hooks/useCloseOnBackOrEscape.ts` 하나를 씁니다. `ModalShell`과 `MobileBottomSheet`가 안에서 부르므로 모달마다 부르지 않습니다. 새로 뜨는 화면을 만들 때 `popstate`·`keydown` 리스너와 `history.pushState`를 직접 쓰지 마세요. 여러 개가 겹쳐 열려 있으면(검색 시트 위의 모달) 맨 나중에 연 것만 닫습니다. Base UI도 Escape를 듣지만 `dismissWith`로 이 훅에 넘깁니다. 뒤로가기가 아닌 방법으로 닫아 남은 히스토리 항목은 다음에 열 때 다시 쓰고, 뒤로가기로 지나갈 때 건너뜁니다(#327). 데스크톱 드로어는 히스토리를 쌓지 않으므로 `Sidebar`가 따로 처리하되, 위에 뜬 것이 있으면(`hasOpenLayer`) 양보합니다.
 - 모달은 한 번에 하나만 띄웁니다. `openModal`은 열려 있던 모달을 바꿔 끼우고, 모달 안에서 다른 모달이나 확인창(`src/ui/ConfirmOverlay`)을 또 띄우지 않습니다. 겹쳐 띄우면 어느 쪽이 위에 올지 z-index를 맞춰야 하는데, 플레이리스트 상세의 삭제 확인창이 모달 뒤에 그려져 삭제할 수 없었습니다. 그래서 좋아요한 사람 목록은 게시글 카드의 좋아요 수에서 열고(`LikedUsersModal`), 플레이리스트 삭제는 보관함 목록의 메뉴에서만, 게시글 삭제는 카드의 메뉴에서만 합니다. 한 번 더 묻는 것은 `ConfirmOverlay` 하나로 합니다(토스트로 묻지 않습니다).
-- 모달에 넘기는 값은 `stores/useModalStore.ts`의 `ModalPropsByType`에 모달 종류별로 정의합니다. `openModal`은 그 종류에 맞는 값만 받고, 모달은 `useModalProps(MODAL_TYPES.X)`로 읽습니다(`modalProps`를 `as`로 캐스팅하지 않습니다). 서버 데이터는 id만 넘기고 모달이 그 id로 쿼리 캐시를 읽습니다. 게시글 같은 객체를 넘기면 캐시와 따로 노는 복사본이 되어, 다른 곳에서 고친 값이 모달에 보이지 않습니다. 모달 안의 하위 컴포넌트도 서버 데이터를 각자 쿼리 훅으로 읽습니다. 모달 최상위에는 하위 컴포넌트끼리 나눠 써야 하는 화면 상태만 두고 props로 넘깁니다(게시글 상세는 댓글 목록과 입력 중인 댓글, 사용 기록. 글쓰기는 고른 곡과 표지 파일). 한 컴포넌트만 쓰는 상태는 그 컴포넌트가 가집니다(플레이리스트 상세는 나눠 쓰는 상태가 없어 id만 넘긴다). 같은 모달이 열린 채로 다른 값을 받으면 effect로 상태를 하나씩 비우지 않고 `key`를 바꿔 새로 그립니다(게시글 상세, 글쓰기). 하위 컴포넌트가 가진 상태까지 함께 처음으로 돌아갑니다. 조회와 화면 상태를 한 훅에 모아 Context로 내려 주지 않습니다. 그러면 값을 옮기기만 하는 결과 타입과 Context가 생기고, 값 하나를 더할 때 고칠 곳이 셋이 됩니다(#332). 새 모달을 추가하면 `MODAL_TYPES`와 `ModalPropsByType`에 함께 넣고, `ModalContainer`에서 `lazy`로 불러옵니다(열 때 받아 첫 화면 JS를 늘리지 않는다).
+- 모달에 넘기는 값은 `stores/useModalStore.ts`의 `ModalPropsByType`에 모달 종류별로 정의합니다. `openModal`은 그 종류에 맞는 값만 받고, 모달은 `useModalProps(MODAL_TYPES.X)`로 읽습니다(`modalProps`를 `as`로 캐스팅하지 않습니다). 서버 데이터는 id만 넘기고 모달이 그 id로 쿼리 캐시를 읽습니다. 게시글 같은 객체를 넘기면 캐시와 따로 노는 복사본이 되어, 다른 곳에서 고친 값이 모달에 보이지 않습니다. 다른 파일에 있는 하위 컴포넌트는 id를 받아 쿼리 훅으로 직접 읽고(`PostDetailBody`), 같은 파일의 조각에는 모달이 이미 받은 값을 props로 넘깁니다(`PlaylistDetailModal`의 `PlaylistSongs`. 아직 받지 못한 경우를 조각마다 다루지 않아도 된다). 모달 최상위에는 하위 컴포넌트끼리 나눠 써야 하는 화면 상태만 두고 props로 넘깁니다(게시글 상세는 댓글 목록과 입력 중인 댓글, 사용 기록. 글쓰기는 고른 곡과 표지 파일). 한 컴포넌트만 쓰는 상태는 그 컴포넌트가 가집니다. 같은 모달이 열린 채로 다른 값을 받으면 effect로 상태를 하나씩 비우지 않고 `key`를 바꿔 새로 그립니다(게시글 상세, 글쓰기). 하위 컴포넌트가 가진 상태까지 함께 처음으로 돌아갑니다. 조회와 화면 상태를 한 훅에 모아 Context로 내려 주지 않습니다. 그러면 값을 옮기기만 하는 결과 타입과 Context가 생기고, 값 하나를 더할 때 고칠 곳이 셋이 됩니다(#332). 새 모달을 추가하면 `MODAL_TYPES`와 `ModalPropsByType`에 함께 넣고, `ModalContainer`에서 `lazy`로 불러옵니다(열 때 받아 첫 화면 JS를 늘리지 않는다).
 
 ### 서버 상태 관리 (TanStack Query)
 
@@ -219,7 +221,7 @@ Next.js App Router 구조로, `app/`에는 라우트/레이아웃과 레이아�
 
 - `src/api/internal/{domain}.ts`마다 `internalClient`(`api/internal/client.ts`의 axios 인스턴스)를 감싼 함수를 export합니다. 함수명은 `get/create/update/delete/add/remove` 등 동사 접두사 + 도메인 명사(`getFeedShelves`, `createPost`, `addFollow`, `removeFollow`)로 짓고, 요청/응답 타입은 항상 `@repo/dto`에서 import하세요. 새 백엔드 엔드포인트를 연동할 때 이 패턴을 그대로 따르면 됩니다.
 - 이 함수를 부르는 `useQuery`·`useMutation` 훅은 `src/queries/{entity}.ts`에 둡니다(위 "서버 상태 관리" 절). 좋아요 토글처럼 단순한 쓰기도 컴포넌트가 `api/internal` 함수를 직접 부르지 않고 그 훅을 씁니다(`components/post/PostCard.tsx`의 `useTogglePostLike`).
-- 조회가 실패했을 때 mock 데이터로 대체하지 않습니다. 실제 오류가 가려집니다. 오류 문구와 다시 시도를 보여 주고, 이미 받은 데이터가 있으면 그 데이터를 그대로 둡니다(`hooks/playlist/usePlaylistRecommendations.ts`, `queries/post.ts`의 `useLikedUsers`). 그리다가 난 오류는 `src/ui/ErrorScreen` 하나로 보여 줍니다. `app/error.tsx`는 페이지만 감싸므로, 루트 레이아웃에 붙은 것은 각자 오류 경계를 둡니다(사이드 드로어는 `Drawer`, 모바일 시트는 `MobileBottomSheet`, 모달은 `ModalContainer`). 그 밖의 레이아웃(헤더, 사이드바, 플레이어)에서 난 오류는 `app/global-error.tsx`가 받습니다.
+- 조회가 실패했을 때 mock 데이터로 대체하지 않습니다. 실제 오류가 가려집니다. 오류 문구와 다시 시도를 보여 주고, 이미 받은 데이터가 있으면 그 데이터를 그대로 둡니다(`components/search/MusicPicker.tsx`의 `MyPlaylists`, `queries/post.ts`의 `useLikedUsers`). 그리다가 난 오류는 `src/ui/ErrorScreen` 하나로 보여 줍니다. `app/error.tsx`는 페이지만 감싸므로, 루트 레이아웃에 붙은 것은 각자 오류 경계를 둡니다(사이드 드로어는 `Drawer`, 모바일 시트는 `MobileBottomSheet`, 모달은 `ModalContainer`). 그 밖의 레이아웃(헤더, 사이드바, 플레이어)에서 난 오류는 `app/global-error.tsx`가 받습니다.
 - 받는 동안에는 `src/ui/LoadingSpinner`에 무엇을 불러오는지 `label`로 적어 보여 줍니다(`label`을 주면 스크린리더도 읽는다). 화면 모양을 베낀 스켈레톤과 `loading.tsx`는 두지 않습니다. 페이지가 서버에서 기다리는 것이 없어 `loading.tsx`는 이동 중에 보이지 않았고, 스켈레톤은 실제 화면이 바뀔 때마다 함께 고쳐야 했습니다.
 
 ### ⚠️ 일관성 없는 패턴 (강제 규칙 아님, 참고용)
@@ -227,7 +229,7 @@ Next.js App Router 구조로, `app/`에는 라우트/레이아웃과 레이아�
 아래는 코드베이스에 두 가지 방식이 섞여 있어 "이렇게 해야 한다"고 단정할 수 없는 부분입니다. 새 코드를 작성할 때는 **수정하려는 파일과 같은 폴더/도메인에서 이미 쓰인 방식을 따르는 것**을 우선하고, 임의로 통일하려 하지 마세요(요청받지 않은 리팩터링에 해당).
 
 - **Props 타입 선언**: `interface {ComponentName}Props`(약 30개 파일)와 `type Props = {...}`(약 21개 파일)가 혼용됩니다. 최상위 export 컴포넌트는 `interface`, 내부 보조 컴포넌트는 `type`을 쓰는 경향이 있지만 엄격히 지켜지진 않습니다.
-- **컴포넌트 분리 방식**: 같은 저장소 안에서 `partials/` 하위 폴더에 보조 컴포넌트를 모으는 방식(`components/post/partials/`)과, 폴더명을 그대로 쓰고 그 안에 개별 파일을 나열하는 방식(`components/profile/ProfileInfo/`)이 둘 다 쓰입니다. 어느 도메인이 어떤 방식을 쓸지에 대한 명시적 기준은 없습니다.
+- **컴포넌트 분리 방식**: 같은 저장소 안에서 `partials/` 하위 폴더에 보조 컴포넌트를 모으는 방식(`components/post/partials/`)과, 폴더명을 그대로 쓰고 그 안에 개별 파일을 나열하는 방식(`components/profile/ProfileInfo/`)이 둘 다 쓰입니다. 어느 도메인이 어떤 방식을 쓸지에 대한 명시적 기준은 없습니다(모달은 파일 하나로 정했다).
 - **서버 상태 페칭 전략**: 대부분 도메인은 TanStack Query로 마이그레이션됐지만 서드파티 검색은 아직 `useState`+`useEffect` 수동 패턴입니다. 자세한 목록은 위 "서버 상태 관리(TanStack Query)" 절 참고.
 
 ## 컨벤션

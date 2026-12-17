@@ -3,7 +3,7 @@ import { useInView } from 'react-intersection-observer';
 import type { UserWithFollowStatusDto } from '@repo/dto';
 
 import ProfileView from './ProfileView';
-import { UserListModal } from '@/components/modals/UserListModal/UserListModal';
+import UserListModal from '@/modals/UserListModal';
 import { useModalStore, MODAL_TYPES } from '@/stores';
 import { seedAuthMe } from '@/test-utils/authMeTestUtils';
 import { createTestQueryClient, createQueryClientWrapper } from '@/test-utils/QueryClientWrapper';

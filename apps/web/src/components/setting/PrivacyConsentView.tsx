@@ -3,7 +3,7 @@
 import { ConsentType } from '@repo/dto/values';
 import type { ConsentItemDto } from '@repo/dto';
 import { useRecentConsents } from '@/queries/privacy';
-import { PrivacyConsentForm } from '../modals/PrivacyConsentModal';
+import PrivacyConsentForm from './PrivacyConsentForm';
 import LoadingSpinner from '@/ui/LoadingSpinner';
 import StateMessage from '@/ui/StateMessage';
 

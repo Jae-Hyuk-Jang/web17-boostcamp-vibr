@@ -4,7 +4,7 @@ import 'react-toastify/dist/ReactToastify.css';
 import { Header, MobileBottomNav, PwaInstallBanner, PwaRegister } from '@/components/layout';
 import { Sidebar } from '@/components/sidebar';
 import { ResizableRightPanel } from '@/components/player';
-import ModalContainer from '@/components/modals/ModalContainer';
+import ModalContainer from '@/modals/ModalContainer';
 import LoadingSpinner from '@/ui/LoadingSpinner';
 import MobileNotiOverlay from '@/components/layout/MobileNotiOverlay';
 import { Suspense } from 'react';

@@ -50,7 +50,7 @@ const renderArchive = async (playlists: PlaylistBriefResDto[] = [playlist(1), pl
 const flushRequests = () => act(async () => new Promise((resolve) => setTimeout(resolve, 0)));
 
 const itemOf = (title: string) => screen.getByText(title).closest('.group') as HTMLElement;
-const menuButtonOf = (title: string) => within(itemOf(title)).getByLabelText('Playlist actions');
+const menuButtonOf = (title: string) => within(itemOf(title)).getByLabelText('더보기');
 const openMenu = (title: string) => {
   fireEvent.mouseDown(menuButtonOf(title));
   fireEvent.click(menuButtonOf(title));

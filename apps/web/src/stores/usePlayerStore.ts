@@ -1,5 +1,6 @@
 import type { MusicResponseDto as Music } from '@repo/dto';
 import { create } from 'zustand';
+import { moveItem, uniqueById } from '@/utils/list';
 
 /**
  * 전역 플레이어 상태(State)
@@ -38,8 +39,6 @@ interface PlayerActions {
   addToQueue: (music: Music | Music[]) => void;
   removeFromQueue: (musicId: string) => void;
 
-  moveUp: (index: number) => void;
-  moveDown: (index: number) => void;
   moveTo: (from: number, to: number) => void;
 
   clearQueue: () => void;
@@ -66,38 +65,10 @@ const hasMusic = (queue: Music[], musicId: string): boolean => queue.some((item)
 const appendIfMissing = (queue: Music[], music: Music): Music[] => (hasMusic(queue, music.id) ? queue : [...queue, music]);
 /** 큐에서 특정 곡 제거 */
 const removeById = (queue: Music[], musicId: string): Music[] => queue.filter((item) => item.id !== musicId);
-/**
- * 큐의 두 인덱스를 swap.
- * noUncheckedIndexedAccess 옵션 때문에 undefined 가능성을 가드함.
- */
-const swap = (queue: Music[], from: number, to: number): Music[] => {
-  const next = [...queue];
-  const fromItem = next[from];
-  const toItem = next[to];
-
-  if (!fromItem || !toItem) return next;
-
-  next[from] = toItem;
-  next[to] = fromItem;
-  return next;
-};
-
 /** 현재 음악의 인덱스를 탐색 */
 const findCurrentIndex = (queue: Music[], current: Music | null): number => {
   if (!current) return -1;
   return queue.findIndex((item) => item.id === current.id);
-};
-
-/** queue에서 중복 노래 제거와 순서 유지 */
-const dedupeQueue = (queue: Music[]): Music[] => {
-  const seen = new Set<string>();
-  const out: Music[] = [];
-  for (const m of queue) {
-    if (seen.has(m.id)) continue;
-    seen.add(m.id);
-    out.push(m);
-  }
-  return out;
 };
 
 const clamp01 = (v: number): number => Math.min(1, Math.max(0, v));
@@ -138,7 +109,7 @@ export const usePlayerStore = create<PlayerStore>((set, get) => ({
    */
   initializeQueue: (queue) => {
     // 서버에서 가져온 데이터로 큐 교체
-    set({ queue: dedupeQueue(queue) });
+    set({ queue: uniqueById(queue) });
   },
 
   playMusic: (music) => {
@@ -256,33 +227,9 @@ export const usePlayerStore = create<PlayerStore>((set, get) => ({
       };
     });
   },
-  /** 큐에서 위로 이동 (swap) */
-  moveUp: (index) => {
-    set((state) => {
-      if (index <= 0 || index >= state.queue.length) return state;
-      return { queue: swap(state.queue, index, index - 1) };
-    });
-  },
-  /** 큐에서 아래로 이동 (swap) */
-  moveDown: (index) => {
-    set((state) => {
-      if (index < 0 || index >= state.queue.length - 1) return state;
-      return { queue: swap(state.queue, index, index + 1) };
-    });
-  },
-  /** from -> to 드래그 앤 드롭 */
+  /** 큐에서 곡의 자리를 옮긴다(위·아래 버튼과 끌어서 놓기) */
   moveTo: (from, to) => {
-    set((state) => {
-      if (from === to) return state;
-      if (from < 0 || from >= state.queue.length) return state;
-      if (to < 0 || to >= state.queue.length) return state;
-
-      const next = [...state.queue];
-      const [item] = next.splice(from, 1);
-      if (!item) return state;
-      next.splice(to, 0, item);
-      return { queue: next };
-    });
+    set((state) => ({ queue: moveItem(state.queue, from, to) }));
   },
   /** 큐 전체 초기화 + 현재곡/재생 상태도 초기화 */
   clearQueue: () => {
