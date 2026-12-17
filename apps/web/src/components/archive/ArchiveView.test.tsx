@@ -339,14 +339,18 @@ describe('ArchiveView', () => {
       const tooLong = 'a'.repeat(MAX_PLAYLIST_TITLE_LENGTH + 1);
 
       fireEvent.change(input, { target: { value: tooLong } });
-      expect(screen.getByText(`제목은 최대 ${MAX_PLAYLIST_TITLE_LENGTH}자까지 허용합니다.`)).toBeInTheDocument();
+      expect(
+        screen.getByText(`최대 ${MAX_PLAYLIST_TITLE_LENGTH}자까지 쓸 수 있습니다. 지금 ${MAX_PLAYLIST_TITLE_LENGTH + 1}자입니다.`),
+      ).toBeInTheDocument();
       fireEvent.keyDown(input, { key: 'Enter' });
       await flushRequests();
       expect(editTitleOfPlaylist).not.toHaveBeenCalled();
       expect(screen.getByRole('textbox')).toBeInTheDocument();
 
       fireEvent.change(input, { target: { value: '짧은 제목' } });
-      expect(screen.queryByText(`제목은 최대 ${MAX_PLAYLIST_TITLE_LENGTH}자까지 허용합니다.`)).not.toBeInTheDocument();
+      expect(
+        screen.queryByText(`최대 ${MAX_PLAYLIST_TITLE_LENGTH}자까지 쓸 수 있습니다. 지금 ${MAX_PLAYLIST_TITLE_LENGTH + 1}자입니다.`),
+      ).not.toBeInTheDocument();
       fireEvent.keyDown(input, { key: 'Enter' });
 
       await waitFor(() => expect(editTitleOfPlaylist).toHaveBeenCalledWith('pl-1', '짧은 제목'));

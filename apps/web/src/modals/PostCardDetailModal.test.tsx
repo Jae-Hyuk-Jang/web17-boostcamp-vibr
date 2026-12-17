@@ -46,8 +46,6 @@ const { updatePost } = jest.requireMock('@/api/internal/post') as { updatePost: 
 const { getComments, createComment } = jest.requireMock('@/api/internal/comment') as { getComments: jest.Mock; createComment: jest.Mock };
 const { addLike, getLikedUsers } = jest.requireMock('@/api/internal/like') as { addLike: jest.Mock; getLikedUsers: jest.Mock };
 
-const COMMENT_PLACEHOLDER = '댓글 달기... (Enter 전송 / Shift+Enter 줄바꿈)';
-
 const music = (id: string): Music => ({
   id,
   trackUri: `uri-${id}`,
@@ -102,7 +100,8 @@ const setup = ({
 };
 
 const loggedEvents = () => enqueueLog.mock.calls.map(([event]) => event);
-const commentInput = () => screen.getByPlaceholderText(COMMENT_PLACEHOLDER) as HTMLTextAreaElement;
+// 안내 문구는 화면 폭마다 달라서 이름으로 찾는다
+const commentInput = () => screen.getByRole('textbox', { name: '댓글' }) as HTMLTextAreaElement;
 
 beforeEach(() => {
   jest.clearAllMocks();

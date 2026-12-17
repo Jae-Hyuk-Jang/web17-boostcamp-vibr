@@ -1,10 +1,13 @@
 import { IsJSON, IsNotEmpty, IsOptional, IsString, MaxLength } from 'class-validator';
 import { MusicResponseDto } from './music.dto';
+import { PLAYLIST_DESCRIPTION_MAX_LENGTH } from './playlist.values';
 import { UserDto } from './user.dto';
 
 export class CreatePostMultipartDto {
+  // 게시글 본문은 플레이리스트 소개 글로 저장된다
   @IsOptional()
   @IsString()
+  @MaxLength(PLAYLIST_DESCRIPTION_MAX_LENGTH, { message: `게시글은 최대 ${PLAYLIST_DESCRIPTION_MAX_LENGTH}자까지 작성할 수 있습니다.` })
   content?: string;
 
   // musics: MusicRequest[] 를 "문자열"로 받는다 (JSON string)
@@ -16,7 +19,7 @@ export class CreatePostMultipartDto {
 
 export class UpdatePostRequestDto {
   @IsString()
-  @MaxLength(2300, { message: '게시글은 최대 2300자까지 작성할 수 있습니다.' })
+  @MaxLength(PLAYLIST_DESCRIPTION_MAX_LENGTH, { message: `게시글은 최대 ${PLAYLIST_DESCRIPTION_MAX_LENGTH}자까지 작성할 수 있습니다.` })
   content: string;
 }
 

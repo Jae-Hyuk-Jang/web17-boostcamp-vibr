@@ -1,4 +1,5 @@
 import { IsString, MaxLength, Length } from 'class-validator';
+import { BIO_MAX_LENGTH, NICKNAME_MAX_LENGTH, NICKNAME_MIN_LENGTH } from './user.values';
 
 export interface UserDto {
   id: string;
@@ -8,11 +9,11 @@ export interface UserDto {
 
 export class UpdateProfileDto {
   @IsString()
-  @Length(2, 12)
+  @Length(NICKNAME_MIN_LENGTH, NICKNAME_MAX_LENGTH)
   nickname: string;
 
   @IsString()
-  @MaxLength(255)
+  @MaxLength(BIO_MAX_LENGTH)
   bio: string;
 }
 

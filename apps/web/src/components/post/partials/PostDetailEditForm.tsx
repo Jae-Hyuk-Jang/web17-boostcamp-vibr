@@ -3,9 +3,12 @@
 import { useState } from 'react';
 import { toast } from 'react-toastify';
 import type { PostResponseDto as Post } from '@repo/dto';
+import { PLAYLIST_DESCRIPTION_MAX_LENGTH } from '@repo/dto/values';
 
 import { useUpdatePostContent } from '@/queries/post';
 import Button from '@/ui/Button';
+import TextField from '@/ui/TextField';
+import { getLengthError } from '@/utils/textLength';
 
 type Props = {
   post: Post;
@@ -17,6 +20,7 @@ type Props = {
 export default function PostDetailEditForm({ post, onClose }: Props) {
   const { mutateAsync: updatePostContent, isPending } = useUpdatePostContent();
   const [content, setContent] = useState(post.content);
+  const error = getLengthError(content, { max: PLAYLIST_DESCRIPTION_MAX_LENGTH });
 
   const handleSave = async () => {
     try {
@@ -30,18 +34,12 @@ export default function PostDetailEditForm({ post, onClose }: Props) {
 
   return (
     <div className="flex-1 overflow-y-auto p-4">
-      <textarea
-        aria-label="게시글 본문"
-        className="w-full p-3 border rounded-lg resize-none focus:outline-none focus:ring-2 focus:ring-accent-cyan transition-all"
-        value={content}
-        onChange={(e) => setContent(e.target.value)}
-        rows={10}
-      />
+      <TextField label="게시글 본문" isLabelHidden rows={10} value={content} onChange={setContent} error={error} />
       <div className="flex justify-end gap-2 mt-4">
         <Button variant="secondary" size="sm" onClick={onClose}>
           취소
         </Button>
-        <Button size="sm" onClick={() => void handleSave()} disabled={content === post.content} isLoading={isPending}>
+        <Button size="sm" onClick={() => void handleSave()} disabled={content === post.content || Boolean(error)} isLoading={isPending}>
           저장
         </Button>
       </div>

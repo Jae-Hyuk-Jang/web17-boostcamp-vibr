@@ -3,6 +3,7 @@
 import { useRef } from 'react';
 import { Search, XCircle } from 'lucide-react';
 import Button from './Button';
+import { FIELD_CLASSNAME } from './TextField';
 
 interface SearchFieldProps {
   value: string;
@@ -24,7 +25,6 @@ export default function SearchField({ value, onChange, placeholder, id, onFocus 
 
   return (
     <div className="relative">
-      {/* 글자 크기가 16px보다 작으면 iOS Safari가 포커스할 때 화면을 확대한다 */}
       <input
         ref={inputRef}
         id={id}
@@ -33,7 +33,7 @@ export default function SearchField({ value, onChange, placeholder, id, onFocus 
         onChange={(e) => onChange(e.target.value)}
         onFocus={onFocus}
         placeholder={placeholder}
-        className="w-full rounded-xl border-2 border-primary bg-white py-2.5 pl-10 pr-11 text-base font-medium text-primary transition-shadow placeholder:text-gray-2 focus:outline-none focus:ring-2 focus:ring-accent-cyan"
+        className={`${FIELD_CLASSNAME} py-2.5 pl-10 pr-11`}
       />
       <Search className="pointer-events-none absolute left-3 top-1/2 size-5 -translate-y-1/2 text-gray-2" />
       {value && (

@@ -1,4 +1,5 @@
 import { fireEvent, render, screen } from '@testing-library/react';
+import { COMMENT_MAX_LENGTH } from '@repo/dto/values';
 
 import PostDetailCommentComposer from './PostDetailCommentComposer';
 import type { PostCommentThread } from '@/hooks';
@@ -23,6 +24,17 @@ const renderComposer = (overrides: Partial<PostCommentThread> = {}) => {
 };
 
 describe('PostDetailCommentComposer', () => {
+  afterEach(() => {
+    window.innerWidth = 1024;
+  });
+
+  it('모바일에서는 짧은 안내 문구를 보여 준다(Shift가 없고, 긴 문구는 두 줄로 접힌다)', () => {
+    window.innerWidth = 390;
+    renderComposer();
+
+    expect(screen.getByRole('textbox', { name: '댓글' })).toHaveAttribute('placeholder', '댓글 달기...');
+  });
+
   it('로그인하지 않았으면 안내 문구를 보여 주고 입력창을 끈다', () => {
     renderComposer({ isAuthenticated: false });
 
@@ -59,5 +71,18 @@ describe('PostDetailCommentComposer', () => {
     fireEvent.keyDown(input, { key: 'Enter' });
     fireEvent.click(screen.getByTitle('전송'));
     expect(submit).toHaveBeenCalledTimes(2);
+  });
+
+  it('최대 길이를 넘으면 안내를 보여 주고 Enter와 전송 버튼으로 보내지 않는다', () => {
+    const { submit } = renderComposer({ draft: '가'.repeat(COMMENT_MAX_LENGTH + 1) });
+    const input = screen.getByRole('textbox', { name: '댓글' });
+
+    expect(input).toHaveAccessibleDescription(
+      `최대 ${COMMENT_MAX_LENGTH.toLocaleString()}자까지 쓸 수 있습니다. 지금 ${(COMMENT_MAX_LENGTH + 1).toLocaleString()}자입니다.`,
+    );
+    expect(screen.getByTitle('전송')).toBeDisabled();
+
+    fireEvent.keyDown(input, { key: 'Enter' });
+    expect(submit).not.toHaveBeenCalled();
   });
 });

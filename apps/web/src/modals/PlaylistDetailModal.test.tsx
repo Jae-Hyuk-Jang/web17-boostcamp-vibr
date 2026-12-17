@@ -160,7 +160,9 @@ describe('PlaylistDetailModal — 특성화 테스트 (playlist-detail-caching #
     const input = screen.getByRole('textbox', { name: '플레이리스트 제목' });
     fireEvent.change(input, { target: { value: 'a'.repeat(MAX_PLAYLIST_TITLE_LENGTH + 1) } });
 
-    expect(await screen.findByText(`제목은 최대 ${MAX_PLAYLIST_TITLE_LENGTH}자까지 허용합니다.`)).toBeInTheDocument();
+    expect(
+      await screen.findByText(`최대 ${MAX_PLAYLIST_TITLE_LENGTH}자까지 쓸 수 있습니다. 지금 ${MAX_PLAYLIST_TITLE_LENGTH + 1}자입니다.`),
+    ).toBeInTheDocument();
     fireEvent.click(screen.getByRole('button', { name: '저장' }));
     await flushRequests();
 
@@ -362,7 +364,9 @@ describe('PlaylistDetailModal — 특성화 테스트 (playlist-detail-caching #
 
     fireEvent.click(screen.getByRole('button', { name: '이름 변경' }));
     expect(screen.getByRole('textbox', { name: '플레이리스트 제목' })).toHaveValue('내 플레이리스트');
-    expect(screen.queryByText(`제목은 최대 ${MAX_PLAYLIST_TITLE_LENGTH}자까지 허용합니다.`)).not.toBeInTheDocument();
+    expect(
+      screen.queryByText(`최대 ${MAX_PLAYLIST_TITLE_LENGTH}자까지 쓸 수 있습니다. 지금 ${MAX_PLAYLIST_TITLE_LENGTH + 1}자입니다.`),
+    ).not.toBeInTheDocument();
 
     fireEvent.change(screen.getByRole('textbox', { name: '플레이리스트 제목' }), { target: { value: '버릴 제목' } });
     fireEvent.keyDown(screen.getByRole('textbox', { name: '플레이리스트 제목' }), { key: 'Escape' });
@@ -391,10 +395,16 @@ describe('PlaylistDetailModal — 특성화 테스트 (playlist-detail-caching #
 
     fireEvent.click(screen.getByRole('button', { name: '이름 변경' }));
     fireEvent.change(screen.getByRole('textbox', { name: '플레이리스트 제목' }), { target: { value: 'a'.repeat(MAX_PLAYLIST_TITLE_LENGTH + 1) } });
-    expect(await screen.findByText(`제목은 최대 ${MAX_PLAYLIST_TITLE_LENGTH}자까지 허용합니다.`)).toBeInTheDocument();
+    expect(
+      await screen.findByText(`최대 ${MAX_PLAYLIST_TITLE_LENGTH}자까지 쓸 수 있습니다. 지금 ${MAX_PLAYLIST_TITLE_LENGTH + 1}자입니다.`),
+    ).toBeInTheDocument();
 
     fireEvent.change(screen.getByRole('textbox', { name: '플레이리스트 제목' }), { target: { value: '짧은 제목' } });
-    await waitFor(() => expect(screen.queryByText(`제목은 최대 ${MAX_PLAYLIST_TITLE_LENGTH}자까지 허용합니다.`)).not.toBeInTheDocument());
+    await waitFor(() =>
+      expect(
+        screen.queryByText(`최대 ${MAX_PLAYLIST_TITLE_LENGTH}자까지 쓸 수 있습니다. 지금 ${MAX_PLAYLIST_TITLE_LENGTH + 1}자입니다.`),
+      ).not.toBeInTheDocument(),
+    );
     fireEvent.click(screen.getByRole('button', { name: '저장' }));
 
     await waitFor(() => expect(editTitleOfPlaylist).toHaveBeenCalledWith('pl-1', '짧은 제목'));

@@ -6,6 +6,8 @@ import { Check, X } from 'lucide-react';
 import { MAX_PLAYLIST_TITLE_LENGTH } from '@/constants';
 import { useRenamePlaylist } from '@/queries/playlist';
 import Button from '@/ui/Button';
+import TextField from '@/ui/TextField';
+import { getLengthError } from '@/utils/textLength';
 
 interface PlaylistTitleFormProps {
   playlistId: string;
@@ -24,10 +26,10 @@ export default function PlaylistTitleForm({ playlistId, title, onClose, hasButto
   const renamePlaylist = useRenamePlaylist(playlistId);
   const [draft, setDraft] = useState(title);
   const nextTitle = draft.trim();
-  const isTooLong = nextTitle.length > MAX_PLAYLIST_TITLE_LENGTH;
+  const error = getLengthError(nextTitle, { max: MAX_PLAYLIST_TITLE_LENGTH });
 
   const handleSave = () => {
-    if (isTooLong) return;
+    if (error) return;
     if (!nextTitle || nextTitle === title) {
       onClose();
       return;
@@ -38,6 +40,8 @@ export default function PlaylistTitleForm({ playlistId, title, onClose, hasButto
   };
 
   const handleKeyDown = (e: KeyboardEvent) => {
+    // 한글을 조합하는 중에 누른 Enter·Escape는 조합을 끝내는 키다
+    if (e.nativeEvent.isComposing) return;
     if (e.key === 'Enter') handleSave();
     if (e.key !== 'Escape') return;
     // 편집만 취소하고, 폼이 들어 있는 모달까지 닫지 않는다
@@ -46,18 +50,19 @@ export default function PlaylistTitleForm({ playlistId, title, onClose, hasButto
   };
 
   return (
-    <div className="flex w-full items-center gap-2">
+    <div className="flex w-full items-start gap-2">
       <div className="min-w-0 flex-1">
-        <input
+        <TextField
+          label="플레이리스트 제목"
+          isLabelHidden
           autoFocus
-          aria-label="플레이리스트 제목"
-          className={`w-full rounded-md border-2 border-primary px-2 py-1 font-black text-primary focus:outline-none ${className}`}
           value={draft}
-          onChange={(e) => setDraft(e.target.value)}
+          onChange={setDraft}
           onBlur={hasButtons ? undefined : handleSave}
           onKeyDown={handleKeyDown}
+          error={error}
+          className={`py-1 font-black ${className}`}
         />
-        {isTooLong && <span className="my-2 text-xs text-error">제목은 최대 {MAX_PLAYLIST_TITLE_LENGTH}자까지 허용합니다.</span>}
       </div>
 
       {hasButtons && (

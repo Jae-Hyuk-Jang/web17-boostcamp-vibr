@@ -13,8 +13,10 @@ export * from './post.dto';
 export * from './privacy.dto';
 export * from './user.dto';
 
+export * from './comment.values';
 export * from './feed.values';
 export * from './music.values';
 export * from './noti.values';
 export * from './playlist.values';
 export * from './privacy.values';
+export * from './user.values';

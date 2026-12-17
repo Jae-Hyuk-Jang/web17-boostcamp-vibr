@@ -5,6 +5,7 @@ import Image from 'next/image';
 import { Image as ImageIcon, Music as MusicIcon } from 'lucide-react';
 import { toast } from 'react-toastify';
 import type { MusicResponseDto as Music } from '@repo/dto';
+import { PLAYLIST_DESCRIPTION_MAX_LENGTH } from '@repo/dto/values';
 
 import { MusicPicker } from '@/components/search';
 import { DEFAULT_IMAGES } from '@/constants';
@@ -15,7 +16,9 @@ import ListRow from '@/ui/ListRow';
 import ListRowControls from '@/ui/ListRowControls';
 import ModalShell from '@/ui/ModalShell';
 import StateMessage from '@/ui/StateMessage';
+import TextField from '@/ui/TextField';
 import { moveItem, uniqueById } from '@/utils';
+import { getLengthError } from '@/utils/textLength';
 
 const isUuid = (id: string): boolean => /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(id);
 
@@ -52,9 +55,10 @@ function ContentWriteForm({ initialMusics = [] }: { initialMusics?: Music[] }) {
   const [selectedMusics, setSelectedMusics] = useState<Music[]>(() => uniqueById(initialMusics));
   const [coverFile, setCoverFile] = useState<File | null>(null);
   const [content, setContent] = useState('');
+  const contentError = getLengthError(content.trim(), { max: PLAYLIST_DESCRIPTION_MAX_LENGTH });
 
   // 등록 요청 중에는 다시 누를 수 없다(연달아 눌러 두 번 등록되지 않게)
-  const isSubmitDisabled = selectedMusics.length === 0 || createPost.isPending;
+  const isSubmitDisabled = selectedMusics.length === 0 || createPost.isPending || Boolean(contentError);
 
   // 이미 고른 곡은 자리를 지키고, 아직 없는 곡만 뒤에 붙는다
   const handleAddMusics = (musics: Music[]) => setSelectedMusics((prev) => uniqueById([...prev, ...musics]));
@@ -89,15 +93,13 @@ function ContentWriteForm({ initialMusics = [] }: { initialMusics?: Music[] }) {
         <MusicPicker onAddMusics={handleAddMusics} />
 
         <div className="mb-2">
-          <label htmlFor="postContent" className="text-sm font-bold text-gray-1 mb-2 block">
-            내용
-          </label>
-          <textarea
-            id="postContent"
+          <TextField
+            label="내용"
+            rows={4}
             value={content}
-            onChange={(e) => setContent(e.target.value)}
+            onChange={setContent}
+            error={contentError}
             placeholder="이 음악에 대한 이야기를 들려주세요..."
-            className="w-full h-32 p-4 rounded-xl border-2 border-primary text-primary bg-white focus:outline-none focus:ring-2 focus:ring-accent-cyan focus:bg-gray-4/30 resize-none font-medium custom-scrollbar placeholder:text-gray-2 transition-colors"
           />
         </div>
       </div>

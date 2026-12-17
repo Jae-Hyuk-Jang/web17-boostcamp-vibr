@@ -1,3 +1,4 @@
+import { BIO_MAX_LENGTH, NICKNAME_MAX_LENGTH } from '@repo/dto/values';
 import { AuthProvider } from 'src/modules/auth/types';
 import {
   BeforeInsert,
@@ -20,7 +21,7 @@ export class User {
     this.id ??= uuidV7();
   }
 
-  @Column('varchar', { length: 12, nullable: false })
+  @Column('varchar', { length: NICKNAME_MAX_LENGTH, nullable: false })
   nickname: string;
 
   @Column('varchar', { length: 255, nullable: true })
@@ -29,7 +30,7 @@ export class User {
   @Column('varchar', { name: 'profile_img_url', length: 2083, nullable: true })
   profileImgUrl: string;
 
-  @Column('varchar', { length: 255, nullable: true })
+  @Column('varchar', { length: BIO_MAX_LENGTH, nullable: true })
   bio: string;
 
   // 내가 팔로우 하는 목록 (Following)
