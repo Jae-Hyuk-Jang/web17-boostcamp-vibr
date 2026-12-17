@@ -7,16 +7,12 @@ import FeedView from './FeedView';
 import { feedKeys } from '@/queryKeys';
 import { MODAL_TYPES, useModalStore, usePlayerStore } from '@/stores';
 import { createTestQueryClient, createQueryClientWrapper } from '@/test-utils/QueryClientWrapper';
+import { createLinkRouterWrapper } from '@/test-utils/LinkRouterWrapper';
 
 jest.mock('react-intersection-observer', () => ({
   useInView: jest.fn(),
 }));
 const mockUseInView = useInView as jest.Mock;
-
-const mockPush = jest.fn();
-jest.mock('next/navigation', () => ({
-  useRouter: () => ({ push: mockPush }),
-}));
 
 jest.mock('@/api/internal/feed', () => ({
   getFeedShelves: jest.fn(),
@@ -132,13 +128,24 @@ describe('FeedView — 출처별 선반', () => {
     expect(screen.queryByRole('button', { name: '플리 r1 전체 재생' })).not.toBeInTheDocument();
   });
 
-  it('만든 사람을 누르면 프로필로 간다', async () => {
+  it('만든 사람은 프로필 링크다(새 탭으로도 열 수 있다)', async () => {
     getFeedShelves.mockResolvedValue({ shelves: [shelf(FeedShelfKey.RECENT, [item('r1')])] });
+    const push = jest.fn();
+    const QueryWrapper = createQueryClientWrapper(createTestQueryClient());
+    const LinkWrapper = createLinkRouterWrapper(push);
 
-    renderFeedView();
-    fireEvent.click(await screen.findByRole('button', { name: '주인 r1' }));
+    render(<FeedView />, {
+      wrapper: ({ children }) => (
+        <QueryWrapper>
+          <LinkWrapper>{children}</LinkWrapper>
+        </QueryWrapper>
+      ),
+    });
+    const owner = await screen.findByRole('link', { name: '주인 r1' });
+    expect(owner).toHaveAttribute('href', '/profile/owner-r1');
 
-    expect(mockPush).toHaveBeenCalledWith('/profile/owner-r1');
+    fireEvent.click(owner);
+    expect(push).toHaveBeenCalledWith('/profile/owner-r1', expect.anything());
   });
 
   it('선반 끝까지 넘기면 다음 커서부터 이어 불러와 뒤에 붙인다', async () => {
@@ -155,6 +162,20 @@ describe('FeedView — 출처별 선반', () => {
       .getAllByRole('heading', { level: 3 })
       .map((h) => h.textContent);
     expect(titles).toEqual(['플리 r1', '플리 r2']);
+  });
+
+  it('이어 받은 페이지에 이미 있는 카드가 다시 오면 한 번만 그린다(지금 인기는 점수가 바뀌면 순위가 밀린다)', async () => {
+    getFeedShelves.mockResolvedValue({ shelves: [shelf(FeedShelfKey.TRENDING, [item('t1')], 'cursor-1')] });
+    getFeedShelfPage.mockResolvedValue({ items: [item('t1'), item('t2')], nextCursor: undefined });
+    mockUseInView.mockReturnValue({ ref: jest.fn(), inView: true });
+
+    renderFeedView();
+
+    expect(await screen.findByText('플리 t2')).toBeInTheDocument();
+    const titles = within(shelfSection('지금 인기'))
+      .getAllByRole('heading', { level: 3 })
+      .map((h) => h.textContent);
+    expect(titles).toEqual(['플리 t1', '플리 t2']);
   });
 
   it('다음 커서가 없으면 이어 불러오지 않는다', async () => {
@@ -174,17 +195,51 @@ describe('FeedView — 출처별 선반', () => {
 
     renderFeedView();
 
-    const retry = await screen.findByRole('button', { name: '다시 시도' });
+    const retry = await screen.findByRole('button', { name: /다시 시도/ });
     expect(getFeedShelfPage).toHaveBeenCalledTimes(1);
 
     fireEvent.click(retry);
     expect(await screen.findByText('플리 r2')).toBeInTheDocument();
   });
 
+  it('선반을 처음 그릴 때는 선반 목록의 첫 페이지를 쓰고 따로 받지 않는다', async () => {
+    getFeedShelves.mockResolvedValue({ shelves: [shelf(FeedShelfKey.RECENT, [item('r1')], 'cursor-1')] });
+
+    renderFeedView();
+
+    expect(await screen.findByText('플리 r1')).toBeInTheDocument();
+    expect(getFeedShelfPage).not.toHaveBeenCalled();
+  });
+
+  it('다시 받을 때는 이어 받은 페이지까지 새로 받아, 넘겨 둔 카드가 그대로 남는다', async () => {
+    getFeedShelves.mockResolvedValue({ shelves: [shelf(FeedShelfKey.RECENT, [item('r1')], 'cursor-1')] });
+    getFeedShelfPage.mockImplementation(async (_key: FeedShelfKey, cursor?: string) =>
+      cursor === 'cursor-1' ? { items: [item('r2')] } : { items: [item('r1')], nextCursor: 'cursor-1' },
+    );
+    mockUseInView.mockReturnValue({ ref: jest.fn(), inView: true });
+    const queryClient = createTestQueryClient();
+
+    renderFeedView(queryClient);
+    expect(await screen.findByText('플리 r2')).toBeInTheDocument();
+    getFeedShelfPage.mockClear();
+
+    await act(async () => {
+      await queryClient.invalidateQueries({ queryKey: feedKeys.all });
+    });
+
+    expect(getFeedShelfPage.mock.calls).toEqual([
+      [FeedShelfKey.RECENT, undefined],
+      [FeedShelfKey.RECENT, 'cursor-1'],
+    ]);
+    expect(screen.getByText('플리 r1')).toBeInTheDocument();
+    expect(screen.getByText('플리 r2')).toBeInTheDocument();
+  });
+
   it('피드 쿼리를 무효화하면 선반을 다시 받아 온다(글쓰기·삭제 후)', async () => {
     getFeedShelves.mockResolvedValueOnce({ shelves: [shelf(FeedShelfKey.RECENT, [item('r1')])] }).mockResolvedValue({
       shelves: [shelf(FeedShelfKey.RECENT, [item('r2')])],
     });
+    getFeedShelfPage.mockResolvedValue({ items: [item('r2')] });
     const queryClient = createTestQueryClient();
 
     renderFeedView(queryClient);

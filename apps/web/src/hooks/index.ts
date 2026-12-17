@@ -1,14 +1,12 @@
 export { default as useDebouncedValue } from './useDebouncedValue';
 export { default as useIsMobile } from './useIsMobile';
 export { default as useMusicActions } from './useMusicActions';
-export { useInfiniteScrollTrigger } from './useInfiniteScrollTrigger';
 export { useHorizontalScrollEdges } from './useHorizontalScrollEdges';
 export * from './player';
 export * from './post/usePostMedia';
 export * from './queue/useQueueSync';
 export * from './queue/useGuestQueueSession';
 export * from './search';
-export * from './feed';
 export * from './post';
 export * from './useResizable';
 export * from './useCloseOnBackOrEscape';

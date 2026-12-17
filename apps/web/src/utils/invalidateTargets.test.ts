@@ -23,7 +23,7 @@ const SAMPLE_CACHES: Record<string, QueryKey> = {
   댓글: postKeys.comments('post-1'),
   '좋아요한 사람 목록': postKeys.likedUsers('post-1'),
   '피드 선반': feedKeys.shelves(),
-  '피드 이어 불러오기': feedKeys.shelfMore(FeedShelfKey.RECENT, 'cursor-1'),
+  '피드 선반 카드': feedKeys.shelf(FeedShelfKey.RECENT),
   '프로필 정보': profileKeys.detail('user-1'),
   '프로필 그리드': profileKeys.grid('user-1'),
   '프로필 게시물 피드': profileKeys.postsFeed('user-1'),
@@ -53,7 +53,7 @@ describe('invalidationTargets — 변경별로 갱신되는 캐시', () => {
       '보관함 목록',
       '게시글 상세',
       '피드 선반',
-      '피드 이어 불러오기',
+      '피드 선반 카드',
       '프로필 그리드',
       '프로필 게시물 피드',
     ]);
@@ -72,7 +72,7 @@ describe('invalidationTargets — 변경별로 갱신되는 캐시', () => {
   });
 
   it('팔로우가 바뀌면: 프로필 정보, 사용자 검색, 피드(팔로우 목록은 훅이 오래된 것으로만 표시한다)', async () => {
-    expect(await invalidatedCachesBy(invalidationTargets.followChanged())).toEqual(['피드 선반', '피드 이어 불러오기', '프로필 정보', '사용자 검색']);
+    expect(await invalidatedCachesBy(invalidationTargets.followChanged())).toEqual(['피드 선반', '피드 선반 카드', '프로필 정보', '사용자 검색']);
   });
 
   it('프로필을 고치면: 닉네임이 보이는 게시글 상세·댓글·좋아요한 사람 목록, 피드, 프로필 게시물 피드, 팔로우 목록, 사용자 검색(고친 프로필은 훅이 직접 고친다)', async () => {
@@ -81,7 +81,7 @@ describe('invalidationTargets — 변경별로 갱신되는 캐시', () => {
       '댓글',
       '좋아요한 사람 목록',
       '피드 선반',
-      '피드 이어 불러오기',
+      '피드 선반 카드',
       '프로필 게시물 피드',
       '팔로우 목록',
       '사용자 검색',

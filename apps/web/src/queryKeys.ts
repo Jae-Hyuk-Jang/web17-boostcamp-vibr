@@ -44,8 +44,8 @@ export const feedKeys = {
   all: ['feed'] as const,
   /** 홈 선반 목록(선반마다 첫 페이지) */
   shelves: () => [...feedKeys.all, 'shelves'] as const,
-  /** 선반 하나를 startCursor 다음부터 이어 불러온 페이지들. 첫 페이지가 바뀌면 키도 바뀐다 */
-  shelfMore: (shelf: FeedShelfKey, startCursor?: string) => [...feedKeys.all, 'shelf-more', shelf, startCursor] as const,
+  /** 선반 하나의 카드 페이지들(첫 페이지는 선반 목록이 준 것으로 시작한다) */
+  shelf: (shelf: FeedShelfKey) => [...feedKeys.all, 'shelf', shelf] as const,
 };
 
 /** 사용자 프로필 화면 */
