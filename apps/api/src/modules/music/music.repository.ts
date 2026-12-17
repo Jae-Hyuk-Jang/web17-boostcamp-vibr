@@ -20,6 +20,16 @@ export class MusicRepository extends Repository<Music> {
     });
   }
 
+  /** provider와 trackUri가 같은 곡들을 한 번에 찾는다 */
+  async findByUniqueKeys(
+    keys: Pick<Music, 'provider' | 'trackUri'>[],
+  ): Promise<Music[]> {
+    if (keys.length === 0) return [];
+    return this.find({
+      where: keys.map(({ provider, trackUri }) => ({ provider, trackUri })),
+    });
+  }
+
   /**
    * 음악 ID로 조회합니다.
    */

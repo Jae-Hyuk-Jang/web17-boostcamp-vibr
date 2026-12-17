@@ -116,13 +116,7 @@ export class PlaylistService {
     if (!playlist)
       throw new NotFoundException('플레이리스트가 존재하지 않습니다.');
 
-    const musicResponses: MusicResponseDto[] = await Promise.all(
-      musics.map(async (m) => {
-        if (m.id) return this.toMusicResponse(m, m.id);
-        const { id } = await this.musicService.addMusic(m);
-        return this.toMusicResponse(m, id);
-      }),
-    );
+    const musicResponses = await this.musicService.addMusics(musics);
 
     const musicIds = musicResponses.map((m) => m.id);
 
@@ -143,13 +137,6 @@ export class PlaylistService {
     // 실제로 추가된 곡만 반환
     const addedSet = new Set(addedIds);
     return musicResponses.filter((m) => addedSet.has(m.id));
-  }
-
-  private toMusicResponse(
-    musicRequest: MusicRequestDto,
-    musicId: string,
-  ): MusicResponseDto {
-    return { ...musicRequest, id: musicId };
   }
 
   async changeMusicOrder(

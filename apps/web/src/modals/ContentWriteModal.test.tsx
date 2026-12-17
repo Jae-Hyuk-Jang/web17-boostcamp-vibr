@@ -11,7 +11,7 @@ import { clickBackdrop } from '@/test-utils/layerTestUtils';
 // 글쓰기 모달을 진입점부터 실제 하위 컴포넌트와 훅으로 그리고, 서버 요청과 외부 검색만 바꿔 끼운다
 
 jest.mock('react-toastify', () => ({ toast: { success: jest.fn(), error: jest.fn() } }));
-jest.mock('@/api/internal/music', () => ({ createMusic: jest.fn() }));
+jest.mock('@/api/internal/music', () => ({ createMusics: jest.fn() }));
 jest.mock('@/api/internal/post', () => ({ createPost: jest.fn() }));
 jest.mock('@/api/internal/playlist', () => ({ getAllPlaylists: jest.fn(), getPlaylistDetail: jest.fn() }));
 
@@ -40,7 +40,7 @@ jest.mock('@/components/search/MusicPickerResults', () => ({
     ) : null,
 }));
 
-const { createMusic } = jest.requireMock('@/api/internal/music') as { createMusic: jest.Mock };
+const { createMusics } = jest.requireMock('@/api/internal/music') as { createMusics: jest.Mock };
 const { createPost } = jest.requireMock('@/api/internal/post') as { createPost: jest.Mock };
 const { getAllPlaylists, getPlaylistDetail } = jest.requireMock('@/api/internal/playlist') as {
   getAllPlaylists: jest.Mock;
@@ -94,7 +94,7 @@ describe('ContentWriteModal', () => {
     jest.clearAllMocks();
     let blobCount = 0;
     createObjectURL.mockImplementation(() => `blob:cover-${++blobCount}`);
-    createMusic.mockImplementation(async (dto: Omit<Music, 'id'>) => ({ ...dto, id: uuid(900) }));
+    createMusics.mockImplementation(async ({ musics }: { musics: Omit<Music, 'id'>[] }) => musics.map((dto) => ({ ...dto, id: uuid(900) })));
     createPost.mockResolvedValue(undefined);
     getAllPlaylists.mockResolvedValue([]);
   });
@@ -158,13 +158,17 @@ describe('ContentWriteModal', () => {
       fireEvent.click(screen.getByText(SEARCH_RESULT_TITLE));
 
       await waitFor(() => expect(selectedTitles()).toEqual(['곡1', SEARCH_RESULT_TITLE]));
-      expect(createMusic).toHaveBeenCalledWith(expect.objectContaining({ title: SEARCH_RESULT_TITLE, trackUri: 'https://example.com/search.m4a' }));
+      expect(createMusics).toHaveBeenCalledWith({
+        musics: [expect.objectContaining({ title: SEARCH_RESULT_TITLE, trackUri: 'https://example.com/search.m4a' })],
+      });
       expect(searchInput()).toHaveValue('');
       expect(screen.queryByText(SEARCH_RESULT_TITLE, { selector: 'button' })).not.toBeInTheDocument();
     });
 
     it('이미 고른 곡을 다시 고르면 한 번만 둔다', async () => {
-      createMusic.mockImplementation(async (dto: Omit<Music, 'id'>) => ({ ...dto, id: uuid(1), title: '곡1' }));
+      createMusics.mockImplementation(async ({ musics }: { musics: Omit<Music, 'id'>[] }) =>
+        musics.map((dto) => ({ ...dto, id: uuid(1), title: '곡1' })),
+      );
       renderModal([song(1)]);
 
       fireEvent.change(searchInput(), { target: { value: '가수' } });
@@ -175,7 +179,7 @@ describe('ContentWriteModal', () => {
     });
 
     it('곡을 등록하지 못하면 넣지 않고, 검색어와 결과를 그대로 둬 다시 고를 수 있게 한다', async () => {
-      createMusic.mockRejectedValue(new Error('fail'));
+      createMusics.mockRejectedValue(new Error('fail'));
       renderModal([song(1)]);
 
       fireEvent.change(searchInput(), { target: { value: '가수' } });

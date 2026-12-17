@@ -54,12 +54,8 @@ export class PostService {
       );
 
     musics.forEach((m) => (m.provider ??= MusicProvider.ITUNES));
-    const musicIds = await Promise.all(
-      musics.map(async (m) => {
-        if (m.id) return m.id;
-        const { id } = await this.musicService.addMusic(m);
-        return id;
-      }),
+    const musicIds = (await this.musicService.addMusics(musics)).map(
+      (m) => m.id,
     );
 
     await this.ds.transaction(async (manager) => {

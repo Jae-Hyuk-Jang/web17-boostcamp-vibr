@@ -9,7 +9,7 @@ import { createQueryClientWrapper, createTestQueryClient } from '@/test-utils/Qu
 
 // 곡 등록 요청은 queries/music.ts의 useRegisterMusics가 보낸다
 jest.mock('@/api/internal/music', () => ({
-  createMusic: jest.fn(),
+  createMusics: jest.fn(),
 }));
 
 jest.mock('@/api/internal/auth', () => ({ authMe: jest.fn(() => new Promise(() => {})) }));
@@ -19,7 +19,7 @@ jest.mock('react-toastify', () => ({
   toast: { error: jest.fn() },
 }));
 
-const { createMusic } = jest.requireMock('@/api/internal/music') as { createMusic: jest.Mock };
+const { createMusics } = jest.requireMock('@/api/internal/music') as { createMusics: jest.Mock };
 const { toast } = jest.requireMock('react-toastify') as { toast: { error: jest.Mock } };
 const { enqueueLog } = jest.requireMock('@/api/internal/log') as { enqueueLog: jest.Mock };
 const { authMe } = jest.requireMock('@/api/internal/auth') as { authMe: jest.Mock };
@@ -63,7 +63,7 @@ describe('useMusicActions — 곡을 서버에 등록한 뒤 재생·글쓰기·
   });
 
   it('검색 결과의 곡을 재생하면 등록된 곡(DB id)으로 재생한다', async () => {
-    createMusic.mockResolvedValue(music(DB_ID, '곡'));
+    createMusics.mockResolvedValue([music(DB_ID, '곡')]);
     const { result } = await renderActions();
 
     await act(() => result.current.addMusicToPlayer(music('external-1', '곡')));
@@ -72,7 +72,7 @@ describe('useMusicActions — 곡을 서버에 등록한 뒤 재생·글쓰기·
   });
 
   it('등록에 실패하면 재생하지 않고 한 번 알린다(예외를 밖으로 던지지 않는다)', async () => {
-    createMusic.mockRejectedValue(new Error('fail'));
+    createMusics.mockRejectedValue(new Error('fail'));
     const { result } = await renderActions();
 
     await act(() => result.current.addMusicToPlayer(music('external-1')));
@@ -82,7 +82,7 @@ describe('useMusicActions — 곡을 서버에 등록한 뒤 재생·글쓰기·
   });
 
   it('글쓰기 모달을 등록된 곡으로 연다', async () => {
-    createMusic.mockResolvedValue(music(DB_ID, '곡'));
+    createMusics.mockResolvedValue([music(DB_ID, '곡')]);
     const { result } = await renderActions();
 
     await act(() => result.current.openWriteModal([music('external-1', '곡')]));
@@ -92,18 +92,19 @@ describe('useMusicActions — 곡을 서버에 등록한 뒤 재생·글쓰기·
   });
 
   it('재생목록 전체를 보관함에 담을 때 같은 곡은 한 번만 등록해 넘긴다', async () => {
-    createMusic.mockImplementation(async (dto: { title: string }) => music(DB_ID, dto.title));
+    createMusics.mockImplementation(async ({ musics }: { musics: { title: string }[] }) => musics.map((dto) => music(DB_ID, dto.title)));
     const { result } = await renderActions();
 
     await act(() => result.current.addToArchive([music('external-1', '곡'), music('external-1', '곡')]));
 
-    expect(createMusic).toHaveBeenCalledTimes(1);
+    expect(createMusics).toHaveBeenCalledTimes(1);
+    expect(createMusics.mock.calls[0]?.[0].musics).toHaveLength(1);
     expect(useModalStore.getState().modalType).toBe(MODAL_TYPES.PLAYLIST_PICKER);
     expect(useModalStore.getState().modalProps).toEqual({ musics: [music(DB_ID, '곡')] });
   });
 
   it('등록에 실패하면 글쓰기·보관함 저장 모달을 열지 않는다', async () => {
-    createMusic.mockRejectedValue(new Error('fail'));
+    createMusics.mockRejectedValue(new Error('fail'));
     const { result } = await renderActions();
 
     await act(() => result.current.openWriteModal([music('external-1'), music('external-2')]));
@@ -115,7 +116,7 @@ describe('useMusicActions — 곡을 서버에 등록한 뒤 재생·글쓰기·
   });
 
   it('ensureMusicInDb는 등록에 실패하면 null을 준다(글쓰기 모달이 곡을 추가하지 않는다)', async () => {
-    createMusic.mockRejectedValue(new Error('fail'));
+    createMusics.mockRejectedValue(new Error('fail'));
     const { result } = await renderActions();
 
     let ensured: Music | null = music('placeholder');
@@ -127,7 +128,7 @@ describe('useMusicActions — 곡을 서버에 등록한 뒤 재생·글쓰기·
   });
 
   it('담기·글쓰기는 등록된 곡(DB id)으로 사용 기록을 남긴다', async () => {
-    createMusic.mockResolvedValue(music(DB_ID, '곡'));
+    createMusics.mockResolvedValue([music(DB_ID, '곡')]);
     const { result } = await renderActions();
 
     await act(() => result.current.addToArchive([music('external-1', '곡')]));
@@ -144,14 +145,14 @@ describe('useMusicActions — 곡을 서버에 등록한 뒤 재생·글쓰기·
 
     await act(() => result.current.addToArchive([music('external-1')]));
 
-    expect(createMusic).not.toHaveBeenCalled();
+    expect(createMusics).not.toHaveBeenCalled();
     expect(useModalStore.getState().modalType).toBe(MODAL_TYPES.LOGIN);
   });
 
   it('로그인 정보를 받는 중에 누르면 받을 때까지 기다렸다가, 로그인했으면 그대로 글쓰기를 연다', async () => {
     let resolveMe: (me: unknown) => void = () => {};
     authMe.mockReturnValueOnce(new Promise((resolve) => (resolveMe = resolve)));
-    createMusic.mockResolvedValue(music(DB_ID, '곡'));
+    createMusics.mockResolvedValue([music(DB_ID, '곡')]);
     const { result } = await renderActions('loading');
 
     let opening: Promise<void> = Promise.resolve();
@@ -184,7 +185,7 @@ describe('useMusicActions — 곡을 서버에 등록한 뒤 재생·글쓰기·
       await opening;
     });
 
-    expect(createMusic).not.toHaveBeenCalled();
+    expect(createMusics).not.toHaveBeenCalled();
     expect(useModalStore.getState().modalType).toBe(MODAL_TYPES.LOGIN);
   });
 
@@ -193,7 +194,7 @@ describe('useMusicActions — 곡을 서버에 등록한 뒤 재생·글쓰기·
 
     await act(() => result.current.addToArchive([]));
 
-    expect(createMusic).not.toHaveBeenCalled();
+    expect(createMusics).not.toHaveBeenCalled();
     expect(useModalStore.getState().isOpen).toBe(false);
   });
 });

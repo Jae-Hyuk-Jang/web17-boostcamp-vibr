@@ -2,7 +2,7 @@
 
 import { useMutation, useQuery } from '@tanstack/react-query';
 import type { CreateMusicReqDto, MusicResponseDto as Music } from '@repo/dto';
-import { createMusic } from '@/api/internal/music';
+import { createMusics } from '@/api/internal/music';
 import { searchItunesSongs } from '@/api/itunes/searchSongs';
 import { searchYoutubeVideos } from '@/api/youtube/searchVideos';
 import { ITUNES_SEARCH } from '@/constants';
@@ -24,14 +24,19 @@ const toCreateMusicReqDto = (music: Music): CreateMusicReqDto => ({
 
 /**
  * 곡을 서버에 등록해 DB id를 가진 곡으로 바꾼다. 재생 큐·글쓰기·보관함은 DB id로 곡을 다루므로,
- * 외부 검색 결과를 쓰기 전에 거친다. 이미 등록된 곡은 요청 없이 그대로 돌려주고, 순서는 받은 그대로다.
- * 여러 곡을 한 번의 변경으로 다뤄 실패 알림이 곡 수만큼 뜨지 않는다.
+ * 외부 검색 결과를 쓰기 전에 거친다. 등록되지 않은 곡만 한 번의 요청으로 보내고(서버가 받은 순서대로 돌려준다),
+ * 모두 등록된 곡이면 요청하지 않는다. 순서는 받은 그대로다.
  * 곡 등록은 다른 화면이 보는 캐시를 바꾸지 않아 갱신할 것이 없다.
  */
 export const useRegisterMusics = () =>
   useMutation({
-    mutationFn: (musics: Music[]): Promise<Music[]> =>
-      Promise.all(musics.map((music) => (isRegistered(music) ? music : createMusic(toCreateMusicReqDto(music))))),
+    mutationFn: async (musics: Music[]): Promise<Music[]> => {
+      const unregistered = musics.filter((music) => !isRegistered(music));
+      if (unregistered.length === 0) return musics;
+      const registered = await createMusics({ musics: unregistered.map(toCreateMusicReqDto) });
+      const registeredOf = new Map(unregistered.map((music, index) => [music, registered[index] ?? music]));
+      return musics.map((music) => registeredOf.get(music) ?? music);
+    },
     meta: { errorMessage: '곡을 준비하지 못했습니다. 다시 시도해주세요.' },
   });
 
