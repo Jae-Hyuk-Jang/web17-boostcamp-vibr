@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { searchYoutubeVideos } from '@/api/youtube/searchVideos';
 import { youtubeVideoToMusic } from '@/mappers';
 import { useDebouncedValue } from '@/hooks';
@@ -29,7 +29,7 @@ export default function useYoutubeSearch({
   minQueryLength = YOUTUBE_SEARCH.MIN_QUERY_LENGTH,
 }: Options): Result {
   const debounced = useDebouncedValue(query, debounceMs);
-  const trimmedQuery = useMemo(() => debounced.trim(), [debounced]);
+  const trimmedQuery = debounced.trim();
 
   const [status, setStatus] = useState<SearchStatus>('idle');
   const [results, setResults] = useState<Music[]>([]);

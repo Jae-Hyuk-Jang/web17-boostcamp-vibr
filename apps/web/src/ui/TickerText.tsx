@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 
 type Props = {
   text: string;
@@ -22,11 +22,9 @@ export default function TickerText({ text, className = '', title, durationSec = 
   const [isOverflowed, setIsOverflowed] = useState(false);
   const [isMobileRunning, setIsMobileRunning] = useState(false);
 
-  const isTouchLike = useMemo(() => {
-    if (typeof window === 'undefined') return false;
-    // hover가 없거나 coarse pointer면 모바일/태블릿 취급
-    return window.matchMedia?.('(hover: none)').matches || window.matchMedia?.('(pointer: coarse)').matches;
-  }, []);
+  // hover가 없거나 coarse pointer면 모바일/태블릿 취급
+  const isTouchLike =
+    typeof window !== 'undefined' && (window.matchMedia?.('(hover: none)').matches || window.matchMedia?.('(pointer: coarse)').matches);
 
   const resetToStart = () => {
     const el = trackRef.current;

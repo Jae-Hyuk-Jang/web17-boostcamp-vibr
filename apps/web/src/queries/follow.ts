@@ -1,4 +1,3 @@
-import { useCallback } from 'react';
 import { useInfiniteQuery, useIsMutating, useMutation, useQueryClient, type InfiniteData, type Query, type QueryClient } from '@tanstack/react-query';
 import type { CursorPageDto, GetUserDto as Profile, UserDto, UserWithFollowStatusDto } from '@repo/dto';
 
@@ -130,13 +129,10 @@ export const useToggleFollow = (userId: string) => {
   });
 
   /** 지금 화면에 보이는 팔로우 여부를 넘기면 그 반대로 바꾼다 */
-  const toggleFollow = useCallback(
-    (isFollowing: boolean) => {
-      if (queryClient.isMutating({ mutationKey: userKeys.follow(userId) }) > 0) return;
-      mutate({ userId, isFollowing: !isFollowing });
-    },
-    [queryClient, userId, mutate],
-  );
+  const toggleFollow = (isFollowing: boolean) => {
+    if (queryClient.isMutating({ mutationKey: userKeys.follow(userId) }) > 0) return;
+    mutate({ userId, isFollowing: !isFollowing });
+  };
 
   return { toggleFollow, isPending };
 };

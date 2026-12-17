@@ -1,6 +1,6 @@
 'use client';
 
-import { useCallback, useRef, useState } from 'react';
+import { useRef, useState } from 'react';
 import { useQueryClient } from '@tanstack/react-query';
 import { Sparkles } from 'lucide-react';
 import type { MusicResponseDto as Music } from '@repo/dto';
@@ -25,11 +25,7 @@ export default function MusicPicker({ onAddMusics }: MusicPickerProps) {
   const [isOpen, setIsOpen] = useState(false);
   const containerRef = useRef<HTMLDivElement>(null);
 
-  useOutsideMouseDown(
-    containerRef,
-    isOpen,
-    useCallback(() => setIsOpen(false), []),
-  );
+  useOutsideMouseDown(containerRef, isOpen, () => setIsOpen(false));
 
   const handleQueryChange = (next: string) => {
     setQuery(next);

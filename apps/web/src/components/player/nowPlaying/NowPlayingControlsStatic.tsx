@@ -1,6 +1,5 @@
 'use client';
 
-import React, { memo } from 'react';
 import { Pause, Play, SkipBack, SkipForward } from 'lucide-react';
 import VolumeControl from '../VolumeControl';
 import Button from '@/ui/Button';
@@ -21,7 +20,7 @@ type Props = {
   onVolumeChange: (v: number) => void;
 };
 
-function NowPlayingControlsStaticBase({
+export default function NowPlayingControlsStatic({
   enabled,
   isPlaying,
   canPrev,
@@ -78,5 +77,3 @@ function NowPlayingControlsStaticBase({
     </div>
   );
 }
-
-export default memo(NowPlayingControlsStaticBase);

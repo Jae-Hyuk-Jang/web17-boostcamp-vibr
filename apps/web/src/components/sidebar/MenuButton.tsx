@@ -1,6 +1,6 @@
 import { SidebarItemTypeValues } from '@/constants';
 import { LucideProps } from 'lucide-react';
-import { ForwardRefExoticComponent, RefAttributes, memo, useCallback } from 'react';
+import { ForwardRefExoticComponent, RefAttributes } from 'react';
 
 interface MenuButtonProps {
   Icon: ForwardRefExoticComponent<Omit<LucideProps, 'ref'> & RefAttributes<SVGSVGElement>>;
@@ -12,10 +12,10 @@ interface MenuButtonProps {
   children: React.ReactNode;
 }
 
-function MenuButton({ type, Icon, label, onClick, isActive, shouldShowSpan, children }: MenuButtonProps) {
-  const handleClick = useCallback(() => {
+export default function MenuButton({ type, Icon, label, onClick, isActive, shouldShowSpan, children }: MenuButtonProps) {
+  const handleClick = () => {
     onClick(type);
-  }, [onClick, type]);
+  };
 
   return (
     // 이름은 늘 label이다. 접힌 사이드바에서는 버튼 안의 글자가 알림 수("2")뿐이라 그것이 이름이 됐다
@@ -37,5 +37,3 @@ function MenuButton({ type, Icon, label, onClick, isActive, shouldShowSpan, chil
     </button>
   );
 }
-
-export default memo(MenuButton);

@@ -1,4 +1,4 @@
-import { renderHook, waitFor } from '@testing-library/react';
+import { act, renderHook, waitFor } from '@testing-library/react';
 import { useInView } from 'react-intersection-observer';
 
 import useUserSearch from './useUserSearch';
@@ -48,6 +48,20 @@ describe('useUserSearch — 검색 초기 로드 실패 시 에러 상태 노출
 
     expect(searchUsers).not.toHaveBeenCalled();
     expect(result.current.status).toBe('idle');
+  });
+
+  it('다음 페이지만 받지 못하면 받은 결과를 그대로 보여 준다(오류로 바꾸지 않는다)', async () => {
+    searchUsers.mockResolvedValueOnce({ items: [{ id: 'u1', nickname: 'user1', profileImgUrl: null }], nextCursor: 'c1' });
+    searchUsers.mockRejectedValueOnce(new Error('network error'));
+
+    const { result } = renderHook(() => useUserSearch({ query: 'abcd', debounceMs: 0 }), { wrapper: createQueryClientWrapper() });
+    await waitFor(() => expect(result.current.hasNext).toBe(true));
+
+    act(() => result.current.loadMore());
+
+    await waitFor(() => expect(result.current.isLoadMoreError).toBe(true));
+    expect(result.current.status).toBe('success');
+    expect(result.current.results).toHaveLength(1);
   });
 
   it('결과가 없으면 status가 empty가 된다', async () => {

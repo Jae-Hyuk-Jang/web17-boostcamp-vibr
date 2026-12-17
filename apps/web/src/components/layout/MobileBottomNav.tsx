@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useState, useCallback, lazy, Suspense, useEffect } from 'react';
+import React, { useState, lazy, Suspense, useEffect } from 'react';
 import { usePathname, useRouter } from 'next/navigation';
 import { Home, Box, Plus, Search, User } from 'lucide-react';
 
@@ -40,39 +40,36 @@ export default function MobileBottomNav() {
     setIsSearchOpen(false);
   }, [pathname]);
 
-  const handleCloseSearch = useCallback(() => setIsSearchOpen(false), []);
+  const handleCloseSearch = () => setIsSearchOpen(false);
 
   const activeItem = pathname === '/' ? SidebarItemType.HOME : (pathname.split('/')[1] as string);
 
-  const handleItemClick = useCallback(
-    async (key: string) => {
-      switch (key) {
-        case SidebarItemType.HOME:
-          setIsSearchOpen(false);
-          router.push('/');
-          break;
-        case SidebarItemType.ARCHIVE:
-          setIsSearchOpen(false);
-          if (await requireLogin()) router.push('/archive');
-          break;
-        case 'create':
-          setIsSearchOpen(false);
-          if (await requireLogin()) openModal(MODAL_TYPES.WRITE);
-          break;
-        case SidebarItemType.SEARCH:
-          setIsSearchOpen((prev) => !prev);
-          break;
-        case SidebarItemType.PROFILE:
-          setIsSearchOpen(false);
-          {
-            const meId = await requireLogin();
-            if (meId) router.push(`/profile/${meId}`);
-          }
-          break;
-      }
-    },
-    [requireLogin, openModal, router],
-  );
+  const handleItemClick = async (key: string) => {
+    switch (key) {
+      case SidebarItemType.HOME:
+        setIsSearchOpen(false);
+        router.push('/');
+        break;
+      case SidebarItemType.ARCHIVE:
+        setIsSearchOpen(false);
+        if (await requireLogin()) router.push('/archive');
+        break;
+      case 'create':
+        setIsSearchOpen(false);
+        if (await requireLogin()) openModal(MODAL_TYPES.WRITE);
+        break;
+      case SidebarItemType.SEARCH:
+        setIsSearchOpen((prev) => !prev);
+        break;
+      case SidebarItemType.PROFILE:
+        setIsSearchOpen(false);
+        {
+          const meId = await requireLogin();
+          if (meId) router.push(`/profile/${meId}`);
+        }
+        break;
+    }
+  };
 
   return (
     <>

@@ -21,14 +21,11 @@ import { invalidateTargets } from '@/utils/invalidateTargets';
  * 실패 알림은 공용 오류 처리(queryClient.ts)가 meta.errorMessage로 한 번 띄운다.
  */
 
-// 게시글 상세는 자주 바뀌지 않으므로, 같은 게시글을 다른 진입점(모달·편집 등)에서 다시 열어도 이 시간 동안은 캐시를 쓴다
-const POST_DETAIL_STALE_TIME_MS = 60 * 1000;
-
+// 같은 게시글을 다른 진입점(모달·편집 등)에서 다시 열어도 앱 기본값(queryClient.ts의 staleTime, 60초) 동안은 캐시를 쓴다
 const postDetailQuery = (postId: string) =>
   queryOptions({
     queryKey: postKeys.detail(postId),
     queryFn: () => getPostDetail(postId),
-    staleTime: POST_DETAIL_STALE_TIME_MS,
   });
 
 /**

@@ -1,6 +1,6 @@
 'use client';
 
-import { useMemo, useState } from 'react';
+import { useState } from 'react';
 import { CheckCheck, Trash2 } from 'lucide-react';
 import NotiItem from './NotiItem';
 import type { NotiResponseDto } from '@repo/dto';
@@ -19,7 +19,7 @@ export default function NotiDrawerContent({ onNavigate }: { onNavigate?: () => v
   const { notis: rawNotis, status: notiFetchStatus, readNoti, readAllNotis, deleteAllNotis } = useNotifications();
   const [isConfirmOpen, setIsConfirmOpen] = useState(false);
 
-  const notis = useMemo(() => [...rawNotis].sort((a, b) => Date.parse(b.createdAt) - Date.parse(a.createdAt)), [rawNotis]);
+  const notis = [...rawNotis].sort((a, b) => Date.parse(b.createdAt) - Date.parse(a.createdAt));
 
   const handleClickNoti = (noti: NotiResponseDto) => {
     if (!noti.isRead) {

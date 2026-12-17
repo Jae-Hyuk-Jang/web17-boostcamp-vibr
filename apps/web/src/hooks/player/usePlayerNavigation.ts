@@ -1,6 +1,5 @@
 'use client';
 
-import { useCallback, useMemo } from 'react';
 import { usePlayerStore } from '@/stores';
 
 const findCurrentIndex = (currentMusicId: string | null, queueIds: string[]): number => {
@@ -21,16 +20,16 @@ export function usePlayerNavigation() {
   const playPrev = usePlayerStore((s) => s.playPrev);
   const playNext = usePlayerStore((s) => s.playNext);
 
-  const queueIds = useMemo(() => queue.map((m) => m.id), [queue]);
-  const currentIndex = useMemo(() => findCurrentIndex(currentMusic?.id ?? null, queueIds), [currentMusic?.id, queueIds]);
+  const queueIds = queue.map((m) => m.id);
+  const currentIndex = findCurrentIndex(currentMusic?.id ?? null, queueIds);
 
   const isPrevAvailable = currentIndex > 0;
   const isNextAvailable = currentIndex >= 0 && currentIndex < queue.length - 1;
 
-  const onTogglePlay = useCallback(() => {
+  const onTogglePlay = () => {
     if (!currentMusic) return;
     togglePlay();
-  }, [currentMusic, togglePlay]);
+  };
 
   return { currentMusic, isPlaying, isPrevAvailable, isNextAvailable, onTogglePlay, onPrev: playPrev, onNext: playNext };
 }

@@ -1,6 +1,6 @@
 'use client';
 
-import { useCallback, useEffect, useRef } from 'react';
+import { useEffect, useRef } from 'react';
 import { enqueueLog, makePostDetailLog } from '@/api/internal/log';
 
 type Options = {
@@ -43,9 +43,9 @@ export default function usePostDetailUxLog({ postId, userId, isPlaying, currentM
     };
   }, [postId]);
 
-  const recordPlayedMusic = useCallback((musicId: string) => {
+  const recordPlayedMusic = (musicId: string) => {
     if (musicId) playedMusicIdsRef.current.add(musicId);
-  }, []);
+  };
 
   // 이 게시글의 곡을 재생한 시간을 1초마다 더한다
   useEffect(() => {

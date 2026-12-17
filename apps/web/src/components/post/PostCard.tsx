@@ -1,7 +1,5 @@
 'use client';
 
-import { useCallback } from 'react';
-
 import { PostHeader, PostMedia, PostActions, PostContentPreview } from './index';
 import type { MusicResponseDto as Music, PostResponseDto as Post } from '@repo/dto';
 
@@ -28,19 +26,19 @@ export default function PostCard({ post, onPlay, onPlayAll, onUserClick, onOpenD
 
   const isOwner = post.author.id === userId;
 
-  const handleOpenDetail = useCallback(() => onOpenDetail(cachedPost), [onOpenDetail, cachedPost]);
+  const handleOpenDetail = () => onOpenDetail(cachedPost);
 
-  const handleToggleLike = useCallback(() => {
+  const handleToggleLike = () => {
     if (isAuthenticated) toggleLike();
-  }, [isAuthenticated, toggleLike]);
+  };
 
-  const handleOpenLikedUsers = useCallback(() => {
+  const handleOpenLikedUsers = () => {
     openModal(MODAL_TYPES.LIKED_USERS, { postId: post.id });
-  }, [openModal, post.id]);
+  };
 
-  const openEditPostModal = useCallback(() => {
+  const openEditPostModal = () => {
     openModal(MODAL_TYPES.POST_DETAIL, { postId: post.id, initialIsEditing: true });
-  }, [openModal, post.id]);
+  };
 
   return (
     <article onClick={handleOpenDetail} className="bg-white py-6 cursor-pointer">

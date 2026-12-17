@@ -1,6 +1,6 @@
 'use client';
 
-import { useCallback, useRef, useState } from 'react';
+import { useRef, useState } from 'react';
 import { VolumeX, Volume1, Volume2 } from 'lucide-react';
 import { useOutsideMouseDown } from '@/hooks/useOutsideMouseDown';
 import Slider from '@/ui/Slider';
@@ -22,11 +22,7 @@ export default function VolumeControl({ value, onChange, disabled = false }: Pro
   const wrapRef = useRef<HTMLDivElement | null>(null);
   const Icon = getVolumeIcon(value);
 
-  useOutsideMouseDown(
-    wrapRef,
-    isOpen,
-    useCallback(() => setIsOpen(false), []),
-  );
+  useOutsideMouseDown(wrapRef, isOpen, () => setIsOpen(false));
 
   const handleToggle = () => {
     if (disabled) return;

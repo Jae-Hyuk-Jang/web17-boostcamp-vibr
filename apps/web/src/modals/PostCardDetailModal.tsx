@@ -1,6 +1,6 @@
 'use client';
 
-import { useMemo, useState } from 'react';
+import { useState } from 'react';
 import { useRouter } from 'next/navigation';
 import type { MusicResponseDto as Music } from '@repo/dto';
 
@@ -49,7 +49,7 @@ function PostDetail({ postId, isInitiallyEditing }: Props) {
 
   // 모달이 열린 동안 재생한 곡을 기록하고, 모달이 사라질 때 보낸다
   const musics = post?.musics;
-  const postMusicIds = useMemo(() => (musics ?? []).map((m) => m.id), [musics]);
+  const postMusicIds = (musics ?? []).map((m) => m.id);
   const { recordPlayedMusic } = usePostDetailUxLog({ postId, userId, isPlaying, currentMusicId, postMusicIds });
 
   const handlePlay = (music: Music) => {

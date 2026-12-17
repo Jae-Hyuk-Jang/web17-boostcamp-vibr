@@ -3,7 +3,7 @@
 import { YOUTUBE_IFRAME_ID, YOUTUBE_IFRAME_SCRIPT_SRC } from '@/constants';
 import { usePlayerStore } from '@/stores';
 import { PlayerProgress } from '@/hooks/player/player.types';
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 
 declare global {
   interface Window {
@@ -14,6 +14,40 @@ declare global {
 type Props = {
   setProgress: React.Dispatch<React.SetStateAction<PlayerProgress>>;
   setIsTicking: React.Dispatch<React.SetStateAction<boolean>>;
+};
+
+// 훅의 값을 쓰지 않으므로 훅 밖에 둔다. 플레이어를 만드는 effect가 이 함수 때문에 다시 돌지 않는다
+const waitForYTReady = (intervalMs = 50): Promise<void> =>
+  new Promise((resolve) => {
+    const check = setInterval(() => {
+      if (window.YT?.Player) {
+        clearInterval(check);
+        resolve();
+      }
+    }, intervalMs);
+  });
+
+const appendYouTubeScript = () =>
+  new Promise<void>((resolve) => {
+    const tag = document.createElement('script');
+    tag.id = YOUTUBE_IFRAME_ID;
+    tag.src = YOUTUBE_IFRAME_SCRIPT_SRC;
+
+    // YouTube IFrame API가 정해 둔 이름의 전역 콜백이다
+    window.onYouTubeIframeAPIReady = () => resolve();
+    document.body.appendChild(tag);
+  });
+
+const loadScript = async () => {
+  if (window.YT?.Player) return;
+
+  const existing = document.getElementById(YOUTUBE_IFRAME_ID);
+  if (existing) {
+    await waitForYTReady();
+    return;
+  }
+
+  await appendYouTubeScript();
 };
 
 export function useYouTubePlayer({ setProgress, setIsTicking }: Props) {
@@ -27,41 +61,6 @@ export function useYouTubePlayer({ setProgress, setIsTicking }: Props) {
   const containerRef = useRef<HTMLDivElement | null>(null);
   const playerRef = useRef<YT.Player | null>(null);
   const queueLengthRef = useRef(queueLength);
-
-  const waitForYTReady = (intervalMs = 50): Promise<void> =>
-    new Promise((resolve) => {
-      const check = setInterval(() => {
-        if (window.YT?.Player) {
-          clearInterval(check);
-          resolve();
-        }
-      }, intervalMs);
-    });
-
-  const appendYouTubeScript = () =>
-    new Promise<void>((resolve) => {
-      const tag = document.createElement('script');
-      tag.id = YOUTUBE_IFRAME_ID;
-      tag.src = YOUTUBE_IFRAME_SCRIPT_SRC;
-
-      // YouTube IFrame API 자체가 요구하는 전역 콜백 계약(정해진 이름의 window
-      // 프로퍼티)이라 구조를 바꿔도 피할 수 없는 전역 쓰기 — effect 내부에서만 호출됨
-      // eslint-disable-next-line react-compiler/react-compiler
-      window.onYouTubeIframeAPIReady = () => resolve();
-      document.body.appendChild(tag);
-    });
-
-  const loadScript = useCallback(async () => {
-    if (window.YT?.Player) return;
-
-    const existing = document.getElementById(YOUTUBE_IFRAME_ID);
-    if (existing) {
-      await waitForYTReady();
-      return;
-    }
-
-    await appendYouTubeScript();
-  }, []);
 
   useEffect(() => {
     queueLengthRef.current = queueLength;
@@ -154,10 +153,9 @@ export function useYouTubePlayer({ setProgress, setIsTicking }: Props) {
       playerRef.current = null;
     };
     // queueLength 변화는 queueLengthRef로 우회하므로 deps에서 제외.
-    // loadScript/playNext/togglePlay/setPlayError/setProgress/setIsTicking은
-    // 전부 안정적 참조(useCallback([])/zustand action/useState setter)라
-    // 실질적으로 값이 바뀌지 않아 마운트 시 1회만 실행되는 동작은 그대로 유지됨
-  }, [loadScript, playNext, togglePlay, setPlayError, setProgress, setIsTicking]);
+    // playNext/togglePlay/setPlayError/setProgress/setIsTicking은 zustand action과 useState setter라
+    // 값이 바뀌지 않아 마운트 시 1회만 실행된다
+  }, [playNext, togglePlay, setPlayError, setProgress, setIsTicking]);
 
   return {
     containerRef,

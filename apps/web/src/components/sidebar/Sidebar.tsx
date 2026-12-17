@@ -1,7 +1,7 @@
 'use client';
 
 import { usePathname, useRouter } from 'next/navigation';
-import { useMemo, useState, lazy, useEffect, useRef, useCallback } from 'react';
+import { useState, lazy, useEffect, useRef } from 'react';
 import { LogIn, LogOut, Menu, Plus } from 'lucide-react';
 
 import { menuItems, SIDEBAR_WIDTH_EXPANDED, SIDEBAR_WIDTH_SHRINKED } from '@/constants';
@@ -34,12 +34,7 @@ export default function Sidebar() {
 
   const { unreadCount: unreadNotiCount } = useNotifications();
 
-  const initialActiveItem = useMemo<SidebarItemTypeValues>(() => {
-    if (pathname === '/') {
-      return SidebarItemType.HOME;
-    }
-    return pathname.split('/')[1] as SidebarItemTypeValues;
-  }, [pathname]);
+  const initialActiveItem = pathname === '/' ? SidebarItemType.HOME : (pathname.split('/')[1] as SidebarItemTypeValues);
 
   const [isExpanded, setIsExpanded] = useState(false);
   const [activeItem, setActiveItem] = useState<SidebarItemTypeValues>(initialActiveItem);
@@ -59,66 +54,54 @@ export default function Sidebar() {
   const isSearchOpen = activeDrawer === SidebarItemType.SEARCH;
   const isNotificationOpen = activeDrawer === SidebarItemType.NOTIFICATION;
 
-  const handleToggleSidebar = useCallback(() => setIsExpanded((prev) => !prev), []);
+  const handleToggleSidebar = () => setIsExpanded((prev) => !prev);
 
-  const handleCloseDrawer = useCallback(() => setActiveDrawer(null), []);
+  const handleCloseDrawer = () => setActiveDrawer(null);
 
-  const handleOpenDrawer = useCallback(
-    (type: SidebarItemTypeValues) => {
-      setActiveDrawer((currentDrawer) => {
-        if (currentDrawer === type) {
-          return null;
-        }
-
-        if (isExpanded) setIsExpanded(false);
-        return type;
-      });
-    },
-    [isExpanded],
-  );
-
-  const handleMyProfileNavigate = useCallback(
-    (meId: string) => {
-      setActiveItem(SidebarItemType.PROFILE);
-      router.push(`/profile/${meId}`);
-    },
-    [router],
-  );
-
-  const handleNavigate = useCallback(
-    (type: SidebarItemTypeValues) => {
-      setActiveItem(type);
-      router.push(type === SidebarItemType.HOME ? '/' : `/${type}`);
-    },
-    [router],
-  );
-
-  const handleItemClick = useCallback(
-    async (type: SidebarItemTypeValues) => {
-      // 드로어 아이콘 클릭 시 토글 로직 수행
-      if (isDrawerItem(type)) {
-        setActiveItem(type);
-        handleOpenDrawer(type);
-        return;
+  const handleOpenDrawer = (type: SidebarItemTypeValues) => {
+    setActiveDrawer((currentDrawer) => {
+      if (currentDrawer === type) {
+        return null;
       }
 
-      // 일반 메뉴 아이템 클릭 시, 열려 있는 드로어를 닫고 페이지 이동/모달 오픈
-      handleCloseDrawer();
+      if (isExpanded) setIsExpanded(false);
+      return type;
+    });
+  };
 
-      const meId = needLogin(type) ? await requireLogin() : null;
-      if (needLogin(type) && !meId) return;
+  const handleMyProfileNavigate = (meId: string) => {
+    setActiveItem(SidebarItemType.PROFILE);
+    router.push(`/profile/${meId}`);
+  };
 
-      if (type === SidebarItemType.PROFILE && meId) handleMyProfileNavigate(meId);
-      else handleNavigate(type);
-    },
-    [handleCloseDrawer, handleOpenDrawer, requireLogin, handleMyProfileNavigate, handleNavigate],
-  );
+  const handleNavigate = (type: SidebarItemTypeValues) => {
+    setActiveItem(type);
+    router.push(type === SidebarItemType.HOME ? '/' : `/${type}`);
+  };
 
-  const handleOpenWriteModal = useCallback(async () => {
+  const handleItemClick = async (type: SidebarItemTypeValues) => {
+    // 드로어 아이콘 클릭 시 토글 로직 수행
+    if (isDrawerItem(type)) {
+      setActiveItem(type);
+      handleOpenDrawer(type);
+      return;
+    }
+
+    // 일반 메뉴 아이템 클릭 시, 열려 있는 드로어를 닫고 페이지 이동/모달 오픈
+    handleCloseDrawer();
+
+    const meId = needLogin(type) ? await requireLogin() : null;
+    if (needLogin(type) && !meId) return;
+
+    if (type === SidebarItemType.PROFILE && meId) handleMyProfileNavigate(meId);
+    else handleNavigate(type);
+  };
+
+  const handleOpenWriteModal = async () => {
     if (await requireLogin()) openModal(MODAL_TYPES.WRITE);
-  }, [requireLogin, openModal]);
+  };
 
-  const handleLoginButtonClick = useCallback(() => {
+  const handleLoginButtonClick = () => {
     if (isLoading) return;
 
     if (!isAuthenticated) {
@@ -132,7 +115,7 @@ export default function Sidebar() {
     useModalStore.getState().closeModal();
     clearGuestQueueSession();
     window.location.assign('/');
-  }, [isLoading, isAuthenticated, openModal]);
+  };
 
   useEffect(() => {
     // 페이지 url 경로가 바뀔 때마다 사이드바 활성화 아이콘을 현재 pathname 기반으로 업데이트
@@ -145,21 +128,21 @@ export default function Sidebar() {
   }, [activeDrawer, initialActiveItem]);
 
   // 드로어에서 연 모달·확인창은 sidebarRef 밖에 그려지지만, 그 위를 누른 것은 바깥 클릭으로 보지 않는다
-  const handleMouseDownOutside = useCallback(() => {
+  const handleMouseDownOutside = () => {
     if (!hasOpenLayer()) handleCloseDrawer();
-  }, [handleCloseDrawer]);
+  };
   useOutsideMouseDown(sidebarRef, activeDrawer !== null, handleMouseDownOutside);
 
   useEffect(() => {
     // ESC 키로 열린 드로어 닫기 (모달이나 확인창이 떠 있으면 그것이 먼저 닫힌다)
     const handleEsc = (event: KeyboardEvent) => {
       if (event.key !== 'Escape' || hasOpenLayer()) return;
-      if (activeDrawer) handleCloseDrawer();
+      if (activeDrawer) setActiveDrawer(null);
     };
 
     document.addEventListener('keydown', handleEsc);
     return () => document.removeEventListener('keydown', handleEsc);
-  }, [activeDrawer, handleCloseDrawer]);
+  }, [activeDrawer]);
 
   return (
     <div className="flex h-full relative z-30" ref={sidebarRef}>

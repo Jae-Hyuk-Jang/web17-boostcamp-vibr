@@ -1,6 +1,6 @@
 'use client';
 
-import { useMemo, useState } from 'react';
+import { useState } from 'react';
 import { useItunesSearch, useUserSearch, useYoutubeSearch } from '@/hooks';
 import { SearchMode } from '@/hooks/search/search.types';
 
@@ -12,7 +12,7 @@ export default function useSearchDrawer({ enabled }: { enabled: boolean }) {
   const users = useUserSearch({ query, enabled: enabled && mode === 'user' });
   const videos = useYoutubeSearch({ query, enabled: enabled && mode === 'video' });
 
-  const active = useMemo(() => (mode === 'user' ? users : mode === 'video' ? videos : itunes), [mode, users, itunes, videos]);
+  const active = mode === 'user' ? users : mode === 'video' ? videos : itunes;
 
   return {
     query,

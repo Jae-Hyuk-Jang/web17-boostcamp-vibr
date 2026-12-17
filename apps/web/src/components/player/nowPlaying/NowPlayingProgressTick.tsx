@@ -1,7 +1,6 @@
 'use client';
 
 import type { MusicResponseDto as Music } from '@repo/dto';
-import React, { memo, useMemo } from 'react';
 import { formatMs, formatMsInWords } from '@/utils';
 import Slider from '@/ui/Slider';
 import { usePlaybackProgress, usePlaybackRefs } from './PlaybackProvider';
@@ -10,19 +9,16 @@ type Props = {
   currentMusic: Music | null;
 };
 
-function NowPlayingProgressTickBase({ currentMusic }: Props) {
+export default function NowPlayingProgressTick({ currentMusic }: Props) {
   const { positionMs, durationMs: rawDurationMs } = usePlaybackProgress();
   const { seekToMs } = usePlaybackRefs();
 
   const isEnabled = Boolean(currentMusic);
 
-  const durationMs = useMemo(() => {
-    if (!currentMusic) return 0;
-    return rawDurationMs > 0 ? rawDurationMs : currentMusic.durationMs;
-  }, [currentMusic, rawDurationMs]);
+  const durationMs = !currentMusic ? 0 : rawDurationMs > 0 ? rawDurationMs : currentMusic.durationMs;
 
-  const currentText = useMemo(() => formatMs(positionMs), [positionMs]);
-  const durationText = useMemo(() => formatMs(durationMs), [durationMs]);
+  const currentText = formatMs(positionMs);
+  const durationText = formatMs(durationMs);
 
   return (
     <div className={`mb-3${isEnabled ? '' : ' opacity-50'}`}>
@@ -44,5 +40,3 @@ function NowPlayingProgressTickBase({ currentMusic }: Props) {
     </div>
   );
 }
-
-export default memo(NowPlayingProgressTickBase);

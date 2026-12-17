@@ -1,7 +1,6 @@
 'use client';
 
 import { MusicProvider } from '@repo/dto/values';
-import { useCallback } from 'react';
 import { useMusicActions, usePlayerNavigation } from '@/hooks';
 import { usePlayerStore } from '@/stores';
 
@@ -20,25 +19,25 @@ export default function NowPlaying() {
   const isPlayable = Boolean(currentMusic);
   const isYouTube = currentMusic?.provider === MusicProvider.YOUTUBE;
 
-  const clearPlayError = useCallback(() => setPlayError(null), [setPlayError]);
+  const clearPlayError = () => setPlayError(null);
 
-  const safeTogglePlay = useCallback(() => {
+  const safeTogglePlay = () => {
     if (!isPlayable) return;
     clearPlayError();
     onTogglePlay();
-  }, [isPlayable, clearPlayError, onTogglePlay]);
+  };
 
-  const safePrev = useCallback(() => {
+  const safePrev = () => {
     if (!isPrevAvailable) return;
     clearPlayError();
     onPrev();
-  }, [isPrevAvailable, clearPlayError, onPrev]);
+  };
 
-  const safeNext = useCallback(() => {
+  const safeNext = () => {
     if (!isNextAvailable) return;
     clearPlayError();
     onNext();
-  }, [isNextAvailable, clearPlayError, onNext]);
+  };
 
   const currentMusics = currentMusic ? [currentMusic] : [];
 

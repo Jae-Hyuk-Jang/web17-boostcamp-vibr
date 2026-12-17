@@ -1,7 +1,6 @@
 'use client';
 
 import type { MusicResponseDto as Music } from '@repo/dto';
-import React, { memo } from 'react';
 import { Box, Plus } from 'lucide-react';
 import TickerText from '@/ui/TickerText';
 import Button from '@/ui/Button';
@@ -14,7 +13,7 @@ type Props = {
   onSave: () => void;
 };
 
-function NowPlayingMetaActionsBase({ currentMusic, playError, onPost, onSave }: Props) {
+export default function NowPlayingMetaActions({ currentMusic, playError, onPost, onSave }: Props) {
   const isEnabled = Boolean(currentMusic);
 
   return (
@@ -53,5 +52,3 @@ function NowPlayingMetaActionsBase({ currentMusic, playError, onPost, onSave }: 
     </>
   );
 }
-
-export default memo(NowPlayingMetaActionsBase);

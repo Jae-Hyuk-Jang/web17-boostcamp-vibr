@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 
 import { searchItunesSongs } from '@/api/itunes/searchSongs';
 import { itunesSongToMusic } from '@/mappers';
@@ -36,7 +36,7 @@ export default function useItunesSearch({
   country = ITUNES_SEARCH.COUNTRY,
 }: Options): Result {
   const debounced = useDebouncedValue(query, debounceMs);
-  const trimmedQuery = useMemo(() => debounced.trim(), [debounced]);
+  const trimmedQuery = debounced.trim();
 
   const [status, setStatus] = useState<SearchStatus>('idle');
   const [results, setResults] = useState<Music[]>([]);

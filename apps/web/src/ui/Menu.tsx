@@ -1,6 +1,6 @@
 'use client';
 
-import { useCallback, useEffect, useRef, useState, type FocusEvent, type MouseEvent as ReactMouseEvent } from 'react';
+import { useEffect, useRef, useState, type FocusEvent, type MouseEvent as ReactMouseEvent } from 'react';
 import { MoreHorizontal, type LucideIcon } from 'lucide-react';
 import { useOutsideMouseDown } from '@/hooks/useOutsideMouseDown';
 import Button from './Button';
@@ -30,7 +30,7 @@ export default function Menu({ label, items }: MenuProps) {
   const [placement, setPlacement] = useState<'above' | 'below' | null>(null);
   const isOpen = placement !== null;
 
-  const close = useCallback(() => setPlacement(null), []);
+  const close = () => setPlacement(null);
   useOutsideMouseDown(areaRef, isOpen, close);
 
   useEffect(() => {
@@ -39,13 +39,13 @@ export default function Menu({ label, items }: MenuProps) {
       if (e.key !== 'Escape') return;
       // 모달 안에서 열었으면 메뉴만 닫고 모달은 둔다(모달의 Escape는 window에서 듣는다)
       e.stopPropagation();
-      close();
+      setPlacement(null);
       // 키보드로 이어서 움직일 수 있게 한다
       buttonRef.current?.focus();
     };
     document.addEventListener('keydown', handleKeyDown);
     return () => document.removeEventListener('keydown', handleKeyDown);
-  }, [isOpen, close]);
+  }, [isOpen]);
 
   const handleToggle = (e: ReactMouseEvent<HTMLButtonElement>) => {
     if (isOpen) {

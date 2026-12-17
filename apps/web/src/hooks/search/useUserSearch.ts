@@ -1,7 +1,5 @@
 'use client';
 
-import { useMemo } from 'react';
-
 import { useDebouncedValue } from '@/hooks';
 import { ITUNES_SEARCH } from '@/constants';
 import { SearchStatus } from '@/hooks/search/search.types';
@@ -25,7 +23,7 @@ export default function useUserSearch({
   minQueryLength = ITUNES_SEARCH.MIN_QUERY_LENGTH,
 }: Options) {
   const debounced = useDebouncedValue(query, debounceMs);
-  const trimmedQuery = useMemo(() => debounced.trim(), [debounced]);
+  const trimmedQuery = debounced.trim();
   const isFetchable = enabled && trimmedQuery.length > 0 && trimmedQuery.length >= minQueryLength;
 
   const { data, isPending, isError, fetchNextPage, hasNextPage, isFetchingNextPage, isFetchNextPageError } = useUserSearchQuery({
@@ -33,18 +31,10 @@ export default function useUserSearch({
     enabled: isFetchable,
   });
 
-  const items = useMemo(() => data?.pages.flatMap((p) => p.items) ?? [], [data]);
+  const items = data?.pages.flatMap((p) => p.items) ?? [];
 
-  const status: SearchStatus = useMemo(() => {
-    if (!isFetchable) return 'idle';
-
-    if (isPending) return 'loading';
-    // 초기 로드가 실패해 보여줄 결과가 하나도 없는 경우에만 에러로 취급한다.
-    // 이미 로드된 결과가 있는 상태에서 추가 로드(다음 페이지)만 실패한 경우는 기존 결과를 유지한다.
-    if (isError && items.length === 0) return 'error';
-    if (items.length === 0) return 'empty';
-    return 'success';
-  }, [isFetchable, isPending, isError, items.length]);
+  // 받은 결과가 하나라도 있으면 다음 페이지만 실패해도 그 결과를 보여 준다. 오류는 보여 줄 결과가 없을 때만이다
+  const status: SearchStatus = !isFetchable ? 'idle' : isPending ? 'loading' : items.length > 0 ? 'success' : isError ? 'error' : 'empty';
 
   // 요청 실패의 기술 문구("Request failed with status code 500")를 화면에 보이지 않는다
   const errorMessage = status === 'error' ? '사용자를 검색하지 못했습니다.' : null;

@@ -2,7 +2,6 @@
 
 import type { MusicResponseDto as Music } from '@repo/dto';
 import Image from 'next/image';
-import React, { memo } from 'react';
 import { DEFAULT_IMAGES } from '@/constants';
 import { usePlaybackRefs } from './PlaybackProvider';
 
@@ -11,7 +10,7 @@ type Props = {
   isYouTube: boolean;
 };
 
-function NowPlayingCoverPlaybackBase({ currentMusic, isYouTube }: Props) {
+export default function NowPlayingCoverPlayback({ currentMusic, isYouTube }: Props) {
   const { containerRef } = usePlaybackRefs();
 
   return (
@@ -32,5 +31,3 @@ function NowPlayingCoverPlaybackBase({ currentMusic, isYouTube }: Props) {
     </div>
   );
 }
-
-export default memo(NowPlayingCoverPlaybackBase);

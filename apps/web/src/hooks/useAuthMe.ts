@@ -1,6 +1,5 @@
 'use client';
 
-import { useCallback } from 'react';
 import { useQueryClient } from '@tanstack/react-query';
 import { authMeQueryOptions, useAuthMeQuery } from '@/queries/auth';
 import { MODAL_TYPES, useModalStore } from '@/stores';
@@ -29,7 +28,7 @@ export function useRequireLogin() {
   const queryClient = useQueryClient();
   const openModal = useModalStore((s) => s.openModal);
 
-  return useCallback(async (): Promise<string | null> => {
+  return async (): Promise<string | null> => {
     if (userId) return userId;
     if (isLoading) {
       const me = await queryClient.fetchQuery(authMeQueryOptions).catch(() => null);
@@ -37,5 +36,5 @@ export function useRequireLogin() {
     }
     openModal(MODAL_TYPES.LOGIN);
     return null;
-  }, [userId, isLoading, queryClient, openModal]);
+  };
 }

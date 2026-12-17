@@ -1,6 +1,6 @@
 'use client';
 
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { usePlayerStore } from '@/stores';
 import { Playback, PlayerProgress } from '@/hooks/player/player.types';
 import { clamp01, clampMs } from '@/utils';
@@ -149,26 +149,27 @@ export const useItunesHook = (): Playback => {
     };
   }, [playNext, queueLength]);
 
+  // 길이를 함수 밖에서 읽어, 컴파일러가 progress 전체가 아니라 길이에 기대게 한다.
+  // progress에 기대면 재생 위치가 바뀔 때마다 seekToMs가 새로 만들어지고, 이것을 받는 화면(표지)이 함께 다시 그려진다
+  const { durationMs } = progress;
+
   // Seek API (UI에서 클릭/드래그로 호출)
-  const seekToMs = useCallback(
-    (ms: number) => {
-      const audio = audioRef.current;
-      if (!audio) return;
+  const seekToMs = (ms: number) => {
+    const audio = audioRef.current;
+    if (!audio) return;
 
-      // duration 우선순위: audio.duration -> progress.durationMs
-      const metaMs = Number.isFinite(audio.duration) ? Math.floor(audio.duration * 1000) : 0;
-      const maxMs = metaMs > 0 ? metaMs : progress.durationMs;
+    // duration 우선순위: audio.duration -> progress.durationMs
+    const metaMs = Number.isFinite(audio.duration) ? Math.floor(audio.duration * 1000) : 0;
+    const maxMs = metaMs > 0 ? metaMs : durationMs;
 
-      if (maxMs <= 0) return;
+    if (maxMs <= 0) return;
 
-      const nextMs = clampMs(ms, maxMs);
-      audio.currentTime = nextMs / 1000;
+    const nextMs = clampMs(ms, maxMs);
+    audio.currentTime = nextMs / 1000;
 
-      // 즉시 UI 반영 (timeupdate 기다리지 않음)
-      setProgress((prev) => ({ ...prev, positionMs: nextMs, durationMs: maxMs || prev.durationMs }));
-    },
-    [progress.durationMs],
-  );
+    // 즉시 UI 반영 (timeupdate 기다리지 않음)
+    setProgress((prev) => ({ ...prev, positionMs: nextMs, durationMs: maxMs || prev.durationMs }));
+  };
 
   return { ...progress, seekToMs };
 };

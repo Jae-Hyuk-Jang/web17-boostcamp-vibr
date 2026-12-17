@@ -1,6 +1,6 @@
 'use client';
 
-import React, { createContext, useContext, useMemo } from 'react';
+import React, { createContext, useContext } from 'react';
 import { usePlayerStore } from '@/stores';
 import type { PlaybackEngine } from '@/hooks/player/player.types';
 import { ENGINE_REGISTRY, DEFAULT_ENGINE_PROVIDER } from './engineRegistry';
@@ -13,16 +13,10 @@ const PlaybackProgressContext = createContext<PlaybackProgressValue | null>(null
 
 function PlaybackContexts({ engine, children }: { engine: PlaybackEngine; children: React.ReactNode }) {
   // 거의 안 변하는 값들만(cover는 이것만 구독)
-  const refsValue = useMemo<PlaybackRefsValue>(
-    () => ({ containerRef: engine.containerRef, seekToMs: engine.seekToMs }),
-    [engine.containerRef, engine.seekToMs],
-  );
+  const refsValue: PlaybackRefsValue = { containerRef: engine.containerRef, seekToMs: engine.seekToMs };
 
   // tick으로 자주 변하는 값들만(progress는 이것만 구독)
-  const progressValue = useMemo<PlaybackProgressValue>(
-    () => ({ positionMs: engine.positionMs, durationMs: engine.durationMs }),
-    [engine.positionMs, engine.durationMs],
-  );
+  const progressValue: PlaybackProgressValue = { positionMs: engine.positionMs, durationMs: engine.durationMs };
 
   return (
     <PlaybackRefsContext.Provider value={refsValue}>

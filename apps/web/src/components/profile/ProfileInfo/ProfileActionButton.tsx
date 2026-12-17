@@ -1,6 +1,6 @@
 'use client';
 
-import { useCallback, useState } from 'react';
+import { useState } from 'react';
 import Button from '@/ui/Button';
 import { useToggleFollow } from '@/queries/follow';
 
@@ -14,10 +14,10 @@ interface ProfileActionButtonProps {
 export default function ProfileActionButton({ loggedInUserId, profileUserId, isFollowing, renderIn = 'page' }: ProfileActionButtonProps) {
   // ⚠️ 리캡 기능 구현 이후 삭제 예정 - '준비중' 안내 임시 처리
   const [isShowingRecapHint, setIsShowingRecapHint] = useState(false);
-  const handleRecapClick = useCallback(() => {
+  const handleRecapClick = () => {
     setIsShowingRecapHint(true);
     setTimeout(() => setIsShowingRecapHint(false), 1800);
-  }, []);
+  };
 
   const isLoggedIn = !!loggedInUserId;
   const isMyProfile = loggedInUserId === profileUserId;
