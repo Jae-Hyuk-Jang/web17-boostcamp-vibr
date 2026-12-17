@@ -48,7 +48,7 @@ const renderActions = async (auth: AuthState = 'loggedIn') => {
   return rendered;
 };
 
-describe('useMusicActions — 곡을 서버에 등록한 뒤 재생·글쓰기·보관함 저장으로 넘긴다', () => {
+describe('useMusicActions — 곡을 서버에 등록한 뒤 재생·글쓰기·보관함 저장으로 넘긴다(로그인하지 않은 재생은 등록하지 않는다)', () => {
   const initialPlayerState = usePlayerStore.getState();
   const playMusic = jest.fn();
 
@@ -187,6 +187,56 @@ describe('useMusicActions — 곡을 서버에 등록한 뒤 재생·글쓰기·
 
     expect(createMusics).not.toHaveBeenCalled();
     expect(useModalStore.getState().modalType).toBe(MODAL_TYPES.LOGIN);
+  });
+
+  it('로그인하지 않았으면 곡을 등록하지 않고 받은 곡 그대로 재생한다(곡 등록은 로그인해야 한다)', async () => {
+    const { result } = await renderActions('guest');
+
+    await act(() => result.current.addMusicToPlayer(music('external-1', '곡')));
+
+    expect(createMusics).not.toHaveBeenCalled();
+    expect(playMusic).toHaveBeenCalledWith(music('external-1', '곡'));
+    expect(useModalStore.getState().isOpen).toBe(false); // 재생에는 로그인 창을 띄우지 않는다
+  });
+
+  it('로그인 정보를 받는 중에 재생하면 기다렸다가, 로그인했으면 등록한 곡으로 재생한다', async () => {
+    let resolveMe: (me: unknown) => void = () => {};
+    authMe.mockReturnValueOnce(new Promise((resolve) => (resolveMe = resolve)));
+    createMusics.mockResolvedValue([music(DB_ID, '곡')]);
+    const { result } = await renderActions('loading');
+
+    let playing: Promise<void> = Promise.resolve();
+    act(() => {
+      playing = result.current.addMusicToPlayer(music('external-1', '곡'));
+    });
+    expect(playMusic).not.toHaveBeenCalled();
+
+    await act(async () => {
+      resolveMe({ id: 'me', nickname: '나', profileImgUrl: '' });
+      await playing;
+    });
+
+    expect(playMusic).toHaveBeenCalledWith(music(DB_ID, '곡'));
+    expect(authMe).toHaveBeenCalledTimes(1);
+  });
+
+  it('로그인 정보를 받는 중에 재생하고 로그인하지 않은 것으로 끝나면 등록하지 않고 재생한다', async () => {
+    let rejectMe: (error: Error) => void = () => {};
+    authMe.mockReturnValueOnce(new Promise((_, reject) => (rejectMe = reject)));
+    const { result } = await renderActions('loading');
+
+    let playing: Promise<void> = Promise.resolve();
+    act(() => {
+      playing = result.current.addMusicToPlayer(music('external-1', '곡'));
+    });
+    await act(async () => {
+      rejectMe(new Error('401'));
+      await playing;
+    });
+
+    expect(createMusics).not.toHaveBeenCalled();
+    expect(playMusic).toHaveBeenCalledWith(music('external-1', '곡'));
+    expect(useModalStore.getState().isOpen).toBe(false);
   });
 
   it('곡이 없으면 로그인을 확인한 뒤 아무것도 열지 않는다', async () => {
