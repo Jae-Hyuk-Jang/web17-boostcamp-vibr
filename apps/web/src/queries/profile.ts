@@ -5,6 +5,7 @@ import { getPostDetail, getUserProfilePosts } from '@/api/internal/post';
 import { getUser, updateProfile } from '@/api/internal/user';
 import { authKeys, invalidationTargets, postKeys, profileKeys } from '@/queryKeys';
 import { invalidateTargets } from '@/utils/invalidateTargets';
+import { cursorPageOptions, type CursorPage } from '@/utils/cursorPage';
 
 /*
  * 프로필을 읽고 바꾸는 훅.
@@ -19,12 +20,6 @@ import { invalidateTargets } from '@/utils/invalidateTargets';
 // 같은 값을 쓴다.
 export const PROFILE_STALE_TIME_MS = 60 * 1000;
 
-type Page<TItem> = {
-  items: TItem[];
-  hasNext: boolean;
-  nextCursor?: string;
-};
-
 /** 프로필 정보 */
 export const useProfile = (userId: string, enabled: boolean = true) =>
   useQuery({
@@ -38,9 +33,8 @@ export const useProfile = (userId: string, enabled: boolean = true) =>
 export const useProfileGrid = (userId: string) =>
   useInfiniteQuery({
     queryKey: profileKeys.grid(userId),
-    queryFn: ({ pageParam }: { pageParam: string | undefined }): Promise<Page<PostPreview>> => getUserProfilePosts(userId, pageParam),
-    initialPageParam: undefined as string | undefined,
-    getNextPageParam: (lastPage) => (lastPage.hasNext ? lastPage.nextCursor : undefined),
+    queryFn: ({ pageParam }: { pageParam: string | undefined }): Promise<CursorPage<PostPreview>> => getUserProfilePosts(userId, pageParam),
+    ...cursorPageOptions,
   });
 
 /**
@@ -52,7 +46,7 @@ export const useProfilePostsFeed = (userId: string) => {
   const queryClient = useQueryClient();
   return useInfiniteQuery({
     queryKey: profileKeys.postsFeed(userId),
-    queryFn: async ({ pageParam }: { pageParam: string | undefined }): Promise<Page<Post>> => {
+    queryFn: async ({ pageParam }: { pageParam: string | undefined }): Promise<CursorPage<Post>> => {
       const { items: previews, hasNext, nextCursor } = await getUserProfilePosts(userId, pageParam);
       const posts = await Promise.all(
         previews.map(async (preview) => {
@@ -63,8 +57,7 @@ export const useProfilePostsFeed = (userId: string) => {
       );
       return { items: posts, hasNext, nextCursor };
     },
-    initialPageParam: undefined as string | undefined,
-    getNextPageParam: (lastPage) => (lastPage.hasNext ? lastPage.nextCursor : undefined),
+    ...cursorPageOptions,
   });
 };
 

@@ -1,5 +1,6 @@
 import type { MusicResponseDto as Music } from '@repo/dto';
 import { create } from 'zustand';
+import { clamp01 } from '@/utils/clamp';
 import { moveItem, uniqueById } from '@/utils/list';
 
 /**
@@ -70,8 +71,6 @@ const findCurrentIndex = (queue: Music[], current: Music | null): number => {
   if (!current) return -1;
   return queue.findIndex((item) => item.id === current.id);
 };
-
-const clamp01 = (v: number): number => Math.min(1, Math.max(0, v));
 
 /**
  * 큐에서 해당 곡이 이미 있으면 제거하고 맨 뒤에 추가(=재생/추가 시 최근 곡을 뒤로 보냄)

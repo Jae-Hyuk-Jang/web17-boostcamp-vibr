@@ -1,7 +1,7 @@
 'use client';
 
 import { Heart, Send } from 'lucide-react';
-import { toast } from 'react-toastify';
+import { copyPostLink } from '@/utils/postLink';
 
 import { useAuthMe } from '@/hooks/auth/client';
 import { usePostDetail, useTogglePostLike } from '@/queries/post';
@@ -17,18 +17,6 @@ export default function PostDetailActions({ postId }: Props) {
   const { toggleLike: onToggleLike, isPending: isSubmitting } = useTogglePostLike(postId);
   const isLiked = post?.isLiked ?? false;
   const likeCount = post?.likeCount ?? 0;
-
-  const handleCopyLink = async (postId: string) => {
-    const link = `${window.location.origin}/post/${postId}`;
-
-    try {
-      await navigator.clipboard.writeText(link);
-      toast.success('링크가 복사되었습니다!'); // 사용자 피드백
-    } catch (err) {
-      console.error('링크 복사 실패:', err);
-      toast.error('링크 복사에 실패했습니다.');
-    }
-  };
 
   return (
     <div className="p-4 border-t-2 border-primary/10 bg-gray-4/30 shrink-0">
@@ -54,7 +42,7 @@ export default function PostDetailActions({ postId }: Props) {
         {/* 좋아요한 사람 목록은 게시글 카드의 좋아요 수에서 연다. 모달 위에 모달을 또 띄우지 않는다 */}
         <span className="font-black text-sm text-primary">좋아요 {likeCount}개</span>
 
-        <button onClick={() => handleCopyLink(postId)} aria-label="링크 복사" className="font-black text-sm text-primary hover:underline">
+        <button onClick={() => void copyPostLink(postId)} aria-label="링크 복사" className="font-black text-sm text-primary hover:underline">
           <Send />
         </button>
       </div>

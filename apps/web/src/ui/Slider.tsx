@@ -2,6 +2,7 @@
 
 import { useState, type PointerEvent } from 'react';
 import { twMerge } from 'tailwind-merge';
+import { clamp, clamp01 } from '@/utils/clamp';
 
 interface SliderProps {
   value: number;
@@ -41,12 +42,12 @@ export default function Slider({
   // 끄는 동안의 값. 끄는 동안에는 바깥에서 오는 값(재생 위치)이 바뀌어도 손을 따라간다
   const [draft, setDraft] = useState<number | null>(null);
   const shown = draft ?? value;
-  const percent = max > 0 ? Math.min(100, Math.max(0, (shown / max) * 100)) : 0;
+  const percent = max > 0 ? clamp((shown / max) * 100, 0, 100) : 0;
 
   const valueAt = (e: PointerEvent<HTMLDivElement>) => {
     const { left, width } = e.currentTarget.getBoundingClientRect();
     if (width <= 0) return 0;
-    return Math.min(1, Math.max(0, (e.clientX - left) / width)) * max;
+    return clamp01((e.clientX - left) / width) * max;
   };
 
   const move = (next: number) => {

@@ -1,6 +1,7 @@
 'use client';
 
 import { useCallback, useEffect, useRef, useState } from 'react';
+import { clamp } from '@/utils/clamp';
 import { readStorage, writeStorage } from '@/utils/storage';
 
 type ResizeDirection = 'left' | 'right';
@@ -21,8 +22,6 @@ type UseResizableOptions = {
   /** 있으면 localStorage에 너비 영속화 */
   storageKey?: string;
 };
-
-const clamp = (value: number, min: number, max: number) => Math.min(max, Math.max(min, value));
 
 /**
  * 패널 너비를 마우스/터치 드래그로 조절하는 훅.
