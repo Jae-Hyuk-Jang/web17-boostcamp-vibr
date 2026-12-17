@@ -3,6 +3,7 @@
 import { useRef, type ReactNode } from 'react';
 import { ChevronLeft, ChevronRight } from 'lucide-react';
 import { useHorizontalScrollEdges } from '@/hooks';
+import Button from './Button';
 
 interface HorizontalScrollerProps {
   /** 줄 위 왼쪽에 놓을 제목 */
@@ -15,9 +16,6 @@ interface HorizontalScrollerProps {
 
 /** 좌우 버튼으로 한 번에 넘기는 양(보이는 폭 대비) */
 const SCROLL_STEP_RATIO = 0.8;
-
-const SCROLL_BUTTON_CLASS_NAME =
-  'flex size-9 items-center justify-center rounded-full border-2 border-primary bg-white transition-colors enabled:hover:bg-accent-cyan disabled:opacity-30';
 
 /**
  * 제목과 가로로 넘기는 항목 줄. 모바일은 밀어서, 데스크톱은 좌우 버튼으로도 넘긴다.
@@ -41,24 +39,12 @@ export default function HorizontalScroller({ heading, label, children }: Horizon
         {heading}
         {isScrollable && (
           <div className="hidden lg:flex gap-2">
-            <button
-              type="button"
-              onClick={() => handleScroll(-1)}
-              disabled={!hasPrev}
-              aria-label={`${label} 이전`}
-              className={SCROLL_BUTTON_CLASS_NAME}
-            >
-              <ChevronLeft aria-hidden className="size-5" />
-            </button>
-            <button
-              type="button"
-              onClick={() => handleScroll(1)}
-              disabled={!hasNext}
-              aria-label={`${label} 다음`}
-              className={SCROLL_BUTTON_CLASS_NAME}
-            >
-              <ChevronRight aria-hidden className="size-5" />
-            </button>
+            <Button variant="secondary" size="icon-sm" onClick={() => handleScroll(-1)} disabled={!hasPrev} aria-label={`${label} 이전`}>
+              <ChevronLeft aria-hidden />
+            </Button>
+            <Button variant="secondary" size="icon-sm" onClick={() => handleScroll(1)} disabled={!hasNext} aria-label={`${label} 다음`}>
+              <ChevronRight aria-hidden />
+            </Button>
           </div>
         )}
       </div>

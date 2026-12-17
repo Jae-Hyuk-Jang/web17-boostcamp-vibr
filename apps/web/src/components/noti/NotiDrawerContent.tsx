@@ -64,22 +64,14 @@ export default function NotiDrawerContent({ onNavigate }: { onNavigate?: () => v
     <div className="flex flex-col h-full">
       {hasNotis && (
         <div className="flex justify-end gap-4 px-3 py-2">
-          <Button
-            onClick={() => readAllNotis()}
-            disabled={!hasUnread}
-            className="border-0 bg-primary/80 px-3 py-1 text-s hover:bg-primary hover:text-white disabled:cursor-default disabled:opacity-40 disabled:hover:bg-primary/85"
-          >
-            <CheckCheck className="w-4 h-4" />
+          <Button size="sm" onClick={() => readAllNotis()} disabled={!hasUnread}>
+            <CheckCheck />
             모두 읽음
           </Button>
-          <button
-            type="button"
-            onClick={() => setIsConfirmOpen(true)}
-            className="flex items-center gap-1 rounded-full border border-gray-3 px-3 py-1 text-s text-gray-1 hover:border-red-200 hover:bg-red-50 hover:text-red-500 transition-colors"
-          >
-            <Trash2 className="w-4 h-4" />
+          <Button variant="secondary" size="sm" onClick={() => setIsConfirmOpen(true)}>
+            <Trash2 />
             모두 삭제
-          </button>
+          </Button>
         </div>
       )}
       <div className="flex-1 overflow-y-auto custom-scrollbar p-2">{renderBody()}</div>

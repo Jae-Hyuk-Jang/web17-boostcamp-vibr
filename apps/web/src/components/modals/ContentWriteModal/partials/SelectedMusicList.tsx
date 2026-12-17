@@ -53,6 +53,8 @@ export const SelectedMusicList = ({ musics, onRemove, onMove }: Props) => {
                 </div>
                 <button
                   onClick={() => onRemove(music.id)}
+                  aria-label="곡 빼기"
+                  title="곡 빼기"
                   className="p-1.5 text-gray-2 hover:text-accent-pink rounded-full hover:bg-gray-4 transition-colors"
                 >
                   <Trash2 className="w-4 h-4" />

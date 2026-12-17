@@ -1,7 +1,7 @@
 'use client';
 
 import { useMemo, useRef, useEffect, useState } from 'react';
-import { Search, X } from 'lucide-react';
+import { Search, XCircle } from 'lucide-react';
 import type { MusicResponseDto as Music } from '@repo/dto';
 
 import { useMusicActions, usePlaylistRecommendations } from '@/hooks';
@@ -9,6 +9,7 @@ import { useMusicActions, usePlaylistRecommendations } from '@/hooks';
 import { PlaylistRecommendationSection } from './PlaylistSectionInner';
 
 import { MusicPickerSearch } from '@/components/search';
+import Button from '@/components/ui/Button';
 
 type Props = {
   /** 서버에 등록된 곡(DB id)만 넘긴다 */
@@ -93,17 +94,18 @@ export const MusicSearch = ({ onAddMusics }: Props) => {
         />
         <Search className="w-5 h-5 absolute left-3 top-1/2 -translate-y-1/2 text-gray-2" />
         {searchQuery && (
-          <button
-            type="button"
+          <Button
+            variant="ghost"
+            size="icon-sm"
+            className="absolute right-2 top-1/2 -translate-y-1/2"
             onMouseDown={(e) => {
               e.preventDefault();
               setSearchQuery('');
             }}
-            className="absolute right-3 top-1/2 -translate-y-1/2 w-5 h-5 rounded-full bg-gray-2 hover:bg-gray-1 flex items-center justify-center transition-colors"
             aria-label="검색어 지우기"
           >
-            <X className="w-3 h-3 text-white" />
-          </button>
+            <XCircle />
+          </Button>
         )}
       </div>
 

@@ -8,10 +8,9 @@ import { usePostDetail, useTogglePostLike } from '@/queries/post';
 
 type Props = {
   postId: string;
-  onOpenLikedUsers: () => void;
 };
 
-export default function PostDetailActions({ postId, onOpenLikedUsers }: Props) {
+export default function PostDetailActions({ postId }: Props) {
   const { isAuthenticated } = useAuthMe();
   // 좋아요 상태는 게시글 상세 캐시의 값이다. 카드에서 바꾼 좋아요도 여기에 그대로 보인다
   const { post } = usePostDetail({ enabled: true, postId });
@@ -52,11 +51,10 @@ export default function PostDetailActions({ postId, onOpenLikedUsers }: Props) {
           />
         </button>
 
-        <button type="button" onClick={onOpenLikedUsers} className="font-black text-sm text-primary hover:underline" title="좋아요한 사용자 보기">
-          좋아요 {likeCount}개
-        </button>
+        {/* 좋아요한 사람 목록은 게시글 카드의 좋아요 수에서 연다. 모달 위에 모달을 또 띄우지 않는다 */}
+        <span className="font-black text-sm text-primary">좋아요 {likeCount}개</span>
 
-        <button onClick={() => handleCopyLink(postId)} className="font-black text-sm text-primary hover:underline">
+        <button onClick={() => handleCopyLink(postId)} aria-label="링크 복사" className="font-black text-sm text-primary hover:underline">
           <Send />
         </button>
       </div>

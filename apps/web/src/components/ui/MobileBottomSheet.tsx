@@ -3,7 +3,10 @@
 import { PropsWithChildren } from 'react';
 import { createPortal } from 'react-dom';
 import { X } from 'lucide-react';
+
+import { MODAL_Z_INDEX } from '@/constants';
 import { useSwipeToDismiss } from '@/hooks';
+import Button from './Button';
 
 type MobileBottomSheetProps = PropsWithChildren<{
   isOpen: boolean;
@@ -12,20 +15,28 @@ type MobileBottomSheetProps = PropsWithChildren<{
   className?: string;
 }>;
 
+/**
+ * 좁은 화면(lg 미만)에서 아래에서 올라오는 시트(모바일 검색, 게시글 상세의 댓글). 넓은 화면에서는 그리지 않는다.
+ * 가운데 뜨는 대화상자는 ModalShell을 쓴다. 아래로 끌어내리거나 배경을 누르면 닫는다.
+ */
 export default function MobileBottomSheet({ isOpen, title, onClose, className, children }: MobileBottomSheetProps) {
   const { sheetRef, handleTouchStart, handleTouchMove, handleTouchEnd } = useSwipeToDismiss(onClose);
 
   if (!isOpen) return null;
 
   return createPortal(
-    <>
-      {/* 배경 딤 */}
-      <div className="fixed inset-0 bg-primary/20 backdrop-blur-[2px] z-[10001] animate-fade-in" onClick={onClose} />
-
-      {/* 시트 */}
+    <div
+      role="dialog"
+      aria-modal="true"
+      aria-label={title}
+      className={`fixed inset-0 ${MODAL_Z_INDEX} flex items-end bg-primary/20 backdrop-blur-[2px] animate-fade-in lg:hidden`}
+      onClick={(e) => {
+        if (e.target === e.currentTarget) onClose();
+      }}
+    >
       <section
         ref={sheetRef}
-        className={`fixed inset-x-0 bottom-0 z-[10002] bg-white rounded-t-2xl border-t-2 border-x-2 border-primary flex flex-col animate-slide-up ${className ?? ''}`}
+        className={`flex w-full flex-col rounded-t-2xl border-x-2 border-t-2 border-primary bg-white animate-slide-up ${className ?? ''}`}
         onTouchStart={handleTouchStart}
         onTouchMove={handleTouchMove}
         onTouchEnd={handleTouchEnd}
@@ -38,15 +49,15 @@ export default function MobileBottomSheet({ isOpen, title, onClose, className, c
         {/* 타이틀 + 닫기 */}
         <div className="flex items-center px-6 py-3 border-b-2 border-primary/10 flex-shrink-0">
           <h2 className="text-xl font-black text-primary flex-1">{title}</h2>
-          <button type="button" onClick={onClose} className="p-2 rounded-full hover:bg-gray-4 text-primary transition-colors" title="닫기">
-            <X className="w-5 h-5" />
-          </button>
+          <Button variant="ghost" size="icon" onClick={onClose} aria-label="닫기">
+            <X />
+          </Button>
         </div>
 
-        {/* 콘텐츠 */}
-        <div className="flex-1 overflow-y-auto min-h-0">{children}</div>
+        {/* 콘텐츠. 안에서 스크롤할 영역(댓글 목록 등)이 남은 높이를 채우도록 세로로 쌓는다 */}
+        <div className="flex min-h-0 flex-1 flex-col overflow-y-auto">{children}</div>
       </section>
-    </>,
+    </div>,
     document.body,
   );
 }

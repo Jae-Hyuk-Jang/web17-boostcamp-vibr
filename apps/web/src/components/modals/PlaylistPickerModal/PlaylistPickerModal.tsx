@@ -13,8 +13,6 @@ import { coalesceImageSrc } from '@/utils';
 import type { MusicRequestDto, MusicResponseDto as Music } from '@repo/dto';
 import LoadingSpinner from '@/components/ui/LoadingSpinner';
 import ModalShell from '@/components/ui/ModalShell';
-import ModalPanel from '@/components/ui/ModalPanel';
-import ModalCloseButton from '@/components/ui/ModalCloseButton';
 import Button from '@/components/ui/Button';
 
 const toMusicRequestDto = (m: Music): MusicRequestDto => ({
@@ -125,84 +123,64 @@ export default function PlaylistPickerModal() {
   if (!isEnabled) return null;
 
   return (
-    <ModalShell
-      onClose={closeModal}
-      ariaLabel="플레이리스트 선택"
-      className="flex items-center justify-center bg-primary/40 backdrop-blur-sm p-4 animate-fade-in"
-    >
-      <ModalPanel className="relative w-full max-w-md max-h-[70vh] animate-scale-up z-10">
-        <div className="flex items-center justify-between px-6 py-4 border-b-2 border-primary bg-white">
-          <h2 className="text-xl font-black text-primary">플레이리스트 선택</h2>
-          <ModalCloseButton
-            onClick={closeModal}
-            className="p-1 hover:bg-grayish rounded-full transition-colors"
-            iconClassName="w-6 h-6 text-primary"
-          />
-        </div>
+    <ModalShell onClose={closeModal} title="플레이리스트 선택">
+      <div className="px-6 py-3 border-b border-gray-100">
+        <Button variant="secondary" onClick={() => void handleCreateAndSave()} disabled={!isSubmittable} className="w-full">
+          <Plus />
+          {isCreating ? '생성/저장 중…' : '새 플레이리스트 만들고 저장'}
+        </Button>
+      </div>
 
-        <div className="px-6 py-3 border-b border-gray-100">
-          <Button
-            variant="secondary"
-            onClick={() => void handleCreateAndSave()}
-            disabled={!isSubmittable}
-            className="w-full rounded-xl bg-white py-3 hover:bg-grayish"
-          >
-            <Plus className="w-4 h-4" />
-            {isCreating ? '생성/저장 중…' : '새 플레이리스트 만들고 저장'}
-          </Button>
-        </div>
+      <div className="flex-1 overflow-y-auto p-2 custom-scrollbar">
+        {isLoading ? (
+          <div className="py-6">
+            <LoadingSpinner />
+          </div>
+        ) : errorMsg ? (
+          <div className="py-10 text-center text-gray-2">
+            <p className="font-bold text-sm">{errorMsg}</p>
+          </div>
+        ) : emptyText ? (
+          <div className="py-10 text-center text-gray-2">
+            <p className="font-bold text-sm">{emptyText}</p>
+          </div>
+        ) : (
+          <ul className="space-y-1">
+            {playlists.map((pl) => {
+              const isBusy = submittingPlaylistId === pl.id;
 
-        <div className="flex-1 overflow-y-auto p-2 custom-scrollbar">
-          {isLoading ? (
-            <div className="py-6">
-              <LoadingSpinner />
-            </div>
-          ) : errorMsg ? (
-            <div className="py-10 text-center text-gray-2">
-              <p className="font-bold text-sm">{errorMsg}</p>
-            </div>
-          ) : emptyText ? (
-            <div className="py-10 text-center text-gray-2">
-              <p className="font-bold text-sm">{emptyText}</p>
-            </div>
-          ) : (
-            <ul className="space-y-1">
-              {playlists.map((pl) => {
-                const isBusy = submittingPlaylistId === pl.id;
-
-                return (
-                  <li key={pl.id}>
-                    <button
-                      type="button"
-                      onClick={() => void handleSelect(pl.id)}
-                      disabled={!isSubmittable}
-                      className="w-full flex items-center justify-between p-3 hover:bg-grayish rounded-xl transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
-                    >
-                      <div className="flex items-center min-w-0">
-                        <Image
-                          src={coalesceImageSrc(pl.firstAlbumCoverUrl, DEFAULT_IMAGES.ALBUM)}
-                          alt={pl.title}
-                          width={40}
-                          height={40}
-                          className="w-10 h-10 object-cover shrink-0"
-                        />
-                        <div className="ml-3 min-w-0 text-left">
-                          <p className="font-bold text-primary truncate">{pl.title}</p>
-                          <p className="text-xs text-gray-2">{pl.tracksCount}곡</p>
-                        </div>
+              return (
+                <li key={pl.id}>
+                  <button
+                    type="button"
+                    onClick={() => void handleSelect(pl.id)}
+                    disabled={!isSubmittable}
+                    className="w-full flex items-center justify-between p-3 hover:bg-grayish rounded-xl transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+                  >
+                    <div className="flex items-center min-w-0">
+                      <Image
+                        src={coalesceImageSrc(pl.firstAlbumCoverUrl, DEFAULT_IMAGES.ALBUM)}
+                        alt={pl.title}
+                        width={40}
+                        height={40}
+                        className="w-10 h-10 object-cover shrink-0"
+                      />
+                      <div className="ml-3 min-w-0 text-left">
+                        <p className="font-bold text-primary truncate">{pl.title}</p>
+                        <p className="text-xs text-gray-2">{pl.tracksCount}곡</p>
                       </div>
+                    </div>
 
-                      <span className="text-xs font-black text-primary">{isBusy ? '저장 중…' : '선택'}</span>
-                    </button>
-                  </li>
-                );
-              })}
-            </ul>
-          )}
-        </div>
+                    <span className="text-xs font-black text-primary">{isBusy ? '저장 중…' : '선택'}</span>
+                  </button>
+                </li>
+              );
+            })}
+          </ul>
+        )}
+      </div>
 
-        <div className="px-6 py-4 border-t border-gray-100 text-[11px] text-gray-2">저장할 플레이리스트를 선택하세요.</div>
-      </ModalPanel>
+      <div className="px-6 py-4 border-t border-gray-100 text-[11px] text-gray-2">저장할 플레이리스트를 선택하세요.</div>
     </ModalShell>
   );
 }

@@ -1,6 +1,7 @@
 'use client';
 
 import { Search, XCircle } from 'lucide-react';
+import Button from '@/components/ui/Button';
 
 interface SearchInputProps {
   value: string;
@@ -30,14 +31,16 @@ export default function SearchInput({ value, placeholder = '음악 검색', onCh
       <Search className="w-5 h-5 absolute left-3 top-1/2 -translate-y-1/2 text-gray-2" />
 
       {value.length > 0 ? (
-        <button
-          type="button"
+        <Button
+          variant="ghost"
+          size="icon-sm"
+          className="absolute right-2 top-1/2 -translate-y-1/2"
           onClick={handleClearClick}
-          className="absolute right-3 top-1/2 -translate-y-1/2 text-gray-2 hover:text-primary"
+          aria-label="검색어 지우기"
           title="검색어 지우기"
         >
-          <XCircle className="w-5 h-5" />
-        </button>
+          <XCircle />
+        </Button>
       ) : null}
     </div>
   );

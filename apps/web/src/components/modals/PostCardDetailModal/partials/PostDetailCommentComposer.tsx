@@ -38,12 +38,12 @@ export default function PostDetailCommentComposer({ commentThread }: Props) {
       <Button
         size="icon"
         onClick={() => onSubmit()}
-        disabled={!isAuthenticated || !value.trim() || isSubmitting}
-        aria-busy={isSubmitting}
+        disabled={!isAuthenticated || !value.trim()}
+        isLoading={isSubmitting}
+        aria-label="전송"
         title={isAuthenticated ? '전송' : '로그인 후 사용 가능'}
-        className="h-10 w-10 rounded-xl hover:bg-secondary hover:text-white disabled:opacity-30"
       >
-        <Send className="w-4 h-4" />
+        <Send />
       </Button>
     </div>
   );

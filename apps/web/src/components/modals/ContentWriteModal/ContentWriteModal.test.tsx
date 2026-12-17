@@ -115,7 +115,7 @@ describe('ContentWriteModal', () => {
     it('닫기 버튼을 누르면 닫힌다', () => {
       renderModal();
 
-      fireEvent.click(screen.getByLabelText('close'));
+      fireEvent.click(screen.getByRole('button', { name: '닫기' }));
 
       expect(useModalStore.getState().isOpen).toBe(false);
     });

@@ -3,6 +3,7 @@
 import { useFeedShelves } from '@/queries/feed';
 import LoadingSpinner from '@/components/ui/LoadingSpinner';
 import FeedShelf from './FeedShelf';
+import Button from '@/components/ui/Button';
 
 /** 홈 피드: 서버가 정한 순서대로 출처별 선반을 보여 준다 */
 export default function FeedView() {
@@ -14,9 +15,9 @@ export default function FeedView() {
     return (
       <div className="py-16 text-center">
         <p className="font-bold text-primary">피드를 불러오지 못했습니다.</p>
-        <button type="button" onClick={() => void refetch()} className="mt-3 text-sm font-bold text-primary underline">
+        <Button variant="secondary" size="sm" className="mt-3" onClick={() => void refetch()}>
           다시 시도
-        </button>
+        </Button>
       </div>
     );
   }

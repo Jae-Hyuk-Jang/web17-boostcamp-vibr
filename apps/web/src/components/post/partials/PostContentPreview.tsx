@@ -1,5 +1,7 @@
 'use client';
 
+import Button from '@/components/ui/Button';
+
 type Props = {
   content: string;
   onClickMore?: () => void;
@@ -14,9 +16,9 @@ export default function PostContentPreview({ content, onClickMore }: Props) {
   return (
     <div className="text-primary">
       <p className="text-sm sm:text-base font-medium leading-relaxed line-clamp-3">{content}</p>
-      <button type="button" onClick={handleMore} className="text-gray-400 text-xs sm:text-sm font-bold mt-2 hover:text-primary">
+      <Button variant="link" size="sm" className="mt-2" onClick={handleMore}>
         더보기...
-      </button>
+      </Button>
     </div>
   );
 }

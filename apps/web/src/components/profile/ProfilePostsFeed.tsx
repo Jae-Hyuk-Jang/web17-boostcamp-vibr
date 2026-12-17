@@ -11,6 +11,7 @@ import { useModalStore, MODAL_TYPES, usePlayerStore } from '@/stores';
 import { PostCard } from '@/components/post';
 import LoadingSpinner from '@/components/ui/LoadingSpinner';
 import type { PostResponseDto as Post, MusicResponseDto as Music } from '@repo/dto';
+import Button from '@/components/ui/Button';
 
 interface Props {
   userId: string;
@@ -134,14 +135,10 @@ export default function ProfilePostsFeed({ userId, initialPostId }: Props) {
       onTouchEnd={handleTouchEnd}
     >
       <div className="max-w-2xl mx-auto">
-        <button
-          type="button"
-          onClick={() => router.back()}
-          className="flex items-center gap-2 text-primary font-bold hover:opacity-70 transition-opacity mb-4 px-1"
-        >
-          <ArrowLeft className="w-5 h-5" />
-          <span>프로필로 돌아가기</span>
-        </button>
+        <Button variant="ghost" className="mb-4" onClick={() => router.back()}>
+          <ArrowLeft />
+          프로필로 돌아가기
+        </Button>
 
         {isInitialLoading ? (
           <LoadingSpinner />

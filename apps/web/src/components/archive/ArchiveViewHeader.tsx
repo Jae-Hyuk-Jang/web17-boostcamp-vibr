@@ -1,5 +1,6 @@
 import { useCreatePlaylist } from '@/queries/playlist';
 import { Plus } from 'lucide-react';
+import Button from '@/components/ui/Button';
 
 export default function ArchiveViewHeader() {
   const createPlaylist = useCreatePlaylist();
@@ -16,14 +17,10 @@ export default function ArchiveViewHeader() {
         <p className="text-gray-500 font-medium mt-1">나만의 플레이리스트를 관리하세요</p>
       </div>
 
-      <button
-        className="mt-4 md:mt-0 flex items-center bg-primary text-white px-6 py-3 rounded-xl font-bold hover:bg-accent-pink hover:shadow-[4px_4px_0px_0px_#00EBC7] transition-all border-2 border-transparent hover:border-black disabled:opacity-60"
-        onClick={handleCreatePlaylist}
-        disabled={createPlaylist.isPending}
-      >
-        <Plus className="w-5 h-5 mr-2" />
-        <span>플레이리스트 추가</span>
-      </button>
+      <Button className="mt-4 md:mt-0" onClick={handleCreatePlaylist} isLoading={createPlaylist.isPending}>
+        <Plus />
+        플레이리스트 추가
+      </Button>
     </div>
   );
 }

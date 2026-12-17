@@ -9,7 +9,7 @@ import { useModalStore, MODAL_TYPES } from '@/stores';
 import { useAuthMe } from '@/hooks/auth/client';
 import { useCloseOnBackOrEscape } from '@/hooks/useCloseOnBackOrEscape';
 import LoadingSpinner from '@/components/ui/LoadingSpinner';
-import MobileBottomSheet from './MobileBottomSheet';
+import MobileBottomSheet from '@/components/ui/MobileBottomSheet';
 
 const SearchDrawerContent = lazy(() => import('@/components/search/SearchDrawerContent'));
 

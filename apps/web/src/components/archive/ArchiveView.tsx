@@ -6,6 +6,7 @@ import LoadingSpinner from '@/components/ui/LoadingSpinner';
 import LoginRequestScreen from '@/components/ui/LoginRequestScreen';
 import { useAuthMe } from '@/hooks/auth/client';
 import { usePlaylists } from '@/queries/playlist';
+import Button from '@/components/ui/Button';
 
 export default function ArchiveView() {
   const { isAuthenticated, isLoading: isAuthLoading } = useAuthMe();
@@ -22,9 +23,9 @@ export default function ArchiveView() {
       {isError && (
         <div className="py-6 text-center">
           <p className="font-bold text-primary">플레이리스트를 불러오지 못했습니다.</p>
-          <button type="button" onClick={() => void refetch()} className="mt-3 text-sm font-bold text-primary underline">
+          <Button variant="secondary" size="sm" className="mt-3" onClick={() => void refetch()}>
             다시 시도
-          </button>
+          </Button>
         </div>
       )}
 

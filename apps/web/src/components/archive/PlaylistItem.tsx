@@ -7,6 +7,7 @@ import { PlaylistCover } from '@/components/playlist';
 import { MAX_PLAYLIST_TITLE_LENGTH } from '@/constants';
 import { useDeletePlaylist, useRenamePlaylist } from '@/queries/playlist';
 import { MODAL_TYPES, useModalStore } from '@/stores';
+import Button from '@/components/ui/Button';
 
 type Props = {
   playlist: PlaylistBriefResDto;
@@ -141,16 +142,9 @@ export default function PlaylistItem({ playlist }: Props) {
 
       {/* 더보기 메뉴 */}
       <div ref={menuAreaRef} className="relative z-30 shrink-0">
-        <button
-          ref={menuButtonRef}
-          type="button"
-          onClick={handleToggleMenu}
-          className="p-2 rounded-lg border-none text-gray-500 hover:text-primary hover:border-primary transition-colors"
-          aria-label="Playlist actions"
-          aria-expanded={isMenuOpen}
-        >
-          <MoreHorizontal className="w-5 h-5" />
-        </button>
+        <Button ref={menuButtonRef} variant="ghost" size="icon" onClick={handleToggleMenu} aria-label="Playlist actions" aria-expanded={isMenuOpen}>
+          <MoreHorizontal />
+        </Button>
         {isMenuOpen && (
           <div
             className={`absolute right-0 ${menuPlacement === 'above' ? 'bottom-full mb-2' : 'top-full mt-2'} w-36 px-1 py-2 bg-white border-2 border-primary rounded-lg shadow-[4px_4px_0px_0px_#00214D] overflow-hidden`}

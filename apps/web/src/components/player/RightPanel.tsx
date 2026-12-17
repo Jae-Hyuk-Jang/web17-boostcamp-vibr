@@ -6,6 +6,7 @@ import { X } from 'lucide-react';
 import { QueueList, MiniPlayerBar, NowPlaying } from './index';
 import { useQueueSync, useGuestQueueSession, useYouTubeVisiblePlayback, useCloseOnBackOrEscape, useVolumePersistence } from '@/hooks';
 import { useAuthMe } from '@/hooks/auth/client';
+import Button from '@/components/ui/Button';
 
 export default function RightPanel() {
   const { isAuthenticated, isLoading } = useAuthMe();
@@ -88,14 +89,9 @@ export default function RightPanel() {
           <div className="flex-1" />
           <div className="w-10 h-1 rounded-full bg-gray-3" />
           <div className="flex-1 flex justify-end">
-            <button
-              type="button"
-              onClick={handleCloseFullPlayer}
-              className="p-2 rounded-full hover:bg-gray-4 text-primary transition-colors"
-              title="닫기"
-            >
-              <X className="w-5 h-5" />
-            </button>
+            <Button variant="ghost" size="icon" onClick={handleCloseFullPlayer} aria-label="닫기" title="닫기">
+              <X />
+            </Button>
           </div>
         </div>
       )}

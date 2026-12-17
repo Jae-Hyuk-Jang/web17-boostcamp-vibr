@@ -1,6 +1,7 @@
 'use client';
 
 import { useEffect, useState } from 'react';
+import Button from './Button';
 
 const DISMISSED_KEY = 'pwa-install-dismissed';
 const DISMISS_TTL_MS = 7 * 24 * 60 * 60 * 1000; // 7일
@@ -95,28 +96,21 @@ export default function PwaInstallBanner() {
             )}
           </p>
         </div>
-        <button onClick={dismiss} className="shrink-0 text-gray-2 transition hover:text-primary" aria-label="닫기">
+        <Button variant="ghost" size="icon-sm" onClick={dismiss} aria-label="닫기">
           <svg width="16" height="16" viewBox="0 0 16 16" fill="none">
             <path d="M3 3l10 10M13 3L3 13" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" />
           </svg>
-        </button>
+        </Button>
       </div>
 
       {bannerType === 'chromium' && (
         <div className="mt-3 flex gap-2">
-          <button
-            onClick={dismiss}
-            className="flex-1 rounded-xl border border-gray-3 py-2 text-xs font-medium text-gray-1 transition hover:bg-gray-4"
-          >
+          <Button variant="secondary" size="sm" className="flex-1" onClick={dismiss}>
             나중에
-          </button>
-          <button
-            onClick={install}
-            disabled={!deferredPrompt}
-            className="flex-1 rounded-xl bg-accent-cyan py-2 text-xs font-semibold text-primary transition hover:brightness-110 disabled:cursor-not-allowed disabled:opacity-40"
-          >
+          </Button>
+          <Button size="sm" className="flex-1" onClick={install} disabled={!deferredPrompt}>
             설치하기
-          </button>
+          </Button>
         </div>
       )}
     </div>

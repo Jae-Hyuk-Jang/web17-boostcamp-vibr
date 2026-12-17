@@ -39,18 +39,13 @@ function NowPlayingMetaActionsBase({ currentMusic, playError, onPost, onSave }: 
 
       {isEnabled && (
         <div className="flex items-center justify-center gap-2 mb-3">
-          <Button
-            variant="secondary"
-            onClick={onSave}
-            title="보관함에 추가"
-            className="px-3 py-1.5 text-xs hover:bg-transparent hover:shadow-[2px_2px_0px_0px_#00ebc7]"
-          >
-            <Box className="w-4 h-4" />
+          <Button variant="secondary" size="sm" onClick={onSave} title="보관함에 추가">
+            <Box />
             저장
           </Button>
 
-          <Button variant="danger" onClick={onPost} title="추천 글 작성" className="px-3 py-1.5 text-xs hover:shadow-[2px_2px_0px_0px_#00ebc7]">
-            <Plus className="w-4 h-4" />
+          <Button size="sm" onClick={onPost} title="추천 글 작성">
+            <Plus />
             추천
           </Button>
         </div>

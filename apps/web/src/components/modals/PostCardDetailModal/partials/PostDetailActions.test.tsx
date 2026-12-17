@@ -20,9 +20,7 @@ const renderActions = ({ isLoggedIn = true } = {}) => {
   queryClient.setQueryData(postKeys.detail('post-1'), post);
   if (isLoggedIn) seedAuthMe(queryClient, { userId: 'me', isAuthenticated: true });
   else authMe.mockRejectedValue(new Error('401'));
-  const onOpenLikedUsers = jest.fn();
-  render(<PostDetailActions postId="post-1" onOpenLikedUsers={onOpenLikedUsers} />, { wrapper: createQueryClientWrapper(queryClient) });
-  return { onOpenLikedUsers };
+  render(<PostDetailActions postId="post-1" />, { wrapper: createQueryClientWrapper(queryClient) });
 };
 
 describe('PostDetailActions', () => {
@@ -60,11 +58,9 @@ describe('PostDetailActions', () => {
     expect(screen.getByTitle('로그인 후 사용 가능')).toBeDisabled();
   });
 
-  it('좋아요 수를 누르면 좋아요한 사람 목록을 연다', () => {
-    const { onOpenLikedUsers } = renderActions();
+  it('좋아요 수는 누를 수 없는 글자다(좋아요한 사람 목록은 게시글 카드에서 연다)', () => {
+    renderActions();
 
-    fireEvent.click(screen.getByText('좋아요 7개'));
-
-    expect(onOpenLikedUsers).toHaveBeenCalledTimes(1);
+    expect(screen.getByText('좋아요 7개').closest('button')).toBeNull();
   });
 });

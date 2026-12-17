@@ -1,7 +1,7 @@
 'use client';
 
-import ModalCloseButton from '@/components/ui/ModalCloseButton';
-import { useSwipeToDismiss, type PostCommentThread } from '@/hooks';
+import MobileBottomSheet from '@/components/ui/MobileBottomSheet';
+import type { PostCommentThread } from '@/hooks';
 
 import PostDetailBody from './PostDetailBody';
 import PostDetailCommentComposer from './PostDetailCommentComposer';
@@ -12,36 +12,12 @@ type Props = {
   onClose: () => void;
 };
 
+/** 좁은 화면에서 보이는 게시글 상세. 댓글만 아래 시트로 보여 준다(넓은 화면은 PostCardDetailModalDesktopShell) */
 export default function PostCardDetailModalMobileSheet({ postId, commentThread, onClose }: Props) {
-  // 스와이프다운 닫기 — 이 시트에서만 쓰이는 제스처라 여기서 직접 소유한다
-  const { sheetRef, handleTouchStart, handleTouchMove, handleTouchEnd } = useSwipeToDismiss(onClose);
-
   return (
-    <div className="lg:hidden">
-      <div className="fixed inset-0 z-[10001] bg-black/60 backdrop-blur-sm animate-fade-in" onClick={onClose} />
-
-      <section
-        ref={sheetRef}
-        className="fixed inset-x-0 bottom-0 z-[10002] h-[90vh] bg-white rounded-t-2xl border-t-2 border-x-2 border-primary flex flex-col animate-slide-up"
-        onTouchStart={handleTouchStart}
-        onTouchMove={handleTouchMove}
-        onTouchEnd={handleTouchEnd}
-      >
-        {/* 핸들 + 닫기 버튼 */}
-        <div className="flex items-center justify-between px-4 pt-3 pb-1 flex-shrink-0">
-          <div className="flex-1" />
-          <div className="w-10 h-1 rounded-full bg-gray-3" />
-          <div className="flex-1 flex justify-end">
-            <ModalCloseButton onClick={onClose} className="p-2 rounded-full hover:bg-gray-4 text-primary transition-colors" iconClassName="w-5 h-5" />
-          </div>
-        </div>
-
-        {/* 댓글 목록 */}
-        <PostDetailBody postId={postId} commentThread={commentThread} />
-
-        {/* 댓글 입력 */}
-        <PostDetailCommentComposer commentThread={commentThread} />
-      </section>
-    </div>
+    <MobileBottomSheet isOpen title="댓글" onClose={onClose} className="h-[90dvh]">
+      <PostDetailBody postId={postId} commentThread={commentThread} />
+      <PostDetailCommentComposer commentThread={commentThread} />
+    </MobileBottomSheet>
   );
 }

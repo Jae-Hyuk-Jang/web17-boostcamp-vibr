@@ -18,10 +18,25 @@ jest.mock('./index', () => ({
     </div>
   ),
   PostMedia: () => <div data-testid="post-media" />,
-  PostActions: ({ post, onClickLike, disabledLike }: { post: Post; onClickLike: () => void; disabledLike: boolean }) => (
-    <button data-testid="like-button" onClick={onClickLike} disabled={disabledLike}>
-      like:{String(post.isLiked)}:{post.likeCount}:comments:{post.commentCount}
-    </button>
+  PostActions: ({
+    post,
+    onClickLike,
+    onClickLikeCount,
+    disabledLike,
+  }: {
+    post: Post;
+    onClickLike: () => void;
+    onClickLikeCount: () => void;
+    disabledLike: boolean;
+  }) => (
+    <>
+      <button data-testid="like-button" onClick={onClickLike} disabled={disabledLike}>
+        like:{String(post.isLiked)}:{post.likeCount}:comments:{post.commentCount}
+      </button>
+      <button type="button" onClick={onClickLikeCount}>
+        좋아요 수
+      </button>
+    </>
   ),
   PostContentPreview: () => <div data-testid="post-content-preview" />,
 }));
@@ -111,6 +126,17 @@ describe('PostCard — 게시글 반응 상태 특성화 테스트', () => {
 
     expect(useModalStore.getState().modalType).toBe(MODAL_TYPES.POST_DETAIL);
     expect(useModalStore.getState().modalProps).toEqual({ postId: 'post-1', initialIsEditing: true });
+  });
+
+  it('좋아요 수를 누르면 게시글 id만 넘겨 좋아요한 사람 목록 모달을 연다', () => {
+    useModalStore.setState({ isOpen: false, modalType: null, modalProps: {} });
+    renderPostCard(mockPost());
+
+    fireEvent.click(screen.getByRole('button', { name: '좋아요 수' }));
+
+    expect(useModalStore.getState().modalType).toBe(MODAL_TYPES.LIKED_USERS);
+    expect(useModalStore.getState().modalProps).toEqual({ postId: 'post-1' });
+    expect(addLike).not.toHaveBeenCalled();
   });
 
   it('남의 글에는 수정하기가 없다', () => {

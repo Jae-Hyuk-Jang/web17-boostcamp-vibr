@@ -7,6 +7,7 @@ import { useQueryClient } from '@tanstack/react-query';
 import useNotifications from '@/hooks/noti/useNotifications';
 import { useNotiOverlayStore } from '@/stores/useNotiOverlayStore';
 import { feedKeys } from '@/queryKeys';
+import Button from '@/components/ui/Button';
 
 export default function Header() {
   const pathname = usePathname();
@@ -30,19 +31,14 @@ export default function Header() {
       </button>
 
       {/* 모바일 전용 알림 버튼 */}
-      <button
-        type="button"
-        onClick={openNoti}
-        className="lg:hidden relative p-2 rounded-xl border-2 border-transparent hover:bg-gray-4 hover:border-primary transition-all duration-150"
-        title="알림"
-      >
-        <Bell className="w-6 h-6 text-primary" />
+      <Button variant="ghost" size="icon" className="lg:hidden" onClick={openNoti} aria-label="알림" title="알림">
+        <Bell />
         {unreadNotiCount > 0 && (
           <span className="absolute top-1 right-1 min-w-4 h-4 px-0.5 rounded-full bg-accent-pink text-white text-[9px] flex items-center justify-center">
             {unreadNotiCount > 99 ? '99+' : unreadNotiCount}
           </span>
         )}
-      </button>
+      </Button>
     </header>
   );
 }

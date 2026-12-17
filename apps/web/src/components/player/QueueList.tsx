@@ -76,34 +76,27 @@ export default function QueueList() {
         <div className="flex items-center gap-2">
           <Button
             variant="secondary"
-            size="icon"
+            size="icon-sm"
             onClick={handleArchive}
             disabled={isEmpty}
-            title={'현재 재생목록을 보관함에 추가'}
-            className="rounded-md bg-white enabled:hover:shadow-[2px_2px_0px_0px_#00ebc7]"
+            aria-label="현재 재생목록을 보관함에 추가"
+            title="현재 재생목록을 보관함에 추가"
           >
-            <Box className="w-4 h-4" />
+            <Box />
           </Button>
 
           <Button
-            variant="danger"
-            size="icon"
+            size="icon-sm"
             onClick={handleAdd}
             disabled={isEmpty}
-            title={'현재 재생목록으로 추천 글 작성'}
-            className="rounded-md enabled:hover:shadow-[2px_2px_0px_0px_#00ebc7]"
+            aria-label="현재 재생목록으로 추천 글 작성"
+            title="현재 재생목록으로 추천 글 작성"
           >
-            <Plus className="w-4 h-4" />
+            <Plus />
           </Button>
 
-          <Button
-            variant="secondary"
-            onClick={handleClearClick}
-            disabled={isEmpty}
-            title={isEmpty ? '큐가 비어있습니다' : '전체 비우기'}
-            className="rounded-md px-3 py-2 text-sm enabled:hover:shadow-[2px_2px_0px_0px_#00ebc7]"
-          >
-            <XCircle className="w-4 h-4" />
+          <Button variant="secondary" size="sm" onClick={handleClearClick} disabled={isEmpty} title={isEmpty ? '큐가 비어있습니다' : '전체 비우기'}>
+            <XCircle />
             Clear
           </Button>
         </div>

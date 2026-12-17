@@ -2,8 +2,6 @@
 
 import LoadingSpinner from '@/components/ui/LoadingSpinner';
 import ModalShell from '@/components/ui/ModalShell';
-import ModalPanel from '@/components/ui/ModalPanel';
-import ModalCloseButton from '@/components/ui/ModalCloseButton';
 import { ProfileActionButton } from '@/components/profile';
 import { DEFAULT_IMAGES } from '@/constants';
 import { MODAL_TYPES, useModalProps, useModalStore } from '@/stores';
@@ -51,70 +49,54 @@ export const UserListModal = ({ type }: UserListModalProps) => {
   };
 
   return (
-    <ModalShell
-      onClose={closeModal}
-      ariaLabel={title}
-      className="flex items-center justify-center bg-primary/40 backdrop-blur-sm p-4 animate-fade-in"
-    >
-      <ModalPanel className="relative w-full max-w-sm md:max-w-md h-[50vh] animate-scale-up z-10">
-        {/* 모달 헤더 영역 */}
-        <div className="flex items-center justify-between px-6 py-4 border-b-2 border-primary bg-white">
-          <h2 className="text-xl font-black text-primary">{title}</h2>
-          <ModalCloseButton
-            onClick={closeModal}
-            className="p-1 hover:bg-grayish rounded-full transition-colors"
-            iconClassName="w-6 h-6 text-primary"
-          />
+    <ModalShell onClose={closeModal} title={title}>
+      {/* 사용자 목록 */}
+      {isInitialLoading ? (
+        <LoadingSpinner />
+      ) : (
+        <div className="flex-1 overflow-y-auto p-2">
+          {items.length === 0 ? (
+            <div className="h-full flex flex-col items-center justify-center text-gray-400 py-10">
+              <p className="font-bold text-sm">사용자가 없습니다.</p>
+            </div>
+          ) : (
+            <ul className="space-y-1">
+              {items.map((user, idx) => {
+                return (
+                  <li key={user.id + idx} className="flex items-center justify-between p-3 hover:bg-grayish rounded-xl transition-colors group">
+                    <div className="flex items-center flex-1 min-w-0 mr-4">
+                      <button onClick={() => handleProfileClick(user.id)} className="relative shrink-0 w-10 h-10">
+                        <Image
+                          src={user.profileImgUrl || DEFAULT_IMAGES.PROFILE}
+                          alt={user.nickname}
+                          fill
+                          className="rounded-full border border-primary object-cover"
+                        />
+                      </button>
+                      <p className="ml-3 min-w-0 font-bold text-md text-primary truncate">{user.nickname}</p>
+                    </div>
+
+                    {/* 사용자별 액션 버튼. 팔로우 여부는 훅이 이 목록의 캐시에서 고친다 */}
+                    <ProfileActionButton loggedInUserId={loggedInUserId} profileUserId={user.id} isFollowing={user.isFollowing} renderIn="modal" />
+                  </li>
+                );
+              })}
+            </ul>
+          )}
+          {/** 무한 스크롤 처리 영역 */}
+          {errorMsg && (
+            <div className="text-center">
+              <p>{errorMsg}</p>
+              <p className="text-sm mt-2">다시 시도해주세요.</p>
+            </div>
+          )}
+          {hasNextPage && (
+            <div ref={ref}>
+              <LoadingSpinner hStyle="py-6" />
+            </div>
+          )}
         </div>
-
-        {/* 사용자 목록 */}
-        {isInitialLoading ? (
-          <LoadingSpinner />
-        ) : (
-          <div className="flex-1 overflow-y-auto p-2">
-            {items.length === 0 ? (
-              <div className="h-full flex flex-col items-center justify-center text-gray-400 py-10">
-                <p className="font-bold text-sm">사용자가 없습니다.</p>
-              </div>
-            ) : (
-              <ul className="space-y-1">
-                {items.map((user, idx) => {
-                  return (
-                    <li key={user.id + idx} className="flex items-center justify-between p-3 hover:bg-grayish rounded-xl transition-colors group">
-                      <div className="flex items-center flex-1 min-w-0 mr-4">
-                        <button onClick={() => handleProfileClick(user.id)} className="relative shrink-0 w-10 h-10">
-                          <Image
-                            src={user.profileImgUrl || DEFAULT_IMAGES.PROFILE}
-                            alt={user.nickname}
-                            fill
-                            className="rounded-full border border-primary object-cover"
-                          />
-                        </button>
-                        <p className="ml-3 min-w-0 font-bold text-md text-primary truncate">{user.nickname}</p>
-                      </div>
-
-                      {/* 사용자별 액션 버튼. 팔로우 여부는 훅이 이 목록의 캐시에서 고친다 */}
-                      <ProfileActionButton loggedInUserId={loggedInUserId} profileUserId={user.id} isFollowing={user.isFollowing} renderIn="modal" />
-                    </li>
-                  );
-                })}
-              </ul>
-            )}
-            {/** 무한 스크롤 처리 영역 */}
-            {errorMsg && (
-              <div className="text-center">
-                <p>{errorMsg}</p>
-                <p className="text-sm mt-2">다시 시도해주세요.</p>
-              </div>
-            )}
-            {hasNextPage && (
-              <div ref={ref}>
-                <LoadingSpinner hStyle="py-6" />
-              </div>
-            )}
-          </div>
-        )}
-      </ModalPanel>
+      )}
     </ModalShell>
   );
 };

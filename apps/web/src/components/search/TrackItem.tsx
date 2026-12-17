@@ -8,6 +8,7 @@ import { useMusicActions } from '@/hooks';
 import { ContentSearchMode } from '@/hooks/search/search.types';
 import type { MusicResponseDto as Music } from '@repo/dto';
 import TickerText from '@/components/ui/TickerText';
+import Button from '@/components/ui/Button';
 
 interface TrackItemProps {
   mode: ContentSearchMode;
@@ -55,31 +56,31 @@ export default function TrackItem({ mode, item, isAuthenticated }: TrackItemProp
       </div>
 
       <div className="flex items-center gap-2 ml-3">
-        <button
-          type="button"
+        <Button
+          variant="secondary"
+          size="icon-sm"
           onClick={(e) => {
             e.stopPropagation();
             handleArchiveClick();
           }}
+          aria-label="보관함에 추가"
           title="보관함에 추가"
-          className="p-2 rounded-lg border border-gray-3 text-primary transition-all hover:bg-white hover:shadow-[2px_2px_0px_0px_#00ebc7]
-                     disabled:opacity-50 disabled:cursor-not-allowed"
         >
-          <Box className="w-4 h-4" />
-        </button>
+          <Box />
+        </Button>
 
-        <button
-          type="button"
+        <Button
+          variant="secondary"
+          size="icon-sm"
           onClick={(e) => {
             e.stopPropagation();
             handleWriteClick();
           }}
+          aria-label="추천 글 작성"
           title="추천 글 작성"
-          className="p-2 rounded-lg border border-gray-3 text-primary transition-all hover:bg-white hover:shadow-[2px_2px_0px_0px_#00ebc7]
-                     disabled:opacity-50 disabled:cursor-not-allowed"
         >
-          <Plus className="w-4 h-4" />
-        </button>
+          <Plus />
+        </Button>
       </div>
     </div>
   );

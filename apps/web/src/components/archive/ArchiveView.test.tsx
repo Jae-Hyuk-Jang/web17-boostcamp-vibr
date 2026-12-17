@@ -63,7 +63,7 @@ const startDelete = (title: string) => {
   openMenu(title);
   fireEvent.click(screen.getByRole('button', { name: '삭제' }));
 };
-const confirmDialog = () => screen.getByText('플레이리스트를 삭제할까요?').closest('[data-drawer-keep]') as HTMLElement;
+const confirmDialog = () => screen.getByRole('dialog', { name: '플레이리스트를 삭제할까요?' });
 const openedModal = () => {
   const { isOpen, modalType, modalProps } = useModalStore.getState();
   return isOpen ? { modalType, modalProps } : null;

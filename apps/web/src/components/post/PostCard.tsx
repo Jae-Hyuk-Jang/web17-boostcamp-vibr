@@ -34,6 +34,10 @@ export default function PostCard({ post, onPlay, onPlayAll, onUserClick, onOpenD
     if (isAuthenticated) toggleLike();
   }, [isAuthenticated, toggleLike]);
 
+  const handleOpenLikedUsers = useCallback(() => {
+    openModal(MODAL_TYPES.LIKED_USERS, { postId: post.id });
+  }, [openModal, post.id]);
+
   const openEditPostModal = useCallback(() => {
     openModal(MODAL_TYPES.POST_DETAIL, { postId: post.id, initialIsEditing: true });
   }, [openModal, post.id]);
@@ -53,6 +57,7 @@ export default function PostCard({ post, onPlay, onPlayAll, onUserClick, onOpenD
         <PostActions
           post={cachedPost}
           onClickLike={handleToggleLike}
+          onClickLikeCount={handleOpenLikedUsers}
           onClickComment={handleOpenDetail}
           disabledLike={!isAuthenticated || isLikePending}
         />

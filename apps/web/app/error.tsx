@@ -1,6 +1,7 @@
 'use client';
 
 import { CircleAlert } from 'lucide-react';
+import Button from '@/components/ui/Button';
 
 export default function AppError({ error, reset }: { error: Error; reset: () => void }) {
   return (
@@ -8,9 +9,9 @@ export default function AppError({ error, reset }: { error: Error; reset: () => 
       <CircleAlert className="text-gray-1" />
       <h2 className="text-lg font-bold text-error">오류가 발생했습니다</h2>
       <p className="text-sm text-gray-600">{error.message}</p>
-      <button onClick={reset} className="rounded bg-error px-4 py-2 mt-2 text-white hover:bg-red-700 transition">
+      <Button className="mt-2" onClick={reset}>
         다시 시도
-      </button>
+      </Button>
     </div>
   );
 }

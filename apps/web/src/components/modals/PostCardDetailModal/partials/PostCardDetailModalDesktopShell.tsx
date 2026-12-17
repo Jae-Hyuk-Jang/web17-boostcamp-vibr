@@ -23,18 +23,9 @@ type Props = {
   onClose: () => void;
   onPlay: (music: Music) => void;
   onPlayAll: () => void;
-  onOpenLikedUsers: () => void;
 };
 
-export default function PostCardDetailModalDesktopShell({
-  postId,
-  isInitiallyEditing,
-  commentThread,
-  onClose,
-  onPlay,
-  onPlayAll,
-  onOpenLikedUsers,
-}: Props) {
+export default function PostCardDetailModalDesktopShell({ postId, isInitiallyEditing, commentThread, onClose, onPlay, onPlayAll }: Props) {
   const router = useRouter();
   const { userId } = useAuthMe();
   const { post, isLoading, error } = usePostDetail({ enabled: true, postId });
@@ -54,12 +45,9 @@ export default function PostCardDetailModalDesktopShell({
   });
 
   return (
-    <ModalShell
-      onClose={onClose}
-      ariaLabel="게시글 상세"
-      className="hidden lg:flex items-center justify-center bg-black/60 backdrop-blur-sm p-4 animate-fade-in"
-    >
-      <div className="bg-white w-full max-w-5xl h-full max-h-[85vh] rounded-2xl border-2 border-primary shadow-2xl flex flex-col md:flex-row overflow-hidden animate-scale-up">
+    <ModalShell onClose={onClose} ariaLabel="게시글 상세" size="xl" isDesktopOnly>
+      {/* 사진과 댓글을 나란히 놓는다 */}
+      <div className="flex min-h-0 flex-1 flex-col md:flex-row">
         {isLoading ? (
           <LoadingSpinner />
         ) : error ? (
@@ -86,7 +74,7 @@ export default function PostCardDetailModalDesktopShell({
           ) : (
             <PostDetailBody postId={postId} commentThread={commentThread} />
           )}
-          <PostDetailActions postId={postId} onOpenLikedUsers={onOpenLikedUsers} />
+          <PostDetailActions postId={postId} />
           <PostDetailCommentComposer commentThread={commentThread} />
         </div>
       </div>

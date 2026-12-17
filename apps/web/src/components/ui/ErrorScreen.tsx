@@ -3,6 +3,7 @@
 import { useRouter } from 'next/navigation';
 import { startTransition } from 'react';
 import { FallbackProps } from 'react-error-boundary';
+import Button from './Button';
 
 export default function ErrorScreen({ error, resetErrorBoundary }: FallbackProps) {
   const router = useRouter();
@@ -20,9 +21,7 @@ export default function ErrorScreen({ error, resetErrorBoundary }: FallbackProps
       {/* 에러 메시지 표시 */}
       <p className="text-sm text-gray-600">{error.message}</p>
 
-      <button onClick={handleRetry} className="rounded bg-red-600 px-4 py-2 text-white hover:bg-red-700 transition">
-        다시 시도
-      </button>
+      <Button onClick={handleRetry}>다시 시도</Button>
     </div>
   );
 }

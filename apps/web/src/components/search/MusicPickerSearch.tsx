@@ -9,6 +9,7 @@ import { getHintMessage } from '@/utils';
 import TickerText from '@/components/ui/TickerText';
 import type { ContentSearchMode } from '@/hooks/search/search.types';
 import type { MusicResponseDto as Music } from '@repo/dto';
+import Button from '@/components/ui/Button';
 
 const SEARCH_TAB_TITLES: Record<ContentSearchMode, string> = {
   music: '음원',
@@ -102,14 +103,16 @@ export default function MusicPickerSearch({
           />
           <Search className="w-4 h-4 absolute left-3 top-1/2 -translate-y-1/2 text-gray-2" />
           {query.length > 0 ? (
-            <button
-              type="button"
+            <Button
+              variant="ghost"
+              size="icon-sm"
+              className="absolute right-2 top-1/2 -translate-y-1/2"
               onClick={() => onQueryChange('')}
+              aria-label="검색어 지우기"
               title="검색어 지우기"
-              className="absolute right-3 top-1/2 -translate-y-1/2 text-gray-2 hover:text-primary"
             >
-              <XCircle className="w-5 h-5" />
-            </button>
+              <XCircle />
+            </Button>
           ) : null}
         </div>
       ) : null}

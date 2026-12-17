@@ -1,26 +1,22 @@
 import { useState } from 'react';
 import { MAX_PLAYLIST_TITLE_LENGTH, DEFAULT_IMAGES } from '@/constants';
-import { Check, Pencil, Play, Trash2, X } from 'lucide-react';
+import { Check, Pencil, Play, X } from 'lucide-react';
 import Image from 'next/image';
 import Button from '@/components/ui/Button';
-import ConfirmOverlay from '@/components/ui/ConfirmOverlay';
-import { useDeletePlaylist, usePlaylistDetail, useRenamePlaylist } from '@/queries/playlist';
-import { useModalStore, usePlayerStore } from '@/stores';
+import { usePlaylistDetail, useRenamePlaylist } from '@/queries/playlist';
+import { usePlayerStore } from '@/stores';
 
 type Props = {
   playlistId: string;
 };
 
 export function Header({ playlistId }: Props) {
-  const closeModal = useModalStore((s) => s.closeModal);
   const playAll = usePlayerStore((s) => s.playAll);
   const { data: playlist } = usePlaylistDetail(playlistId);
   const renamePlaylist = useRenamePlaylist(playlistId);
-  const deletePlaylist = useDeletePlaylist();
 
   const [isEditingTitle, setIsEditingTitle] = useState(false);
   const [draftTitle, setDraftTitle] = useState('');
-  const [isConfirmOpen, setIsConfirmOpen] = useState(false);
 
   const title = playlist?.title ?? '';
   const songs = playlist?.musics ?? [];
@@ -47,13 +43,6 @@ export function Header({ playlistId }: Props) {
 
   const handleCancelRename = () => {
     setIsEditingTitle(false);
-  };
-
-  const handleConfirmDelete = () => {
-    setIsConfirmOpen(false);
-    // 삭제가 성공한 뒤에만 닫는다. 지운 플레이리스트의 상세 캐시는 지우지도 다시 받지도 않는다
-    // (곧바로 다시 받으면 "불러오지 못했습니다"가 잠깐 보이는 레이스가 있었다, #193)
-    deletePlaylist.mutate(playlistId, { onSuccess: () => closeModal() });
   };
 
   return (
@@ -93,73 +82,33 @@ export function Header({ playlistId }: Props) {
                   )}
                 </div>
 
-                <Button
-                  variant="secondary"
-                  size="icon"
-                  className="rounded-md p-1 hover:bg-gray-50"
-                  onClick={handleCommitRename}
-                  aria-label="Confirm rename"
-                >
-                  <Check className="w-4 h-4" />
+                <Button variant="ghost" size="icon-sm" onClick={handleCommitRename} aria-label="Confirm rename">
+                  <Check />
                 </Button>
-                <Button
-                  variant="secondary"
-                  size="icon"
-                  className="rounded-md p-1 hover:bg-gray-50"
-                  onClick={handleCancelRename}
-                  aria-label="Cancel rename"
-                >
-                  <X className="w-4 h-4" />
+                <Button variant="ghost" size="icon-sm" onClick={handleCancelRename} aria-label="Cancel rename">
+                  <X />
                 </Button>
               </div>
             ) : (
               <>
                 <h2 className="text-2xl font-black text-primary leading-tight">{title}</h2>
-                <div className="flex items-center gap-2">
-                  <Button
-                    variant="secondary"
-                    size="icon"
-                    className="rounded-md p-1 hover:bg-gray-50"
-                    onClick={handleStartRename}
-                    aria-label="Edit title"
-                  >
-                    <Pencil className="w-4 h-4" />
-                  </Button>
-                  <Button
-                    variant="secondary"
-                    size="icon"
-                    className="rounded-md p-1 text-accent-pink hover:bg-gray-50"
-                    onClick={() => setIsConfirmOpen(true)}
-                    aria-label="Delete playlist"
-                  >
-                    <Trash2 className="w-4 h-4" />
-                  </Button>
-                </div>
+                {/* 삭제는 보관함 목록의 메뉴에서만 한다. 모달 위에 확인창을 또 띄우지 않으려는 것(모달은 한 번에 하나) */}
+                <Button variant="ghost" size="icon-sm" onClick={handleStartRename} aria-label="Edit title">
+                  <Pencil />
+                </Button>
               </>
             )}
           </div>
           <p className="text-sm font-bold text-gray-500 mb-3">Created by Me</p>
 
           <div className="flex items-center space-x-2">
-            <Button
-              className="flex-1 rounded-lg border-transparent px-4 py-1.5 text-sm shadow-sm hover:border-black hover:bg-secondary hover:shadow-md"
-              onClick={() => tracksCount > 0 && playAll(songs)}
-            >
-              <Play className="w-4 h-4 fill-current" />
+            <Button size="sm" className="flex-1" onClick={() => tracksCount > 0 && playAll(songs)}>
+              <Play className="fill-current" />
               <span>재생</span>
             </Button>
           </div>
         </div>
       </div>
-
-      <ConfirmOverlay
-        open={isConfirmOpen}
-        title="플레이리스트를 삭제할까요?"
-        confirmLabel="삭제"
-        cancelLabel="취소"
-        onCancel={() => setIsConfirmOpen(false)}
-        onConfirm={handleConfirmDelete}
-      />
     </div>
   );
 }

@@ -9,6 +9,7 @@ import { useNotiOverlayStore } from '@/stores/useNotiOverlayStore';
 import { useCloseOnBackOrEscape } from '@/hooks/useCloseOnBackOrEscape';
 import { NotiDrawerContent } from '@/components/noti';
 import LoadingSpinner from '@/components/ui/LoadingSpinner';
+import Button from '@/components/ui/Button';
 
 export default function MobileNotiOverlay() {
   const isOpen = useNotiOverlayStore((s) => s.isOpen);
@@ -120,9 +121,9 @@ export default function MobileNotiOverlay() {
       onTouchEnd={handlePanelTouchEnd}
     >
       <div className="flex items-center gap-3 px-4 py-4 border-b-2 border-primary bg-white/95 backdrop-blur-sm flex-shrink-0">
-        <button type="button" onClick={() => snapCloseRef.current()} className="p-2 rounded-xl hover:bg-gray-4 text-primary transition-colors">
-          <ArrowLeft className="w-5 h-5" />
-        </button>
+        <Button variant="ghost" size="icon" onClick={() => snapCloseRef.current()} aria-label="뒤로">
+          <ArrowLeft />
+        </Button>
         <h2 className="text-xl font-black text-primary">알림</h2>
       </div>
       <div className="flex-1 overflow-y-auto">
