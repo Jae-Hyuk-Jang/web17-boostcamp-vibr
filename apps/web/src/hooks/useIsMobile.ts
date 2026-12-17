@@ -1,17 +1,17 @@
 'use client';
 
-import { useEffect, useState } from 'react';
+import { useSyncExternalStore } from 'react';
 
-/** Returns true when window width is below the given breakpoint (default: 1024px = lg) */
+const subscribeResize = (onChange: () => void) => {
+  window.addEventListener('resize', onChange);
+  return () => window.removeEventListener('resize', onChange);
+};
+
+/** 창 폭이 기준(기본 1024px = lg)보다 좁은지. 서버와 첫 하이드레이션에서는 false다 */
 export default function useIsMobile(breakpoint = 1024) {
-  const [isMobile, setIsMobile] = useState(false);
-
-  useEffect(() => {
-    setIsMobile(window.innerWidth < breakpoint);
-    const handler = () => setIsMobile(window.innerWidth < breakpoint);
-    window.addEventListener('resize', handler);
-    return () => window.removeEventListener('resize', handler);
-  }, [breakpoint]);
-
-  return isMobile;
+  return useSyncExternalStore(
+    subscribeResize,
+    () => window.innerWidth < breakpoint,
+    () => false,
+  );
 }

@@ -62,7 +62,7 @@ export default function RightPanel() {
     return () => window.removeEventListener('resize', onResize);
   }, []);
 
-  useCloseOnBackOrEscape({ isOpen: isFullPlayerOpen, onClose: handleCloseFullPlayer, layer: 'fullPlayer' });
+  useCloseOnBackOrEscape({ isOpen: isFullPlayerOpen, onClose: handleCloseFullPlayer });
 
   // 스와이프 다운으로 닫기
   const touchStartY = useRef(0);

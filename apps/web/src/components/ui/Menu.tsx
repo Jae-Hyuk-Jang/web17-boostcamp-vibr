@@ -78,6 +78,8 @@ export default function Menu({ label, items }: MenuProps) {
               type="button"
               onClick={() => {
                 close();
+                // 누른 항목은 곧 사라진다. 이어서 뜨는 모달이 닫힐 때 포커스가 돌아올 곳을 남긴다
+                buttonRef.current?.focus();
                 onSelect();
               }}
               className={`flex w-full items-center gap-2 px-3 py-2 text-sm font-bold ${

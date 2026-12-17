@@ -4,6 +4,7 @@ import { MusicProvider } from '@repo/dto/values';
 
 import RightPanel from './RightPanel';
 import { usePlayerStore } from '@/stores/usePlayerStore';
+import { pressBack } from '@/test-utils/layerTestUtils';
 
 // 열기/닫기 자체의 특성화는 RightPanel.test.tsx가 실제 하위 컴포넌트로 검증한다.
 // 이 파일은 "모바일에서 YouTube 곡은 풀 플레이어가 열려 있을 때만 재생" 규칙만 보므로,
@@ -96,12 +97,10 @@ describe('RightPanel — 모바일에서 YouTube 곡은 풀 플레이어가 열�
     expect(usePlayerStore.getState().isPlaying).toBe(false);
   });
 
-  it('뒤로가기(popstate)로 닫으면 YouTube 곡이 일시정지된다', () => {
+  it('뒤로가기로 닫으면 YouTube 곡이 일시정지된다', async () => {
     playOnMobile(youtubeSong);
 
-    act(() => {
-      window.dispatchEvent(new PopStateEvent('popstate'));
-    });
+    await pressBack();
 
     expect(isFullPlayerOpen()).toBe(false);
     expect(usePlayerStore.getState().isPlaying).toBe(false);

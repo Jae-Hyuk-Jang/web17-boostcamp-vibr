@@ -4,6 +4,7 @@ import type { LikedUserDto } from '@repo/dto';
 import { LikedUsersModal } from './LikedUsersModal';
 import { MODAL_TYPES, useModalStore } from '@/stores';
 import { createQueryClientWrapper, createTestQueryClient } from '@/test-utils/QueryClientWrapper';
+import { clickBackdrop } from '@/test-utils/layerTestUtils';
 
 const mockPush = jest.fn();
 
@@ -70,10 +71,10 @@ describe('LikedUsersModal', () => {
   it('배경을 누르면 닫고, 패널 안을 누르면 닫지 않는다', () => {
     renderModal();
 
-    fireEvent.mouseDown(screen.getByText('좋아요'));
+    fireEvent.click(screen.getByText('좋아요'));
     expect(isModalOpen()).toBe(true);
 
-    fireEvent.mouseDown(screen.getByRole('dialog', { name: '좋아요' }));
+    clickBackdrop('좋아요');
     expect(isModalOpen()).toBe(false);
   });
 

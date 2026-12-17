@@ -6,6 +6,7 @@ import { useModalStore, MODAL_TYPES } from '@/stores/useModalStore';
 import { playlistKeys } from '@/queryKeys';
 import { createTestQueryClient, createQueryClientWrapper } from '@/test-utils/QueryClientWrapper';
 import type { MusicResponseDto as Music, PlaylistBriefResDto } from '@repo/dto';
+import { clickBackdrop } from '@/test-utils/layerTestUtils';
 
 jest.mock('react-toastify', () => ({
   toast: { success: jest.fn(), error: jest.fn(), info: jest.fn() },
@@ -51,12 +52,11 @@ describe('PlaylistPickerModal — 배경 클릭/닫기 버튼 특성화 테스�
   });
 
   it('배경을 클릭하면 모달이 닫힌다', async () => {
-    // #68: 별도 overlay div가 ModalShell로 흡수되어, backdrop이 곧 role="dialog" 요소다.
     render(<PlaylistPickerModal />, { wrapper: createQueryClientWrapper() });
     await waitFor(() => expect(getAllPlaylists).toHaveBeenCalled());
     await screen.findByText('플레이리스트가 없습니다.');
 
-    fireEvent.mouseDown(screen.getByRole('dialog'));
+    clickBackdrop();
 
     expect(useModalStore.getState().isOpen).toBe(false);
   });

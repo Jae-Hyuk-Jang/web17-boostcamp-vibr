@@ -1,7 +1,9 @@
-import { render, screen, fireEvent } from '@testing-library/react';
+import { useState } from 'react';
+import { act, render, screen, fireEvent, waitFor } from '@testing-library/react';
 
 import ModalShell from './ModalShell';
 import { MODAL_Z_INDEX } from '@/constants';
+import { clickBackdrop, pressBack } from '@/test-utils/layerTestUtils';
 
 describe('ModalShell', () => {
   it('closeOnBackdrop이 true(기본값)일 때 배경을 클릭하면 onClose가 호출된다', () => {
@@ -12,7 +14,7 @@ describe('ModalShell', () => {
       </ModalShell>,
     );
 
-    fireEvent.mouseDown(screen.getByRole('dialog'));
+    clickBackdrop();
 
     expect(onClose).toHaveBeenCalledTimes(1);
   });
@@ -25,7 +27,7 @@ describe('ModalShell', () => {
       </ModalShell>,
     );
 
-    fireEvent.mouseDown(screen.getByRole('dialog'));
+    clickBackdrop();
 
     expect(onClose).not.toHaveBeenCalled();
   });
@@ -38,19 +40,62 @@ describe('ModalShell', () => {
       </ModalShell>,
     );
 
-    fireEvent.mouseDown(screen.getByTestId('panel'));
+    fireEvent.click(screen.getByTestId('panel'));
 
     expect(onClose).not.toHaveBeenCalled();
   });
 
-  it('role="dialog", aria-modal="true"로 렌더링된다', () => {
+  it('열면 포커스가 패널로 가고, 뒤의 화면은 스크린리더에서 숨기며, 닫으면 포커스가 돌아온다', async () => {
+    function Page() {
+      const [isOpen, setIsOpen] = useState(false);
+      return (
+        <>
+          <button type="button" onClick={() => setIsOpen(true)}>
+            열기
+          </button>
+          {isOpen && (
+            <ModalShell onClose={() => setIsOpen(false)} title="로그인">
+              <input aria-label="이름" />
+            </ModalShell>
+          )}
+        </>
+      );
+    }
+    render(<Page />);
+    const opener = screen.getByRole('button', { name: '열기' });
+    opener.focus();
+    fireEvent.click(opener);
+
+    await waitFor(() => expect(screen.getByRole('dialog', { name: '로그인' })).toHaveFocus());
+    expect(screen.queryByRole('button', { name: '열기' })).not.toBeInTheDocument();
+
+    fireEvent.keyDown(document.body, { key: 'Escape' });
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+    await waitFor(() => expect(opener).toHaveFocus());
+  });
+
+  it('안에 autoFocus를 둔 입력칸이 있으면 포커스를 옮기지 않는다', async () => {
     render(
       <ModalShell onClose={jest.fn()}>
+        <input autoFocus />
+      </ModalShell>,
+    );
+    await act(async () => new Promise((resolve) => setTimeout(resolve, 50)));
+
+    expect(screen.getByRole('textbox')).toHaveFocus();
+  });
+
+  it('뒤로가기로 닫는다', async () => {
+    const onClose = jest.fn();
+    render(
+      <ModalShell onClose={onClose}>
         <div>panel</div>
       </ModalShell>,
     );
 
-    expect(screen.getByRole('dialog')).toHaveAttribute('aria-modal', 'true');
+    await pressBack();
+
+    expect(onClose).toHaveBeenCalledTimes(1);
   });
 
   it('제목을 주면 제목줄을 그리고, 그 제목이 대화상자의 이름이 된다. 닫기 버튼을 누르면 닫는다', () => {
@@ -96,16 +141,6 @@ describe('ModalShell', () => {
     expect(panel()).toHaveClass('max-w-2xl');
   });
 
-  it('isDesktopOnly면 좁은 화면에서는 숨긴다', () => {
-    render(
-      <ModalShell onClose={jest.fn()} isDesktopOnly>
-        <div>panel</div>
-      </ModalShell>,
-    );
-
-    expect(screen.getByRole('dialog')).toHaveClass('hidden', 'lg:flex');
-  });
-
   it('z-index 클래스가 MODAL_Z_INDEX 상수와 일치한다', () => {
     render(
       <ModalShell onClose={jest.fn()}>
@@ -113,6 +148,6 @@ describe('ModalShell', () => {
       </ModalShell>,
     );
 
-    expect(screen.getByRole('dialog')).toHaveClass(MODAL_Z_INDEX);
+    expect(screen.getByRole('dialog').parentElement).toHaveClass(MODAL_Z_INDEX);
   });
 });

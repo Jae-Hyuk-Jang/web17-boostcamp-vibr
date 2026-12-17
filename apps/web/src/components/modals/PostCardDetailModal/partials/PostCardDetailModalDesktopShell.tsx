@@ -46,7 +46,7 @@ export default function PostCardDetailModalDesktopShell({ postId, isInitiallyEdi
   });
 
   return (
-    <ModalShell onClose={onClose} ariaLabel="게시글 상세" size="xl" isDesktopOnly>
+    <ModalShell onClose={onClose} ariaLabel="게시글 상세" size="xl">
       {/* 사진과 댓글을 나란히 놓는다 */}
       <div className="flex min-h-0 flex-1 flex-col md:flex-row">
         {isLoading ? (

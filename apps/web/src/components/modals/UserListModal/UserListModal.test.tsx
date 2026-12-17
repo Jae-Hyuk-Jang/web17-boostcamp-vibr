@@ -9,6 +9,7 @@ import { seedAuthMe } from '@/test-utils/authMeTestUtils';
 import { profileKeys } from '@/queryKeys';
 import type { FollowListType } from '@/queries/follow';
 import { createTestQueryClient, createQueryClientWrapper } from '@/test-utils/QueryClientWrapper';
+import { clickBackdrop } from '@/test-utils/layerTestUtils';
 
 jest.mock('react-intersection-observer', () => ({
   useInView: jest.fn(),
@@ -68,10 +69,9 @@ describe('UserListModal — 배경 클릭/닫기 버튼 특성화 테스트 (#66
   });
 
   it('배경을 클릭하면 모달이 닫힌다', () => {
-    // #68: 별도 overlay div가 ModalShell로 흡수되어, backdrop이 곧 role="dialog" 요소다.
     renderModal();
 
-    fireEvent.mouseDown(screen.getByRole('dialog'));
+    clickBackdrop();
 
     expect(useModalStore.getState().isOpen).toBe(false);
   });

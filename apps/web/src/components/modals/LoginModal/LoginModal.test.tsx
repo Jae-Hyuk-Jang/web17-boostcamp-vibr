@@ -3,6 +3,7 @@ import { render, screen, fireEvent } from '@testing-library/react';
 import { LoginModal } from './LoginModal';
 import { useModalStore, MODAL_TYPES } from '@/stores/useModalStore';
 import { createQueryClientWrapper } from '@/test-utils/QueryClientWrapper';
+import { clickBackdrop } from '@/test-utils/layerTestUtils';
 
 describe('LoginModal — 배경 클릭/닫기 버튼 특성화 테스트 (#66)', () => {
   beforeEach(() => {
@@ -10,9 +11,9 @@ describe('LoginModal — 배경 클릭/닫기 버튼 특성화 테스트 (#66)',
   });
 
   it('배경을 클릭하면 모달이 닫힌다', () => {
-    const { container } = render(<LoginModal />, { wrapper: createQueryClientWrapper() });
+    render(<LoginModal />, { wrapper: createQueryClientWrapper() });
 
-    fireEvent.mouseDown(container.firstChild as HTMLElement);
+    clickBackdrop();
 
     expect(useModalStore.getState().isOpen).toBe(false);
   });

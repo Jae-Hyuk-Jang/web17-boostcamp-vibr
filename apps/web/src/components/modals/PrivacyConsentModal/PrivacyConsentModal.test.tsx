@@ -4,6 +4,7 @@ import { ConsentType } from '@repo/dto/values';
 import { PrivacyConsentModal } from './PrivacyConsentModal';
 import { useModalStore, MODAL_TYPES } from '@/stores/useModalStore';
 import { createQueryClientWrapper } from '@/test-utils/QueryClientWrapper';
+import { clickBackdrop } from '@/test-utils/layerTestUtils';
 
 jest.mock('@/api/internal/privacy', () => ({
   getRecentConsents: jest.fn(),
@@ -26,9 +27,9 @@ describe('PrivacyConsentModal — 배경 클릭/닫기 버튼 특성화 테스�
   });
 
   it('배경을 클릭해도 모달이 닫히지 않는다', () => {
-    const { container } = renderModal();
+    renderModal();
 
-    fireEvent.click(container.firstChild as HTMLElement);
+    clickBackdrop();
 
     expect(useModalStore.getState().isOpen).toBe(true);
   });

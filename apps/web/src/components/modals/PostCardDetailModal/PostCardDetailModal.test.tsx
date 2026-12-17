@@ -1,4 +1,4 @@
-import { act, fireEvent, render, screen, waitFor } from '@testing-library/react';
+import { act, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import type { MusicResponseDto as Music, PostResponseDto as Post } from '@repo/dto';
 
 import { PostCardDetailModal } from './PostCardDetailModal';
@@ -7,6 +7,7 @@ import { usePlayerStore } from '@/stores/usePlayerStore';
 import { postKeys } from '@/queryKeys';
 import { seedAuthMe } from '@/test-utils/authMeTestUtils';
 import { createQueryClientWrapper, createTestQueryClient } from '@/test-utils/QueryClientWrapper';
+import { clickBackdrop } from '@/test-utils/layerTestUtils';
 
 // 모달을 여는 쪽(모달 스토어)과 서버 요청만 가짜로 두고, 모달 안의 컴포넌트와 훅은 모두 실제 구현을 쓴다.
 // 그래서 이 파일은 모달 안을 어떻게 나눴는지와 관계없이 사용자가 보는 동작을 확인한다.
@@ -101,7 +102,7 @@ const setup = ({
 };
 
 const loggedEvents = () => enqueueLog.mock.calls.map(([event]) => event);
-const commentInputs = () => screen.getAllByPlaceholderText(COMMENT_PLACEHOLDER) as HTMLTextAreaElement[];
+const commentInput = () => screen.getByPlaceholderText(COMMENT_PLACEHOLDER) as HTMLTextAreaElement;
 
 beforeEach(() => {
   jest.clearAllMocks();
@@ -120,7 +121,7 @@ describe('게시글 상세 모달 — 사용 기록', () => {
   it('데스크톱 배경을 눌러 닫으면 사용 기록을 한 번 보낸다', () => {
     const { unmount } = setup();
 
-    fireEvent.mouseDown(screen.getByRole('dialog', { name: '게시글 상세' }));
+    clickBackdrop('게시글 상세');
     unmount();
 
     expect(useModalStore.getState().isOpen).toBe(false);
@@ -129,9 +130,10 @@ describe('게시글 상세 모달 — 사용 기록', () => {
   });
 
   it('모바일 시트의 배경을 눌러 닫아도 한 번 보낸다(#66)', () => {
+    mockUseIsMobile.mockReturnValue(true);
     const { unmount } = setup();
 
-    fireEvent.click(screen.getByRole('dialog', { name: '댓글' }));
+    clickBackdrop('댓글');
     unmount();
 
     expect(useModalStore.getState().isOpen).toBe(false);
@@ -304,63 +306,68 @@ describe('게시글 상세 모달 — 좋아요', () => {
   });
 
   it('로그인하지 않았으면 좋아요 버튼이 꺼져 있다', async () => {
-    const { container } = setup({ viewer: 'guest' });
+    const { baseElement } = setup({ viewer: 'guest' });
     await waitFor(() => expect(authMe).toHaveBeenCalled());
 
-    const likeButton = container.querySelector('svg.lucide-heart')?.closest('button');
+    const likeButton = baseElement.querySelector('svg.lucide-heart')?.closest('button');
     expect(likeButton).toHaveAttribute('title', '로그인 후 사용 가능');
     expect(likeButton).toBeDisabled();
   });
 
   it('좋아요 수를 눌러도 좋아요한 사람 목록을 열지 않는다(모달 위에 모달을 띄우지 않는다)', async () => {
     setup();
-    const dialogCount = screen.getAllByRole('dialog').length;
 
     fireEvent.click(screen.getByText('좋아요 3개'));
     await act(async () => undefined);
 
     expect(getLikedUsers).not.toHaveBeenCalled();
-    expect(screen.getAllByRole('dialog')).toHaveLength(dialogCount);
+    expect(screen.getAllByRole('dialog')).toHaveLength(1);
   });
 });
 
 describe('게시글 상세 모달 — 댓글', () => {
-  it('댓글 목록을 받아 보여 준다', async () => {
+  it.each([
+    ['넓은 화면은 상세 안에', false, '게시글 상세'],
+    ['좁은 화면은 시트에', true, '댓글'],
+  ])('%s 댓글 목록을 보여 준다', async (_, isMobile, dialogName) => {
+    mockUseIsMobile.mockReturnValue(isMobile);
     getComments.mockResolvedValue({ comments: [comment('c1', '첫 댓글')] });
     setup();
 
-    // 모바일 시트와 데스크톱 화면이 함께 마운트돼 있어 두 곳에 보인다
-    expect(await screen.findAllByText('첫 댓글')).toHaveLength(2);
+    expect(await within(screen.getByRole('dialog', { name: dialogName })).findByText('첫 댓글')).toBeInTheDocument();
   });
 
-  it('입력창 두 개(모바일·데스크톱)는 같은 입력값을 쓴다', () => {
-    setup();
+  it('창이 좁아져 시트로 바뀌어도 쓰던 댓글이 남는다', () => {
+    const { rerender } = setup();
+    fireEvent.change(commentInput(), { target: { value: '입력 중' } });
 
-    fireEvent.change(commentInputs()[0]!, { target: { value: '입력 중' } });
+    mockUseIsMobile.mockReturnValue(true);
+    rerender(<PostCardDetailModal />);
 
-    expect(commentInputs().map((input) => input.value)).toEqual(['입력 중', '입력 중']);
+    expect(screen.getByRole('dialog', { name: '댓글' })).toContainElement(commentInput());
+    expect(commentInput().value).toBe('입력 중');
   });
 
   it('Enter로 보내면 댓글을 등록하고 입력창을 비우며, 목록에 바로 보인다', async () => {
     createComment.mockResolvedValue({ id: 'c-new' });
     setup();
 
-    fireEvent.change(commentInputs()[1]!, { target: { value: '좋은 곡' } });
-    fireEvent.keyDown(commentInputs()[1]!, { key: 'Enter' });
+    fireEvent.change(commentInput(), { target: { value: '좋은 곡' } });
+    fireEvent.keyDown(commentInput(), { key: 'Enter' });
 
-    expect(commentInputs().map((input) => input.value)).toEqual(['', '']);
+    expect(commentInput().value).toBe('');
     await waitFor(() => expect(createComment).toHaveBeenCalledWith({ postId: 'post-1', content: '좋은 곡' }));
-    expect(await screen.findAllByText('좋은 곡')).toHaveLength(2);
+    expect(await screen.findByText('좋은 곡')).toBeInTheDocument();
   });
 
   it('보내는 요청이 진행 중이면 다시 눌러도 한 번만 보낸다(같은 틱 포함)', async () => {
     createComment.mockReturnValue(new Promise(() => undefined));
     setup();
-    fireEvent.change(commentInputs()[0]!, { target: { value: '한 번만' } });
+    fireEvent.change(commentInput(), { target: { value: '한 번만' } });
 
     act(() => {
-      fireEvent.keyDown(commentInputs()[0]!, { key: 'Enter' });
-      fireEvent.click(screen.getAllByTitle('전송')[1]!);
+      fireEvent.keyDown(commentInput(), { key: 'Enter' });
+      fireEvent.click(screen.getByTitle('전송'));
     });
 
     await waitFor(() => expect(createComment).toHaveBeenCalledTimes(1));
@@ -381,11 +388,11 @@ describe('게시글 상세 모달 — 댓글', () => {
     await act(async () => jest.advanceTimersByTimeAsync(5000));
     expect(getComments.mock.calls.length).toBe(callsAfterOpen + 1);
 
-    fireEvent.change(commentInputs()[0]!, { target: { value: '입력 중' } });
+    fireEvent.change(commentInput(), { target: { value: '입력 중' } });
     await act(async () => jest.advanceTimersByTimeAsync(15000));
     expect(getComments.mock.calls.length).toBe(callsAfterOpen + 1);
 
-    fireEvent.keyDown(commentInputs()[0]!, { key: 'Enter' });
+    fireEvent.keyDown(commentInput(), { key: 'Enter' });
     await act(async () => jest.advanceTimersByTimeAsync(15000));
     expect(getComments.mock.calls.length).toBe(callsAfterOpen + 1);
 
@@ -400,10 +407,10 @@ describe('게시글 상세 모달 — 댓글', () => {
   it('다른 게시글로 바뀌면 입력 중이던 댓글을 지운다', () => {
     const { queryClient } = setup();
     queryClient.setQueryData(postKeys.detail('post-2'), makePost({ id: 'post-2' }));
-    fireEvent.change(commentInputs()[0]!, { target: { value: '입력 중' } });
+    fireEvent.change(commentInput(), { target: { value: '입력 중' } });
 
     act(() => useModalStore.getState().openModal(MODAL_TYPES.POST_DETAIL, { postId: 'post-2' }));
 
-    expect(commentInputs().map((input) => input.value)).toEqual(['', '']);
+    expect(commentInput().value).toBe('');
   });
 });

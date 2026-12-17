@@ -1,5 +1,6 @@
 import { fireEvent, render, screen, within } from '@testing-library/react';
 
+import { clickBackdrop } from '@/test-utils/layerTestUtils';
 import ConfirmOverlay from './ConfirmOverlay';
 
 describe('ConfirmOverlay', () => {
@@ -31,9 +32,18 @@ describe('ConfirmOverlay', () => {
 
     fireEvent.click(within(dialog).getByRole('button', { name: '취소' }));
     fireEvent.click(within(dialog).getByRole('button', { name: '삭제' }));
-    fireEvent.click(dialog);
+    clickBackdrop('게시글을 삭제할까요?');
 
     expect(onCardClick).not.toHaveBeenCalled();
+  });
+
+  it('Escape를 누르면 취소한다', () => {
+    const { onCancel, onConfirm } = renderInCard();
+
+    fireEvent.keyDown(document.body, { key: 'Escape' });
+
+    expect(onCancel).toHaveBeenCalledTimes(1);
+    expect(onConfirm).not.toHaveBeenCalled();
   });
 
   it('열려 있지 않으면 그리지 않는다', () => {

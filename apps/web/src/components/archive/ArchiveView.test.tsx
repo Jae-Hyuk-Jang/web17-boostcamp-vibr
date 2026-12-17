@@ -7,6 +7,7 @@ import { MAX_PLAYLIST_TITLE_LENGTH } from '@/constants';
 import { playlistKeys } from '@/queryKeys';
 import { MODAL_TYPES, useModalStore } from '@/stores/useModalStore';
 import { createTestQueryClient, createQueryClientWrapper } from '@/test-utils/QueryClientWrapper';
+import { clickBackdrop } from '@/test-utils/layerTestUtils';
 
 // 보관함을 진입점부터 실제 항목·쿼리 훅으로 그리고, 서버 요청만 바꿔 끼운다
 
@@ -426,7 +427,7 @@ describe('ArchiveView', () => {
       await renderArchive();
       startDelete('플리2');
 
-      fireEvent.mouseDown(confirmDialog());
+      clickBackdrop();
       await flushRequests();
 
       expect(deletePlaylist).not.toHaveBeenCalled();

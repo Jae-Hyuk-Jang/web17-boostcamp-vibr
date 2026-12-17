@@ -6,6 +6,7 @@ import { ContentWriteModal } from './ContentWriteModal';
 import { DEFAULT_IMAGES } from '@/constants';
 import { MODAL_TYPES, useModalStore } from '@/stores/useModalStore';
 import { createQueryClientWrapper } from '@/test-utils/QueryClientWrapper';
+import { clickBackdrop } from '@/test-utils/layerTestUtils';
 
 // 글쓰기 모달을 진입점부터 실제 하위 컴포넌트와 훅으로 그리고, 서버 요청과 외부 검색만 바꿔 끼운다
 
@@ -99,9 +100,9 @@ describe('ContentWriteModal', () => {
 
   describe('여닫기', () => {
     it('배경을 눌러도 닫히지 않는다', () => {
-      const { container } = renderModal();
+      renderModal();
 
-      fireEvent.mouseDown(container.firstChild as HTMLElement);
+      clickBackdrop();
 
       expect(useModalStore.getState().isOpen).toBe(true);
     });

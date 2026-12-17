@@ -34,6 +34,8 @@ describe('Menu — 더보기 메뉴', () => {
     expect(onDelete).not.toHaveBeenCalled();
     expect(onCardClick).not.toHaveBeenCalled();
     expect(item('수정')).not.toBeInTheDocument();
+    // 이어서 확인창이 떴다가 닫히면 포커스가 이 버튼으로 돌아온다
+    expect(trigger()).toHaveFocus();
   });
 
   it('Tab으로 메뉴를 벗어나면 닫고, 메뉴 안에서 움직이면 열어 둔다', () => {
@@ -60,7 +62,7 @@ describe('Menu — 더보기 메뉴', () => {
   it('모달 안에서 연 메뉴는 Escape로 메뉴만 닫고, 한 번 더 눌러야 모달이 닫힌다', () => {
     const closeModal = jest.fn();
     function Modal() {
-      useCloseOnBackOrEscape({ isOpen: true, onClose: closeModal, layer: 'modal' });
+      useCloseOnBackOrEscape({ isOpen: true, onClose: closeModal });
       return <Menu label="더보기" items={[{ label: '수정', icon: Pencil, onSelect: jest.fn() }]} />;
     }
     render(<Modal />);

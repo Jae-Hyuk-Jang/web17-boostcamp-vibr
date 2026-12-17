@@ -19,15 +19,6 @@
   }
 }
 
-@keyframes slide-in-right {
-  from {
-    transform: translateX(100%);
-  }
-  to {
-    transform: translateX(0);
-  }
-}
-
 @keyframes scale-up {
   from {
     transform: scale(0.95);
@@ -54,7 +45,6 @@
 @theme {
   --animate-slide-up: slide-up 0.3s ease-out;
   --animate-fade-in: fade-in 0.2s ease-out;
-  --animate-slide-in-right: slide-in-right 0.3s ease-out;
   --animate-scale-up: scale-up 0.2s ease-out;
   --animate-float-up: float-up 1.8s ease-out forwards; /* ⚠️ 리캡 기능 구현 이후 삭제 예정 */
 

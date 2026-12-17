@@ -1,7 +1,6 @@
 export { default as useDebouncedValue } from './useDebouncedValue';
 export { default as useIsMobile } from './useIsMobile';
 export { default as useMusicActions } from './useMusicActions';
-export { default as useScrollLock } from './useScrollLock';
 export { useInfiniteScrollTrigger } from './useInfiniteScrollTrigger';
 export { useHorizontalScrollEdges } from './useHorizontalScrollEdges';
 export * from './player';
@@ -13,7 +12,6 @@ export * from './playlist';
 export * from './feed';
 export * from './post';
 export * from './privacy';
-export * from './useSwipeToDismiss';
 export * from './useResizable';
 export * from './useInlineEditField';
 export * from './useCloseOnBackOrEscape';

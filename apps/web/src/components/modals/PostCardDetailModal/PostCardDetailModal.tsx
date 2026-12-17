@@ -4,7 +4,8 @@ import { useMemo } from 'react';
 import type { MusicResponseDto as Music } from '@repo/dto';
 import { MODAL_TYPES, useModalProps, useModalStore, usePlayerStore } from '@/stores';
 import { useAuthMe } from '@/hooks/auth/client';
-import { usePostCommentThread, usePostDetailMobileRedirect, usePostDetailUxLog, useScrollLock } from '@/hooks';
+import { usePostCommentThread, usePostDetailMobileRedirect, usePostDetailUxLog } from '@/hooks';
+import useIsMobile from '@/hooks/useIsMobile';
 import { usePostDetail } from '@/queries/post';
 import { PostCardDetailModalMobileSheet, PostCardDetailModalDesktopShell } from './partials';
 
@@ -22,7 +23,7 @@ type ContentProps = {
 
 /**
  * 서버 데이터는 하위 컴포넌트가 쿼리 훅으로 직접 읽는다. 여기에는 하위 컴포넌트끼리 나눠 쓰는 것만 둔다.
- * - 댓글 목록과 입력 중인 댓글: 모바일 시트와 데스크톱 화면이 함께 마운트돼 있어 둘이 같은 값을 쓴다
+ * - 댓글 목록과 입력 중인 댓글: 창 폭이 바뀌어 모바일 시트와 데스크톱 화면이 서로 바뀌어도 쓰던 댓글이 남는다
  * - 사용 기록: 재생 버튼이 기록하고, 모달이 사라질 때 보낸다
  */
 function PostDetailModalContent({ postId, isInitiallyEditing }: ContentProps) {
@@ -32,10 +33,10 @@ function PostDetailModalContent({ postId, isInitiallyEditing }: ContentProps) {
   const isPlaying = usePlayerStore((s) => s.isPlaying);
   const currentMusicId = usePlayerStore((s) => s.currentMusic?.id ?? null);
   const { userId } = useAuthMe();
+  const isMobile = useIsMobile();
   const { post } = usePostDetail({ enabled: true, postId });
   const commentThread = usePostCommentThread(postId);
 
-  useScrollLock(true);
   usePostDetailMobileRedirect(postId);
 
   const musics = post?.musics;
@@ -55,17 +56,16 @@ function PostDetailModalContent({ postId, isInitiallyEditing }: ContentProps) {
     recordPlayedMusic(firstMusic.id);
   };
 
+  if (isMobile) return <PostCardDetailModalMobileSheet postId={postId} commentThread={commentThread} onClose={closeModal} />;
+
   return (
-    <>
-      <PostCardDetailModalMobileSheet postId={postId} commentThread={commentThread} onClose={closeModal} />
-      <PostCardDetailModalDesktopShell
-        postId={postId}
-        isInitiallyEditing={isInitiallyEditing}
-        commentThread={commentThread}
-        onClose={closeModal}
-        onPlay={handlePlay}
-        onPlayAll={handlePlayAll}
-      />
-    </>
+    <PostCardDetailModalDesktopShell
+      postId={postId}
+      isInitiallyEditing={isInitiallyEditing}
+      commentThread={commentThread}
+      onClose={closeModal}
+      onPlay={handlePlay}
+      onPlayAll={handlePlayAll}
+    />
   );
 }

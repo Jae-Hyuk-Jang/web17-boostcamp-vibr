@@ -1,176 +1,178 @@
-import { act, fireEvent, renderHook } from '@testing-library/react';
+import { fireEvent, renderHook } from '@testing-library/react';
 
-import { useCloseOnBackOrEscape } from './useCloseOnBackOrEscape';
+import { pressBack } from '@/test-utils/layerTestUtils';
+import { dismissWith, hasOpenLayer, useCloseOnBackOrEscape } from './useCloseOnBackOrEscape';
 
-type Props = { isOpen: boolean; onClose: () => void; layer: string };
+type Props = { isOpen: boolean; onClose: () => void };
 
-const pressBack = () => act(() => void window.dispatchEvent(new PopStateEvent('popstate')));
-const pressEscape = () => fireEvent.keyDown(window, { key: 'Escape' });
+const pressEscape = (init = {}) => fireEvent.keyDown(window, { key: 'Escape', ...init });
+const goTo = (path: string) => history.pushState({}, '', path);
+
+const setup = (initial: Partial<Props> = {}) => {
+  const onClose = jest.fn();
+  const view = renderHook((props: Props) => useCloseOnBackOrEscape(props), { initialProps: { isOpen: true, onClose, ...initial } });
+  const close = () => view.rerender({ isOpen: false, onClose });
+  const open = () => view.rerender({ isOpen: true, onClose });
+  onClose.mockImplementation(() => close());
+  return { ...view, onClose, open, close };
+};
 
 describe('useCloseOnBackOrEscape', () => {
-  let pushState: jest.SpyInstance;
-
   beforeEach(() => {
-    pushState = jest.spyOn(window.history, 'pushState').mockImplementation(() => undefined);
+    goTo('/before');
+    goTo('/page');
   });
 
-  afterEach(() => {
-    pushState.mockRestore();
-  });
+  it('뒤로가기는 페이지를 떠나지 않고 닫는다', async () => {
+    const { onClose } = setup();
 
-  const setup = (initial: Partial<Props> = {}) => {
-    const onClose = jest.fn();
-    const view = renderHook((props: Props) => useCloseOnBackOrEscape(props), {
-      initialProps: { isOpen: false, onClose, layer: 'panel', ...initial },
-    });
-    return { onClose, ...view };
-  };
-
-  it('열릴 때 히스토리 항목을 하나 쌓는다', () => {
-    const { rerender, onClose } = setup();
-    expect(pushState).not.toHaveBeenCalled();
-
-    rerender({ isOpen: true, onClose, layer: 'panel' });
-
-    expect(pushState).toHaveBeenCalledTimes(1);
-    expect(pushState).toHaveBeenCalledWith({ vibrLayer: 'panel' }, '');
-  });
-
-  it('열린 채로 다시 그려져도 항목을 더 쌓지 않는다', () => {
-    const { rerender, onClose } = setup({ isOpen: true });
-
-    rerender({ isOpen: true, onClose, layer: 'panel' });
-    rerender({ isOpen: true, onClose: jest.fn(), layer: 'panel' });
-
-    expect(pushState).toHaveBeenCalledTimes(1);
-  });
-
-  it('열린 채로 layer가 바뀌면 항목을 하나 더 쌓는다', () => {
-    const { rerender, onClose } = setup({ isOpen: true, layer: 'modal:LOGIN' });
-
-    rerender({ isOpen: true, onClose, layer: 'modal:WRITE' });
-
-    expect(pushState).toHaveBeenCalledTimes(2);
-    expect(pushState).toHaveBeenLastCalledWith({ vibrLayer: 'modal:WRITE' }, '');
-  });
-
-  it('닫힐 때는 항목을 쌓지 않는다', () => {
-    const { rerender, onClose } = setup({ isOpen: true });
-
-    rerender({ isOpen: false, onClose, layer: 'panel' });
-
-    expect(pushState).toHaveBeenCalledTimes(1);
-  });
-
-  it('열려 있을 때 뒤로가기를 하면 닫는다', () => {
-    const { onClose } = setup({ isOpen: true });
-
-    pressBack();
+    await pressBack();
 
     expect(onClose).toHaveBeenCalledTimes(1);
+    expect(location.pathname).toBe('/page');
   });
 
-  it('열려 있을 때 Escape를 누르면 닫는다', () => {
-    const { onClose } = setup({ isOpen: true });
+  it('Escape로 닫는다. 한글을 조합하는 중이거나 다른 키면 닫지 않는다', () => {
+    const { onClose } = setup();
 
-    pressEscape();
-
-    expect(onClose).toHaveBeenCalledTimes(1);
-  });
-
-  it('닫혀 있으면 뒤로가기와 Escape에 반응하지 않는다', () => {
-    const { onClose } = setup({ isOpen: false });
-
-    pressBack();
-    pressEscape();
-
-    expect(onClose).not.toHaveBeenCalled();
-  });
-
-  it('Escape가 아닌 키에는 반응하지 않는다', () => {
-    const { onClose } = setup({ isOpen: true });
-
+    pressEscape({ isComposing: true });
     fireEvent.keyDown(window, { key: 'Enter' });
-
     expect(onClose).not.toHaveBeenCalled();
+
+    pressEscape();
+    expect(onClose).toHaveBeenCalledTimes(1);
+  });
+
+  it('닫혀 있거나 화면에서 사라졌으면 반응하지 않는다', () => {
+    const closed = setup({ isOpen: false });
+    const gone = setup();
+    expect(hasOpenLayer()).toBe(true);
+    gone.unmount();
+
+    pressEscape();
+
+    expect(hasOpenLayer()).toBe(false);
+    expect(closed.onClose).not.toHaveBeenCalled();
+    expect(gone.onClose).not.toHaveBeenCalled();
   });
 
   it('닫는 함수가 바뀌면 바뀐 함수를 부른다', () => {
-    const { rerender, onClose } = setup({ isOpen: true });
+    const { rerender, onClose } = setup();
     const nextOnClose = jest.fn();
 
-    rerender({ isOpen: true, onClose: nextOnClose, layer: 'panel' });
+    rerender({ isOpen: true, onClose: nextOnClose });
     pressEscape();
 
     expect(nextOnClose).toHaveBeenCalledTimes(1);
     expect(onClose).not.toHaveBeenCalled();
   });
 
-  it('화면에서 사라지면 더 이상 반응하지 않는다', () => {
-    const { unmount, onClose } = setup({ isOpen: true });
+  describe('뒤로가기가 아닌 방법으로 닫은 뒤(#327)', () => {
+    it('몇 번을 열고 닫아도 뒤로가기 한 번에 이전 페이지로 간다', async () => {
+      const { open } = setup();
+      pressEscape();
+      open();
+      pressEscape();
 
-    unmount();
-    pressBack();
-    pressEscape();
+      await pressBack();
 
-    expect(onClose).not.toHaveBeenCalled();
+      expect(location.pathname).toBe('/before');
+    });
+
+    it('열고 닫기를 되풀이해도 히스토리 항목이 하나만 쌓인다(브라우저는 50개까지만 남긴다)', () => {
+      const { open } = setup();
+      const lengthAfterFirstOpen = history.length;
+      pressEscape();
+      open();
+      pressEscape();
+      open();
+
+      expect(history.length).toBe(lengthAfterFirstOpen);
+      pressEscape();
+    });
+
+    it('닫으면서 다른 페이지로 갔다가 돌아와도, 그다음 뒤로가기 한 번에 이전 페이지로 간다', async () => {
+      setup();
+      pressEscape();
+      goTo('/next');
+
+      await pressBack();
+      expect(location.pathname).toBe('/page');
+
+      await pressBack();
+      expect(location.pathname).toBe('/before');
+    });
+
+    it('남은 항목이 있는 페이지를 지나 다른 페이지를 오갈 때는 건너뛰지 않는다', async () => {
+      setup();
+      pressEscape();
+      goTo('/next');
+      goTo('/page');
+      goTo('/last');
+
+      await pressBack();
+      expect(location.pathname).toBe('/page');
+      await pressBack();
+      expect(location.pathname).toBe('/next');
+    });
   });
 
   describe('겹쳐 열렸을 때(검색 시트 위에 보관함 저장 모달)', () => {
-    const openTwo = () => {
-      const sheet = setup({ isOpen: true, layer: 'search' });
-      const modal = setup({ isOpen: true, layer: 'modal:PLAYLIST_PICKER' });
-      return { sheet, modal };
-    };
+    it('뒤로가기는 나중에 연 것만 닫고, 다음 뒤로가기가 아래 것을 닫는다', async () => {
+      const sheet = setup();
+      const modal = setup();
 
-    it('뒤로가기는 나중에 연 것만 닫고, 그것이 닫힌 뒤의 뒤로가기는 아래 것을 닫는다', () => {
-      const { sheet, modal } = openTwo();
-
-      pressBack();
+      await pressBack();
       expect(modal.onClose).toHaveBeenCalledTimes(1);
       expect(sheet.onClose).not.toHaveBeenCalled();
 
-      modal.rerender({ isOpen: false, onClose: modal.onClose, layer: 'modal:PLAYLIST_PICKER' });
-      pressBack();
+      await pressBack();
       expect(sheet.onClose).toHaveBeenCalledTimes(1);
-      expect(modal.onClose).toHaveBeenCalledTimes(1);
+      expect(location.pathname).toBe('/page');
     });
 
-    it('Escape도 나중에 연 것만 닫는다', () => {
-      const { sheet, modal } = openTwo();
+    it('위의 것을 Escape로 닫은 뒤에도 뒤로가기 한 번에 아래 것이 닫힌다', async () => {
+      const sheet = setup();
+      const modal = setup();
 
       pressEscape();
-
       expect(modal.onClose).toHaveBeenCalledTimes(1);
       expect(sheet.onClose).not.toHaveBeenCalled();
+
+      await pressBack();
+      expect(sheet.onClose).toHaveBeenCalledTimes(1);
+      expect(location.pathname).toBe('/page');
     });
 
-    // 브라우저는 한 이벤트의 리스너 사이에서도 React가 닫힘을 반영한다. 모달 리스너가 먼저 등록돼 있고(앱에서 ModalContainer가 먼저 마운트된다)
-    // 모달이 닫히자마자 목록에서 빠지면, 같은 뒤로가기를 받은 시트가 자기가 맨 위라고 보고 함께 닫혔다
-    it('위의 것이 닫히며 바로 다시 그려져도, 같은 뒤로가기·Escape로 아래 것까지 닫지 않는다', () => {
-      const modal = setup({ isOpen: false, layer: 'modal:PLAYLIST_PICKER' });
-      const sheet = setup({ isOpen: true, layer: 'search' });
-      const closeModalNow = () => modal.rerender({ isOpen: false, onClose: closeModalNow, layer: 'modal:PLAYLIST_PICKER' });
-      const onModalClose = jest.fn(closeModalNow);
-      const openModal = () => modal.rerender({ isOpen: true, onClose: onModalClose, layer: 'modal:PLAYLIST_PICKER' });
+    // 브라우저는 한 이벤트의 리스너 사이에서도 React가 닫힘을 반영한다. 열린 것마다 리스너를 두면
+    // 위의 것이 닫히자마자 아래 것이 자기가 맨 위라고 보고 함께 닫혔다
+    it('위의 것이 닫히며 바로 다시 그려져도, 같은 Escape로 아래 것까지 닫지 않는다', () => {
+      const modal = setup({ isOpen: false });
+      const sheet = setup();
+      modal.open();
 
       // act로 감싸지 않아야 리스너 안의 다시 그리기가 다음 리스너보다 먼저 끝난다(브라우저와 같다)
-      openModal();
-      window.dispatchEvent(new PopStateEvent('popstate'));
-      openModal();
       window.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape' }));
 
-      expect(onModalClose).toHaveBeenCalledTimes(2);
+      expect(modal.onClose).toHaveBeenCalledTimes(1);
       expect(sheet.onClose).not.toHaveBeenCalled();
     });
+  });
+});
 
-    it('위의 것이 화면에서 사라지면 아래 것이 다시 닫힌다', () => {
-      const { sheet, modal } = openTwo();
+describe('dismissWith — Base UI가 알려 주는 닫기', () => {
+  const details = (reason: string) => ({ reason, cancel: jest.fn(), allowPropagation: jest.fn() });
 
-      modal.unmount();
-      pressEscape();
+  it('배경을 누른 것은 닫고, Escape는 닫지 않고 window의 리스너까지 올려 보낸다', () => {
+    const onClose = jest.fn();
 
-      expect(sheet.onClose).toHaveBeenCalledTimes(1);
-    });
+    const escape = details('escape-key');
+    dismissWith(onClose)(false, escape);
+    expect(onClose).not.toHaveBeenCalled();
+    expect(escape.cancel).toHaveBeenCalled();
+    expect(escape.allowPropagation).toHaveBeenCalled();
+
+    dismissWith(onClose)(false, details('outside-press'));
+    expect(onClose).toHaveBeenCalledTimes(1);
   });
 });

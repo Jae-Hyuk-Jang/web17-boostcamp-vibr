@@ -44,7 +44,7 @@ export function useResizable({ defaultWidth, min, max, direction, storageKey }: 
     if (saved) setWidth(clamp(saved, min, max));
   }, [storageKey, min, max]);
 
-  // 드래그 중 텍스트 선택/커서 제어 (useScrollLock과 동일하게 effect에서 body 조작)
+  // 드래그 중 텍스트 선택/커서 제어 (effect에서 body 조작)
   useEffect(() => {
     if (!isDragging) return;
     document.body.style.userSelect = 'none';

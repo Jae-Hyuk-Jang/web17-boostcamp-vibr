@@ -2,7 +2,6 @@
 
 import { ErrorBoundary } from 'react-error-boundary';
 import { useModalProps, useModalStore, MODAL_TYPES } from '@/stores/useModalStore';
-import { useCloseOnBackOrEscape } from '@/hooks/useCloseOnBackOrEscape';
 import ErrorScreen from '@/components/ui/ErrorScreen';
 import ModalShell from '@/components/ui/ModalShell';
 import { ContentWriteModal } from './ContentWriteModal';
@@ -20,8 +19,6 @@ export default function ModalContainer() {
   const closeModal = useModalStore((s) => s.closeModal);
   const modalProps = useModalStore((s) => s.modalProps);
   const playlistDetailProps = useModalProps(MODAL_TYPES.PLAYLIST_DETAIL);
-
-  useCloseOnBackOrEscape({ isOpen, onClose: closeModal, layer: `modal:${modalType}` });
 
   if (!isOpen) return null;
 

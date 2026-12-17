@@ -8,6 +8,7 @@ import { usePlayerStore } from '@/stores/usePlayerStore';
 import { createTestQueryClient, createQueryClientWrapper } from '@/test-utils/QueryClientWrapper';
 import { playlistKeys } from '@/queryKeys';
 import type { MusicResponseDto, GetPlaylistDetailResDto } from '@repo/dto';
+import { clickBackdrop } from '@/test-utils/layerTestUtils';
 
 jest.mock('react-toastify', () => ({
   toast: { success: jest.fn(), error: jest.fn() },
@@ -86,10 +87,10 @@ describe('PlaylistDetailModal — 특성화 테스트 (playlist-detail-caching #
   });
 
   it('배경을 클릭하면 모달이 닫힌다 (#66)', async () => {
-    const { container } = renderModal();
+    renderModal();
     await screen.findByText('내 플레이리스트');
 
-    fireEvent.mouseDown(container.firstChild as HTMLElement);
+    clickBackdrop();
 
     expect(useModalStore.getState().isOpen).toBe(false);
   });

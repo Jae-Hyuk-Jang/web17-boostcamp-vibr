@@ -2,6 +2,7 @@ import { fireEvent, render, screen, within } from '@testing-library/react';
 
 import { PANEL_Z_INDEX } from '@/constants';
 
+import { clickBackdrop, pressBack } from '@/test-utils/layerTestUtils';
 import MobileBottomSheet from './MobileBottomSheet';
 
 jest.mock('next/navigation', () => ({ useRouter: () => ({ refresh: jest.fn() }) }));
@@ -20,17 +21,39 @@ const renderSheet = (isOpen = true) => {
   return { onClose };
 };
 
-describe('MobileBottomSheet', () => {
-  it('제목을 이름으로 한 대화상자로 그리고, 좁은 화면에서만 보인다', () => {
-    renderSheet();
+const resizeTo = (width: number) => {
+  window.innerWidth = width;
+  fireEvent(window, new Event('resize'));
+};
 
-    expect(screen.getByRole('dialog', { name: '댓글' })).toHaveClass('lg:hidden');
+describe('MobileBottomSheet', () => {
+  beforeEach(() => resizeTo(390));
+
+  it('제목을 이름으로 한 대화상자로 그린다. 창이 넓어지면 치우고 Escape에도 반응하지 않는다', () => {
+    const { onClose } = renderSheet();
+    expect(screen.getByRole('dialog', { name: '댓글' })).toBeInTheDocument();
+
+    resizeTo(1280);
+
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+    fireEvent.keyDown(document.body, { key: 'Escape' });
+    expect(onClose).not.toHaveBeenCalled();
+  });
+
+  it('Escape와 뒤로가기로 닫는다', async () => {
+    const { onClose } = renderSheet();
+
+    fireEvent.keyDown(document.body, { key: 'Escape' });
+    expect(onClose).toHaveBeenCalledTimes(1);
+
+    await pressBack();
+    expect(onClose).toHaveBeenCalledTimes(2);
   });
 
   it('패널 층에 그려, 시트에서 연 모달이 시트 위에 보인다', () => {
     renderSheet();
 
-    expect(screen.getByRole('dialog', { name: '댓글' })).toHaveClass(PANEL_Z_INDEX);
+    expect(screen.getByRole('dialog', { name: '댓글' }).parentElement).toHaveClass(PANEL_Z_INDEX);
   });
 
   it('내용에서 오류가 나면 시트 안에 오류 화면을 그리고, 시트는 닫을 수 있다', () => {
@@ -63,7 +86,7 @@ describe('MobileBottomSheet', () => {
     fireEvent.click(screen.getByRole('button', { name: '안쪽 버튼' }));
     expect(onClose).not.toHaveBeenCalled();
 
-    fireEvent.click(screen.getByRole('dialog', { name: '댓글' }));
+    clickBackdrop('댓글');
     expect(onClose).toHaveBeenCalledTimes(1);
   });
 
