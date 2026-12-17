@@ -6,7 +6,9 @@ import type { DragEvent } from 'react';
 import { useState } from 'react';
 
 import TickerText from '@/components/ui/TickerText';
-import { usePlaylistDetailModalContext } from '../PlaylistDetailModalContext';
+import { usePlaylistDetail, useUpdatePlaylistMusics } from '@/queries/playlist';
+import { reorder } from '@/utils';
+import { Toolbar } from './Toolbar';
 
 function SongItem({
   song,
@@ -81,13 +83,52 @@ function SongItem({
   );
 }
 
-export function SongList() {
-  const { songs, selection, moveSong, moveSongTo } = usePlaylistDetailModalContext();
-  const selectedSongIds = selection.selectedIds;
-  const toggleSelectSong = selection.toggle;
+type Props = {
+  playlistId: string;
+};
 
+export function SongList({ playlistId }: Props) {
+  const { data: playlist } = usePlaylistDetail(playlistId);
+  const updateMusics = useUpdatePlaylistMusics();
+  const songs = playlist?.musics ?? [];
+
+  const [selectedSongIds, setSelectedSongIds] = useState<Set<string>>(new Set());
   const [dragIndex, setDragIndex] = useState<number | null>(null);
   const [dragOverIndex, setDragOverIndex] = useState<number | null>(null);
+
+  const toggleSelectSong = (songId: string) => {
+    const nextSelected = new Set(selectedSongIds);
+    if (nextSelected.has(songId)) nextSelected.delete(songId);
+    else nextSelected.add(songId);
+    setSelectedSongIds(nextSelected);
+  };
+
+  // 곡 순서 변경·곡 삭제는 화면에 바로 반영되고, 실패해도 되돌리지 않는다(사용자 확인, useUpdatePlaylistMusics)
+  const saveSongs = (nextSongs: MusicResponseDto[]) => {
+    updateMusics.mutate({ playlistId, musics: nextSongs });
+  };
+
+  const handleDeleteSelected = () => {
+    const nextSongs = songs.filter((s) => !selectedSongIds.has(s.id));
+    setSelectedSongIds(new Set());
+    saveSongs(nextSongs);
+  };
+
+  const moveSong = (index: number, direction: 'up' | 'down') => {
+    saveSongs(reorder(songs, index, direction));
+  };
+
+  const moveSongTo = (from: number, to: number) => {
+    if (from === to) return;
+    if (from < 0 || from >= songs.length) return;
+    if (to < 0 || to >= songs.length) return;
+
+    const nextSongs = [...songs];
+    const [item] = nextSongs.splice(from, 1);
+    if (!item) return;
+    nextSongs.splice(to, 0, item);
+    saveSongs(nextSongs);
+  };
 
   const handleDragStart = (event: DragEvent<HTMLLIElement>, index: number) => {
     setDragIndex(index);
@@ -119,33 +160,37 @@ export function SongList() {
     setDragOverIndex(null);
   };
 
+  // 툴바는 목록 위, 패널 안에서 목록과 형제로 그린다(스크롤 영역 밖)
   return (
-    <div className="flex-1 overflow-y-auto custom-scrollbar bg-white p-2">
-      {songs.length === 0 ? (
-        <div className="h-full flex flex-col items-center justify-center text-gray-400 opacity-60">
-          <Music className="w-12 h-12 mb-2" />
-          <span className="font-bold">음악을 추가해보세요</span>
-        </div>
-      ) : (
-        <ul className="space-y-1">
-          {songs.map((song, idx) => (
-            <SongItem
-              key={song.id}
-              song={song}
-              idx={idx}
-              isLast={idx === songs.length - 1}
-              isChecked={selectedSongIds.has(song.id)}
-              isDragOver={dragOverIndex === idx}
-              toggleSelectSong={toggleSelectSong}
-              moveSong={moveSong}
-              onDragStart={(event) => handleDragStart(event, idx)}
-              onDragOver={(event) => handleDragOver(event, idx)}
-              onDrop={(event) => handleDrop(event, idx)}
-              onDragEnd={handleDragEnd}
-            />
-          ))}
-        </ul>
-      )}
-    </div>
+    <>
+      {selectedSongIds.size > 0 && <Toolbar selectedCount={selectedSongIds.size} onDeleteSelected={handleDeleteSelected} />}
+      <div className="flex-1 overflow-y-auto custom-scrollbar bg-white p-2">
+        {songs.length === 0 ? (
+          <div className="h-full flex flex-col items-center justify-center text-gray-400 opacity-60">
+            <Music className="w-12 h-12 mb-2" />
+            <span className="font-bold">음악을 추가해보세요</span>
+          </div>
+        ) : (
+          <ul className="space-y-1">
+            {songs.map((song, idx) => (
+              <SongItem
+                key={song.id}
+                song={song}
+                idx={idx}
+                isLast={idx === songs.length - 1}
+                isChecked={selectedSongIds.has(song.id)}
+                isDragOver={dragOverIndex === idx}
+                toggleSelectSong={toggleSelectSong}
+                moveSong={moveSong}
+                onDragStart={(event) => handleDragStart(event, idx)}
+                onDragOver={(event) => handleDragOver(event, idx)}
+                onDrop={(event) => handleDrop(event, idx)}
+                onDragEnd={handleDragEnd}
+              />
+            ))}
+          </ul>
+        )}
+      </div>
+    </>
   );
 }

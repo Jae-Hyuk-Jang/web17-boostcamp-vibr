@@ -1,25 +1,60 @@
+import { useState } from 'react';
 import { MAX_PLAYLIST_TITLE_LENGTH, DEFAULT_IMAGES } from '@/constants';
 import { Check, Pencil, Play, Trash2, X } from 'lucide-react';
 import Image from 'next/image';
 import Button from '@/components/ui/Button';
-import { usePlaylistDetailModalContext } from '../PlaylistDetailModalContext';
+import ConfirmOverlay from '@/components/ui/ConfirmOverlay';
+import { useDeletePlaylist, usePlaylistDetail, useRenamePlaylist } from '@/queries/playlist';
+import { useModalStore, usePlayerStore } from '@/stores';
 
-export function Header() {
-  const { playlist, songs, onPlayTotalSongs, titleEditing, confirmDelete } = usePlaylistDetailModalContext();
+type Props = {
+  playlistId: string;
+};
+
+export function Header({ playlistId }: Props) {
+  const closeModal = useModalStore((s) => s.closeModal);
+  const playAll = usePlayerStore((s) => s.playAll);
+  const { data: playlist } = usePlaylistDetail(playlistId);
+  const renamePlaylist = useRenamePlaylist();
+  const deletePlaylist = useDeletePlaylist();
+
+  const [isEditingTitle, setIsEditingTitle] = useState(false);
+  const [draftTitle, setDraftTitle] = useState('');
+  const [isConfirmOpen, setIsConfirmOpen] = useState(false);
 
   const title = playlist?.title ?? '';
+  const songs = playlist?.musics ?? [];
   const tracksCount = songs.length;
   const coverImgUrl = songs[0]?.albumCoverUrl || DEFAULT_IMAGES.ALBUM;
-  const {
-    isEditing: isEditingTitle,
-    draftTitle,
-    isInvalid: isInvalidTitle,
-    handleStartRename: onStartRename,
-    handleChangeTitle: onChangeTitle,
-    handleCommitRename: onCommitRename,
-    handleCancelRename: onCancelRename,
-  } = titleEditing;
-  const onDelete = confirmDelete.handleRequestDelete;
+  const isInvalidTitle = draftTitle.trim().length > MAX_PLAYLIST_TITLE_LENGTH;
+
+  const handleStartRename = () => {
+    setDraftTitle(title);
+    setIsEditingTitle(true);
+  };
+
+  const handleCommitRename = () => {
+    if (isInvalidTitle) return;
+
+    const nextTitle = draftTitle.trim();
+    if (!nextTitle || nextTitle === title) {
+      setIsEditingTitle(false);
+      return;
+    }
+    // 이름은 성공한 뒤에만 바뀌고, 실패하면 편집 모드를 유지한다
+    renamePlaylist.mutate({ playlistId, title: nextTitle }, { onSuccess: () => setIsEditingTitle(false) });
+  };
+
+  const handleCancelRename = () => {
+    setIsEditingTitle(false);
+  };
+
+  const handleConfirmDelete = () => {
+    setIsConfirmOpen(false);
+    // 삭제가 성공한 뒤에만 닫는다. 지운 플레이리스트의 상세 캐시는 지우지도 다시 받지도 않는다
+    // (곧바로 다시 받으면 "불러오지 못했습니다"가 잠깐 보이는 레이스가 있었다, #193)
+    deletePlaylist.mutate(playlistId, { onSuccess: () => closeModal() });
+  };
 
   return (
     <div className="relative bg-grayish border-b-2 border-primary p-6">
@@ -43,13 +78,13 @@ export function Header() {
                     autoFocus
                     className="w-full text-2xl font-black text-primary rounded-md border-2 border-primary px-2 py-1 focus:outline-none"
                     value={draftTitle}
-                    onChange={(e) => onChangeTitle(e.target.value)}
+                    onChange={(e) => setDraftTitle(e.target.value)}
                     onKeyDown={(e) => {
                       if (e.key === 'Enter') {
-                        onCommitRename();
+                        handleCommitRename();
                       }
                       if (e.key === 'Escape') {
-                        onCancelRename();
+                        handleCancelRename();
                       }
                     }}
                   />
@@ -62,7 +97,7 @@ export function Header() {
                   variant="secondary"
                   size="icon"
                   className="rounded-md p-1 hover:bg-gray-50"
-                  onClick={onCommitRename}
+                  onClick={handleCommitRename}
                   aria-label="Confirm rename"
                 >
                   <Check className="w-4 h-4" />
@@ -71,7 +106,7 @@ export function Header() {
                   variant="secondary"
                   size="icon"
                   className="rounded-md p-1 hover:bg-gray-50"
-                  onClick={onCancelRename}
+                  onClick={handleCancelRename}
                   aria-label="Cancel rename"
                 >
                   <X className="w-4 h-4" />
@@ -81,14 +116,20 @@ export function Header() {
               <>
                 <h2 className="text-2xl font-black text-primary leading-tight">{title}</h2>
                 <div className="flex items-center gap-2">
-                  <Button variant="secondary" size="icon" className="rounded-md p-1 hover:bg-gray-50" onClick={onStartRename} aria-label="Edit title">
+                  <Button
+                    variant="secondary"
+                    size="icon"
+                    className="rounded-md p-1 hover:bg-gray-50"
+                    onClick={handleStartRename}
+                    aria-label="Edit title"
+                  >
                     <Pencil className="w-4 h-4" />
                   </Button>
                   <Button
                     variant="secondary"
                     size="icon"
                     className="rounded-md p-1 text-accent-pink hover:bg-gray-50"
-                    onClick={onDelete}
+                    onClick={() => setIsConfirmOpen(true)}
                     aria-label="Delete playlist"
                   >
                     <Trash2 className="w-4 h-4" />
@@ -102,7 +143,7 @@ export function Header() {
           <div className="flex items-center space-x-2">
             <Button
               className="flex-1 rounded-lg border-transparent px-4 py-1.5 text-sm shadow-sm hover:border-black hover:bg-secondary hover:shadow-md"
-              onClick={() => tracksCount > 0 && onPlayTotalSongs()}
+              onClick={() => tracksCount > 0 && playAll(songs)}
             >
               <Play className="w-4 h-4 fill-current" />
               <span>재생</span>
@@ -110,6 +151,15 @@ export function Header() {
           </div>
         </div>
       </div>
+
+      <ConfirmOverlay
+        open={isConfirmOpen}
+        title="플레이리스트를 삭제할까요?"
+        confirmLabel="삭제"
+        cancelLabel="취소"
+        onCancel={() => setIsConfirmOpen(false)}
+        onConfirm={handleConfirmDelete}
+      />
     </div>
   );
 }

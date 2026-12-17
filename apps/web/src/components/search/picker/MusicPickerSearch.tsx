@@ -33,7 +33,7 @@ export interface MusicPickerSearchProps {
 
 /**
  * 검색해서 목록에 추가하는 "선택형" 음악 검색 위젯.
- * MusicSearch(ContentWriteModal)/SearchDropdown(PlaylistDetailModal)가 공유한다.
+ * MusicSearch(ContentWriteModal)와 PlaylistDetailModal이 공유한다.
  * 결과 클릭 시 onSelect에 Music 원본을 그대로 넘긴다 — id 변환 같은
  * 소비처별 계약 차이는 위젯이 알지 못하고 호출부 콜백에서 처리한다.
  */
