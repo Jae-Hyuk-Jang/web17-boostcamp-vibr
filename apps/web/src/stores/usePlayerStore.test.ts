@@ -81,3 +81,25 @@ describe('usePlayerStore — 큐 고치기', () => {
     expect(queueIds()).toEqual(['c', 'a', 'b']);
   });
 });
+
+describe('usePlayerStore.setVolume — 볼륨', () => {
+  beforeEach(() => {
+    usePlayerStore.setState(initialState, true);
+  });
+
+  it('0~1 밖의 값은 끝으로 자른다', () => {
+    usePlayerStore.getState().setVolume(1.5);
+    expect(usePlayerStore.getState().volume).toBe(1);
+
+    usePlayerStore.getState().setVolume(-0.2);
+    expect(usePlayerStore.getState().volume).toBe(0);
+  });
+
+  it('숫자가 아니면 무시하고 지금 볼륨을 둔다(재생 엔진은 볼륨을 다시 검사하지 않는다)', () => {
+    usePlayerStore.getState().setVolume(0.3);
+    usePlayerStore.getState().setVolume(Number.NaN);
+    usePlayerStore.getState().setVolume(Number.POSITIVE_INFINITY);
+
+    expect(usePlayerStore.getState().volume).toBe(0.3);
+  });
+});

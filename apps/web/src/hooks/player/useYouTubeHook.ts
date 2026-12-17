@@ -1,10 +1,10 @@
 ﻿'use client';
 
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { PlayerProgress } from '@/hooks/player/player.types';
 import { YOUTUBE_PLAYER_TICK_INTERVAL_MS } from '@/constants';
 import { clampMs } from '@/utils';
-import { usePlayerTick, useYouTubePlayer, useYouTubeSync } from './youtube';
+import { useYouTubePlayer, useYouTubeSync } from './youtube';
 
 export function useYouTubeHook() {
   const [progress, setProgress] = useState<PlayerProgress>({ positionMs: 0, durationMs: 0 });
@@ -15,13 +15,6 @@ export function useYouTubeHook() {
    * 생성 시 이벤트 핸들러 등록
    */
   const { containerRef, playerRef, ready: isReady } = useYouTubePlayer({ setProgress, setIsTicking });
-
-  /** 현재 재생 위치(초). 플레이어가 없으면 -1 */
-  const getTimeSec = () => playerRef.current?.getCurrentTime() ?? -1;
-
-  const onTickMs = (ms: number) => {
-    setProgress((prev) => ({ ...prev, positionMs: ms }));
-  };
 
   // 길이를 함수 밖에서 읽어, 컴파일러가 progress 전체가 아니라 길이에 기대게 한다.
   // progress에 기대면 재생 위치가 바뀔 때마다 seekToMs가 새로 만들어지고, 이것을 받는 화면(표지)이 함께 다시 그려진다
@@ -52,10 +45,17 @@ export function useYouTubeHook() {
    */
   useYouTubeSync({ ready: isReady, playerRef, setProgress });
 
-  /**
-   * YOUTUBE_PLAYER_TICK_INTERVAL_MS 마다 player의 재생 위치와 progress 동기화
-   */
-  usePlayerTick(isTicking, getTimeSec, onTickMs, YOUTUBE_PLAYER_TICK_INTERVAL_MS);
+  // 재생 중이면 YOUTUBE_PLAYER_TICK_INTERVAL_MS마다 플레이어의 재생 위치를 읽어 온다. YouTube는 위치가 바뀔 때 알려 주지 않는다
+  useEffect(() => {
+    if (!isTicking) return;
+
+    const id = window.setInterval(() => {
+      const sec = playerRef.current?.getCurrentTime();
+      if (sec !== undefined && sec >= 0) setProgress((prev) => ({ ...prev, positionMs: Math.floor(sec * 1000) }));
+    }, YOUTUBE_PLAYER_TICK_INTERVAL_MS);
+
+    return () => window.clearInterval(id);
+  }, [isTicking, playerRef]);
 
   return {
     containerRef,

@@ -3,8 +3,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { usePlayerStore } from '@/stores';
 import { Playback, PlayerProgress } from '@/hooks/player/player.types';
-import { clamp01, clampMs } from '@/utils';
-import { DEFAULT_VOLUME } from '@/constants';
+import { clampMs } from '@/utils';
 import { MusicProvider } from '@repo/dto/values';
 
 const toPlaybackErrorMessage = (e: unknown): string => {
@@ -39,8 +38,7 @@ export const useItunesHook = (): Playback => {
     const audio = new Audio();
     // 만드는 순간의 볼륨을 쓴다. 이후 변경은 아래 동기화 effect가 맞춘다.
     // 스토어에 다시 쓰지 않는다(저장된 볼륨을 복원한 값을 기본값으로 덮을 수 있다).
-    const { volume: currentVolume } = usePlayerStore.getState();
-    audio.volume = Number.isFinite(currentVolume) ? clamp01(currentVolume) : DEFAULT_VOLUME;
+    audio.volume = usePlayerStore.getState().volume;
 
     audioRef.current = audio;
 
@@ -56,8 +54,7 @@ export const useItunesHook = (): Playback => {
     const audio = audioRef.current;
     if (!audio) return;
 
-    const v = Number.isFinite(volume) ? clamp01(volume) : DEFAULT_VOLUME;
-    audio.volume = v;
+    audio.volume = volume;
   }, [volume]);
 
   // 1곡이면 loop=true로 안정적으로 반복

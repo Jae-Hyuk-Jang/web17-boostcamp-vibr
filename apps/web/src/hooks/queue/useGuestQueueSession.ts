@@ -12,7 +12,6 @@ type StoredGuestQueue = {
   queue: Music[];
   currentMusic: Music | null;
   isPlaying: boolean;
-  savedAt: number;
 };
 
 const safeParse = (raw: string): StoredGuestQueue | null => {
@@ -39,7 +38,6 @@ export const useGuestQueueSession = (enabled: boolean) => {
   const togglePlay = usePlayerStore((s) => s.togglePlay);
 
   const hydratedRef = useRef(false);
-  const saveTimerRef = useRef<number | null>(null);
 
   // 1) 최초 1회 복원
   useEffect(() => {
@@ -75,26 +73,12 @@ export const useGuestQueueSession = (enabled: boolean) => {
     if (!enabled) return;
     if (!hydratedRef.current) return;
 
-    if (saveTimerRef.current) {
-      window.clearTimeout(saveTimerRef.current);
-    }
-
-    saveTimerRef.current = window.setTimeout(() => {
-      const payload: StoredGuestQueue = {
-        queue,
-        currentMusic,
-        isPlaying,
-        savedAt: Date.now(),
-      };
-
+    // 다음 변경이 오면 정리 함수가 이 타이머를 지우므로, 마지막 변경 뒤 SAVE_DEBOUNCE_MS가 지나야 남긴다
+    const timer = window.setTimeout(() => {
+      const payload: StoredGuestQueue = { queue, currentMusic, isPlaying };
       writeStorage('session', STORAGE_KEY, JSON.stringify(payload));
     }, SAVE_DEBOUNCE_MS);
 
-    return () => {
-      if (saveTimerRef.current) {
-        window.clearTimeout(saveTimerRef.current);
-        saveTimerRef.current = null;
-      }
-    };
+    return () => window.clearTimeout(timer);
   }, [enabled, queue, currentMusic, isPlaying]);
 };

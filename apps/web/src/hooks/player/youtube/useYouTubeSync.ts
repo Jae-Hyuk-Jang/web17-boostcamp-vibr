@@ -1,9 +1,7 @@
 'use client';
 
-import { DEFAULT_VOLUME } from '@/constants';
 import { usePlayerStore } from '@/stores';
 import { PlayerProgress } from '@/hooks/player/player.types';
-import { clamp01 } from '@/utils';
 import { MusicProvider } from '@repo/dto/values';
 import { useEffect } from 'react';
 
@@ -27,8 +25,7 @@ export function useYouTubeSync({ ready, playerRef, setProgress }: Props) {
     const player = playerRef.current;
     if (!player) return;
 
-    const v01 = Number.isFinite(volume) ? clamp01(volume) : DEFAULT_VOLUME;
-    const v100 = Math.round(v01 * 100);
+    const v100 = Math.round(volume * 100);
 
     if (v100 <= 0) {
       player.mute();

@@ -93,8 +93,9 @@ export const usePlayerStore = create<PlayerStore>((set, get) => ({
   volume: DEFAULT_VOLUME,
   playError: null,
 
+  // 숫자가 아니면 무시한다. 그래서 스토어의 볼륨은 언제나 0~1이고, 재생 엔진은 다시 검사하지 않는다
   setVolume: (v) => {
-    set({ volume: clamp01(Number(v)) });
+    if (Number.isFinite(v)) set({ volume: clamp01(v) });
   },
 
   setPlayError: (msg) => {
