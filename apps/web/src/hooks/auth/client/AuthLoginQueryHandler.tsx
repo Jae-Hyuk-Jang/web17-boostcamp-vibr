@@ -10,22 +10,14 @@ const QUERY_KEYS = {
   AUTH_ERROR: 'authError',
 } as const;
 
-function stripLoginQuery(pathname: string) {
-  // login/authError 제거만 하면 됨
-  return pathname;
-}
-
 export default function AuthLoginQueryHandler() {
   const router = useRouter();
   const pathname = usePathname();
   const searchParams = useSearchParams();
 
   useEffect(() => {
-    const hash = window.location.hash;
-    if (!hash) return;
-
-    const params = new URLSearchParams(hash.slice(1));
-    const appJwt = params.get(APP_ACCESS_TOKEN_HASH_KEY);
+    // 성공하면 토큰이 해시(#)로, 실패하면 이유가 쿼리(?)로 온다
+    const appJwt = new URLSearchParams(window.location.hash.slice(1)).get(APP_ACCESS_TOKEN_HASH_KEY);
 
     if (appJwt) {
       sessionStorage.setItem(APP_ACCESS_TOKEN_STORAGE_KEY, appJwt);
@@ -46,7 +38,7 @@ export default function AuthLoginQueryHandler() {
     }
 
     // 쿼리 제거 (반복 오픈 방지)
-    router.replace(stripLoginQuery(pathname));
+    router.replace(pathname);
   }, [pathname, router, searchParams]);
 
   return null;
