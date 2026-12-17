@@ -1,6 +1,7 @@
 import { Test, TestingModule } from '@nestjs/testing';
 import { FollowService } from './follow.service';
 import { FollowRepository } from './follow.repository';
+import { BadRequestException, NotFoundException } from '@nestjs/common';
 import { DataSource } from 'typeorm';
 import { CreateFollowDto, DeleteFollowDto } from '@repo/dto';
 import { NotiService } from '../noti/noti.service';
@@ -126,6 +127,31 @@ describe('FollowService', () => {
         },
         isChanged: false,
       });
+    });
+
+    it('없는 사용자를 팔로우하면 외래 키 오류를 404로 돌려주고 알리지 않는다(예전에는 500)', async () => {
+      mockFollowRepository.createFollowIfAbsent.mockRejectedValue(
+        Object.assign(new Error('fk'), { code: 'ER_NO_REFERENCED_ROW_2' }),
+      );
+
+      await expect(service.addFollow('user-1', dto)).rejects.toBeInstanceOf(
+        NotFoundException,
+      );
+      expect(mockNotiService.create).not.toHaveBeenCalled();
+    });
+
+    it('다른 저장 오류는 404로 바꾸지 않고 그대로 던진다', async () => {
+      const error = new Error('connection lost');
+      mockFollowRepository.createFollowIfAbsent.mockRejectedValue(error);
+
+      await expect(service.addFollow('user-1', dto)).rejects.toBe(error);
+    });
+
+    it('자기 자신은 팔로우하지 않고 400을 돌려준다', async () => {
+      await expect(
+        service.addFollow('user-1', { otherUserId: 'user-1' }),
+      ).rejects.toBeInstanceOf(BadRequestException);
+      expect(mockFollowRepository.createFollowIfAbsent).not.toHaveBeenCalled();
     });
   });
 

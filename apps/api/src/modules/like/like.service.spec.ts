@@ -1,4 +1,5 @@
 import { Test, TestingModule } from '@nestjs/testing';
+import { NotFoundException } from '@nestjs/common';
 import { DataSource, EntityManager } from 'typeorm';
 import { LikeService } from './like.service';
 import { LikeRepository } from './like.repository';
@@ -97,6 +98,18 @@ describe('LikeService', () => {
         state: { postId: POST_ID, isLiked: true, likeCount: 5 },
         isChanged: false,
       });
+      expect(mockPostRepository.incrementLikeCount).not.toHaveBeenCalled();
+      expect(mockNotiService.create).not.toHaveBeenCalled();
+    });
+
+    it('없는 게시글이면 외래 키 오류를 404로 돌려주고, 수를 바꾸거나 알리지 않는다(예전에는 500)', async () => {
+      mockLikeRepository.createLikeIfAbsent.mockRejectedValue(
+        Object.assign(new Error('fk'), { code: 'ER_NO_REFERENCED_ROW_2' }),
+      );
+
+      await expect(
+        service.addLike(USER_ID, { postId: POST_ID }),
+      ).rejects.toBeInstanceOf(NotFoundException);
       expect(mockPostRepository.incrementLikeCount).not.toHaveBeenCalled();
       expect(mockNotiService.create).not.toHaveBeenCalled();
     });

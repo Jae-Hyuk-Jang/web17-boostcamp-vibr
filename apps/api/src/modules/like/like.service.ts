@@ -9,6 +9,7 @@ import {
   NotiType,
 } from '@repo/dto';
 import { NotiService } from '../noti/noti.service';
+import { isMissingReferenceError } from 'src/common/db-error';
 
 /** 좋아요의 반영 직후 상태와, 이 요청이 상태를 바꿨는지(이미 그 상태였으면 false) */
 export type LikeChange = { state: LikeStateResDto; isChanged: boolean };
@@ -31,11 +32,15 @@ export class LikeService {
     { postId }: CreateLikeDto,
   ): Promise<LikeChange> {
     const change = await this.dataSource.transaction(async (manager) => {
-      const isChanged = await this.likeRepository.createLikeIfAbsent(
-        manager,
-        userId,
-        postId,
-      );
+      const isChanged = await this.likeRepository
+        .createLikeIfAbsent(manager, userId, postId)
+        .catch((error: unknown) => {
+          // 없는 게시글은 외래 키가 막는다. 취소와 같이 404로 돌려준다(예전에는 500)
+          if (isMissingReferenceError(error)) {
+            throw new NotFoundException('게시글을 찾을 수 없습니다.');
+          }
+          throw error;
+        });
       if (isChanged) {
         await this.postRepository.incrementLikeCount(postId, manager);
       }

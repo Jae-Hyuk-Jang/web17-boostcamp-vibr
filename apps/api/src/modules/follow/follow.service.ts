@@ -1,4 +1,8 @@
-import { Injectable } from '@nestjs/common';
+import {
+  BadRequestException,
+  Injectable,
+  NotFoundException,
+} from '@nestjs/common';
 import { DataSource } from 'typeorm';
 import { FollowRepository } from './follow.repository';
 import { Follow } from './entities/follow.entity';
@@ -11,6 +15,7 @@ import {
 } from '@repo/dto';
 import type { CursorPageDto, UserWithFollowStatusDto } from '@repo/dto';
 import { toCursorPage } from 'src/common/cursor-page';
+import { isMissingReferenceError } from 'src/common/db-error';
 import { NotiService } from '../noti/noti.service';
 
 /** 팔로우의 반영 직후 상태와, 이 요청이 상태를 바꿨는지(이미 그 상태였으면 false) */
@@ -26,16 +31,23 @@ export class FollowService {
 
   /**
    * 팔로우. 이미 팔로우한 사람이면 거절하지 않고 지금 상태를 돌려준다(다른 탭에서 먼저 눌렀거나 같은 요청이 겹친 경우).
-   * 새로 한 팔로우만 알린다.
+   * 새로 한 팔로우만 알린다. 없는 사용자는 외래 키가 막아 404로 돌려준다(예전에는 500).
    */
   async addFollow(
     userId: string,
     { otherUserId }: CreateFollowDto,
   ): Promise<FollowChange> {
-    const isChanged = await this.followRepository.createFollowIfAbsent(
-      userId,
-      otherUserId,
-    );
+    if (userId === otherUserId) {
+      throw new BadRequestException('자기 자신은 팔로우할 수 없습니다.');
+    }
+    const isChanged = await this.followRepository
+      .createFollowIfAbsent(userId, otherUserId)
+      .catch((error: unknown) => {
+        if (isMissingReferenceError(error)) {
+          throw new NotFoundException('사용자를 찾을 수 없습니다.');
+        }
+        throw error;
+      });
     if (isChanged) {
       await this.notiService.create({
         type: NotiType.FOLLOW,
