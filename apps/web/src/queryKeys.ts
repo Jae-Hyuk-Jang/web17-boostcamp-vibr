@@ -68,6 +68,18 @@ export const profileKeys = {
   followList: (profileUserId: string, type: FollowListType) => [...profileKeys.followLists(), profileUserId, type] as const,
 };
 
+/**
+ * 외부 음악 검색(iTunes·YouTube)의 결과. 우리 서버의 데이터가 아니라 어떤 변경으로도 바뀌지 않아
+ * invalidationTargets에 넣지 않는다
+ */
+export const musicKeys = {
+  all: ['music'] as const,
+  /** iTunes 곡 검색 결과 */
+  itunesSearch: (trimmedQuery: string) => [...musicKeys.all, 'itunes-search', trimmedQuery] as const,
+  /** YouTube 영상 검색 결과 */
+  youtubeSearch: (trimmedQuery: string) => [...musicKeys.all, 'youtube-search', trimmedQuery] as const,
+};
+
 /** 사용자 */
 export const userKeys = {
   all: ['user'] as const,
