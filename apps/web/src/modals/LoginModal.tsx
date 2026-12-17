@@ -4,6 +4,7 @@ import { useState } from 'react';
 import Image from 'next/image';
 
 import { APP_ACCESS_TOKEN_STORAGE_KEY } from '@/constants/auth';
+import { writeStorage } from '@/utils/storage';
 import { getAuthErrorMessage } from '@/hooks/auth/client/authErrorMessage';
 import { useTmpLogin } from '@/queries/auth';
 import { MODAL_TYPES, useModalProps, useModalStore } from '@/stores/useModalStore';
@@ -58,7 +59,7 @@ function TmpLoginButtons() {
   const handleTmpLogin = (userId: string) => {
     login(userId, {
       onSuccess: (appJwt) => {
-        sessionStorage.setItem(APP_ACCESS_TOKEN_STORAGE_KEY, appJwt);
+        writeStorage('session', APP_ACCESS_TOKEN_STORAGE_KEY, appJwt);
         // Google 로그인과 동일하게 리로드로 인증 상태 재평가
         window.location.assign('/');
       },

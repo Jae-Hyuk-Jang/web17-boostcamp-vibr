@@ -1,6 +1,7 @@
 import axios, { AxiosError, InternalAxiosRequestConfig } from 'axios';
 
 import { APP_ACCESS_TOKEN_STORAGE_KEY } from '@/constants/auth';
+import { readStorage, removeStorage } from '@/utils/storage';
 import { useModalStore, usePlayerStore, MODAL_TYPES } from '@/stores';
 
 type AuthMeta = {
@@ -26,9 +27,7 @@ const isLoginModalOpen = (): boolean => {
 };
 
 const clearAuthState = () => {
-  if (typeof window !== 'undefined') {
-    sessionStorage.removeItem(APP_ACCESS_TOKEN_STORAGE_KEY);
-  }
+  removeStorage('session', APP_ACCESS_TOKEN_STORAGE_KEY);
   usePlayerStore.getState().clearQueue();
   useModalStore.getState().closeModal();
 };
@@ -51,10 +50,7 @@ const makeAuthSig = (token: string): string => {
   return (hash >>> 0).toString(16);
 };
 
-const getSessionToken = (): string | null => {
-  if (typeof window === 'undefined') return null;
-  return sessionStorage.getItem(APP_ACCESS_TOKEN_STORAGE_KEY);
-};
+const getSessionToken = (): string | null => readStorage('session', APP_ACCESS_TOKEN_STORAGE_KEY);
 
 let isHandling401 = false;
 

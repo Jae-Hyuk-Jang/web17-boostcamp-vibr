@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from 'react';
 import Button from '@/ui/Button';
+import { readStorage, writeStorage } from '@/utils/storage';
 
 const DISMISSED_KEY = 'pwa-install-dismissed';
 const DISMISS_TTL_MS = 7 * 24 * 60 * 60 * 1000; // 7일
@@ -20,7 +21,7 @@ declare global {
 }
 
 function detectBannerType(): BannerType {
-  const dismissedAt = Number(localStorage.getItem(DISMISSED_KEY) ?? 0);
+  const dismissedAt = Number(readStorage('local', DISMISSED_KEY) ?? 0);
   if (dismissedAt && Date.now() - dismissedAt < DISMISS_TTL_MS) return null;
   if (window.matchMedia('(display-mode: standalone)').matches) return null;
 
@@ -63,7 +64,7 @@ export default function PwaInstallBanner() {
   }, []);
 
   const dismiss = () => {
-    localStorage.setItem(DISMISSED_KEY, String(Date.now()));
+    writeStorage('local', DISMISSED_KEY, String(Date.now()));
     setBannerType(null);
   };
 
@@ -71,7 +72,7 @@ export default function PwaInstallBanner() {
     if (!deferredPrompt) return;
     await deferredPrompt.prompt();
     const { outcome } = await deferredPrompt.userChoice;
-    if (outcome === 'accepted') localStorage.setItem(DISMISSED_KEY, String(Date.now()));
+    if (outcome === 'accepted') writeStorage('local', DISMISSED_KEY, String(Date.now()));
     setBannerType(null);
     setDeferredPrompt(null);
   };

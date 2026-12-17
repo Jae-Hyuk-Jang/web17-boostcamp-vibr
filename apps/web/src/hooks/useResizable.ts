@@ -1,6 +1,7 @@
 'use client';
 
 import { useCallback, useEffect, useRef, useState } from 'react';
+import { readStorage, writeStorage } from '@/utils/storage';
 
 type ResizeDirection = 'left' | 'right';
 
@@ -40,7 +41,7 @@ export function useResizable({ defaultWidth, min, max, direction, storageKey }: 
   // 마운트 후 저장값 복원 (첫 렌더는 defaultWidth → hydration mismatch 방지)
   useEffect(() => {
     if (!storageKey) return;
-    const saved = Number(localStorage.getItem(storageKey));
+    const saved = Number(readStorage('local', storageKey));
     if (saved) setWidth(clamp(saved, min, max));
   }, [storageKey, min, max]);
 
@@ -72,7 +73,7 @@ export function useResizable({ defaultWidth, min, max, direction, storageKey }: 
 
       const onUp = () => {
         setIsDragging(false);
-        if (storageKey) localStorage.setItem(storageKey, String(widthRef.current));
+        if (storageKey) writeStorage('local', storageKey, String(widthRef.current));
         window.removeEventListener('pointermove', onMove);
         window.removeEventListener('pointerup', onUp);
       };

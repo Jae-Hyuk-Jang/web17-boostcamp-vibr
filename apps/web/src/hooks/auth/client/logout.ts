@@ -1,10 +1,11 @@
 import { usePlayerStore, useModalStore } from '@/stores';
 import { clearGuestQueueSession } from '@/hooks';
 import { APP_ACCESS_TOKEN_STORAGE_KEY } from '@/constants/auth';
+import { removeStorage } from '@/utils/storage';
 
 export async function performLogout() {
   // 1) 토큰 지우기(토큰은 sessionStorage에만 있어 서버에 알릴 것이 없다)
-  sessionStorage.removeItem(APP_ACCESS_TOKEN_STORAGE_KEY);
+  removeStorage('session', APP_ACCESS_TOKEN_STORAGE_KEY);
 
   // 2) FE 상태 초기화
   usePlayerStore.getState().clearQueue();

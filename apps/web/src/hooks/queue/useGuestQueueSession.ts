@@ -2,6 +2,7 @@
 
 import { useEffect, useRef } from 'react';
 import { usePlayerStore } from '@/stores';
+import { readStorage, removeStorage, writeStorage } from '@/utils/storage';
 import type { MusicResponseDto as Music } from '@repo/dto';
 
 const STORAGE_KEY = 'guest_queue_v1';
@@ -22,13 +23,7 @@ const safeParse = (raw: string): StoredGuestQueue | null => {
   }
 };
 
-export const clearGuestQueueSession = () => {
-  try {
-    sessionStorage.removeItem(STORAGE_KEY);
-  } catch {
-    // ignore
-  }
-};
+export const clearGuestQueueSession = () => removeStorage('session', STORAGE_KEY);
 
 /**
  * 게스트(비로그인)일 때만 sessionStorage로 큐/현재곡 상태를 저장/복원합니다.
@@ -53,13 +48,7 @@ export const useGuestQueueSession = (enabled: boolean) => {
 
     hydratedRef.current = true;
 
-    const raw = (() => {
-      try {
-        return sessionStorage.getItem(STORAGE_KEY);
-      } catch {
-        return null;
-      }
-    })();
+    const raw = readStorage('session', STORAGE_KEY);
 
     if (!raw) return;
 
@@ -98,11 +87,7 @@ export const useGuestQueueSession = (enabled: boolean) => {
         savedAt: Date.now(),
       };
 
-      try {
-        sessionStorage.setItem(STORAGE_KEY, JSON.stringify(payload));
-      } catch {
-        // ignore
-      }
+      writeStorage('session', STORAGE_KEY, JSON.stringify(payload));
     }, SAVE_DEBOUNCE_MS);
 
     return () => {
