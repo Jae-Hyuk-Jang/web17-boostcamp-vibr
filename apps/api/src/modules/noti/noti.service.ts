@@ -10,7 +10,7 @@ import {
 } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Noti } from './entities/noti.entity';
-import { Repository } from 'typeorm';
+import { In, Repository } from 'typeorm';
 import {
   NotiRelatedType,
   NotiResponseDto,
@@ -38,6 +38,9 @@ type CreateFollowNoti = {
 };
 
 type CreateNotiType = CreateCommentNoti | CreateLikeNoti | CreateFollowNoti;
+
+const isPostNoti = (noti: Noti) =>
+  noti.type === NotiType.LIKE || noti.type === NotiType.COMMENT;
 
 @Injectable()
 export class NotiService {
@@ -113,13 +116,37 @@ export class NotiService {
     return await this.notiRepo.save(noti);
   }
 
+  /**
+   * 내 알림, 최신순. 좋아요·댓글 알림의 썸네일은 게시글 플레이리스트의 표지라,
+   * 알림마다 게시글을 따로 읽지 않고 한 번에 읽는다(웹이 5초마다 부른다).
+   */
   async getNotisByUserId(userId: string): Promise<NotiResponseDto[]> {
     const notis = await this.notiRepo.find({
       where: { receiver: { id: userId } },
       relations: { actor: true },
+      order: { createdAt: 'DESC', id: 'DESC' },
     });
 
-    return await Promise.all(notis.map((n) => this.toNotiResponseDto(n)));
+    const postIds = [
+      ...new Set(notis.filter(isPostNoti).map((noti) => noti.relatedId)),
+    ];
+    const posts = postIds.length
+      ? await this.postRepo.find({
+          where: { id: In(postIds) },
+          relations: { playlist: { playlistMusics: { music: true } } },
+        })
+      : [];
+    const thumbnailOfPost = new Map(
+      posts.map((post) => [
+        post.id,
+        toCoverImageUrlsOf(
+          post.playlist,
+          toOrderedMusicResponses(post.playlist),
+        )[0] ?? '',
+      ]),
+    );
+
+    return notis.map((noti) => this.toNotiResponseDto(noti, thumbnailOfPost));
   }
 
   async readNoti(userId: string, notiId: string): Promise<void> {
@@ -162,26 +189,18 @@ export class NotiService {
     await this.notiRepo.delete({ receiver: { id: userId } });
   }
 
-  private async toNotiResponseDto(noti: Noti): Promise<NotiResponseDto> {
-    // imgUrl - related의 img 없으면 null
-    // like, comment - related: post
+  /** 좋아요·댓글 알림은 게시글을, 팔로우 알림은 사람을 가리킨다. 지워진 게시글이면 썸네일이 비어 있다 */
+  private toNotiResponseDto(
+    noti: Noti,
+    thumbnailOfPost: Map<string, string>,
+  ): NotiResponseDto {
     let relatedType: NotiRelatedType;
     let thumbnailUrl: string;
     let thumbnailShape: NotiThumbnailShapeType;
 
-    if (noti.type === NotiType.LIKE || noti.type === NotiType.COMMENT) {
-      const post = await this.postRepo.findOne({
-        where: { id: noti.relatedId },
-        relations: { playlist: { playlistMusics: { music: true } } },
-      });
-
+    if (isPostNoti(noti)) {
       relatedType = NotiRelatedType.POST;
-      thumbnailUrl = post
-        ? (toCoverImageUrlsOf(
-            post.playlist,
-            toOrderedMusicResponses(post.playlist),
-          )[0] ?? '')
-        : '';
+      thumbnailUrl = thumbnailOfPost.get(noti.relatedId) ?? '';
       thumbnailShape = NotiThumbnailShapeType.SQUARE;
     } else {
       relatedType = NotiRelatedType.USER;

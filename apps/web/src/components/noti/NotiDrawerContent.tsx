@@ -18,13 +18,11 @@ export default function NotiDrawerContent({ onNavigate }: { onNavigate?: () => v
   const router = useRouter();
 
   const { isAuthenticated } = useAuthMe();
-  const { data: rawNotis, isError } = useNotiList();
+  const { data: notis, isError } = useNotiList();
   const { mutate: readNoti } = useReadNoti();
   const { mutate: readAllNotis } = useReadAllNotis();
   const { mutate: deleteAllNotis } = useDeleteAllNotis();
   const [isConfirmOpen, setIsConfirmOpen] = useState(false);
-
-  const notis = rawNotis && [...rawNotis].sort((a, b) => Date.parse(b.createdAt) - Date.parse(a.createdAt));
 
   const handleClickNoti = (noti: NotiResponseDto) => {
     if (!noti.isRead) {

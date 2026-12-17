@@ -68,6 +68,15 @@ describe('NotiDrawerContent — 알림 화면', () => {
     expect(screen.queryByText('알림을 불러오지 못했습니다.')).not.toBeInTheDocument();
   });
 
+  it('서버가 준 순서(최신순)대로 그리고, 다시 정렬하지 않는다', async () => {
+    getNotis.mockResolvedValue([noti('나중알림', false, '2026-01-01T00:00:00.000Z'), noti('먼저알림', false, '2026-02-01T00:00:00.000Z')]);
+    renderDrawer((queryClient) => seedAuthMe(queryClient, { userId: 'me', isAuthenticated: true }));
+
+    await screen.findByText('나중알림');
+    const text = document.body.textContent ?? '';
+    expect(text.indexOf('나중알림')).toBeLessThan(text.indexOf('먼저알림'));
+  });
+
   it('알림이 없으면 없다고 보여 주고, 모두 읽음·모두 삭제 버튼을 그리지 않는다', async () => {
     getNotis.mockResolvedValue([]);
     renderDrawer((queryClient) => seedAuthMe(queryClient, { userId: 'me', isAuthenticated: true }));
