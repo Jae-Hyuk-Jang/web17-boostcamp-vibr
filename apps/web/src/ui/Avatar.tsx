@@ -1,7 +1,7 @@
 import Image from 'next/image';
 import { twMerge } from 'tailwind-merge';
-import { DEFAULT_IMAGES } from '@/constants';
-import { coalesceImageSrc } from '@/utils';
+import { DEFAULT_IMAGES } from '@/constants/defaultImages';
+import { coalesceImageSrc } from '@/utils/image';
 
 const SIZE_PX = { sm: 36, md: 40, lg: 48 } as const;
 const SIZE_CLASSNAME = { sm: 'size-9', md: 'size-10', lg: 'size-12' } as const;

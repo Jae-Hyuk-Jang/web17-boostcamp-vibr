@@ -1,12 +1,12 @@
 'use client';
 
 import { Box, Plus } from 'lucide-react';
-import Image from 'next/image';
 
 import { useModalStore, MODAL_TYPES } from '@/stores';
 import { useMusicActions } from '@/hooks';
 import { ContentSearchMode } from '@/hooks/search/search.types';
 import type { MusicResponseDto as Music } from '@repo/dto';
+import AlbumCover from '@/ui/AlbumCover';
 import ListRow from '@/ui/ListRow';
 import Button from '@/ui/Button';
 
@@ -42,11 +42,7 @@ export default function TrackItem({ mode, item, isAuthenticated }: TrackItemProp
 
   return (
     <ListRow
-      media={
-        <div className={`relative h-12 shrink-0 overflow-hidden bg-gray-4 ${isVideo ? 'aspect-video' : 'aspect-square'}`}>
-          <Image src={item.albumCoverUrl} alt="" fill sizes={isVideo ? '86px' : '48px'} className="object-cover" />
-        </div>
-      }
+      media={<AlbumCover src={item.albumCoverUrl} size={isVideo ? 'wide' : 'lg'} />}
       title={item.title}
       subtitle={item.artistName}
       actionTitle="재생"

@@ -1,7 +1,6 @@
 'use client';
 
 import { useEffect, useRef, useState, type ChangeEvent } from 'react';
-import Image from 'next/image';
 import { Image as ImageIcon, Music as MusicIcon } from 'lucide-react';
 import { toast } from 'react-toastify';
 import type { MusicResponseDto as Music } from '@repo/dto';
@@ -11,6 +10,7 @@ import { MusicPicker } from '@/components/search';
 import { DEFAULT_IMAGES } from '@/constants';
 import { useCreatePost } from '@/queries/post';
 import { MODAL_TYPES, useModalProps, useModalStore } from '@/stores';
+import AlbumCover from '@/ui/AlbumCover';
 import Button from '@/ui/Button';
 import ListRow from '@/ui/ListRow';
 import ListRowControls from '@/ui/ListRowControls';
@@ -185,7 +185,7 @@ function SelectedMusicList({ musics, onRemove, onMove }: SelectedMusicListProps)
               <ListRow
                 key={music.id}
                 className="border border-primary/10 bg-white shadow-sm"
-                media={<Image src={music.albumCoverUrl} alt="" width={40} height={40} className="size-10 shrink-0 object-cover" />}
+                media={<AlbumCover src={music.albumCoverUrl} />}
                 title={music.title}
                 subtitle={music.artistName}
                 after={

@@ -1,6 +1,5 @@
 'use client';
 
-import Image from 'next/image';
 import { Box, Plus, ListPlus, XCircle, GripVertical } from 'lucide-react';
 import { useMusicActions } from '@/hooks';
 import { useDragReorder } from '@/hooks/useDragReorder';
@@ -11,6 +10,7 @@ import { useModalStore, MODAL_TYPES, usePlayerStore } from '@/stores';
 import { enqueueLog } from '@/utils/logQueue';
 import { makeArchiveAddMusicLog, makePostAddMusicLog } from '@/utils/logEvents';
 
+import AlbumCover from '@/ui/AlbumCover';
 import Button from '@/ui/Button';
 import ListRow from '@/ui/ListRow';
 import ListRowControls from '@/ui/ListRowControls';
@@ -115,7 +115,7 @@ export default function QueueList() {
                   <span className="w-6 text-center text-sm font-bold text-gray-1">{index + 1}</span>
                 </>
               }
-              media={<Image src={music.albumCoverUrl} alt="" width={40} height={40} className="size-10 shrink-0 object-cover" />}
+              media={<AlbumCover src={music.albumCoverUrl} />}
               title={music.title}
               subtitle={music.artistName}
               actionTitle="재생"

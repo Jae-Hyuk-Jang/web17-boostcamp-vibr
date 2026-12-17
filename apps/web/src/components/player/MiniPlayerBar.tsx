@@ -1,6 +1,5 @@
 'use client';
 
-import Image from 'next/image';
 import { Box, Pause, Play, Plus, SkipBack, SkipForward, ListPlus } from 'lucide-react';
 import { useModalStore, MODAL_TYPES } from '@/stores/useModalStore';
 import { useMusicActions, usePlayerNavigation } from '@/hooks';
@@ -8,6 +7,7 @@ import { enqueueLog } from '@/utils';
 import { makeArchiveAddMusicLog, makePostAddMusicLog } from '@/utils/logEvents';
 import { useAuthMe } from '@/hooks/auth/client';
 
+import AlbumCover from '@/ui/AlbumCover';
 import TickerText from '@/ui/TickerText';
 import Button from '@/ui/Button';
 
@@ -88,9 +88,7 @@ export default function MiniPlayerBar({ onOpenQueue, onOpenFullPlayer }: MiniPla
   return (
     <section className="relative z-20 flex lg:hidden h-full items-center gap-3 px-4 bg-white">
       <button type="button" onClick={onOpenFullPlayer} className="flex items-center gap-3 min-w-0 flex-1">
-        <div className="relative w-10 h-10 overflow-hidden bg-gray-4 shrink-0">
-          {currentMusic ? <Image src={currentMusic.albumCoverUrl} alt={currentMusic.title} fill sizes="40px" className="object-cover" /> : null}
-        </div>
+        <AlbumCover src={currentMusic?.albumCoverUrl} />
 
         <div className="min-w-0 flex-1 text-left">
           {currentMusic ? (

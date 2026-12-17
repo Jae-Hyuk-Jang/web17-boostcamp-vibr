@@ -1,12 +1,10 @@
 'use client';
 
 import React from 'react';
-import Image from 'next/image';
 import { Check } from 'lucide-react';
 import { useRouter } from 'next/navigation';
 import { NotiView } from './noti.types';
-import { DEFAULT_IMAGES } from '@/constants';
-import { coalesceImageSrc } from '@/utils';
+import AlbumCover from '@/ui/AlbumCover';
 import Avatar from '@/ui/Avatar';
 import Button from '@/ui/Button';
 
@@ -32,17 +30,7 @@ function NotiItem({ noti, onClick, onMarkRead }: { noti: NotiView; onClick: (not
       {!noti.isRead && <div className="absolute left-0 top-2 bottom-2 w-1 rounded-full bg-accent-cyan" />}
 
       {/* 사람은 동그란 프로필 사진, 플레이리스트 커버는 테두리 없는 정사각형 */}
-      {noti.thumbnailShape === 'circle' ? (
-        <Avatar src={noti.thumbnailUrl} alt="" size="lg" />
-      ) : (
-        <Image
-          src={coalesceImageSrc(noti.thumbnailUrl, DEFAULT_IMAGES.ALBUM)}
-          alt=""
-          width={48}
-          height={48}
-          className="size-12 shrink-0 object-cover"
-        />
-      )}
+      {noti.thumbnailShape === 'circle' ? <Avatar src={noti.thumbnailUrl} alt="" size="lg" /> : <AlbumCover src={noti.thumbnailUrl} size="lg" />}
 
       {/* 본문 */}
       <div className="flex-1 min-w-0 pt-0.5">

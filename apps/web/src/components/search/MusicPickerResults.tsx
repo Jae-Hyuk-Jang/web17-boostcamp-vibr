@@ -1,12 +1,12 @@
 'use client';
 
 import { useState } from 'react';
-import Image from 'next/image';
 import type { MusicResponseDto as Music } from '@repo/dto';
 
 import { useItunesSearch, useYoutubeSearch } from '@/hooks';
 import type { ContentSearchMode } from '@/hooks/search/search.types';
 import { getHintMessage } from '@/utils';
+import AlbumCover from '@/ui/AlbumCover';
 import FilterTabs from '@/ui/FilterTabs';
 import ListRow from '@/ui/ListRow';
 import LoadingSpinner from '@/ui/LoadingSpinner';
@@ -48,7 +48,7 @@ export default function MusicPickerResults({ query, onSelect }: MusicPickerResul
         {active.results.map((music) => (
           <ListRow
             key={music.id}
-            media={<Image src={music.albumCoverUrl} alt="" width={40} height={40} className="size-10 shrink-0 object-cover" />}
+            media={<AlbumCover src={music.albumCoverUrl} />}
             title={music.title}
             subtitle={music.artistName}
             actionTitle="추가"

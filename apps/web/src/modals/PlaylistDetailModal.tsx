@@ -12,6 +12,7 @@ import { DEFAULT_IMAGES } from '@/constants';
 import { useDragReorder } from '@/hooks/useDragReorder';
 import { useAddPlaylistMusics, usePlaylistDetail, useUpdatePlaylistMusics } from '@/queries/playlist';
 import { useModalStore, usePlayerStore } from '@/stores';
+import AlbumCover from '@/ui/AlbumCover';
 import Button from '@/ui/Button';
 import Checkbox from '@/ui/Checkbox';
 import ListRow from '@/ui/ListRow';
@@ -145,7 +146,7 @@ function PlaylistSongs({ playlist: { id: playlistId, musics: songs } }: Props) {
                 }
                 media={
                   <div className="relative size-10 shrink-0">
-                    <Image src={song.albumCoverUrl} alt="" fill sizes="40px" className="object-cover" />
+                    <AlbumCover src={song.albumCoverUrl} />
                     <div className="absolute inset-0 flex items-center justify-center transition-colors group-hover:bg-black/30">
                       <Play className="size-4 fill-current text-white opacity-0 group-hover:opacity-100" />
                     </div>
