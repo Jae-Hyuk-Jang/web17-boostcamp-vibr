@@ -1,7 +1,5 @@
 import { internalClient } from './client';
-import type { CreateCommentDto, GetCommentsResDto } from '@repo/dto';
-
-type CreateCommentRes = { message: string; id: string };
+import type { CreateCommentDto, CreateCommentResDto, GetCommentsResDto } from '@repo/dto';
 
 /** [GET] 작성된 댓글 목록 조회 */
 export const getComments = async (postId: string): Promise<GetCommentsResDto> => {
@@ -10,7 +8,7 @@ export const getComments = async (postId: string): Promise<GetCommentsResDto> =>
 };
 
 /** [POST] 댓글 생성  */
-export const createComment = async (dto: CreateCommentDto): Promise<CreateCommentRes> => {
-  const { data } = await internalClient.post<CreateCommentRes>('/comment', dto);
+export const createComment = async (dto: CreateCommentDto): Promise<CreateCommentResDto> => {
+  const { data } = await internalClient.post<CreateCommentResDto>('/comment', dto);
   return data;
 };

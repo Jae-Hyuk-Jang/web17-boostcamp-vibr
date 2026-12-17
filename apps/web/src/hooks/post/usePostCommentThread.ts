@@ -2,14 +2,15 @@
 
 import { useState } from 'react';
 import { useQueryClient } from '@tanstack/react-query';
+import type { CommentDto } from '@repo/dto';
 import { useAuthMeQuery } from '@/queries/auth';
-import { useCreateComment, usePostComments, type PostComment } from '@/queries/post';
+import { useCreateComment, usePostComments } from '@/queries/post';
 import { postKeys } from '@/queryKeys';
 
 const COMMENT_REFETCH_INTERVAL_MS = 5000;
 
 export type PostCommentThread = {
-  comments: PostComment[];
+  comments: CommentDto[];
   isLoading: boolean;
   isAuthenticated: boolean;
   /** 입력 중인 댓글 */

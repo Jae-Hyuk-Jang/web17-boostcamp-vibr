@@ -1,6 +1,6 @@
 import { act, renderHook, waitFor } from '@testing-library/react';
 import type { QueryClient, QueryKey } from '@tanstack/react-query';
-import type { PostResponseDto as Post } from '@repo/dto';
+import type { CommentDto, PostResponseDto as Post } from '@repo/dto';
 import { createQueryClientWrapper, createTestQueryClient } from '@/test-utils/QueryClientWrapper';
 import { feedKeys, playlistKeys, postKeys, profileKeys } from '@/queryKeys';
 import {
@@ -13,7 +13,6 @@ import {
   usePostDetail,
   useTogglePostLike,
   useUpdatePostContent,
-  type PostComment,
 } from './post';
 
 jest.mock('@/api/internal/post', () => ({
@@ -88,10 +87,10 @@ const invalidatedCaches = (queryClient: QueryClient) =>
 
 const detailOf = (queryClient: QueryClient) => queryClient.getQueryData<Post>(postKeys.detail(POST_ID));
 const contentOf = (queryClient: QueryClient) => detailOf(queryClient)?.content;
-const commentsOf = (queryClient: QueryClient) => queryClient.getQueryData<PostComment[]>(postKeys.comments(POST_ID));
+const commentsOf = (queryClient: QueryClient) => queryClient.getQueryData<CommentDto[]>(postKeys.comments(POST_ID));
 
 const author = { id: 'me', nickname: '나', profileImgUrl: null };
-const comment = (id: string): PostComment => ({ id, content: `댓글 ${id}`, createdAt: '2026-01-01T00:00:00.000Z', author });
+const comment = (id: string): CommentDto => ({ id, content: `댓글 ${id}`, createdAt: '2026-01-01T00:00:00.000Z', author });
 
 /** 좋아요 API가 돌려주는, 반영된 직후의 좋아요 상태 */
 const likeState = (isLiked: boolean, likeCount: number) => ({ postId: POST_ID, isLiked, likeCount });
@@ -388,7 +387,7 @@ describe('댓글 — 목록과 게시글 상세의 댓글 수를 함께 맞춘�
   it('[경우 5] 댓글을 달면 목록과 게시글 상세의 댓글 수에 바로 반영하고, 다른 캐시는 다시 받지 않는다', async () => {
     commentApi.createComment.mockResolvedValue({ id: 'c-server', message: 'ok' });
     const { queryClient, result } = setup(() => useCreateComment(POST_ID));
-    queryClient.setQueryData<PostComment[]>(postKeys.comments(POST_ID), []);
+    queryClient.setQueryData<CommentDto[]>(postKeys.comments(POST_ID), []);
 
     await act(() => result.current.mutateAsync({ content: '좋은 곡', author }));
 
@@ -401,7 +400,7 @@ describe('댓글 — 목록과 게시글 상세의 댓글 수를 함께 맞춘�
   it('댓글 등록이 실패하면 넣었던 댓글만 빼고 댓글 수도 되돌리며 한 번 알린다', async () => {
     commentApi.createComment.mockRejectedValue(new Error('fail'));
     const { queryClient, result } = setup(() => useCreateComment(POST_ID));
-    queryClient.setQueryData<PostComment[]>(postKeys.comments(POST_ID), [comment('c1')]);
+    queryClient.setQueryData<CommentDto[]>(postKeys.comments(POST_ID), [comment('c1')]);
     queryClient.setQueryData<Post>(postKeys.detail(POST_ID), { ...post, commentCount: 1 });
 
     await act(() => result.current.mutateAsync({ content: '실패할 댓글', author }).catch(() => undefined));
@@ -430,7 +429,7 @@ describe('댓글 — 목록과 게시글 상세의 댓글 수를 함께 맞춘�
   });
 
   it('댓글을 다는 동안 취소된 옛 목록 조회가 늦게 끝나도, 댓글 수를 옛 값으로 덮지 않는다', async () => {
-    let resolveOldList: (res: { comments: PostComment[] }) => void = () => undefined;
+    let resolveOldList: (res: { comments: CommentDto[] }) => void = () => undefined;
     commentApi.getComments.mockReturnValueOnce(
       new Promise((resolve) => {
         resolveOldList = resolve;
@@ -440,7 +439,7 @@ describe('댓글 — 목록과 게시글 상세의 댓글 수를 함께 맞춘�
     const queryClient = createTestQueryClient();
     queryClient.setQueryData<Post>(postKeys.detail(POST_ID), { ...post, commentCount: 0 });
     // 받은 지 오래된 목록이라, 구독하면 바로 다시 받는다
-    queryClient.setQueryData<PostComment[]>(postKeys.comments(POST_ID), [], { updatedAt: 0 });
+    queryClient.setQueryData<CommentDto[]>(postKeys.comments(POST_ID), [], { updatedAt: 0 });
     const wrapper = createQueryClientWrapper(queryClient);
     // 열려 있는 상세 모달처럼 목록을 구독해, 다시 받기가 진행 중인 상태를 만든다
     renderHook(() => usePostComments(POST_ID, { enabled: true, refetchInterval: () => false }), { wrapper });

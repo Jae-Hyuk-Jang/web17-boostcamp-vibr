@@ -26,7 +26,14 @@ export class UpdateCommentDto {
   content: string;
 }
 
-interface CommentItem {
+/** 댓글 작성 응답. 웹은 임시 댓글의 id를 이 id로 바꾼다 */
+export interface CreateCommentResDto {
+  message: string;
+  id: string;
+}
+
+/** 댓글 하나 */
+export interface CommentDto {
   id: string;
   content: string;
   createdAt: string;
@@ -34,5 +41,5 @@ interface CommentItem {
 }
 
 export class GetCommentsResDto {
-  comments: CommentItem[];
+  comments: CommentDto[];
 }

@@ -23,6 +23,7 @@ import {
   GetCommentsReqDto,
   GetCommentsResDto,
 } from '@repo/dto';
+import type { CreateCommentResDto } from '@repo/dto';
 import { CommentStreamLogInterceptor } from 'src/common/interceptors/comment-stream-log.interceptor';
 
 @Controller('comment')
@@ -36,7 +37,7 @@ export class CommentController {
   async createComment(
     @UserId() userId: string,
     @Body() createCommentDto: CreateCommentDto,
-  ) {
+  ): Promise<CreateCommentResDto> {
     const comment = await this.commentService.createComment(
       userId,
       createCommentDto,

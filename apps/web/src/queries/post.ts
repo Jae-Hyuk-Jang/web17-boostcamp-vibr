@@ -3,7 +3,7 @@
 import { useCallback } from 'react';
 import { isAxiosError } from 'axios';
 import { queryOptions, useIsMutating, useMutation, useQuery, useQueryClient, type QueryClient, type UseQueryResult } from '@tanstack/react-query';
-import type { GetCommentsResDto, LikeStateResDto, PostResponseDto as Post, UserDto } from '@repo/dto';
+import type { CommentDto, LikeStateResDto, PostResponseDto as Post, UserDto } from '@repo/dto';
 import { createPost, deletePost, getPostDetail, updatePost } from '@/api/internal/post';
 import { addLike, getLikedUsers, removeLike } from '@/api/internal/like';
 import { createComment, getComments } from '@/api/internal/comment';
@@ -178,16 +178,6 @@ export const useLikedUsers = (postId: string) =>
     staleTime: 0,
   });
 
-/** 댓글 하나. dto가 이 모양에 이름을 붙여 내보내지 않아 여기서 이름을 붙인다 */
-export type PostComment = GetCommentsResDto['comments'][number];
-
-/** 응답 모양이 어긋나도 화면이 깨지지 않게 댓글 배열만 꺼낸다 */
-const toCommentList = (res: unknown): PostComment[] => {
-  if (!res || typeof res !== 'object') return [];
-  const list = (res as { comments?: unknown }).comments;
-  return Array.isArray(list) ? (list as PostComment[]) : [];
-};
-
 /** 게시글 상세의 댓글 수를 댓글 목록 길이에 맞춘다. 같으면 건드리지 않는다(상세 캐시를 괜히 새로 받은 것처럼 만들지 않게) */
 const syncCommentCount = (queryClient: QueryClient, postId: string, count: number) => {
   const post = queryClient.getQueryData<Post>(postKeys.detail(postId));
@@ -196,8 +186,8 @@ const syncCommentCount = (queryClient: QueryClient, postId: string, count: numbe
 };
 
 /** 댓글 목록 캐시를 고치고, 게시글 상세의 댓글 수도 함께 맞춘다 */
-const updateComments = (queryClient: QueryClient, postId: string, update: (prev: PostComment[]) => PostComment[]) => {
-  const next = queryClient.setQueryData<PostComment[]>(postKeys.comments(postId), (prev = []) => update(prev));
+const updateComments = (queryClient: QueryClient, postId: string, update: (prev: CommentDto[]) => CommentDto[]) => {
+  const next = queryClient.setQueryData<CommentDto[]>(postKeys.comments(postId), (prev = []) => update(prev));
   if (next) syncCommentCount(queryClient, postId, next.length);
 };
 
@@ -211,12 +201,12 @@ type PostCommentsOptions = {
  * 댓글 목록. 받아 올 때마다 게시글 상세의 댓글 수를 목록 길이에 맞춘다.
  * 목록을 받기 전이나 조회가 취소됐을 때는 댓글 수를 건드리지 않는다(댓글을 다는 중에 취소된 옛 목록이 숫자를 덮지 않게).
  */
-export const usePostComments = (postId: string, { enabled, refetchInterval }: PostCommentsOptions): UseQueryResult<PostComment[]> => {
+export const usePostComments = (postId: string, { enabled, refetchInterval }: PostCommentsOptions): UseQueryResult<CommentDto[]> => {
   const queryClient = useQueryClient();
   return useQuery({
     queryKey: postKeys.comments(postId),
     queryFn: async ({ signal }) => {
-      const comments = toCommentList(await getComments(postId));
+      const comments = (await getComments(postId)).comments;
       if (!signal.aborted) syncCommentCount(queryClient, postId, comments.length);
       return comments;
     },

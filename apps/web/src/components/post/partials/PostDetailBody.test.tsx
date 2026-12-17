@@ -3,7 +3,7 @@ import type { PostResponseDto as Post } from '@repo/dto';
 
 import PostDetailBody from './PostDetailBody';
 import type { PostCommentThread } from '@/hooks';
-import type { PostComment } from '@/queries/post';
+import type { CommentDto } from '@repo/dto';
 import { postKeys } from '@/queryKeys';
 import { createQueryClientWrapper, createTestQueryClient } from '@/test-utils/QueryClientWrapper';
 
@@ -15,7 +15,7 @@ const post = {
   content: '게시글 본문',
 } as Post;
 
-const comment = (id: string, content: string): PostComment => ({
+const comment = (id: string, content: string): CommentDto => ({
   id,
   content,
   createdAt: new Date().toISOString(),
