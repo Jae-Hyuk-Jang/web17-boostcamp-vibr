@@ -94,7 +94,7 @@ packages
 ├── dto/src
 │   ├── {comment,feed,follow,like,log,music,noti,now-playlist,
 │   │    playlist,post,privacy,user}.dto.ts    # 도메인마다 한 파일: 그 도메인의 요청·응답 DTO
-│   ├── {feed,music,noti,playlist,privacy}.values.ts   # enum과 상수(데코레이터 클래스와 분리)
+│   ├── {comment,feed,music,noti,playlist,privacy,user}.values.ts   # enum과 상수(데코레이터 클래스와 분리)
 │   ├── index.ts      # @repo/dto: 전부 내보냄
 │   └── values.ts     # @repo/dto/values: 값만 내보냄(웹이 값을 가져올 때 데코레이터 클래스가 딸려 오지 않게)
 ├── eslint-config      # base.mjs, next.js
@@ -175,20 +175,21 @@ Next.js App Router 구조로, `app/`에는 라우트/레이아웃과 레이아�
 - 모달은 `src/modals`에 파일 하나로 둡니다(`modals/LoginModal.tsx`). 그 모달만 쓰는 작은 조각은 같은 파일 아래쪽에 함수로 두고(`ContentWriteModal`의 표지와 고른 곡 목록), 다른 화면도 쓰거나 혼자서도 뜻이 통하는 큰 조각은 `components`의 도메인 폴더에 둡니다: 곡 고르기 `search/MusicPicker`, 제목 편집 `playlist/PlaylistTitleForm`, 약관 동의 `setting/PrivacyConsentForm`, 게시글 상세의 본문·댓글 `post/partials/PostDetail*`. 모달마다 폴더를 만들지 않습니다.
 - export되는 최상위 컴포넌트는 `interface {ComponentName}Props`를 쓰는 경향이 있고(`PostCardProps` 등), 내부 partials/보조 컴포넌트는 `type Props = {...}`를 쓰는 경향이 있습니다. 컴포넌트는 `export default function ComponentName(...)` 형태가 기본입니다.
 - 화면을 그리기 전에 `src/ui`에 맞는 부품이 있는지 먼저 봅니다. 여기에는 앱의 데이터(스토어, 쿼리, 로그인 여부)를 모르는 부품만 두고, 부품 하나는 파일 하나로 씁니다(부품마다 폴더나 배럴을 만들지 않고 `@/ui/Menu`처럼 파일에서 바로 가져온다). 로그인 안내 화면처럼 스토어를 쓰는 것은 `layout` 같은 도메인 폴더에 둡니다. `src/ui`에서 `components`·`modals`·`stores`·`queries`·`api`를 가져오면 lint가 막고, 훅은 묶음(`@/hooks`)이 아니라 파일에서 가져옵니다(`@/hooks/useIsMobile`).
-  - `SearchField`: 검색 입력칸. 곡을 골라 담는 검색은 이 입력칸 아래에 `search/MusicPickerResults`를 둡니다.
+  - `TextField`: 이름표가 있는 입력칸. 한 줄은 `input`, `rows`를 주면 `textarea`입니다. 글자 수가 넘친 것처럼 고쳐야 할 것은 `error`에 주면 칸 아래에 보이고 스크린리더도 읽습니다(길이 문구는 `utils/textLength.ts`의 `getLengthError`). 문구가 있으면 저장 버튼을 끕니다.
+  - `SearchField`: 검색 입력칸(`TextField`와 같은 테두리). 곡을 골라 담는 검색은 이 입력칸 아래에 `search/MusicPickerResults`를 둡니다.
   - `StateMessage`: 비어 있음, 조회 실패(`onRetry`), 로그인 필요, 검색 전의 안내. 받는 동안에는 `LoadingSpinner`. 조회 실패를 "없습니다"로 보여 주지 않게, 비어 있음은 실패가 아닐 때만 그립니다.
   - `LoadMore`: 세로 목록 끝에 두면 이어서 받습니다. 실패하면 저절로 다시 부르지 않고 다시 시도 버튼을 보여 줍니다(`useInfiniteQuery`의 `isFetchNextPageError`를 준다). 홈 피드의 가로 선반만 `useInfiniteScrollTrigger`를 직접 씁니다.
-  - `ListRow`: 곡·사용자 목록의 한 줄. `ul` 안에 두고, 누르는 동작은 `onClick`, 끝의 버튼은 `after`에 줍니다. 버튼 영역과 `after`가 나뉘어 있어 `stopPropagation`이 필요 없습니다.
-  - `Avatar`(프로필 사진), `Checkbox`, `FilterTabs`(검색 대상처럼 하나만 고르는 버튼 묶음), `Menu`(더보기 메뉴. 바깥 클릭, Escape, Tab으로 닫기와 여는 방향을 맡는다).
+  - `ListRow`: 곡·사용자 목록의 한 줄. `ul` 안에 두고, 누르는 동작은 `onClick`, 끝의 버튼은 `after`에 줍니다. 버튼 영역과 `after`가 나뉘어 있어 `stopPropagation`이 필요 없습니다. 다른 화면으로 가는 줄(사용자 목록)은 `href`를 주면 링크가 되어 새 탭으로도 열 수 있고, 함께 준 `onClick`(모달 닫기)은 앱 안에서 이동할 때만 불립니다. 끌어서 옮기는 줄(`draggable`)의 손잡이는 `ListRow`가 그립니다.
+  - `Avatar`(프로필 사진), `AlbumCover`(곡의 작은 표지. 상세 머리의 큰 표지는 `next/image`), `Slider`(재생 위치·볼륨. 막대 어디를 눌러도 그 자리로 가고 키보드로도 옮긴다), `Checkbox`, `FilterTabs`(검색 대상처럼 하나만 고르는 버튼 묶음), `Menu`(더보기 메뉴. 바깥 클릭, Escape, Tab으로 닫기와 여는 방향을 맡는다).
 - 누를 수 있는 것은 `button`이나 `a`로 그립니다. `div`에 `onClick`만 달면 키보드와 스크린리더로 쓸 수 없습니다. 안에 다른 버튼이 있는 행은 행을 덮는 버튼을 따로 둡니다(`noti/NotiItem.tsx`, `archive/PlaylistItem.tsx`).
 - 순서를 바꾸는 목록은 위·아래 버튼을 `src/ui/ListRowControls`로, 끌어서 놓기를 `hooks/useDragReorder.ts`로 만들고, 실제로 옮기는 계산과 중복 제거는 `utils/list.ts`(`moveItem`, `uniqueById`)를 씁니다(재생 목록, 플레이리스트 상세, 글쓰기).
-- 고치기 시작할 때 폼을 그리고 끝나면 치웁니다(`PlaylistTitleForm`, `PostDetailEditForm`). 폼이 그려질 때 지금 값으로 시작하므로 초깃값을 맞추는 코드나 편집 상태를 다루는 훅이 필요 없습니다. 모달 안의 폼이 Escape로 취소되면 `stopPropagation`으로 모달이 함께 닫히지 않게 합니다.
+- 고치기 시작할 때 폼을 그리고 끝나면 치웁니다(`PlaylistTitleForm`, `PostDetailEditForm`, `ProfileEditForm`). 폼이 그려질 때 지금 값으로 시작하므로 초깃값을 맞추는 코드나 편집 상태를 다루는 훅이 필요 없습니다. 모달 안의 폼이 Escape로 취소되면 `stopPropagation`으로 모달이 함께 닫히지 않게 합니다.
 - 열린 것을 바깥 클릭으로 닫을 때는 `hooks/useOutsideMouseDown.ts`를 쓰고 `document` 리스너를 직접 쓰지 마세요.
 - 스타일링은 Tailwind 클래스를 문자열로 직접 조합합니다(`cn`/`clsx` 유틸은 저장소 전체에 없음). 조건부 클래스는 배열 `.join(' ')` 또는 삼항 템플릿 문자열로 작성하세요 (`components/post/partials/PostActions.tsx`의 `heartClassName`, `components/sidebar/Sidebar.tsx` 참고). 색은 `app/globals.css`의 `@theme`에 있는 이름만 씁니다. 없는 이름(`bg-secondary`, `text-md` 등)을 써도 오류 없이 무시돼 눈에 띄지 않습니다.
 - 화면 위에 뜨는 대화상자(모달, 확인창)는 `src/ui/ModalShell`로 그립니다. 모달은 제목(`title`), 크기(`size`), 배경을 눌러 닫을지(`closeOnBackdrop`), 내용만 넘기고, 배경·패널(테두리, 그림자, 등장 효과, 최대 높이)·제목줄(제목과 닫기 버튼)·층(z-index)은 `ModalShell`이 정합니다. 모달마다 배경이나 패널 클래스를 따로 쓰지 마세요. 좁은 화면에서 아래에서 올라오는 시트는 `src/ui/MobileBottomSheet`입니다(모바일 검색, 게시글 상세의 댓글). 층(z-index)은 `constants/modal.ts`에서만 정합니다(모바일 알림 화면 < 하단 내비 < 시트·풀 플레이어 < 모달 < 토스트). 모달은 시트보다 위라서 검색 시트에서 연 보관함 저장 모달이 시트에 가려지지 않습니다.
 - 대화상자의 안쪽은 Base UI(`@base-ui/react`)입니다: `ModalShell`은 `Dialog`, `MobileBottomSheet`와 `MobileNotiOverlay`는 `Drawer`. 포커스를 안에 가두고 닫을 때 돌려주는 일, 뒤의 화면을 스크린리더에서 숨기는 일, 밀어서 닫기와 목록 스크롤의 구분을 맡깁니다. 이 세 파일 밖에서 Base UI를 직접 쓰지 마세요. 메뉴·탭·체크박스는 직접 만든 부품으로 충분해 쓰지 않습니다. 모바일과 데스크톱 모양이 다른 대화상자는 둘 다 그려 CSS로 가리지 말고 `useIsMobile`로 하나만 그립니다(가려진 쪽도 포커스를 가둡니다). 풀 플레이어는 YouTube iframe이 들어 있어 옮겨 그리면 재생이 끊기므로 Base UI로 바꾸지 않습니다.
 - `next/image`를 `fill`로 그릴 때는 그려지는 폭을 `sizes`로 적습니다(`sizes="40px"`). 없으면 브라우저가 화면 폭만 한 이미지(최대 3840px)를 받습니다. lint가 막습니다.
-- 버튼은 `src/ui/Button`으로 그립니다. 모양(색, 테두리, 모서리, 높이, 글자와 아이콘 크기, 올렸을 때의 반응)은 `variant`(primary·secondary·danger·ghost·link)와 `size`(글자가 있으면 sm·md·lg, 아이콘만 있으면 icon-sm·icon·icon-lg)로 고르고, `className`에는 자리와 크기(`flex-1`, `w-full`, 바깥 여백, 위치, 보이고 숨기기)만 줍니다. 화면마다 모양을 덮어쓰면 다시 제각각이 됩니다. 아이콘만 있는 버튼은 `aria-label`이 없으면 타입 검사가 막고, 요청 중에는 `isLoading`을 줍니다(문구를 바꿔 보여 줄 때만 `loadingText`). 버튼처럼 생기지 않은 것은 `Button`을 쓰지 않습니다: 목록 행·탭·메뉴 항목·아바타, 사이드바와 하단 탭, 게시글의 좋아요·댓글·공유 아이콘, 이미지 위에 얹은 재생 버튼, 목록 행 안의 위·아래·빼기 버튼(곡 목록은 `src/ui/ListRowControls`로 그립니다).
+- 버튼은 `src/ui/Button`으로 그립니다. 모양(색, 테두리, 모서리, 높이, 글자와 아이콘 크기, 올렸을 때의 반응)은 `variant`(primary·secondary·danger·ghost·link)와 `size`(글자가 있으면 sm·md·lg, 아이콘만 있으면 icon-sm·icon·icon-lg)로 고르고, `className`에는 자리와 크기(`flex-1`, `w-full`, 바깥 여백, 위치, 보이고 숨기기)만 줍니다. 화면마다 모양을 덮어쓰면 다시 제각각이 됩니다. 아이콘만 있는 버튼은 `aria-label`이 없으면 타입 검사가 막고, 그 이름이 마우스를 올렸을 때의 안내(`title`)로도 보이므로 `title`을 따로 적지 않습니다(다른 문구를 보여 줄 때만 줍니다). 요청 중에는 `isLoading`을 줍니다(문구를 바꿔 보여 줄 때만 `loadingText`). 버튼처럼 생기지 않은 것은 `Button`을 쓰지 않습니다: 목록 행·탭·메뉴 항목·아바타, 사이드바와 하단 탭, 게시글의 좋아요·댓글·공유 아이콘, 이미지 위에 얹은 재생 버튼, 목록 행 안의 위·아래·빼기 버튼(곡 목록은 `src/ui/ListRowControls`로 그립니다).
 
 ### 상태 관리 방식 (Zustand)
 
@@ -221,7 +222,7 @@ Next.js App Router 구조로, `app/`에는 라우트/레이아웃과 레이아�
 
 - `src/api/internal/{domain}.ts`마다 `internalClient`(`api/internal/client.ts`의 axios 인스턴스)를 감싼 함수를 export합니다. 함수명은 `get/create/update/delete/add/remove` 등 동사 접두사 + 도메인 명사(`getFeedShelves`, `createPost`, `addFollow`, `removeFollow`)로 짓고, 요청/응답 타입은 항상 `@repo/dto`에서 import하세요. 새 백엔드 엔드포인트를 연동할 때 이 패턴을 그대로 따르면 됩니다.
 - 이 함수를 부르는 `useQuery`·`useMutation` 훅은 `src/queries/{entity}.ts`에 둡니다(위 "서버 상태 관리" 절). 좋아요 토글처럼 단순한 쓰기도 컴포넌트가 `api/internal` 함수를 직접 부르지 않고 그 훅을 씁니다(`components/post/PostCard.tsx`의 `useTogglePostLike`).
-- 조회가 실패했을 때 mock 데이터로 대체하지 않습니다. 실제 오류가 가려집니다. 오류 문구와 다시 시도를 보여 주고, 이미 받은 데이터가 있으면 그 데이터를 그대로 둡니다(`components/search/MusicPicker.tsx`의 `MyPlaylists`, `queries/post.ts`의 `useLikedUsers`). 그리다가 난 오류는 `src/ui/ErrorScreen` 하나로 보여 줍니다. `app/error.tsx`는 페이지만 감싸므로, 루트 레이아웃에 붙은 것은 각자 오류 경계를 둡니다(사이드 드로어는 `Drawer`, 모바일 시트는 `MobileBottomSheet`, 모달은 `ModalContainer`). 그 밖의 레이아웃(헤더, 사이드바, 플레이어)에서 난 오류는 `app/global-error.tsx`가 받습니다.
+- 조회가 실패했을 때 mock 데이터로 대체하지 않습니다. 실제 오류가 가려집니다. 오류 문구와 다시 시도를 보여 주고, 이미 받은 데이터가 있으면 그 데이터를 그대로 둡니다(`components/search/MusicPicker.tsx`의 `MyPlaylists`, `queries/post.ts`의 `useLikedUsers`). 그리다가 난 오류는 `src/ui/ErrorScreen` 하나로 보여 줍니다. `app/error.tsx`는 페이지만 감싸므로, 루트 레이아웃에 붙은 것은 각자 오류 경계(`<ErrorBoundary FallbackComponent={ErrorScreen}>`)를 둡니다(사이드 드로어는 `Drawer`, 모바일 시트는 `MobileBottomSheet`, 모달은 `ModalContainer`). 그 밖의 레이아웃(헤더, 사이드바, 플레이어)에서 난 오류는 `app/global-error.tsx`가 받습니다.
 - 받는 동안에는 `src/ui/LoadingSpinner`에 무엇을 불러오는지 `label`로 적어 보여 줍니다(`label`을 주면 스크린리더도 읽는다). 화면 모양을 베낀 스켈레톤과 `loading.tsx`는 두지 않습니다. 페이지가 서버에서 기다리는 것이 없어 `loading.tsx`는 이동 중에 보이지 않았고, 스켈레톤은 실제 화면이 바뀔 때마다 함께 고쳐야 했습니다.
 
 ### ⚠️ 일관성 없는 패턴 (강제 규칙 아님, 참고용)
@@ -238,5 +239,5 @@ Next.js App Router 구조로, `app/`에는 라우트/레이아웃과 레이아�
 - TypeScript 네이밍은 `packages/eslint-config/base.mjs`의 `@typescript-eslint/naming-convention`으로 강제됩니다: 변수는 `camelCase`/`PascalCase`/`UPPER_CASE`, 타입/클래스/인터페이스는 `PascalCase`(`I` 접두사 금지), boolean 변수는 `is`/`has`/`should` 접두사 필수.
 - 화면 상태를 다루는 커스텀 훅은 `use{도메인}{동작}.ts`로 명명하고 `hooks/{domain}/` 아래 둡니다(`hooks/post/usePostCommentThread.ts`, `hooks/feed/useFeedShelfItems.ts`, `hooks/queue/useQueueSync.ts`). 서버 데이터를 읽고 바꾸는 훅은 파일을 나누지 않고 `queries/{entity}.ts` 한 파일에 이름 붙인 export로 모읍니다(`useTogglePostLike`, `useFollowList`). 이벤트 핸들러는 예외 없이 `handleXxx` 접두사를 씁니다(`handleToggleLike`, `handleOpenDetail` 등).
 - 타입을 모아 두는 전역 폴더(`src/types`)는 없습니다. 타입은 그 값을 만들거나 쓰는 코드 옆에 둡니다. 서버와 주고받는 모양은 `@repo/dto`, 한 파일만 쓰면 그 파일 안, 한 도메인의 여러 파일이 쓰면 그 폴더의 `{domain}.types.ts`(`hooks/player/player.types.ts`, `hooks/search/search.types.ts`, `components/noti/noti.types.ts`), 값과 함께 정의되는 타입은 그 값 옆입니다(`constants/sidebar.ts`의 `SidebarItemType`, `queryKeys.ts`의 `FollowListType`). 상수는 `UPPER_SNAKE_CASE`로 `constants/{domain}.ts` + `constants/index.ts` 배럴에 두고, mock 데이터는 `constants/mock/` 하위에 별도로 둡니다.
-- DTO 변경은 `apps/api`나 `apps/web`에 임의로 중복 작성하지 말고 `packages/dto`에서 하세요 — 두 앱 모두 요청/응답/enum 타입을 `@repo/dto`에서 import합니다. DTO는 그 도메인의 `<domain>.dto.ts`에 더하고(DTO마다 파일을 만들지 않습니다), enum과 상수는 `<domain>.values.ts`에 둡니다. `*.values.ts`는 `*.dto.ts`를 import하지 않습니다. 새 파일을 만들면 `src/index.ts`에(값 파일은 `src/values.ts`에도) 한 줄을 더하세요.
+- DTO 변경은 `apps/api`나 `apps/web`에 임의로 중복 작성하지 말고 `packages/dto`에서 하세요 — 두 앱 모두 요청/응답/enum 타입을 `@repo/dto`에서 import합니다. DTO는 그 도메인의 `<domain>.dto.ts`에 더하고(DTO마다 파일을 만들지 않습니다), enum과 상수는 `<domain>.values.ts`에 둡니다. `*.values.ts`는 `*.dto.ts`를 import하지 않습니다. 글자 수 제한(닉네임, 소개, 댓글, 플레이리스트 제목과 소개=게시글 본문)도 `*.values.ts`에 한 번 두고 DB 열 길이, DTO 검증, 웹 입력칸이 함께 씁니다. 웹이 같은 값으로 저장 전에 막아서, 서버가 거절한 뒤의 토스트가 아니라 입력칸 아래 안내로 보여 줍니다. 새 파일을 만들면 `src/index.ts`에(값 파일은 `src/values.ts`에도) 한 줄을 더하세요.
 - `AuthGuard` vs `AuthOptionalGuard`: 엔드포인트가 비로그인 요청을 반드시 거부해야 하는지, 아니면 로그인 시에만 개인화되는 식으로 자연스럽게 동작해야 하는지에 따라 선택하세요(예: 로그인 시 개인화되는 공개 피드).
