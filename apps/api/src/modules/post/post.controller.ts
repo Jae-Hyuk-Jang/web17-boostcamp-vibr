@@ -22,7 +22,7 @@ import {
   MusicRequestDto,
   UpdatePostRequestDto,
 } from '@repo/dto';
-import type { CursorPageDto, PostPreviewDto } from '@repo/dto';
+import type { CursorPageDto } from '@repo/dto';
 
 import { AuthGuard } from 'src/common/guards/auth.guard';
 import { UserId } from 'src/common/decorators/user-id.decorator';
@@ -100,14 +100,21 @@ export class PostController {
     return { ok: true };
   }
 
+  @UseGuards(AuthOptionalGuard)
   @Get('/user/:userId')
   async getByUserId(
+    @UserId() requestUserId: string | null,
     @Param('userId') userId: string,
     @Query('limit', new DefaultValuePipe(10), ParseIntPipe) limit: number,
     @Query('cursor') cursor?: string,
-  ): Promise<CursorPageDto<PostPreviewDto>> {
+  ): Promise<CursorPageDto<PostResponseDto>> {
     try {
-      return await this.postService.getByUserId(userId, limit, cursor);
+      return await this.postService.getByUserId(
+        userId,
+        requestUserId,
+        limit,
+        cursor,
+      );
     } catch (error) {
       const message = error instanceof Error ? error.message : String(error);
       throw new InternalServerErrorException(

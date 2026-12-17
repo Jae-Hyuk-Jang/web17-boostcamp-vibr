@@ -1,7 +1,7 @@
 import { fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { act, Component, type ReactNode } from 'react';
 import { useInView } from 'react-intersection-observer';
-import type { GetUserDto as Profile, PostPreviewDto as PostPreview } from '@repo/dto';
+import type { GetUserDto as Profile, PostResponseDto as Post } from '@repo/dto';
 
 import ProfileView from './ProfileView';
 import { profileKeys } from '@/queryKeys';
@@ -33,10 +33,10 @@ jest.mock('./ProfileInfo', () => ({
 
 jest.mock('./ProfilePosts', () => ({
   __esModule: true,
-  default: ({ posts }: { posts: PostPreview[] }) => (
+  default: ({ posts }: { posts: Post[] }) => (
     <ul data-testid="profile-posts">
       {posts.map((p) => (
-        <li key={p.postId}>{p.postId}</li>
+        <li key={p.id}>{p.id}</li>
       ))}
     </ul>
   ),
@@ -78,7 +78,7 @@ describe('ProfileView — 무한스크롤/쿼리 무효화 특성화(#166)', () 
 
   it('초기 로드 시 프로필 정보와 게시글 목록을 렌더링한다', async () => {
     getUser.mockResolvedValue(mockProfile());
-    getUserProfilePosts.mockResolvedValue({ items: [{ postId: 'a' }] });
+    getUserProfilePosts.mockResolvedValue({ items: [{ id: 'a' }] });
 
     renderProfileView();
 
@@ -87,33 +87,33 @@ describe('ProfileView — 무한스크롤/쿼리 무효화 특성화(#166)', () 
     expect(getUserProfilePosts).toHaveBeenCalledWith('user-1', undefined);
   });
 
-  it('profileKeys.grid(userId)를 invalidateQueries하면 게시글을 재조회한다(글 작성 후 재조회 대체 메커니즘)', async () => {
+  it('profileKeys.posts(userId)를 invalidateQueries하면 게시글을 재조회한다(글 작성 후 재조회 대체 메커니즘)', async () => {
     getUser.mockResolvedValue(mockProfile());
-    getUserProfilePosts.mockResolvedValueOnce({ items: [{ postId: 'a' }] });
+    getUserProfilePosts.mockResolvedValueOnce({ items: [{ id: 'a' }] });
 
     const queryClient = createTestQueryClient();
     renderProfileView('user-1', queryClient);
     await waitFor(() => expect(screen.getByTestId('profile-posts')).toHaveTextContent('a'));
 
-    getUserProfilePosts.mockResolvedValueOnce({ items: [{ postId: 'x' }] });
+    getUserProfilePosts.mockResolvedValueOnce({ items: [{ id: 'x' }] });
     await act(async () => {
-      await queryClient.invalidateQueries({ queryKey: profileKeys.grid('user-1') });
+      await queryClient.invalidateQueries({ queryKey: profileKeys.posts('user-1') });
     });
 
     await waitFor(() => expect(screen.getByTestId('profile-posts')).toHaveTextContent('x'), { timeout: 2000 });
     expect(getUserProfilePosts).toHaveBeenCalledTimes(2);
   });
 
-  it('다른 유저의 profileKeys.grid를 invalidate해도 이 프로필에는 영향이 없다(쿼리키 자체가 사용자별로 격리됨)', async () => {
+  it('다른 유저의 profileKeys.posts를 invalidate해도 이 프로필에는 영향이 없다(쿼리키 자체가 사용자별로 격리됨)', async () => {
     getUser.mockResolvedValue(mockProfile());
-    getUserProfilePosts.mockResolvedValue({ items: [{ postId: 'a' }] });
+    getUserProfilePosts.mockResolvedValue({ items: [{ id: 'a' }] });
 
     const queryClient = createTestQueryClient();
     renderProfileView('user-1', queryClient);
     await waitFor(() => expect(screen.getByTestId('profile-posts')).toHaveTextContent('a'));
 
     await act(async () => {
-      await queryClient.invalidateQueries({ queryKey: profileKeys.grid('other-user') });
+      await queryClient.invalidateQueries({ queryKey: profileKeys.posts('other-user') });
     });
     await new Promise((resolve) => setTimeout(resolve, 300));
 

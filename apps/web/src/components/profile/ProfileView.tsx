@@ -1,7 +1,7 @@
 'use client';
 
 import { useAuthMe } from '@/hooks/useAuthMe';
-import { useProfile, useProfileGrid } from '@/queries/profile';
+import { useProfile, useProfilePosts } from '@/queries/profile';
 import { ProfileInfo } from './ProfileInfo';
 import ProfilePosts from './ProfilePosts';
 import LoadingSpinner from '@/ui/LoadingSpinner';
@@ -15,7 +15,7 @@ export default function ProfileView({ userId }: { userId: string }) {
 
   const { data: profile, isPending: isProfilePending, isError: isProfileError, error: profileError } = useProfile(userId);
 
-  const { data, isPending, isFetchNextPageError, refetch, fetchNextPage, hasNextPage, isFetchingNextPage } = useProfileGrid(userId);
+  const { data, isPending, isFetchNextPageError, refetch, fetchNextPage, hasNextPage, isFetchingNextPage } = useProfilePosts(userId);
 
   const items = data?.pages.flatMap((p) => p.items) ?? [];
 

@@ -114,8 +114,7 @@ describe('프로필 수정 — 닉네임이 보이는 화면을 함께 갱신한
     '게시글 상세': postKeys.detail('post-1'),
     댓글: postKeys.comments('post-1'),
     '피드 선반': feedKeys.shelves(),
-    '프로필 게시물 피드': profileKeys.postsFeed(ME),
-    '프로필 그리드': profileKeys.grid(ME),
+    '프로필 게시물 목록': profileKeys.posts(ME),
     '팔로우 목록': profileKeys.followList('other', 'follower'),
     '사용자 검색': userKeys.search('닉네임'),
     알림: notiKeys.list(),
@@ -157,13 +156,13 @@ describe('프로필 수정 — 닉네임이 보이는 화면을 함께 갱신한
     expect(queryClient.getQueryData(profileKeys.detail(ME))).toMatchObject({ nickname: '새 닉네임', bio: '새 소개', followerCount: 3 });
     // 새로 다는 댓글의 작성자 표시가 이 닉네임을 쓴다
     expect(queryClient.getQueryData<UserDto>(authKeys.me())).toMatchObject({ id: ME, nickname: '새 닉네임' });
-    // 로그인 사용자 캐시는 직접 고치므로 다시 받지 않는다. 프로필 그리드·남의 프로필·알림에는 내 닉네임이 없다
+    // 로그인 사용자 캐시는 직접 고치므로 다시 받지 않는다. 남의 프로필·알림에는 내 닉네임이 없다
     expect(invalidatedCaches(queryClient)).toEqual([
       '내 프로필',
       '게시글 상세',
       '댓글',
       '피드 선반',
-      '프로필 게시물 피드',
+      '프로필 게시물 목록',
       '팔로우 목록',
       '사용자 검색',
     ]);

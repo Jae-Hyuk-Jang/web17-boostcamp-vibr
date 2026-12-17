@@ -25,8 +25,7 @@ const SAMPLE_CACHES: Record<string, QueryKey> = {
   '피드 선반': feedKeys.shelves(),
   '피드 선반 카드': feedKeys.shelf(FeedShelfKey.RECENT),
   '프로필 정보': profileKeys.detail('user-1'),
-  '프로필 그리드': profileKeys.grid('user-1'),
-  '프로필 게시물 피드': profileKeys.postsFeed('user-1'),
+  '프로필 게시물 목록': profileKeys.posts('user-1'),
   '팔로우 목록': profileKeys.followList('user-1', 'follower'),
   '사용자 검색': userKeys.search('kim'),
   알림: notiKeys.list(),
@@ -48,14 +47,13 @@ const invalidatedCachesBy = async (targets: QueryKey[]) => {
 };
 
 describe('invalidationTargets — 변경별로 갱신되는 캐시', () => {
-  it('플레이리스트가 바뀌거나 지워지면: 보관함, 모든 게시글 상세, 피드, 프로필 그리드·게시물 피드(플레이리스트 상세는 훅이 직접 고친다)', async () => {
+  it('플레이리스트가 바뀌거나 지워지면: 보관함, 모든 게시글 상세, 피드, 프로필 게시물 목록(플레이리스트 상세는 훅이 직접 고친다)', async () => {
     expect(await invalidatedCachesBy(invalidationTargets.playlistChanged())).toEqual([
       '보관함 목록',
       '게시글 상세',
       '피드 선반',
       '피드 선반 카드',
-      '프로필 그리드',
-      '프로필 게시물 피드',
+      '프로필 게시물 목록',
     ]);
   });
 
@@ -63,26 +61,22 @@ describe('invalidationTargets — 변경별로 갱신되는 캐시', () => {
     expect(await invalidatedCachesBy(invalidationTargets.playlistCreated())).toEqual(['보관함 목록']);
   });
 
-  it('좋아요가 바뀌면: 좋아요한 사람 목록, 프로필 그리드(게시글 상세는 낙관적 업데이트로 고친다)', async () => {
-    expect(await invalidatedCachesBy(invalidationTargets.likeChanged())).toEqual(['좋아요한 사람 목록', '프로필 그리드']);
-  });
-
-  it('댓글을 달면: 프로필 그리드만(댓글 목록은 낙관적 업데이트로 고친다)', async () => {
-    expect(await invalidatedCachesBy(invalidationTargets.commentAdded())).toEqual(['프로필 그리드']);
+  it('좋아요가 바뀌면: 좋아요한 사람 목록만(좋아요 수는 게시글 상세 캐시에서 고치고, 격자와 카드가 그 캐시를 본다)', async () => {
+    expect(await invalidatedCachesBy(invalidationTargets.likeChanged())).toEqual(['좋아요한 사람 목록']);
   });
 
   it('팔로우가 바뀌면: 프로필 정보, 사용자 검색, 피드(팔로우 목록은 훅이 오래된 것으로만 표시한다)', async () => {
     expect(await invalidatedCachesBy(invalidationTargets.followChanged())).toEqual(['피드 선반', '피드 선반 카드', '프로필 정보', '사용자 검색']);
   });
 
-  it('프로필을 고치면: 닉네임이 보이는 게시글 상세·댓글·좋아요한 사람 목록, 피드, 프로필 게시물 피드, 팔로우 목록, 사용자 검색(고친 프로필은 훅이 직접 고친다)', async () => {
+  it('프로필을 고치면: 닉네임이 보이는 게시글 상세·댓글·좋아요한 사람 목록, 피드, 프로필 게시물 목록, 팔로우 목록, 사용자 검색(고친 프로필은 훅이 직접 고친다)', async () => {
     expect(await invalidatedCachesBy(invalidationTargets.profileChanged())).toEqual([
       '게시글 상세',
       '댓글',
       '좋아요한 사람 목록',
       '피드 선반',
       '피드 선반 카드',
-      '프로필 게시물 피드',
+      '프로필 게시물 목록',
       '팔로우 목록',
       '사용자 검색',
     ]);

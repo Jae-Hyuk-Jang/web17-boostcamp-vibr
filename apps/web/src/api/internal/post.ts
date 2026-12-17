@@ -1,11 +1,11 @@
-import type { CursorPageDto, PostPreviewDto, PostResponseDto as Post } from '@repo/dto';
+import type { CursorPageDto, PostResponseDto as Post } from '@repo/dto';
 import { internalClient } from './client';
 
 const DEFAULT_PROFILE_POSTS_LIMIT = 12;
 
-/** [GET] 특정 사용자 게시물 목록 조회 함수 (커서 페이지네이션) */
+/** [GET] 특정 사용자의 게시글 목록(커서 페이지네이션). 게시글 상세와 같은 모양이다 */
 export const getUserProfilePosts = async (userId: string, cursor?: string, limit = DEFAULT_PROFILE_POSTS_LIMIT) => {
-  const { data } = await internalClient.get<CursorPageDto<PostPreviewDto>>(`/post/user/${userId}`, { params: { limit, cursor } });
+  const { data } = await internalClient.get<CursorPageDto<Post>>(`/post/user/${userId}`, { params: { limit, cursor } });
   return data;
 };
 

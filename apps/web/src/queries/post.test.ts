@@ -73,8 +73,7 @@ const RELATED_CACHES: Record<string, QueryKey> = {
   '게시글 상세': postKeys.detail(POST_ID),
   '좋아요한 사람 목록': postKeys.likedUsers(POST_ID),
   '피드 선반': feedKeys.shelves(),
-  '프로필 그리드': profileKeys.grid('user-1'),
-  '프로필 게시물 피드': profileKeys.postsFeed('user-1'),
+  '프로필 게시물 목록': profileKeys.posts('user-1'),
 };
 
 const seedCaches = (queryClient: QueryClient) => {
@@ -121,7 +120,7 @@ describe('게시글 변경 훅 — 바꾼 뒤 갱신되는 캐시', () => {
     await act(() => result.current.mutateAsync(formData));
 
     expect(api.createPost).toHaveBeenCalledWith(formData);
-    expect(invalidatedCaches(queryClient)).toEqual(['보관함 목록', '게시글 상세', '피드 선반', '프로필 그리드', '프로필 게시물 피드']);
+    expect(invalidatedCaches(queryClient)).toEqual(['보관함 목록', '게시글 상세', '피드 선반', '프로필 게시물 목록']);
   });
 
   it('[경우 3] 본문을 고치면 게시글 상세에 바로 반영하고, 연결된 플레이리스트 상세(소개 글)도 갱신한다', async () => {
@@ -132,14 +131,7 @@ describe('게시글 변경 훅 — 바꾼 뒤 갱신되는 캐시', () => {
 
     expect(api.updatePost).toHaveBeenCalledWith(POST_ID, { content: '새 소개 글' });
     expect(contentOf(queryClient)).toBe('새 소개 글');
-    expect(invalidatedCaches(queryClient)).toEqual([
-      '보관함 목록',
-      '연결된 플레이리스트 상세',
-      '게시글 상세',
-      '피드 선반',
-      '프로필 그리드',
-      '프로필 게시물 피드',
-    ]);
+    expect(invalidatedCaches(queryClient)).toEqual(['보관함 목록', '연결된 플레이리스트 상세', '게시글 상세', '피드 선반', '프로필 게시물 목록']);
   });
 
   it('본문 수정이 실패하면 캐시를 그대로 두고 한 번 알린다', async () => {
@@ -154,21 +146,14 @@ describe('게시글 변경 훅 — 바꾼 뒤 갱신되는 캐시', () => {
     expect(toast.error).toHaveBeenCalledWith('게시글을 수정하지 못했습니다.');
   });
 
-  it('[경우 4] 게시글을 지우면(비공개 전환) 프로필 그리드와 보관함, 연결된 플레이리스트 상세(공개 상태)도 갱신한다', async () => {
+  it('[경우 4] 게시글을 지우면(비공개 전환) 프로필 게시물 목록과 보관함, 연결된 플레이리스트 상세(공개 상태)도 갱신한다', async () => {
     api.deletePost.mockResolvedValue(undefined);
     const { queryClient, result } = setup(useDeletePost);
 
     await act(() => result.current.mutateAsync({ postId: POST_ID, playlistId: PLAYLIST_ID }));
 
     expect(api.deletePost).toHaveBeenCalledWith(POST_ID);
-    expect(invalidatedCaches(queryClient)).toEqual([
-      '보관함 목록',
-      '연결된 플레이리스트 상세',
-      '게시글 상세',
-      '피드 선반',
-      '프로필 그리드',
-      '프로필 게시물 피드',
-    ]);
+    expect(invalidatedCaches(queryClient)).toEqual(['보관함 목록', '연결된 플레이리스트 상세', '게시글 상세', '피드 선반', '프로필 게시물 목록']);
   });
 });
 
@@ -177,13 +162,13 @@ describe('좋아요 — 게시글 상세 캐시에 먼저 반영하고, 요청�
     jest.clearAllMocks();
   });
 
-  it('[경우 5] 좋아요를 누르면 게시글 상세에 바로 반영하고, 숫자를 보여 주는 프로필 그리드와 좋아요한 사람 목록을 갱신한다', async () => {
+  it('[경우 5] 좋아요를 누르면 게시글 상세에 바로 반영하고(격자와 카드가 이 캐시를 본다), 좋아요한 사람 목록을 갱신한다', async () => {
     likeApi.addLike.mockResolvedValue(likeState(true, 1));
     const { queryClient, result } = setup(() => useTogglePostLike(POST_ID));
 
     act(() => result.current.toggleLike());
 
-    await waitFor(() => expect(invalidatedCaches(queryClient)).toEqual(['좋아요한 사람 목록', '프로필 그리드']));
+    await waitFor(() => expect(invalidatedCaches(queryClient)).toEqual(['좋아요한 사람 목록']));
     expect(likeApi.addLike).toHaveBeenCalledWith({ postId: POST_ID });
     expect(detailOf(queryClient)).toMatchObject({ isLiked: true, likeCount: 1 });
   });
@@ -221,7 +206,7 @@ describe('좋아요 — 게시글 상세 캐시에 먼저 반영하고, 요청�
 
     await waitFor(() => expect(likeApi.removeLike).toHaveBeenCalledWith(POST_ID));
     expect(likeApi.addLike).not.toHaveBeenCalled();
-    await waitFor(() => expect(invalidatedCaches(queryClient)).toEqual(['좋아요한 사람 목록', '프로필 그리드']));
+    await waitFor(() => expect(invalidatedCaches(queryClient)).toEqual(['좋아요한 사람 목록']));
     expect(detailOf(queryClient)).toMatchObject({ isLiked: false, likeCount: 2 });
   });
 
@@ -251,7 +236,7 @@ describe('좋아요 — 게시글 상세 캐시에 먼저 반영하고, 요청�
     await act(async () => {
       resolveLike(likeState(true, 1));
     });
-    await waitFor(() => expect(invalidatedCaches(queryClient)).toEqual(['좋아요한 사람 목록', '프로필 그리드']));
+    await waitFor(() => expect(invalidatedCaches(queryClient)).toEqual(['좋아요한 사람 목록']));
     await act(async () => {
       resolveDetail({ ...post, isLiked: false, likeCount: 0 });
     });
@@ -271,7 +256,7 @@ describe('좋아요 — 게시글 상세 캐시에 먼저 반영하고, 요청�
     await waitFor(() => expect(detailOf(queryClient)).toMatchObject({ isLiked: true, likeCount: 5 }));
     expect(api.getPostDetail).toHaveBeenCalledWith(POST_ID);
     expect(toast.error).not.toHaveBeenCalled();
-    expect(invalidatedCaches(queryClient)).toEqual(['좋아요한 사람 목록', '프로필 그리드']);
+    expect(invalidatedCaches(queryClient)).toEqual(['좋아요한 사람 목록']);
   });
 
   it('다른 탭·기기에서 이미 취소한 좋아요면(404) 실패로 보지 않고, 취소 상태를 두고 상세를 다시 받아 수를 맞춘다', async () => {
@@ -400,7 +385,7 @@ describe('댓글 — 목록과 게시글 상세의 댓글 수를 함께 맞춘�
     jest.clearAllMocks();
   });
 
-  it('[경우 5] 댓글을 달면 목록과 게시글 상세의 댓글 수에 바로 반영하고, 숫자를 보여 주는 프로필 그리드를 갱신한다', async () => {
+  it('[경우 5] 댓글을 달면 목록과 게시글 상세의 댓글 수에 바로 반영하고, 다른 캐시는 다시 받지 않는다', async () => {
     commentApi.createComment.mockResolvedValue({ id: 'c-server', message: 'ok' });
     const { queryClient, result } = setup(() => useCreateComment(POST_ID));
     queryClient.setQueryData<PostComment[]>(postKeys.comments(POST_ID), []);
@@ -410,7 +395,7 @@ describe('댓글 — 목록과 게시글 상세의 댓글 수를 함께 맞춘�
     expect(commentApi.createComment).toHaveBeenCalledWith({ postId: POST_ID, content: '좋은 곡' });
     expect(commentsOf(queryClient)).toEqual([expect.objectContaining({ id: 'c-server', content: '좋은 곡', author })]);
     expect(detailOf(queryClient)?.commentCount).toBe(1);
-    expect(invalidatedCaches(queryClient)).toEqual(['프로필 그리드']);
+    expect(invalidatedCaches(queryClient)).toEqual([]);
   });
 
   it('댓글 등록이 실패하면 넣었던 댓글만 빼고 댓글 수도 되돌리며 한 번 알린다', async () => {

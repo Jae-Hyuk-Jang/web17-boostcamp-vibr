@@ -26,7 +26,6 @@ jest.mock('@/hooks/useIsMobile', () => ({
 
 jest.mock('@/api/internal/post', () => ({
   getUserProfilePosts: jest.fn(),
-  getPostDetail: jest.fn(),
 }));
 
 jest.mock('@/components/post', () => ({
@@ -43,10 +42,7 @@ jest.mock('@/components/post', () => ({
   ),
 }));
 
-const { getUserProfilePosts, getPostDetail } = jest.requireMock('@/api/internal/post') as {
-  getUserProfilePosts: jest.Mock;
-  getPostDetail: jest.Mock;
-};
+const { getUserProfilePosts } = jest.requireMock('@/api/internal/post') as { getUserProfilePosts: jest.Mock };
 
 const mockPost = (overrides: Partial<Post> = {}): Post => ({
   id: 'post-1',
@@ -63,32 +59,29 @@ const mockPost = (overrides: Partial<Post> = {}): Post => ({
   ...overrides,
 });
 
-describe('ProfilePostsFeed — N+1 상세조회 + 캐시 시딩 특성화(#166)', () => {
+describe('ProfilePostsFeed — 프로필 게시물 세로 피드', () => {
   beforeEach(() => {
     jest.clearAllMocks();
     mockUseInView.mockReturnValue({ ref: jest.fn(), inView: false });
   });
 
-  it('프리뷰 목록을 N+1 상세조회해 전체 게시글로 렌더링하고, 각 게시글을 postKeys.detail 캐시에 시딩한다', async () => {
+  it('목록 한 번으로 게시글 전체를 그리고(게시글마다 상세를 받지 않는다), 각 게시글을 postKeys.detail 캐시에 넣는다', async () => {
     const queryClient = createTestQueryClient();
-    getUserProfilePosts.mockResolvedValue({ items: [{ postId: 'a' }, { postId: 'b' }] });
-    getPostDetail.mockImplementation(async (postId: string) => mockPost({ id: postId }));
+    getUserProfilePosts.mockResolvedValue({ items: [mockPost({ id: 'a' }), mockPost({ id: 'b' })] });
 
     render(<ProfilePostsFeed userId="user-1" />, { wrapper: createQueryClientWrapper(queryClient) });
 
     await waitFor(() => expect(screen.getByTestId('post-a')).toBeInTheDocument());
     expect(screen.getByTestId('post-b')).toBeInTheDocument();
 
-    expect(getPostDetail).toHaveBeenCalledWith('a');
-    expect(getPostDetail).toHaveBeenCalledWith('b');
+    expect(getUserProfilePosts).toHaveBeenCalledTimes(1);
     expect(queryClient.getQueryData(postKeys.detail('a'))).toMatchObject({ id: 'a' });
     expect(queryClient.getQueryData(postKeys.detail('b'))).toMatchObject({ id: 'b' });
   });
 
   it('카드에서 상세를 열 때 게시글 id만 넘긴다(게시글은 모달이 캐시에서 읽는다)', async () => {
     useModalStore.setState({ isOpen: false, modalType: null, modalProps: {} });
-    getUserProfilePosts.mockResolvedValue({ items: [{ postId: 'a' }] });
-    getPostDetail.mockResolvedValue(mockPost({ id: 'a' }));
+    getUserProfilePosts.mockResolvedValue({ items: [mockPost({ id: 'a' })] });
 
     render(<ProfilePostsFeed userId="user-1" />, { wrapper: createQueryClientWrapper(createTestQueryClient()) });
     fireEvent.click(await screen.findByRole('button', { name: '상세 열기 a' }));
@@ -104,8 +97,7 @@ describe('ProfilePostsFeed — N+1 상세조회 + 캐시 시딩 특성화(#166)'
     const musics: MusicResponseDto[] = [
       { id: 'm1', title: '곡', artistName: '가수', albumCoverUrl: 'c', trackUri: 'u', provider: MusicProvider.ITUNES, durationMs: 1 },
     ];
-    getUserProfilePosts.mockResolvedValue({ items: [{ postId: 'a' }] });
-    getPostDetail.mockResolvedValue(mockPost({ id: 'a', musics }));
+    getUserProfilePosts.mockResolvedValue({ items: [mockPost({ id: 'a', musics })] });
 
     render(<ProfilePostsFeed userId="user-1" />, { wrapper: createQueryClientWrapper(createTestQueryClient()) });
     fireEvent.click(await screen.findByRole('button', { name: '전체 재생 a' }));

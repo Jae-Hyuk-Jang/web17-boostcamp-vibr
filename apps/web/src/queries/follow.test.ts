@@ -65,7 +65,7 @@ const RELATED_CACHES: Record<string, QueryKey> = {
   '상대 팔로워 목록': TARGET_FOLLOWER_KEY,
   '사용자 검색': SEARCH_KEY,
   '피드 선반': feedKeys.shelves(),
-  '프로필 그리드': profileKeys.grid(TARGET),
+  '프로필 게시물 목록': profileKeys.posts(TARGET),
 };
 
 /** 아직 팔로우하지 않은 TARGET과 OTHER가 검색 결과와 목록에 보이는 상태 */
@@ -77,7 +77,7 @@ const seedCaches = (queryClient: QueryClient) => {
   queryClient.setQueryData(TARGET_FOLLOWER_KEY, pagesOf([listUser(OTHER)]));
   queryClient.setQueryData(SEARCH_KEY, pagesOf([listUser(TARGET), listUser(OTHER)]));
   queryClient.setQueryData(feedKeys.shelves(), { seeded: true });
-  queryClient.setQueryData(profileKeys.grid(TARGET), { seeded: true });
+  queryClient.setQueryData(profileKeys.posts(TARGET), { seeded: true });
 };
 
 const invalidatedCaches = (queryClient: QueryClient) =>
@@ -137,7 +137,7 @@ describe('팔로우 — 팔로우 여부가 보이는 캐시에 먼저 반영하
 
     await act(async () => request.settle());
 
-    // 응답 후: 서버 값으로 다시 받을 대상(프로필 그리드는 팔로우와 무관하다)
+    // 응답 후: 서버 값으로 다시 받을 대상(프로필 게시물 목록은 팔로우와 무관하다)
     await waitFor(() =>
       expect(invalidatedCaches(queryClient)).toEqual(['상대 프로필', '내 프로필', '내 팔로잉 목록', '상대 팔로워 목록', '사용자 검색', '피드 선반']),
     );

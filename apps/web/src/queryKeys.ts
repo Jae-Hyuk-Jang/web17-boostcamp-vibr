@@ -58,14 +58,10 @@ export const profileKeys = {
   details: () => [...profileKeys.all, 'detail'] as const,
   /** 프로필 정보(닉네임, 소개, 팔로워·팔로잉 수 등) */
   detail: (userId: string) => [...profileKeys.details(), userId] as const,
-  /** 모든 사용자의 게시물 그리드(무효화용 접두사) */
-  grids: () => [...profileKeys.all, 'grid'] as const,
-  /** 프로필 게시물 그리드 */
-  grid: (userId: string) => [...profileKeys.grids(), userId] as const,
-  /** 모든 사용자의 게시물 세로 피드(무효화용 접두사) */
-  postsFeeds: () => [...profileKeys.all, 'posts-feed'] as const,
-  /** 프로필 게시물 세로 피드 */
-  postsFeed: (userId: string) => [...profileKeys.postsFeeds(), userId] as const,
+  /** 모든 사용자의 게시물 목록(무효화용 접두사) */
+  postLists: () => [...profileKeys.all, 'posts'] as const,
+  /** 프로필 게시물 목록. 격자와 세로 피드가 함께 쓴다 */
+  posts: (userId: string) => [...profileKeys.postLists(), userId] as const,
   /** 모든 팔로워·팔로잉 목록(무효화용 접두사) */
   followLists: () => [...profileKeys.all, 'follow-list'] as const,
   /** 한 사용자의 팔로워 목록 또는 팔로잉 목록 */
@@ -125,13 +121,15 @@ export const invalidationTargets = {
    * 바뀐 플레이리스트 자신의 상세는 여기서 다시 받지 않고 각 훅이 직접 고친다. 열린 화면이 연달아 고칠 때
    * 이전 순서로 되돌아가 보이거나, 지운 플레이리스트를 다시 받아 404가 나지 않게 하려는 것이다.
    */
-  playlistChanged: (): QueryKey[] => [playlistKeys.mine(), postKeys.details(), feedKeys.all, profileKeys.grids(), profileKeys.postsFeeds()],
+  playlistChanged: (): QueryKey[] => [playlistKeys.mine(), postKeys.details(), feedKeys.all, profileKeys.postLists()],
   /** 새 비공개 플레이리스트를 만들었을 때. 피드와 프로필에는 나오지 않는다 */
   playlistCreated: (): QueryKey[] => [playlistKeys.mine()],
-  /** 좋아요가 바뀌었을 때. 게시글 상세는 낙관적 업데이트로 먼저 고치고, 숫자를 보여 주는 프로필 그리드와 좋아요한 사람 목록을 갱신한다 */
-  likeChanged: (): QueryKey[] => [profileKeys.grids(), postKeys.likedUserLists()],
-  /** 댓글을 달았을 때. 댓글 목록은 낙관적 업데이트로 먼저 고치고, 숫자를 보여 주는 프로필 그리드를 갱신한다 */
-  commentAdded: (): QueryKey[] => [profileKeys.grids()],
+  /**
+   * 좋아요가 바뀌었을 때. 좋아요 수는 게시글 상세 캐시에 있고(낙관적 업데이트 뒤 응답 값으로 덮는다), 프로필 격자와 카드도
+   * 그 캐시를 보여 주므로 다시 받지 않는다. 좋아요한 사람 목록만 갱신한다.
+   * 댓글을 달았을 때는 갱신할 것이 없다. 댓글 수는 댓글 목록을 고칠 때 게시글 상세 캐시에서 함께 맞춘다.
+   */
+  likeChanged: (): QueryKey[] => [postKeys.likedUserLists()],
   /**
    * 팔로우가 바뀌었을 때. 팔로워·팔로잉 수, 검색 결과의 팔로우 여부, "팔로우한 사람" 선반.
    * 팔로우 목록은 여기서 다시 받지 않고 훅이 오래된 것으로만 표시한다(queries/follow.ts). 열려 있는 목록을 바로
@@ -142,7 +140,7 @@ export const invalidationTargets = {
    * 프로필(닉네임·소개)을 고쳤을 때. 닉네임이 작성자로 보이는 게시글 상세와 댓글, 피드 카드, 프로필 게시물 피드,
    * 팔로우 목록, 검색 결과. 고친 사람의 프로필 정보와 로그인 사용자 캐시는 훅이 직접 고친다(queries/profile.ts).
    */
-  profileChanged: (): QueryKey[] => [postKeys.all, feedKeys.all, profileKeys.postsFeeds(), profileKeys.followLists(), userKeys.all],
+  profileChanged: (): QueryKey[] => [postKeys.all, feedKeys.all, profileKeys.postLists(), profileKeys.followLists(), userKeys.all],
   /** 약관 동의를 저장했을 때. 저장한 값은 훅이 먼저 캐시에 넣고(queries/privacy.ts), 서버 값으로 다시 맞춘다 */
   consentChanged: (): QueryKey[] => [privacyKeys.all],
 };

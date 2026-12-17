@@ -55,8 +55,7 @@ const RELATED_CACHES: Record<string, QueryKey> = {
   '플레이리스트 상세': playlistKeys.detail(PLAYLIST_ID),
   '게시글 상세': postKeys.detail('post-1'),
   '피드 선반': feedKeys.shelves(),
-  '프로필 그리드': profileKeys.grid('user-1'),
-  '프로필 게시물 피드': profileKeys.postsFeed('user-1'),
+  '프로필 게시물 목록': profileKeys.posts('user-1'),
 };
 
 const seedCaches = (queryClient: QueryClient) => {
@@ -100,7 +99,7 @@ describe('플레이리스트 변경 훅 — 바꾼 뒤 갱신되는 캐시', () 
     await waitFor(() => expect(onSuccess).toHaveBeenCalled());
     expect(api.editTitleOfPlaylist).toHaveBeenCalledWith(PLAYLIST_ID, '새 제목');
     expect(detailOf(queryClient)?.title).toBe('새 제목');
-    expect(invalidatedCaches(queryClient)).toEqual(['보관함 목록', '게시글 상세', '피드 선반', '프로필 그리드', '프로필 게시물 피드']);
+    expect(invalidatedCaches(queryClient)).toEqual(['보관함 목록', '게시글 상세', '피드 선반', '프로필 게시물 목록']);
   });
 
   it('같은 플레이리스트의 이름 바꾸기가 진행 중이면, 같은 틱에 다시 불러도 요청을 한 번만 보낸다', async () => {
@@ -124,14 +123,7 @@ describe('플레이리스트 변경 훅 — 바꾼 뒤 갱신되는 캐시', () 
 
     expect(api.changeMusicOrderOfPlaylist).toHaveBeenCalledWith(PLAYLIST_ID, ['s2', 's1']);
     expect(detailOf(queryClient)?.musics.map((m) => m.id)).toEqual(['s2', 's1']);
-    expect(invalidatedCaches(queryClient)).toEqual([
-      '보관함 목록',
-      '플레이리스트 상세',
-      '게시글 상세',
-      '피드 선반',
-      '프로필 그리드',
-      '프로필 게시물 피드',
-    ]);
+    expect(invalidatedCaches(queryClient)).toEqual(['보관함 목록', '플레이리스트 상세', '게시글 상세', '피드 선반', '프로필 게시물 목록']);
   });
 
   it('곡 순서를 바꿔도 열려 있는 화면의 상세는 다시 받지 않는다(연달아 바꿀 때 이전 순서로 되돌아가 보이지 않게)', async () => {
@@ -198,14 +190,7 @@ describe('플레이리스트 변경 훅 — 바꾼 뒤 갱신되는 캐시', () 
     await act(() => result.current.mutateAsync({ playlistId: PLAYLIST_ID, musics: [{ ...music('s3'), id: undefined }] }));
 
     expect(detailOf(queryClient)?.musics.map((m) => m.id)).toEqual(['s1', 's2', 's3']);
-    expect(invalidatedCaches(queryClient)).toEqual([
-      '보관함 목록',
-      '플레이리스트 상세',
-      '게시글 상세',
-      '피드 선반',
-      '프로필 그리드',
-      '프로필 게시물 피드',
-    ]);
+    expect(invalidatedCaches(queryClient)).toEqual(['보관함 목록', '플레이리스트 상세', '게시글 상세', '피드 선반', '프로필 게시물 목록']);
   });
 
   it('플레이리스트를 지우면 관련 캐시를 갱신하되, 지운 플레이리스트의 상세는 다시 받지 않는다', async () => {
@@ -215,7 +200,7 @@ describe('플레이리스트 변경 훅 — 바꾼 뒤 갱신되는 캐시', () 
     await act(() => result.current.mutateAsync(PLAYLIST_ID));
 
     expect(api.deletePlaylist).toHaveBeenCalledWith(PLAYLIST_ID);
-    expect(invalidatedCaches(queryClient)).toEqual(['보관함 목록', '게시글 상세', '피드 선반', '프로필 그리드', '프로필 게시물 피드']);
+    expect(invalidatedCaches(queryClient)).toEqual(['보관함 목록', '게시글 상세', '피드 선반', '프로필 게시물 목록']);
   });
 
   it('새 비공개 플레이리스트를 만들면 보관함 목록만 갱신한다', async () => {

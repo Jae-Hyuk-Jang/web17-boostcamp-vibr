@@ -300,7 +300,6 @@ export const useCreateComment = (postId: string) => {
     onSuccess: ({ id }, _variables, context) => {
       // 다시 받지 않고 id만 바꾼다. 서버 목록에 새 댓글이 아직 없을 때 방금 쓴 댓글이 사라지는 문제(#39)를 막는다
       updateComments(queryClient, postId, (prev) => prev.map((comment) => (comment.id === context.tmpId ? { ...comment, id } : comment)));
-      void invalidateTargets(queryClient, invalidationTargets.commentAdded());
     },
     onError: (_error, _variables, context) => {
       if (!context) return;

@@ -4,7 +4,7 @@ import { useEffect, useRef } from 'react';
 import { useRouter } from 'next/navigation';
 import { ArrowLeft } from 'lucide-react';
 
-import { useProfilePostsFeed } from '@/queries/profile';
+import { useProfilePosts } from '@/queries/profile';
 import useIsMobile from '@/hooks/useIsMobile';
 import { useModalStore, MODAL_TYPES, usePlayerStore } from '@/stores';
 import { PostCard } from '@/components/post';
@@ -34,7 +34,7 @@ export default function ProfilePostsFeed({ userId, initialPostId }: Props) {
   const pageRef = useRef<HTMLDivElement>(null);
   const swipe = useRef({ startX: 0, startY: 0, isHorizontal: null as boolean | null });
 
-  const { data, isPending, isFetchNextPageError, refetch, fetchNextPage, hasNextPage, isFetchingNextPage } = useProfilePostsFeed(userId);
+  const { data, isPending, isFetchNextPageError, refetch, fetchNextPage, hasNextPage, isFetchingNextPage } = useProfilePosts(userId);
 
   const items = data?.pages.flatMap((p) => p.items) ?? [];
   const isInitialLoading = isPending;

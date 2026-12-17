@@ -1,7 +1,7 @@
 import { useInfiniteQuery, useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import type { CursorPageDto, GetUserDto as Profile, PostPreviewDto as PostPreview, PostResponseDto as Post, UserDto } from '@repo/dto';
+import type { GetUserDto as Profile, UserDto } from '@repo/dto';
 
-import { getPostDetail, getUserProfilePosts } from '@/api/internal/post';
+import { getUserProfilePosts } from '@/api/internal/post';
 import { getUser, updateProfile } from '@/api/internal/user';
 import { authKeys, invalidationTargets, postKeys, profileKeys } from '@/queryKeys';
 import { invalidateTargets } from '@/utils/invalidateTargets';
@@ -9,7 +9,7 @@ import { cursorPageOptions } from '@/utils/cursorPage';
 
 /*
  * 프로필을 읽고 바꾸는 훅.
- * - 프로필 정보(닉네임, 소개, 팔로워·팔로잉 수), 게시물 그리드, 게시물 세로 피드를 읽는다.
+ * - 프로필 정보(닉네임, 소개, 팔로워·팔로잉 수)와 게시물 목록(격자와 세로 피드가 함께 쓴다)을 읽는다.
  * - 닉네임은 프로필 밖에서도 보인다(게시글 작성자, 댓글, 피드 카드, 팔로우 목록, 검색 결과).
  *   그래서 프로필을 고치면 그 캐시들도 함께 갱신한다.
  * - 팔로우 여부와 팔로워·팔로잉 수를 바꾸는 것은 queries/follow.ts가 맡는다.
@@ -29,33 +29,19 @@ export const useProfile = (userId: string, enabled: boolean = true) =>
     staleTime: PROFILE_STALE_TIME_MS,
   });
 
-/** 프로필 게시물 그리드(커버와 좋아요·댓글 수만 있는 요약, 커서 기반 무한 스크롤) */
-export const useProfileGrid = (userId: string) =>
-  useInfiniteQuery({
-    queryKey: profileKeys.grid(userId),
-    queryFn: ({ pageParam }: { pageParam: string | undefined }): Promise<CursorPageDto<PostPreview>> => getUserProfilePosts(userId, pageParam),
-    ...cursorPageOptions,
-  });
-
 /**
- * 프로필 게시물 세로 피드(카드 전체가 필요해 게시글 상세를 하나씩 받는다).
- * 받은 상세로 게시글 상세 캐시도 채운다. 카드는 그 캐시를 보여 주고, 다른 진입점(그리드, 알림 등)이
- * 게시글 id만으로 같은 게시글을 열 때 다시 받지 않는다. 피드를 다시 받으면 상세 캐시도 새 값으로 바뀐다.
+ * 프로필 게시물 목록(커서 기반 무한 스크롤). 격자와 세로 피드가 같은 캐시를 쓰고, 서버가 게시글 전체를 한 번에 준다.
+ * 받은 게시글로 게시글 상세 캐시도 채운다. 격자 칸과 피드 카드는 그 캐시를 보여 주므로 좋아요·댓글 수가 다시 받지 않아도 바뀌고,
+ * 다른 진입점(알림 등)이 게시글 id만으로 같은 게시글을 열 때 다시 받지 않는다. 목록을 다시 받으면 상세 캐시도 새 값으로 바뀐다.
  */
-export const useProfilePostsFeed = (userId: string) => {
+export const useProfilePosts = (userId: string) => {
   const queryClient = useQueryClient();
   return useInfiniteQuery({
-    queryKey: profileKeys.postsFeed(userId),
-    queryFn: async ({ pageParam }: { pageParam: string | undefined }): Promise<CursorPageDto<Post>> => {
-      const { items: previews, nextCursor } = await getUserProfilePosts(userId, pageParam);
-      const posts = await Promise.all(
-        previews.map(async (preview) => {
-          const detail = await getPostDetail(preview.postId);
-          queryClient.setQueryData(postKeys.detail(preview.postId), detail);
-          return detail;
-        }),
-      );
-      return { items: posts, nextCursor };
+    queryKey: profileKeys.posts(userId),
+    queryFn: async ({ pageParam }: { pageParam: string | undefined }) => {
+      const page = await getUserProfilePosts(userId, pageParam);
+      for (const post of page.items) queryClient.setQueryData(postKeys.detail(post.id), post);
+      return page;
     },
     ...cursorPageOptions,
   });

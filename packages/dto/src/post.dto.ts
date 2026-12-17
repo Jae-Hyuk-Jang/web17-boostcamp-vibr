@@ -48,11 +48,3 @@ export interface PostResponseDto {
   isEdited: boolean;
   isLiked: boolean;
 }
-
-export class PostPreviewDto {
-  postId: string;
-  coverImgUrl: string;
-  likeCount: number;
-  commentCount: number;
-  isMoreThanOneMusic: boolean;
-}

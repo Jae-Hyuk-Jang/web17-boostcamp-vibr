@@ -84,14 +84,7 @@ describe('PostHeader — 삭제 동기화', () => {
     expect(deletePost).toHaveBeenCalledWith('post-1');
     const invalidatedKeys = invalidateSpy.mock.calls.map(([filters]) => filters?.queryKey);
     expect(invalidatedKeys).toEqual(
-      expect.arrayContaining([
-        feedKeys.all,
-        profileKeys.grids(),
-        profileKeys.postsFeeds(),
-        playlistKeys.mine(),
-        postKeys.details(),
-        playlistKeys.detail('playlist-test'),
-      ]),
+      expect.arrayContaining([feedKeys.all, profileKeys.postLists(), playlistKeys.mine(), postKeys.details(), playlistKeys.detail('playlist-test')]),
     );
   });
 
