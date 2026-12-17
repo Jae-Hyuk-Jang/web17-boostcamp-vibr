@@ -2,7 +2,7 @@
 
 import { MODAL_TYPES, useModalStore, usePlayerStore } from '@/stores';
 import type { MusicResponseDto as Music } from '@repo/dto';
-import { enqueueLog, makeArchiveAddMusicLog, makePostAddMusicLog } from '@/api/internal/log';
+import { enqueueLog, makeAddMusicsLog } from '@/api/internal/log';
 import { useRegisterMusics } from '@/queries/music';
 import { uniqueById } from '@/utils';
 import { useRequireLogin } from './useAuthMe';
@@ -46,7 +46,7 @@ export default function useMusicActions() {
     if (!(await requireLogin()) || tracks.length === 0) return;
     const ensured = await ensureMusicsInDb(tracks);
     if (!ensured || ensured.length === 0) return;
-    enqueueLog(makePostAddMusicLog({ musicIds: ensured.map((m) => m.id) }));
+    enqueueLog(makeAddMusicsLog('POST_ADD_MUSICS', ensured));
     openModal(MODAL_TYPES.WRITE, { initialMusics: ensured });
   };
 
@@ -55,7 +55,7 @@ export default function useMusicActions() {
     if (!(await requireLogin()) || tracks.length === 0) return;
     const ensured = await ensureMusicsInDb(tracks);
     if (!ensured || ensured.length === 0) return;
-    enqueueLog(makeArchiveAddMusicLog({ musicIds: ensured.map((m) => m.id) }));
+    enqueueLog(makeAddMusicsLog('ARCHIVE_ADD_MUSICS', ensured));
     openModal(MODAL_TYPES.PLAYLIST_PICKER, { musics: ensured });
   };
 

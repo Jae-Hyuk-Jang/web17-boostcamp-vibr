@@ -1,32 +1,17 @@
-import axios from 'axios';
+import { isAxiosError } from 'axios';
 import type { LogEventDto } from '@repo/dto';
 
 import { APP_ACCESS_TOKEN_STORAGE_KEY } from '@/constants/auth';
 import { readStorage } from '@/utils/storage';
+import { internalClient } from './client';
 
 /**
  * 화면에서 일어난 일(게시글 상세에 머문 시간, 보관함·글쓰기에 담은 곡)을 모아 /api/logs로 보낸다.
  * 화면은 enqueueLog만 부르고, 보내기는 모아서 나중에 한다. 실패해도 사용자에게 알리지 않는다.
  */
 
-/** /api/logs는 로그인한 사용자만 받으므로(AuthGuard), 토큰이 없으면 보내지 않는다 */
-const logsClient = axios.create({
-  baseURL: '/api',
-  timeout: 5000,
-  withCredentials: true,
-  headers: { 'Content-Type': 'application/json' },
-});
-
-const MISSING_TOKEN = 'Missing appJwt for /api/logs';
-
-logsClient.interceptors.request.use((config) => {
-  const token = readStorage('session', APP_ACCESS_TOKEN_STORAGE_KEY);
-  if (!token) return Promise.reject(new Error(MISSING_TOKEN));
-
-  config.headers = config.headers ?? {};
-  config.headers.Authorization = `Bearer ${token}`;
-  return config;
-});
+/** /api/logs는 로그인한 사용자만 받는다(AuthGuard) */
+const isLoggedIn = () => readStorage('session', APP_ACCESS_TOKEN_STORAGE_KEY) !== null;
 
 /** 이만큼 모이면 바로 보낸다 */
 const FLUSH_SIZE = 20;
@@ -87,15 +72,9 @@ const popBatch = (): LogEventDto[] => {
   return batch;
 };
 
-/** 토큰이 없거나 401이면 다시 보내도 받지 않으므로 버린다 */
-const shouldDropOnError = (err: unknown): boolean => {
-  if (err instanceof Error && err.message === MISSING_TOKEN) return true;
-  return axios.isAxiosError(err) && err.response?.status === 401;
-};
-
 /**
- * 모은 이벤트를 /api/logs로 보낸다.
- * 실패하면 토큰이 없거나 401일 때는 버리고, 그 밖의 오류(네트워크, 서버)는 되돌려 놓고 기다렸다 다시 보낸다.
+ * 모은 이벤트를 /api/logs로 보낸다. 로그인하지 않았으면 보내지 않고 버린다.
+ * 실패하면 401일 때는 다시 보내도 받지 않으므로 버리고, 그 밖의 오류(네트워크, 서버)는 되돌려 놓고 기다렸다 다시 보낸다.
  */
 const flushLogs = async () => {
   if (isFlushing || buffer.length === 0) return;
@@ -109,10 +88,10 @@ const flushLogs = async () => {
   const batch = popBatch();
 
   try {
-    await logsClient.post('/logs', { events: batch });
+    if (isLoggedIn()) await internalClient.post('/logs', { events: batch });
     clearBackoff();
   } catch (err) {
-    if (shouldDropOnError(err)) {
+    if (isAxiosError(err) && err.response?.status === 401) {
       clearBackoff();
     } else {
       buffer = [...batch, ...buffer];
@@ -175,18 +154,10 @@ export const makePostDetailLog = (params: {
   },
 });
 
-/** 플레이어에서 곡을 보관함에 담았다 */
-export const makeArchiveAddMusicLog = ({ musicIds }: { musicIds: string[] }): LogEventDto => ({
-  eventType: 'ARCHIVE_ADD_MUSICS',
+/** 곡을 보관함에 담으려 했다(ARCHIVE_ADD_MUSICS), 곡으로 추천 글을 쓰기 시작했다(POST_ADD_MUSICS) */
+export const makeAddMusicsLog = (eventType: 'ARCHIVE_ADD_MUSICS' | 'POST_ADD_MUSICS', musics: { id: string }[]): LogEventDto => ({
+  eventType,
   source: 'fe_ux',
   occurredAt: nowIso(),
-  meta: { musicIds, count: musicIds.length },
-});
-
-/** 플레이어에서 곡으로 추천 글을 쓰기 시작했다 */
-export const makePostAddMusicLog = ({ musicIds }: { musicIds: string[] }): LogEventDto => ({
-  eventType: 'POST_ADD_MUSICS',
-  source: 'fe_ux',
-  occurredAt: nowIso(),
-  meta: { musicIds, count: musicIds.length },
+  meta: { musicIds: musics.map((music) => music.id), count: musics.length },
 });
