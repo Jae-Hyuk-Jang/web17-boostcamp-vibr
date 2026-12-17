@@ -10,6 +10,7 @@ import MobileNotiOverlay from '@/components/layout/MobileNotiOverlay';
 import { Suspense } from 'react';
 import { ToastContainer } from 'react-toastify';
 import NotiPollingGate from '@/components/noti/NotiPollingGate';
+import { TOAST_Z_INDEX } from '@/constants';
 import Providers from './Providers';
 import { PrivacyConsentGate } from '@/hooks/privacy/PrivacyConsentGate';
 import AuthLoginQueryHandler from '@/hooks/auth/client/AuthLoginQueryHandler';
@@ -82,7 +83,7 @@ export default function RootLayout({
 
           {/* 모바일 알림 오버레이 (스와이프 제스처 포함) */}
           <MobileNotiOverlay />
-          <ToastContainer position="top-right" autoClose={3000} closeOnClick />
+          <ToastContainer position="top-right" autoClose={3000} closeOnClick className={TOAST_Z_INDEX} />
         </Providers>
       </body>
     </html>
