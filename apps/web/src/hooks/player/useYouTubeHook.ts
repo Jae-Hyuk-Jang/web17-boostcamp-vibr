@@ -19,7 +19,7 @@ export function useYouTubeHook() {
    * progress 관련 함수 정의
    * getTimeSec: 현재 재생위치 반환 함수
    * onTickMs: setProgress로 positionMs 설정
-   * seekToMs: player의 재생 시점 조정 함수 (SeekBar onClick 함수)
+   * seekToMs: player의 재생 시점 조정 함수 (재생 위치 막대에서 손을 뗄 때)
    */
   const { getTimeSec, onTickMs, seekToMs } = useYouTubeProgress({ progress, playerRef, setProgress });
 

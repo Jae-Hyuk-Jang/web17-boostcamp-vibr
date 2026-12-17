@@ -1,8 +1,9 @@
 'use client';
 
-import { useCallback, useMemo, useRef, useState } from 'react';
+import { useCallback, useRef, useState } from 'react';
 import { VolumeX, Volume1, Volume2 } from 'lucide-react';
 import { useOutsideMouseDown } from '@/hooks/useOutsideMouseDown';
+import Slider from '@/ui/Slider';
 
 type Props = {
   value: number; // 0~1
@@ -10,17 +11,16 @@ type Props = {
   disabled?: boolean;
 };
 
-const clamp01 = (v: number) => Math.min(1, Math.max(0, v));
+const getVolumeIcon = (value: number) => {
+  if (value <= 0.001) return VolumeX;
+  if (value < 0.5) return Volume1;
+  return Volume2;
+};
 
 export default function VolumeControl({ value, onChange, disabled = false }: Props) {
   const [isOpen, setIsOpen] = useState(false);
   const wrapRef = useRef<HTMLDivElement | null>(null);
-
-  const Icon = useMemo(() => {
-    if (value <= 0.001) return VolumeX;
-    if (value < 0.5) return Volume1;
-    return Volume2;
-  }, [value]);
+  const Icon = getVolumeIcon(value);
 
   useOutsideMouseDown(
     wrapRef,
@@ -31,10 +31,6 @@ export default function VolumeControl({ value, onChange, disabled = false }: Pro
   const handleToggle = () => {
     if (disabled) return;
     setIsOpen((p) => !p);
-  };
-
-  const handleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-    onChange(clamp01(Number(e.target.value)));
   };
 
   return (
@@ -61,42 +57,29 @@ export default function VolumeControl({ value, onChange, disabled = false }: Pro
             type="button"
             onClick={handleToggle}
             disabled={disabled}
+            aria-label="볼륨"
+            aria-expanded={isOpen}
             title="볼륨"
             className="p-2 disabled:opacity-50 disabled:cursor-not-allowed"
           >
             <Icon className="w-5 h-5" />
           </button>
 
-          {/* 슬라이더 영역: open일 때만 보이게 */}
-          <div
-            className={['pr-3', 'transition-opacity duration-200', isOpen ? 'opacity-100 pointer-events-auto' : 'opacity-0 pointer-events-none'].join(
-              ' ',
-            )}
-          >
-            <div className="relative w-12">
-              {/* 트랙(연한 회색, 약간 투명) */}
-              <div className="absolute left-0 right-0 top-1/2 -translate-y-1/2 h-1.5 rounded-full bg-gray-2" />
-
-              {/* 채움(조금 진한 회색, 약간 투명) */}
-              <div
-                className="absolute left-0 top-1/2 -translate-y-1/2 h-1.5 rounded-full bg-gray-1"
-                style={{ width: `${Math.round(value * 100)}%` }}
-              />
-
-              {/* range */}
-              <input
-                type="range"
-                min={0}
-                max={1}
-                step={0.01}
+          {/* 열었을 때만 그린다. 닫힌 채로 남겨 두면 보이지 않는 막대로 Tab이 간다 */}
+          {isOpen && (
+            <div className="pr-3 animate-fade-in">
+              <Slider
                 value={value}
-                onChange={handleChange}
-                className="volume-range relative w-full bg-transparent appearance-none cursor-pointer"
-                aria-label="volume"
+                max={1}
+                step={0.05}
+                aria-label="볼륨"
+                valueText={`${Math.round(value * 100)}%`}
+                onChange={onChange}
                 disabled={disabled}
+                className="w-12"
               />
             </div>
-          </div>
+          )}
         </div>
       </div>
     </div>
