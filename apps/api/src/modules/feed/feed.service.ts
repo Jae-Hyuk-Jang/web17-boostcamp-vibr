@@ -1,7 +1,8 @@
 import { Injectable } from '@nestjs/common';
 import type {
+  CursorPageDto,
   FeedShelfDto,
-  FeedShelfPageDto,
+  FeedShelfItemDto,
   FeedShelvesResponseDto,
 } from '@repo/dto';
 import { FeedShelfKey } from '@repo/dto/values';
@@ -59,13 +60,13 @@ export class FeedService {
     requestUserId: string | null,
     limit: number,
     cursor?: string,
-  ): Promise<FeedShelfPageDto> {
-    const { posts, nextCursor } = await this.sources[key].getPage({
+  ): Promise<CursorPageDto<FeedShelfItemDto>> {
+    const { items, nextCursor } = await this.sources[key].getPage({
       requestUserId,
       limit: toShelfSize(limit),
       cursor,
     });
 
-    return { items: posts.map(toFeedShelfItemDto), nextCursor };
+    return { items: items.map(toFeedShelfItemDto), nextCursor };
   }
 }

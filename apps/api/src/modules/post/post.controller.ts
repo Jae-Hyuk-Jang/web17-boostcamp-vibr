@@ -21,8 +21,8 @@ import {
   CreatePostMultipartDto,
   MusicRequestDto,
   UpdatePostRequestDto,
-  FindByUserDto,
 } from '@repo/dto';
+import type { CursorPageDto, PostPreviewDto } from '@repo/dto';
 
 import { AuthGuard } from 'src/common/guards/auth.guard';
 import { UserId } from 'src/common/decorators/user-id.decorator';
@@ -105,7 +105,7 @@ export class PostController {
     @Param('userId') userId: string,
     @Query('limit', new DefaultValuePipe(10), ParseIntPipe) limit: number,
     @Query('cursor') cursor?: string,
-  ): Promise<FindByUserDto> {
+  ): Promise<CursorPageDto<PostPreviewDto>> {
     try {
       return await this.postService.getByUserId(userId, limit, cursor);
     } catch (error) {

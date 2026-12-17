@@ -16,7 +16,8 @@ import {
 import { FollowService } from './follow.service';
 import { AuthGuard } from 'src/common/guards/auth.guard';
 import { UserId } from 'src/common/decorators/user-id.decorator';
-import { CreateFollowDto, DeleteFollowDto, GetUserFollowDto } from '@repo/dto';
+import { CreateFollowDto, DeleteFollowDto } from '@repo/dto';
+import type { CursorPageDto, UserWithFollowStatusDto } from '@repo/dto';
 import { AuthOptionalGuard } from 'src/common/guards/auth.optional-guard';
 import { FollowStreamLogInterceptor } from 'src/common/interceptors/follow-stream-log.interceptor';
 
@@ -53,7 +54,7 @@ export class FollowController {
     @Query('limit', new DefaultValuePipe(10), ParseIntPipe) limit: number,
     @Query('cursor') cursor?: string,
     @UserId() userId?: string,
-  ): Promise<GetUserFollowDto> {
+  ): Promise<CursorPageDto<UserWithFollowStatusDto>> {
     return await this.followService.getFollowings(
       targetUserId,
       limit,
@@ -69,7 +70,7 @@ export class FollowController {
     @Query('limit', new DefaultValuePipe(10), ParseIntPipe) limit: number,
     @Query('cursor') cursor?: string,
     @UserId() userId?: string,
-  ): Promise<GetUserFollowDto> {
+  ): Promise<CursorPageDto<UserWithFollowStatusDto>> {
     return await this.followService.getFollowers(
       targetUserId,
       limit,

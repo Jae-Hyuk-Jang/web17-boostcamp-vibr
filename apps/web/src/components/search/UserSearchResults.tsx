@@ -1,11 +1,11 @@
 'use client';
 
 import { memo } from 'react';
-import type { SearchUsersResDto } from '@repo/dto';
+import type { SearchUserDto } from '@repo/dto';
 import UserItem from './UserItem';
 
 type Props = {
-  users: SearchUsersResDto['users'];
+  users: SearchUserDto[];
   meId: string | null;
   isAuthenticated: boolean;
 };

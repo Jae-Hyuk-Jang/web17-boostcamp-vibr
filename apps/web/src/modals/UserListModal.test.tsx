@@ -45,7 +45,7 @@ const mockUser = (overrides: Partial<UserWithFollowStatusDto> = {}): UserWithFol
   ...overrides,
 });
 
-const listOf = (users: UserWithFollowStatusDto[]) => ({ users, hasNext: false, nextCursor: undefined });
+const listOf = (users: UserWithFollowStatusDto[]) => ({ items: users });
 
 const myProfile = { id: 'my-id', nickname: 'me', profileImgUrl: null, bio: '', followerCount: 0, followingCount: 5, isFollowing: false };
 

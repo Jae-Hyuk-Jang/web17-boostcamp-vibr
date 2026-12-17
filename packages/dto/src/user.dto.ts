@@ -33,9 +33,3 @@ export interface SearchUserDto {
   profileImgUrl: string | null;
   isFollowing: boolean;
 }
-
-export class SearchUsersResDto {
-  users: SearchUserDto[];
-  hasNext: boolean;
-  nextCursor?: string;
-}

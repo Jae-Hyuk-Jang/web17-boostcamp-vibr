@@ -2,13 +2,9 @@ import { Injectable } from '@nestjs/common';
 import { DataSource } from 'typeorm';
 import { FollowRepository } from './follow.repository';
 import { Follow } from './entities/follow.entity';
-import {
-  CreateFollowDto,
-  DeleteFollowDto,
-  GetUserFollowDto,
-  UserDto,
-  NotiType,
-} from '@repo/dto';
+import { CreateFollowDto, DeleteFollowDto, UserDto, NotiType } from '@repo/dto';
+import type { CursorPageDto, UserWithFollowStatusDto } from '@repo/dto';
+import { toCursorPage } from 'src/common/cursor-page';
 import { NotiService } from '../noti/noti.service';
 
 @Injectable()
@@ -127,9 +123,12 @@ export class FollowService {
     userExtractor: (follow: Follow) => UserDto,
     cursorGenerator: (lastItem: Follow) => string,
     userId?: string,
-  ): Promise<GetUserFollowDto> {
-    const hasNext = follows.length > limit;
-    const targetFollows = hasNext ? follows.slice(0, limit) : follows;
+  ): Promise<CursorPageDto<UserWithFollowStatusDto>> {
+    const { items: targetFollows, nextCursor } = toCursorPage(
+      follows,
+      limit,
+      cursorGenerator,
+    );
 
     // 표시될 유저의 팔로우 여부 확인
     let followingSet = new Set<string>();
@@ -151,16 +150,7 @@ export class FollowService {
       };
     });
 
-    let nextCursor: string | undefined = undefined;
-    if (hasNext && targetFollows.length > 0) {
-      const lastItem = targetFollows[targetFollows.length - 1]!;
-      nextCursor = cursorGenerator(lastItem);
-    }
-    return {
-      users,
-      hasNext,
-      nextCursor,
-    };
+    return { items: users, nextCursor };
   }
 
   async countFollow(userId: string) {

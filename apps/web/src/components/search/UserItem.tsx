@@ -1,16 +1,14 @@
 'use client';
 
-import type { SearchUsersResDto } from '@repo/dto';
+import type { SearchUserDto } from '@repo/dto';
 
 import { useToggleFollow } from '@/queries/follow';
 import Avatar from '@/ui/Avatar';
 import Button from '@/ui/Button';
 import ListRow from '@/ui/ListRow';
 
-type SearchUser = SearchUsersResDto['users'][number];
-
 type Props = {
-  user: SearchUser;
+  user: SearchUserDto;
   disabledFollow: boolean;
 
   /** 현재 로그인 사용자 여부 */

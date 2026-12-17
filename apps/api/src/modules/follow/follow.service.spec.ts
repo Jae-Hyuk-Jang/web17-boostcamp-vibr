@@ -107,7 +107,7 @@ describe('FollowService', () => {
     const limit = 2;
 
     it('should return paginated follows without cursor (First Page)', async () => {
-      // limit(2) + 1 = 3개의 데이터를 리턴한다고 가정 (hasNext 테스트용)
+      // limit(2) + 1 = 3개의 데이터를 리턴한다고 가정 (다음 페이지가 있는 경우)
       const now = new Date();
       const follows = [
         mockFollow('f1', userId, 'u1', now),
@@ -126,12 +126,9 @@ describe('FollowService', () => {
         null,
       );
 
-      // 2. hasNext 확인
-      expect(result.hasNext).toBe(true);
-
       // 3. 실제 데이터는 limit 개수만큼만 잘려서 와야 함
-      expect(result.users).toHaveLength(limit);
-      expect(result.users[0]!.id).toBe('u1'); // followedUser가 매핑되었는지 확인
+      expect(result.items).toHaveLength(limit);
+      expect(result.items[0]!.id).toBe('u1'); // followedUser가 매핑되었는지 확인
 
       // 4. nextCursor 확인 (마지막 아이템의 createdAt)
       expect(result.nextCursor).toBe(follows[1]!.createdAt.toISOString());
@@ -154,16 +151,15 @@ describe('FollowService', () => {
       );
     });
 
-    it('should handle last page (hasNext: false)', async () => {
+    it('should handle last page (no nextCursor)', async () => {
       const follows = [mockFollow('f1', userId, 'u1', new Date())]; // limit(2)보다 적음
 
       mockFollowRepository.getFollowings.mockResolvedValue(follows);
 
       const result = await service.getFollowings(userId, limit);
 
-      expect(result.hasNext).toBe(false);
       expect(result.nextCursor).toBeUndefined();
-      expect(result.users).toHaveLength(1);
+      expect(result.items).toHaveLength(1);
     });
   });
 
@@ -191,8 +187,8 @@ describe('FollowService', () => {
         null,
       );
 
-      expect(result.hasNext).toBe(true);
-      expect(result.users[0]!.id).toBe('u1'); // followingUser가 매핑되었는지 확인
+      expect(result.nextCursor).toBeDefined();
+      expect(result.items[0]!.id).toBe('u1'); // followingUser가 매핑되었는지 확인
 
       // **중요**: getFollowers는 커서가 "Date_ID" 형태여야 함
       const expectedCursor = `${follows[1]!.createdAt.toISOString()}_${follows[1]!.followingUserId}`;

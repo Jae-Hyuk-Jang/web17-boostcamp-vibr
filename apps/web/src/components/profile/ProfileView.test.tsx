@@ -78,7 +78,7 @@ describe('ProfileView — 무한스크롤/쿼리 무효화 특성화(#166)', () 
 
   it('초기 로드 시 프로필 정보와 게시글 목록을 렌더링한다', async () => {
     getUser.mockResolvedValue(mockProfile());
-    getUserProfilePosts.mockResolvedValue({ items: [{ postId: 'a' }], hasNext: false, nextCursor: undefined });
+    getUserProfilePosts.mockResolvedValue({ items: [{ postId: 'a' }] });
 
     renderProfileView();
 
@@ -89,13 +89,13 @@ describe('ProfileView — 무한스크롤/쿼리 무효화 특성화(#166)', () 
 
   it('profileKeys.grid(userId)를 invalidateQueries하면 게시글을 재조회한다(글 작성 후 재조회 대체 메커니즘)', async () => {
     getUser.mockResolvedValue(mockProfile());
-    getUserProfilePosts.mockResolvedValueOnce({ items: [{ postId: 'a' }], hasNext: false, nextCursor: undefined });
+    getUserProfilePosts.mockResolvedValueOnce({ items: [{ postId: 'a' }] });
 
     const queryClient = createTestQueryClient();
     renderProfileView('user-1', queryClient);
     await waitFor(() => expect(screen.getByTestId('profile-posts')).toHaveTextContent('a'));
 
-    getUserProfilePosts.mockResolvedValueOnce({ items: [{ postId: 'x' }], hasNext: false, nextCursor: undefined });
+    getUserProfilePosts.mockResolvedValueOnce({ items: [{ postId: 'x' }] });
     await act(async () => {
       await queryClient.invalidateQueries({ queryKey: profileKeys.grid('user-1') });
     });
@@ -106,7 +106,7 @@ describe('ProfileView — 무한스크롤/쿼리 무효화 특성화(#166)', () 
 
   it('다른 유저의 profileKeys.grid를 invalidate해도 이 프로필에는 영향이 없다(쿼리키 자체가 사용자별로 격리됨)', async () => {
     getUser.mockResolvedValue(mockProfile());
-    getUserProfilePosts.mockResolvedValue({ items: [{ postId: 'a' }], hasNext: false, nextCursor: undefined });
+    getUserProfilePosts.mockResolvedValue({ items: [{ postId: 'a' }] });
 
     const queryClient = createTestQueryClient();
     renderProfileView('user-1', queryClient);
@@ -138,7 +138,7 @@ describe('ProfileView — 무한스크롤/쿼리 무효화 특성화(#166)', () 
   it('getUser 실패 시 에러를 throw해 에러 바운더리로 전파된다', async () => {
     const consoleErrorSpy = jest.spyOn(console, 'error').mockImplementation(() => {});
     getUser.mockRejectedValue(new Error('프로필 조회 실패'));
-    getUserProfilePosts.mockResolvedValue({ items: [], hasNext: false, nextCursor: undefined });
+    getUserProfilePosts.mockResolvedValue({ items: [] });
 
     render(
       <TestErrorBoundary>
@@ -158,7 +158,7 @@ describe('ProfileView — 무한스크롤/쿼리 무효화 특성화(#166)', () 
         resolveGetUser = resolve;
       }),
     );
-    getUserProfilePosts.mockResolvedValue({ items: [], hasNext: false, nextCursor: undefined });
+    getUserProfilePosts.mockResolvedValue({ items: [] });
 
     renderProfileView('user-1');
 
@@ -174,7 +174,7 @@ describe('ProfileView — 무한스크롤/쿼리 무효화 특성화(#166)', () 
 
   it('다른 userId로 이동하면 새 캐시 키로 프로필을 다시 조회한다(캐시 격리)', async () => {
     getUser.mockImplementation((userId: string) => Promise.resolve(mockProfile({ id: userId, nickname: `nick-${userId}` })));
-    getUserProfilePosts.mockResolvedValue({ items: [], hasNext: false, nextCursor: undefined });
+    getUserProfilePosts.mockResolvedValue({ items: [] });
 
     const queryClient = createTestQueryClient();
     const { rerender } = render(<ProfileView userId="user-1" />, { wrapper: createQueryClientWrapper(queryClient) });

@@ -1,4 +1,4 @@
-import type { FeedShelfPageDto, FeedShelvesResponseDto } from '@repo/dto';
+import type { CursorPageDto, FeedShelfItemDto, FeedShelvesResponseDto } from '@repo/dto';
 import type { FeedShelfKey } from '@repo/dto/values';
 import { internalClient } from './client';
 
@@ -10,6 +10,6 @@ export const getFeedShelves = async () => {
 
 /** [GET] 선반 하나를 커서 다음부터 이어서 조회. 커서가 없으면 첫 페이지 */
 export const getFeedShelfPage = async (shelf: FeedShelfKey, cursor?: string) => {
-  const { data } = await internalClient.get<FeedShelfPageDto>(`/feed/shelves/${shelf}`, { params: { cursor } });
+  const { data } = await internalClient.get<CursorPageDto<FeedShelfItemDto>>(`/feed/shelves/${shelf}`, { params: { cursor } });
   return data;
 };

@@ -1,3 +1,4 @@
+import type { CursorPageDto } from '@repo/dto';
 import { Post } from 'src/modules/post/entities/post.entity';
 
 export type FeedPageRequest = {
@@ -7,11 +8,8 @@ export type FeedPageRequest = {
   cursor?: string;
 };
 
-export type FeedPage = {
-  posts: Post[];
-  /** 없으면 마지막 페이지 */
-  nextCursor?: string;
-};
+/** 선반 한 페이지의 반응 기록들. nextCursor가 없으면 마지막 페이지 */
+export type FeedPage = CursorPageDto<Post>;
 
 /**
  * 선반 하나의 대상과 순서를 정하는 출처.

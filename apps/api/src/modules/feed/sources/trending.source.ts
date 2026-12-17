@@ -1,4 +1,5 @@
 import { BadRequestException, Injectable } from '@nestjs/common';
+import { toCursorPage } from 'src/common/cursor-page';
 import { InjectRepository } from '@nestjs/typeorm';
 import { isUUID } from 'class-validator';
 import { Post } from 'src/modules/post/entities/post.entity';
@@ -49,14 +50,13 @@ export class TrendingSource implements FeedSource {
         : candidates
     ).slice(0, limit + 1);
 
-    // limit + 1번째가 있으면 다음 페이지가 있다
-    const shown = ranked.slice(0, limit);
-    const nextCursor =
-      ranked.length > limit
-        ? toTrendingCursor(shown[shown.length - 1]!)
-        : undefined;
+    const { items: shown, nextCursor } = toCursorPage(
+      ranked,
+      limit,
+      toTrendingCursor,
+    );
 
-    if (shown.length === 0) return { posts: [] };
+    if (shown.length === 0) return { items: [] };
 
     const postIds = shown.map((member) => member.postId);
     const posts = await joinPublicPlaylistWithMusics(
@@ -68,7 +68,7 @@ export class TrendingSource implements FeedSource {
     // id 목록으로 다시 조회하면 순서가 사라지므로 인기 점수 순서로 되돌린다
     const rankOf = new Map(postIds.map((id, index) => [id, index]));
     return {
-      posts: posts.toSorted((a, b) => rankOf.get(a.id)! - rankOf.get(b.id)!),
+      items: posts.toSorted((a, b) => rankOf.get(a.id)! - rankOf.get(b.id)!),
       nextCursor,
     };
   }

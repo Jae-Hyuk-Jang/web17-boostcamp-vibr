@@ -16,12 +16,8 @@ import { UserService } from './user.service';
 import { AuthGuard } from 'src/common/guards/auth.guard';
 import { AuthOptionalGuard } from 'src/common/guards/auth.optional-guard';
 import { UserId } from 'src/common/decorators/user-id.decorator';
-import {
-  UserDto,
-  GetUserDto,
-  SearchUsersResDto,
-  UpdateProfileDto,
-} from '@repo/dto';
+import { UserDto, GetUserDto, UpdateProfileDto } from '@repo/dto';
+import type { CursorPageDto, SearchUserDto } from '@repo/dto';
 
 @Controller('user')
 export class UserController {
@@ -44,7 +40,7 @@ export class UserController {
     @UserId() userId?: string,
     @Query('limit', new DefaultValuePipe(10), ParseIntPipe) limit: number = 10,
     @Query('cursor') cursor?: string,
-  ): Promise<SearchUsersResDto> {
+  ): Promise<CursorPageDto<SearchUserDto>> {
     const users = await this.userService.searchUsers(
       keyword,
       limit,

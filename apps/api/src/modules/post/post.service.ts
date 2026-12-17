@@ -5,12 +5,9 @@ import {
 } from '@nestjs/common';
 import { InjectDataSource, InjectRepository } from '@nestjs/typeorm';
 import { DataSource, Repository } from 'typeorm';
-import {
-  MusicRequestDto,
-  MusicProvider,
-  PostResponseDto,
-  FindByUserDto,
-} from '@repo/dto';
+import { MusicRequestDto, MusicProvider, PostResponseDto } from '@repo/dto';
+import type { CursorPageDto, PostPreviewDto } from '@repo/dto';
+import { toCursorPage } from 'src/common/cursor-page';
 import { PlaylistVisibility } from '@repo/dto/values';
 import { PostRepository } from './post.repository';
 import { Post } from './entities/post.entity';
@@ -176,7 +173,7 @@ export class PostService {
     userId: string,
     limit: number,
     cursor?: string,
-  ): Promise<FindByUserDto> {
+  ): Promise<CursorPageDto<PostPreviewDto>> {
     const { date: cursorDate } = this.decodeCursor(cursor);
 
     const posts = await this.postRepository.getPublicPostsByUser(
@@ -185,18 +182,14 @@ export class PostService {
       cursorDate,
     );
 
-    const hasNext = posts.length > limit;
-    const targetPosts = hasNext ? posts.slice(0, limit) : posts;
-
-    let nextCursor: string | undefined = undefined;
-
-    if (hasNext && targetPosts.length > 0) {
-      const lastPost = targetPosts[targetPosts.length - 1]!;
-      nextCursor = `${lastPost.createdAt.toISOString()}_${lastPost.id}`;
-    }
+    const { items: targetPosts, nextCursor } = toCursorPage(
+      posts,
+      limit,
+      (last) => `${last.createdAt.toISOString()}_${last.id}`,
+    );
 
     return {
-      posts: targetPosts.map((post) => {
+      items: targetPosts.map((post) => {
         const musics = toOrderedMusicResponses(post.playlist);
         return {
           postId: post.id,
@@ -206,7 +199,6 @@ export class PostService {
           isMoreThanOneMusic: musics.length > 1,
         };
       }),
-      hasNext,
       nextCursor,
     };
   }

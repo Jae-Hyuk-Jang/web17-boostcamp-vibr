@@ -59,8 +59,8 @@ describe('프로필 쓰기 전파 통합 테스트 — UserListModal ↔ Profile
     mockUseInView.mockReturnValue({ ref: jest.fn(), inView: false });
     useModalStore.setState({ isOpen: true, modalType: MODAL_TYPES.FOLLOWING_USER, modalProps: { profileUserId: 'my-id' } });
     getUser.mockResolvedValue(myProfile);
-    getUserProfilePosts.mockResolvedValue({ items: [], hasNext: false, nextCursor: undefined });
-    getFollowingUsers.mockResolvedValue({ users: [mockListUser({ isFollowing: false })], hasNext: false, nextCursor: undefined });
+    getUserProfilePosts.mockResolvedValue({ items: [] });
+    getFollowingUsers.mockResolvedValue({ items: [mockListUser({ isFollowing: false })] });
   });
 
   it('UserListModal에서 내 프로필을 대상으로 팔로우하면, 같은 화면의 ProfileView 팔로잉 수가 즉시 갱신되고 요청이 끝나면 서버 값으로 맞춰진다', async () => {

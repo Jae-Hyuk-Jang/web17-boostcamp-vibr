@@ -33,7 +33,7 @@ const ME = 'me';
 const TARGET = 'user-a';
 const OTHER = 'user-b';
 
-type UserPage = { items: UserWithFollowStatusDto[]; hasNext: boolean; nextCursor?: string };
+type UserPage = { items: UserWithFollowStatusDto[]; nextCursor?: string };
 
 const profileOf = (id: string, overrides: Partial<Profile> = {}): Profile => ({
   id,
@@ -49,7 +49,7 @@ const profileOf = (id: string, overrides: Partial<Profile> = {}): Profile => ({
 const listUser = (id: string, isFollowing = false): UserWithFollowStatusDto => ({ id, nickname: id, profileImgUrl: null, isFollowing });
 
 const pagesOf = (users: UserWithFollowStatusDto[]): InfiniteData<UserPage> => ({
-  pages: [{ items: users, hasNext: false }],
+  pages: [{ items: users }],
   pageParams: [undefined],
 });
 
@@ -306,8 +306,8 @@ describe('팔로우 목록 읽기', () => {
   });
 
   it('종류에 따라 팔로워 목록 또는 팔로잉 목록을 받아 오고, 둘을 따로 캐시한다', async () => {
-    followApi.getFollowerUsers.mockResolvedValue({ users: [listUser('follower-1')], hasNext: false });
-    followApi.getFollowingUsers.mockResolvedValue({ users: [listUser('following-1', true)], hasNext: false });
+    followApi.getFollowerUsers.mockResolvedValue({ items: [listUser('follower-1')] });
+    followApi.getFollowingUsers.mockResolvedValue({ items: [listUser('following-1', true)] });
     const { queryClient, wrapper } = setup();
 
     const follower = renderHook(() => useFollowList('profile-owner', 'follower'), { wrapper });
@@ -322,7 +322,7 @@ describe('팔로우 목록 읽기', () => {
   });
 
   it('열려 있는 내 팔로잉 목록에서 팔로우를 취소하면 그 사람을 목록에 남겨 두고(다시 누를 수 있게), 다음에 열 때 다시 받게 한다', async () => {
-    followApi.getFollowingUsers.mockResolvedValue({ users: [listUser(TARGET, true)], hasNext: false });
+    followApi.getFollowingUsers.mockResolvedValue({ items: [listUser(TARGET, true)] });
     followApi.removeFollow.mockResolvedValue(undefined);
     const queryClient = createTestQueryClient();
     seedAuthMe(queryClient, { userId: ME, isAuthenticated: true });
@@ -332,7 +332,7 @@ describe('팔로우 목록 읽기', () => {
     const { result } = renderHook(() => useToggleFollow(TARGET), { wrapper });
 
     // 서버 목록에서는 이제 빠진다
-    followApi.getFollowingUsers.mockResolvedValue({ users: [], hasNext: false });
+    followApi.getFollowingUsers.mockResolvedValue({ items: [] });
     act(() => result.current.toggleFollow(true));
 
     await waitFor(() => expect(queryClient.getQueryState(MY_FOLLOWING_KEY)?.isInvalidated).toBe(true));

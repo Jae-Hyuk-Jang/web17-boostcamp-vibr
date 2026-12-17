@@ -1,11 +1,11 @@
 import { useInfiniteQuery, useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import type { GetUserDto as Profile, PostPreviewDto as PostPreview, PostResponseDto as Post, UserDto } from '@repo/dto';
+import type { CursorPageDto, GetUserDto as Profile, PostPreviewDto as PostPreview, PostResponseDto as Post, UserDto } from '@repo/dto';
 
 import { getPostDetail, getUserProfilePosts } from '@/api/internal/post';
 import { getUser, updateProfile } from '@/api/internal/user';
 import { authKeys, invalidationTargets, postKeys, profileKeys } from '@/queryKeys';
 import { invalidateTargets } from '@/utils/invalidateTargets';
-import { cursorPageOptions, type CursorPage } from '@/utils/cursorPage';
+import { cursorPageOptions } from '@/utils/cursorPage';
 
 /*
  * 프로필을 읽고 바꾸는 훅.
@@ -33,7 +33,7 @@ export const useProfile = (userId: string, enabled: boolean = true) =>
 export const useProfileGrid = (userId: string) =>
   useInfiniteQuery({
     queryKey: profileKeys.grid(userId),
-    queryFn: ({ pageParam }: { pageParam: string | undefined }): Promise<CursorPage<PostPreview>> => getUserProfilePosts(userId, pageParam),
+    queryFn: ({ pageParam }: { pageParam: string | undefined }): Promise<CursorPageDto<PostPreview>> => getUserProfilePosts(userId, pageParam),
     ...cursorPageOptions,
   });
 
@@ -46,8 +46,8 @@ export const useProfilePostsFeed = (userId: string) => {
   const queryClient = useQueryClient();
   return useInfiniteQuery({
     queryKey: profileKeys.postsFeed(userId),
-    queryFn: async ({ pageParam }: { pageParam: string | undefined }): Promise<CursorPage<Post>> => {
-      const { items: previews, hasNext, nextCursor } = await getUserProfilePosts(userId, pageParam);
+    queryFn: async ({ pageParam }: { pageParam: string | undefined }): Promise<CursorPageDto<Post>> => {
+      const { items: previews, nextCursor } = await getUserProfilePosts(userId, pageParam);
       const posts = await Promise.all(
         previews.map(async (preview) => {
           const detail = await getPostDetail(preview.postId);
@@ -55,7 +55,7 @@ export const useProfilePostsFeed = (userId: string) => {
           return detail;
         }),
       );
-      return { items: posts, hasNext, nextCursor };
+      return { items: posts, nextCursor };
     },
     ...cursorPageOptions,
   });

@@ -22,8 +22,8 @@ describe('useUserSearchQuery', () => {
   beforeEach(() => jest.clearAllMocks());
 
   it('검색어와 한 페이지 개수로 요청하고, 다음 페이지는 받은 커서로 요청한다', async () => {
-    searchUsers.mockResolvedValueOnce({ users: [user('u1')], hasNext: true, nextCursor: 'c1' });
-    searchUsers.mockResolvedValueOnce({ users: [user('u2')], hasNext: false });
+    searchUsers.mockResolvedValueOnce({ items: [user('u1')], nextCursor: 'c1' });
+    searchUsers.mockResolvedValueOnce({ items: [user('u2')] });
     const { result } = renderHook(() => useUserSearchQuery({ query: 'ab', enabled: true }), { wrapper: createQueryClientWrapper() });
     // 쿼리 결과는 읽은 속성이 바뀔 때만 다시 그려지므로, 뒤에서 확인할 data와 hasNextPage를 처음부터 읽는다
     const userIds = () => result.current.data?.pages.flatMap((p) => p.items.map((u) => u.id));
@@ -50,7 +50,7 @@ describe('useUserSearchQuery', () => {
   });
 
   it('검색 결과에서 팔로우하면 응답을 기다리지 않고 결과의 팔로우 여부가 바뀐다(팔로우 훅이 이 캐시의 모양대로 고친다)', async () => {
-    searchUsers.mockResolvedValue({ users: [user('target'), user('other')], hasNext: false });
+    searchUsers.mockResolvedValue({ items: [user('target'), user('other')] });
     addFollow.mockReturnValue(new Promise(() => undefined));
     const wrapper = createQueryClientWrapper(createTestQueryClient());
     const search = renderHook(() => useUserSearchQuery({ query: 'ab', enabled: true }), { wrapper });

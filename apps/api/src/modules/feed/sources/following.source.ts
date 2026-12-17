@@ -3,7 +3,8 @@ import { InjectRepository } from '@nestjs/typeorm';
 import { Post } from 'src/modules/post/entities/post.entity';
 import { Repository } from 'typeorm';
 import { FeedPage, FeedPageRequest, FeedSource } from './feed-source.interface';
-import { parsePostIdCursor, toFeedPage } from './feed-page';
+import { toCursorPage } from 'src/common/cursor-page';
+import { parsePostIdCursor } from './feed-page';
 import { joinPublicPlaylistWithMusics } from './public-playlist.query';
 
 /** 팔로우한 사람: 내가 팔로우한 사람의 공개 플레이리스트, 최신 공개순. 비로그인이면 비어 있다 */
@@ -18,7 +19,7 @@ export class FollowingSource implements FeedSource {
     limit,
     cursor,
   }: FeedPageRequest): Promise<FeedPage> {
-    if (!requestUserId) return { posts: [] };
+    if (!requestUserId) return { items: [] };
 
     const query = joinPublicPlaylistWithMusics(
       this.postRepository.createQueryBuilder('post'),
@@ -38,6 +39,6 @@ export class FollowingSource implements FeedSource {
     }
 
     const fetched = await query.take(limit + 1).getMany();
-    return toFeedPage(fetched, limit, (post) => post.id);
+    return toCursorPage(fetched, limit, (post) => post.id);
   }
 }

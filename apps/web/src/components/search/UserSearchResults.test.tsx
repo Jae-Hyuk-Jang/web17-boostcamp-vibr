@@ -1,6 +1,6 @@
 import { fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { useQuery, type InfiniteData, type QueryClient } from '@tanstack/react-query';
-import type { SearchUsersResDto } from '@repo/dto';
+import type { SearchUserDto } from '@repo/dto';
 
 import UserSearchResults from './UserSearchResults';
 import { userKeys } from '@/queryKeys';
@@ -21,12 +21,11 @@ jest.mock('@/api/internal/follow', () => ({
 const { addFollow, removeFollow } = jest.requireMock('@/api/internal/follow') as { addFollow: jest.Mock; removeFollow: jest.Mock };
 const { toast } = jest.requireMock('react-toastify') as { toast: { error: jest.Mock } };
 
-type SearchUser = SearchUsersResDto['users'][number];
-type SearchPages = InfiniteData<{ items: SearchUser[]; hasNext: boolean }>;
+type SearchPages = InfiniteData<{ items: SearchUserDto[] }>;
 
 const SEARCH_KEY = userKeys.search('kim');
 
-const searchUser = (id: string, isFollowing = false): SearchUser => ({ id, nickname: `닉네임-${id}`, profileImgUrl: null, isFollowing });
+const searchUser = (id: string, isFollowing = false): SearchUserDto => ({ id, nickname: `닉네임-${id}`, profileImgUrl: null, isFollowing });
 
 /** 검색 서랍처럼, 검색 결과 캐시의 사용자를 그대로 넘겨 그린다 */
 function SearchResultsFromCache({ isAuthenticated = true }: { isAuthenticated?: boolean }) {
@@ -35,9 +34,9 @@ function SearchResultsFromCache({ isAuthenticated = true }: { isAuthenticated?: 
   return <UserSearchResults users={users} meId="me" isAuthenticated={isAuthenticated} />;
 }
 
-const renderResults = (users: SearchUser[], queryClient: QueryClient = createTestQueryClient(), isAuthenticated = true) => {
+const renderResults = (users: SearchUserDto[], queryClient: QueryClient = createTestQueryClient(), isAuthenticated = true) => {
   seedAuthMe(queryClient, { userId: 'me', isAuthenticated: true });
-  queryClient.setQueryData<SearchPages>(SEARCH_KEY, { pages: [{ items: users, hasNext: false }], pageParams: [undefined] });
+  queryClient.setQueryData<SearchPages>(SEARCH_KEY, { pages: [{ items: users }], pageParams: [undefined] });
   return render(<SearchResultsFromCache isAuthenticated={isAuthenticated} />, { wrapper: createQueryClientWrapper(queryClient) });
 };
 

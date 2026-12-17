@@ -1,11 +1,11 @@
 import { useCallback } from 'react';
 import { useInfiniteQuery, useIsMutating, useMutation, useQueryClient, type InfiniteData, type Query, type QueryClient } from '@tanstack/react-query';
-import type { GetUserDto as Profile, UserDto, UserWithFollowStatusDto } from '@repo/dto';
+import type { CursorPageDto, GetUserDto as Profile, UserDto, UserWithFollowStatusDto } from '@repo/dto';
 
 import { addFollow, getFollowerUsers, getFollowingUsers, removeFollow } from '@/api/internal/follow';
 import { authKeys, invalidationTargets, profileKeys, userKeys, type FollowListType } from '@/queryKeys';
 import { invalidateTargets } from '@/utils/invalidateTargets';
-import { cursorPageOptions, type CursorPage } from '@/utils/cursorPage';
+import { cursorPageOptions } from '@/utils/cursorPage';
 import type { UserSearchPage } from './user';
 
 /** 화면은 팔로우 목록의 종류를 여기서 가져온다(정의는 키를 만드는 queryKeys.ts에 있다) */
@@ -18,7 +18,7 @@ export type { FollowListType };
  * - 화면은 팔로우 요청을 직접 보내지 않고 useToggleFollow를 쓴다. 어느 화면에서 눌러도 같은 캐시가 바뀐다.
  */
 
-type FollowListPage = CursorPage<UserWithFollowStatusDto>;
+type FollowListPage = CursorPageDto<UserWithFollowStatusDto>;
 
 const FOLLOW_LIST_FETCHERS = {
   follower: getFollowerUsers,
@@ -29,10 +29,7 @@ const FOLLOW_LIST_FETCHERS = {
 export const useFollowList = (profileUserId: string, type: FollowListType) =>
   useInfiniteQuery({
     queryKey: profileKeys.followList(profileUserId, type),
-    queryFn: async ({ pageParam }: { pageParam: string | undefined }): Promise<FollowListPage> => {
-      const data = await FOLLOW_LIST_FETCHERS[type](profileUserId, pageParam);
-      return { items: data.users, hasNext: data.hasNext, nextCursor: data.nextCursor };
-    },
+    queryFn: ({ pageParam }: { pageParam: string | undefined }): Promise<FollowListPage> => FOLLOW_LIST_FETCHERS[type](profileUserId, pageParam),
     ...cursorPageOptions,
   });
 

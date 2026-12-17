@@ -71,7 +71,7 @@ describe('ProfilePostsFeed — N+1 상세조회 + 캐시 시딩 특성화(#166)'
 
   it('프리뷰 목록을 N+1 상세조회해 전체 게시글로 렌더링하고, 각 게시글을 postKeys.detail 캐시에 시딩한다', async () => {
     const queryClient = createTestQueryClient();
-    getUserProfilePosts.mockResolvedValue({ items: [{ postId: 'a' }, { postId: 'b' }], hasNext: false, nextCursor: undefined });
+    getUserProfilePosts.mockResolvedValue({ items: [{ postId: 'a' }, { postId: 'b' }] });
     getPostDetail.mockImplementation(async (postId: string) => mockPost({ id: postId }));
 
     render(<ProfilePostsFeed userId="user-1" />, { wrapper: createQueryClientWrapper(queryClient) });
@@ -87,7 +87,7 @@ describe('ProfilePostsFeed — N+1 상세조회 + 캐시 시딩 특성화(#166)'
 
   it('카드에서 상세를 열 때 게시글 id만 넘긴다(게시글은 모달이 캐시에서 읽는다)', async () => {
     useModalStore.setState({ isOpen: false, modalType: null, modalProps: {} });
-    getUserProfilePosts.mockResolvedValue({ items: [{ postId: 'a' }], hasNext: false, nextCursor: undefined });
+    getUserProfilePosts.mockResolvedValue({ items: [{ postId: 'a' }] });
     getPostDetail.mockResolvedValue(mockPost({ id: 'a' }));
 
     render(<ProfilePostsFeed userId="user-1" />, { wrapper: createQueryClientWrapper(createTestQueryClient()) });
@@ -104,7 +104,7 @@ describe('ProfilePostsFeed — N+1 상세조회 + 캐시 시딩 특성화(#166)'
     const musics: MusicResponseDto[] = [
       { id: 'm1', title: '곡', artistName: '가수', albumCoverUrl: 'c', trackUri: 'u', provider: MusicProvider.ITUNES, durationMs: 1 },
     ];
-    getUserProfilePosts.mockResolvedValue({ items: [{ postId: 'a' }], hasNext: false, nextCursor: undefined });
+    getUserProfilePosts.mockResolvedValue({ items: [{ postId: 'a' }] });
     getPostDetail.mockResolvedValue(mockPost({ id: 'a', musics }));
 
     render(<ProfilePostsFeed userId="user-1" />, { wrapper: createQueryClientWrapper(createTestQueryClient()) });

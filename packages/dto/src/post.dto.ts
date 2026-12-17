@@ -56,9 +56,3 @@ export class PostPreviewDto {
   commentCount: number;
   isMoreThanOneMusic: boolean;
 }
-
-export class FindByUserDto {
-  posts: PostPreviewDto[];
-  hasNext: boolean;
-  nextCursor?: string;
-}
