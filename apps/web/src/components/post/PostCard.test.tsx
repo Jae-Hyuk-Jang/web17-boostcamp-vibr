@@ -38,7 +38,6 @@ jest.mock('./index', () => ({
       </button>
     </>
   ),
-  PostContentPreview: () => <div data-testid="post-content-preview" />,
 }));
 
 // 좋아요 요청은 queries/post.ts의 useTogglePostLike가 보낸다. mock은 그 파일이 실제로 import하는 경로와 같아야 한다

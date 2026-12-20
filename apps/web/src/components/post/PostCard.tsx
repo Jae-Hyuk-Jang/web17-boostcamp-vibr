@@ -1,11 +1,12 @@
 'use client';
 
-import { PostHeader, PostMedia, PostActions, PostContentPreview } from './index';
+import { PostHeader, PostMedia, PostActions } from './index';
 import type { MusicResponseDto as Music, PostResponseDto as Post } from '@repo/dto';
 
 import { usePostCacheSync, useTogglePostLike } from '@/queries/post';
 import { useAuthMe } from '@/hooks/useAuthMe';
 import { useModalStore, MODAL_TYPES } from '@/stores';
+import Button from '@/ui/Button';
 
 interface PostCardProps {
   post: Post;
@@ -63,5 +64,22 @@ export default function PostCard({ post, onPlay, onPlayAll, onUserClick, onOpenD
         <PostContentPreview content={cachedPost.content} onClickMore={handleOpenDetail} />
       </div>
     </article>
+  );
+}
+
+function PostContentPreview({ content, onClickMore }: { content: string; onClickMore: () => void }) {
+  // 카드 전체도 상세를 여니, 더보기를 누른 것이 카드까지 올라가 두 번 열지 않게 한다
+  const handleMore = (e: React.MouseEvent<HTMLButtonElement>) => {
+    e.stopPropagation();
+    onClickMore();
+  };
+
+  return (
+    <div className="flex flex-col items-start gap-2 text-primary">
+      <p className="text-sm sm:text-base font-medium leading-relaxed line-clamp-3">{content}</p>
+      <Button variant="link" size="sm" onClick={handleMore}>
+        더보기...
+      </Button>
+    </div>
   );
 }
