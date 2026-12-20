@@ -1,4 +1,4 @@
-import { act, render, screen } from '@testing-library/react';
+import { act, fireEvent, render, screen } from '@testing-library/react';
 
 import TickerText from './TickerText';
 
@@ -38,5 +38,21 @@ describe('TickerText', () => {
       document.fonts.dispatchEvent(new Event('loadingdone'));
     });
     expect(screen.getAllByText('we cant be friends')).toHaveLength(1);
+  });
+
+  it('데스크톱에서 마우스를 내리면 흐르던 글자를 처음 자리로 되돌리고 멈춘다', () => {
+    textWidth = 300;
+    const { container } = render(<TickerText text="아주 긴 제목" />);
+    const track = container.querySelector<HTMLElement>('.track')!;
+    // 브라우저가 흐르는 칸에 거는 CSS 애니메이션. jsdom에는 없어서, 1.5초쯤 흐른 것을 대신 둔다
+    const animation = { currentTime: 1500 };
+    Object.defineProperty(track, 'getAnimations', { value: () => [animation] });
+
+    fireEvent.mouseEnter(track);
+    expect(track.style.animationPlayState).toBe('running');
+
+    fireEvent.mouseLeave(track);
+    expect(track.style.animationPlayState).toBe('paused');
+    expect(animation.currentTime).toBe(0);
   });
 });

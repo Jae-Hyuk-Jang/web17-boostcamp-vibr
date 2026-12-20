@@ -42,12 +42,9 @@ export default function TickerText({ text, className, title, durationSec = 8, ga
     const el = trackRef.current;
     if (!el) return;
 
-    // 애니메이션 끄고 → 다음 프레임에 다시 세팅(= 시작 위치로 리셋)
-    el.style.animation = 'none';
-    requestAnimationFrame(() => {
-      el.style.animation = `vibr-ticker ${loopSec}s linear infinite`;
-      el.style.animationPlayState = playState;
-    });
+    el.style.animationPlayState = playState;
+    // animation을 'none'으로 지웠다 다시 거는 방법은 그 사이에 스타일을 다시 계산하지 않으면 처음으로 돌아가지 않아서, 시간을 직접 0으로 되돌린다
+    for (const animation of el.getAnimations?.() ?? []) animation.currentTime = 0;
   };
 
   useEffect(() => {
