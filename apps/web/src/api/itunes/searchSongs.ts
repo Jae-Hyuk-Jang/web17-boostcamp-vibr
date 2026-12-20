@@ -1,9 +1,5 @@
+import { ITUNES_SEARCH } from '@/constants';
 import { toErrorMessage } from '@/utils';
-
-export interface ItunesSearchResponse {
-  resultCount: number;
-  results: ItunesSongResult[];
-}
 
 export interface ItunesSongResult {
   // iTunes 기본 필드
@@ -22,57 +18,26 @@ export interface ItunesSongResult {
 
 type SearchItunesSongsParams = {
   keyword: string;
-  limit?: number;
-  country?: 'KR';
   signal?: AbortSignal;
 };
 
 const ITUNES_SEARCH_ENDPOINT = 'https://itunes.apple.com/search';
-const DEFAULT_LIMIT = 20;
-const DEFAULT_COUNTRY = 'KR' as const;
-
-const buildItunesSearchUrl = (keyword: string, limit: number, country: string): string => {
-  const params = new URLSearchParams({
-    term: keyword,
-    entity: 'song',
-    limit: String(limit),
-    country,
-  });
-
-  return `${ITUNES_SEARCH_ENDPOINT}?${params.toString()}`;
-};
 
 /**
- * iTunes Search API 호출 (raw 응답 반환)
- * - 인증 불필요
- * - AbortController(signal) 지원
+ * iTunes 곡 검색. 키가 없어 브라우저에서 바로 부른다(Apple이 다른 출처의 요청을 허용한다).
+ * YouTube처럼 서버를 거치게 하지 않는다. 그러면 모든 사용자의 검색이 서버 한 곳에서 나가, Apple의 호출 한도(분당 약 20회)에 금방 닿는다
  */
-export const searchItunesSongs = async ({
-  keyword,
-  limit = DEFAULT_LIMIT,
-  country = DEFAULT_COUNTRY,
-  signal,
-}: SearchItunesSongsParams): Promise<ItunesSearchResponse> => {
+export const searchItunesSongs = async ({ keyword, signal }: SearchItunesSongsParams): Promise<ItunesSongResult[]> => {
   const trimmed = keyword.trim();
-  if (!trimmed) {
-    return { resultCount: 0, results: [] };
-  }
+  if (!trimmed) return [];
 
-  const url = buildItunesSearchUrl(trimmed, limit, country);
-
-  const res = await fetch(url, {
-    method: 'GET',
-    signal,
-  });
+  const params = new URLSearchParams({ term: trimmed, entity: 'song', limit: String(ITUNES_SEARCH.DEFAULT_LIMIT), country: ITUNES_SEARCH.COUNTRY });
+  const res = await fetch(`${ITUNES_SEARCH_ENDPOINT}?${params.toString()}`, { method: 'GET', signal });
 
   if (!res.ok) {
     throw new Error(toErrorMessage(res.status));
   }
 
-  const data = (await res.json()) as ItunesSearchResponse;
-
-  return {
-    resultCount: Number(data.resultCount ?? 0),
-    results: Array.isArray(data.results) ? data.results : [],
-  };
+  const data = await res.json();
+  return Array.isArray(data.results) ? data.results : [];
 };

@@ -5,7 +5,6 @@ import type { CreateMusicReqDto, MusicResponseDto as Music } from '@repo/dto';
 import { createMusics } from '@/api/internal/music';
 import { searchItunesSongs } from '@/api/itunes/searchSongs';
 import { searchYoutubeVideos } from '@/api/youtube/searchVideos';
-import { ITUNES_SEARCH } from '@/constants';
 import { itunesSongToMusic, youtubeVideoToMusic } from '@/mappers';
 import { musicKeys } from '@/queryKeys';
 
@@ -51,8 +50,8 @@ export const useItunesSearchQuery = ({ query, enabled }: { query: string; enable
   useQuery({
     queryKey: musicKeys.itunesSearch(query),
     queryFn: async ({ signal }) => {
-      const { results } = await searchItunesSongs({ keyword: query, limit: ITUNES_SEARCH.DEFAULT_LIMIT, country: ITUNES_SEARCH.COUNTRY, signal });
-      return results.map(itunesSongToMusic).filter((music) => music.trackUri.trim().length > 0);
+      const songs = await searchItunesSongs({ keyword: query, signal });
+      return songs.map(itunesSongToMusic).filter((music) => music.trackUri.trim().length > 0);
     },
     enabled,
     staleTime: Infinity,

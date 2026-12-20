@@ -25,7 +25,7 @@ describe('useItunesSearch', () => {
   afterEach(() => jest.useRealTimers());
 
   it('검색어로 받은 곡 가운데 미리듣기가 있는 곡만 보여 준다', async () => {
-    searchItunesSongs.mockResolvedValue({ resultCount: 2, results: [song(1, 'https://example.com/1.m4a'), song(2)] });
+    searchItunesSongs.mockResolvedValue([song(1, 'https://example.com/1.m4a'), song(2)]);
 
     const { result } = renderHook(() => useItunesSearch({ query: ' piano ', debounceMs: 0 }), { wrapper: createQueryClientWrapper() });
 
@@ -44,7 +44,7 @@ describe('useItunesSearch', () => {
   });
 
   it('재생할 수 있는 곡이 없으면 비어 있다고 알린다', async () => {
-    searchItunesSongs.mockResolvedValue({ resultCount: 1, results: [song(2)] });
+    searchItunesSongs.mockResolvedValue([song(2)]);
 
     const { result } = renderHook(() => useItunesSearch({ query: 'piano', debounceMs: 0 }), { wrapper: createQueryClientWrapper() });
 
@@ -65,7 +65,7 @@ describe('useItunesSearch', () => {
 
   it('실패한 검색어는 다시 입력하면 다시 받는다', async () => {
     searchItunesSongs.mockRejectedValueOnce(new Error('서버 오류가 발생했습니다.'));
-    searchItunesSongs.mockResolvedValue({ resultCount: 1, results: [song(1, 'https://example.com/1.m4a')] });
+    searchItunesSongs.mockResolvedValue([song(1, 'https://example.com/1.m4a')]);
 
     const { result, rerender } = renderHook(({ query }) => useItunesSearch({ query, debounceMs: 0 }), {
       wrapper: createQueryClientWrapper(),
@@ -84,7 +84,7 @@ describe('useItunesSearch', () => {
 
   it('같은 검색어를 한참 뒤에 다시 검색해도 받아 둔 결과를 쓴다', async () => {
     jest.useFakeTimers();
-    searchItunesSongs.mockResolvedValue({ resultCount: 1, results: [song(1, 'https://example.com/1.m4a')] });
+    searchItunesSongs.mockResolvedValue([song(1, 'https://example.com/1.m4a')]);
     const queryClient = createTestQueryClient();
     const wrapper = createQueryClientWrapper(queryClient);
 

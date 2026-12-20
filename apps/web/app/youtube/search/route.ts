@@ -6,7 +6,8 @@ const YOUTUBE_SEARCH_ENDPOINT = 'https://www.googleapis.com/youtube/v3/search';
 
 export async function GET(req: Request) {
   const { searchParams } = new URL(req.url);
-  const keyword = searchParams.get('keyword');
+  // 공백만 있는 검색어도 Google에 보내면 할당량을 쓴다
+  const keyword = searchParams.get('keyword')?.trim();
 
   if (!keyword) {
     return NextResponse.json({ message: '검색어가 필요합니다.' }, { status: 400 });
