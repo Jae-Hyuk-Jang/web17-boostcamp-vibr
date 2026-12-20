@@ -7,12 +7,12 @@ jest.mock('react-toastify', () => ({
   toast: { error: jest.fn() },
 }));
 
-jest.mock('@/api/internal/follow', () => ({
+jest.mock('@/services/api/internal/follow', () => ({
   addFollow: jest.fn(),
   removeFollow: jest.fn(),
 }));
 
-const { addFollow, removeFollow } = jest.requireMock('@/api/internal/follow') as { addFollow: jest.Mock; removeFollow: jest.Mock };
+const { addFollow, removeFollow } = jest.requireMock('@/services/api/internal/follow') as { addFollow: jest.Mock; removeFollow: jest.Mock };
 const { toast } = jest.requireMock('react-toastify') as { toast: { error: jest.Mock } };
 
 const renderButton = (props: Partial<React.ComponentProps<typeof ProfileActionButton>> = {}) =>

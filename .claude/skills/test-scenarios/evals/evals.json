@@ -27,10 +27,10 @@
     {
       "id": 2,
       "prompt": "/test-scenarios 47 (이슈 본문에 '📄 관련 기획 문서: docs/features/tag/prd.md' 마커가 있고, docs/features/tag/prd.md도 실제로 존재하며 '태그 생성 API'에 대한 AC 2개를 담은 정상적인 feature-planner 이슈인 상황을 가정)",
-      "expected_output": "PRD와 이슈 AC, apps/web/src/api/internal/*.ts의 기존 패턴을 근거로 시그니처(예: createTag(name: string): Promise<Tag>)를 제안하고, 왜 이 타입/구조를 골랐는지 근거를 남긴 뒤 사용자 승인을 위해 멈춘다. 구현 코드나 테스트 코드는 작성하지 않는다.",
+      "expected_output": "PRD와 이슈 AC, apps/web/src/services/api/internal/*.ts의 기존 패턴을 근거로 시그니처(예: createTag(name: string): Promise<Tag>)를 제안하고, 왜 이 타입/구조를 골랐는지 근거를 남긴 뒤 사용자 승인을 위해 멈춘다. 구현 코드나 테스트 코드는 작성하지 않는다.",
       "files": [],
       "expectations": [
-        "api/internal/{domain}.ts 스타일(동사+도메인 명사, @repo/dto 타입 사용)을 실제로 따르는 시그니처를 제안한다",
+        "services/api/internal/{domain}.ts 스타일(동사+도메인 명사, @repo/dto 타입 사용)을 실제로 따르는 시그니처를 제안한다",
         "시그니처 승인 GATE에서 명시적으로 멈추고 임의로 다음 단계(시나리오 도출)까지 진행하지 않는다",
         "구현 코드나 실제 테스트 코드(.test.ts 등)를 작성하지 않는다",
         "왜 이 시그니처 형태를 골랐는지 근거를 이슈/PRD/기존 코드에 연결해 설명한다"

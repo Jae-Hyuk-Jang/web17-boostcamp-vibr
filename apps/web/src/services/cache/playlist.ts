@@ -10,9 +10,9 @@ import {
   updatePlaylistTitle,
   getAllPlaylists,
   getPlaylistDetail,
-} from '@/api/internal/playlist';
-import { invalidationTargets, playlistKeys } from '@/queryKeys';
-import { invalidateTargets } from '@/utils/invalidateTargets';
+} from '@/services/api/internal/playlist';
+import { invalidationTargets, playlistKeys } from '@/services/cache/queryKeys';
+import { invalidateTargets } from '@/services/cache/invalidateTargets';
 
 /*
  * 플레이리스트 서버 데이터를 읽고 바꾸는 훅. 화면은 이 파일의 훅을 쓰고 플레이리스트 API를 직접 부르지 않는다.

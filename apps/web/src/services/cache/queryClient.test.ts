@@ -6,7 +6,7 @@ import { MusicProvider } from '@repo/dto/values';
 
 import { createQueryClient, getQueryClient } from './queryClient';
 import { APP_ACCESS_TOKEN_STORAGE_KEY } from '@/constants/auth';
-import { authKeys, postKeys } from '@/queryKeys';
+import { authKeys, postKeys } from '@/services/cache/queryKeys';
 import { MODAL_TYPES, useModalStore, usePlayerStore } from '@/stores';
 
 jest.mock('react-toastify', () => ({

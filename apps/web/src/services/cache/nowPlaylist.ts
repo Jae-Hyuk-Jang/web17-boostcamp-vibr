@@ -1,7 +1,7 @@
 import { useMutation, useQuery } from '@tanstack/react-query';
 
-import { getNowPlaylist, updateNowPlaylist } from '@/api/internal/nowPlaylist';
-import { nowPlaylistKeys } from '@/queryKeys';
+import { getNowPlaylist, updateNowPlaylist } from '@/services/api/internal/nowPlaylist';
+import { nowPlaylistKeys } from '@/services/cache/queryKeys';
 
 /*
  * 로그인한 사용자의 저장된 재생 큐를 읽고 쓰는 훅.

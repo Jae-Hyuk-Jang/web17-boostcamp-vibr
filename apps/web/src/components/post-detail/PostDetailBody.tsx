@@ -5,7 +5,7 @@ import LoadingSpinner from '@/ui/LoadingSpinner';
 import StateMessage from '@/ui/StateMessage';
 import { formatRelativeTime } from '@/utils';
 import type { usePostCommentThread } from '@/hooks/post-detail/usePostCommentThread';
-import { usePostDetail } from '@/queries/post';
+import { usePostDetail } from '@/services/cache/post';
 import styles from './PostDetailBody.module.css';
 
 type Props = {

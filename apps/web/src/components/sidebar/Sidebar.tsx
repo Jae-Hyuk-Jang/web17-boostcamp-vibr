@@ -19,7 +19,7 @@ import { NotiDrawerContent } from '../noti';
 
 import { APP_ACCESS_TOKEN_STORAGE_KEY } from '@/constants/auth';
 import { removeStorage } from '@/utils/storage';
-import { useUnreadNotiCount } from '@/queries/noti';
+import { useUnreadNotiCount } from '@/services/cache/noti';
 
 const SearchDrawerContent = lazy(() => import('@/components/search/SearchDrawerContent'));
 const isDrawerItem = (type: SidebarItemTypeValues): boolean => (drawerTypes as readonly SidebarItemTypeValues[]).includes(type);

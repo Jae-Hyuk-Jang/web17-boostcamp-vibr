@@ -3,7 +3,7 @@ import type { PostResponseDto as Post } from '@repo/dto';
 
 import PostCard from './PostCard';
 import { seedAuthMe } from '@/test-utils/authMeTestUtils';
-import { postKeys } from '@/queryKeys';
+import { postKeys } from '@/services/cache/queryKeys';
 import { MODAL_TYPES, useModalStore } from '@/stores';
 import { createTestQueryClient, createQueryClientWrapper } from '@/test-utils/QueryClientWrapper';
 
@@ -44,8 +44,8 @@ jest.mock('./PostActions', () => ({
   ),
 }));
 
-// 좋아요 요청은 queries/post.ts의 useTogglePostLike가 보낸다. mock은 그 파일이 실제로 import하는 경로와 같아야 한다
-jest.mock('@/api/internal/like', () => ({
+// 좋아요 요청은 services/cache/post.ts의 useTogglePostLike가 보낸다. mock은 그 파일이 실제로 import하는 경로와 같아야 한다
+jest.mock('@/services/api/internal/like', () => ({
   addLike: jest.fn(),
   removeLike: jest.fn(),
 }));
@@ -54,7 +54,7 @@ jest.mock('react-toastify', () => ({
   toast: { error: jest.fn() },
 }));
 
-const { addLike, removeLike } = jest.requireMock('@/api/internal/like') as { addLike: jest.Mock; removeLike: jest.Mock };
+const { addLike, removeLike } = jest.requireMock('@/services/api/internal/like') as { addLike: jest.Mock; removeLike: jest.Mock };
 const { toast } = jest.requireMock('react-toastify') as { toast: { error: jest.Mock } };
 
 const mockPost = (overrides: Partial<Post> = {}): Post => ({

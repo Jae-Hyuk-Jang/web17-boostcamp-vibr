@@ -4,7 +4,7 @@ import { useState, type KeyboardEvent } from 'react';
 import { Check, X } from 'lucide-react';
 
 import { MAX_PLAYLIST_TITLE_LENGTH } from '@/constants';
-import { useRenamePlaylist } from '@/queries/playlist';
+import { useRenamePlaylist } from '@/services/cache/playlist';
 import Button from '@/ui/Button';
 import TextField from '@/ui/TextField';
 import { getLengthError } from '@/utils/textLength';

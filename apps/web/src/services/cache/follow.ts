@@ -1,9 +1,9 @@
 import { useInfiniteQuery, useIsMutating, useMutation, useQueryClient, type InfiniteData, type QueryClient } from '@tanstack/react-query';
 import type { CursorPageDto, FollowStateResDto, GetUserDto as Profile, UserDto, UserWithFollowStatusDto } from '@repo/dto';
 
-import { addFollow, getFollowUsers, removeFollow } from '@/api/internal/follow';
-import { authKeys, invalidationTargets, profileKeys, userKeys, type FollowListType } from '@/queryKeys';
-import { invalidateTargets } from '@/utils/invalidateTargets';
+import { addFollow, getFollowUsers, removeFollow } from '@/services/api/internal/follow';
+import { authKeys, invalidationTargets, profileKeys, userKeys, type FollowListType } from '@/services/cache/queryKeys';
+import { invalidateTargets } from '@/services/cache/invalidateTargets';
 import { cursorPageOptions } from '@/utils/cursorPage';
 import type { UserSearchPage } from './user';
 

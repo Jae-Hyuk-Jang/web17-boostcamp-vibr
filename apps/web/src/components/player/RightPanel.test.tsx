@@ -7,7 +7,7 @@ import { createTestQueryClient, createQueryClientWrapper } from '@/test-utils/Qu
 import type { MusicResponseDto as Music } from '@repo/dto';
 import { pressBack } from '@/test-utils/layerTestUtils';
 
-jest.mock('@/api/internal/auth', () => ({
+jest.mock('@/services/api/internal/auth', () => ({
   authMe: jest.fn(),
 }));
 

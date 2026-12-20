@@ -6,10 +6,10 @@ import type { usePostCommentThread } from '@/hooks/post-detail/usePostCommentThr
 
 type PostCommentThread = ReturnType<typeof usePostCommentThread>;
 import type { CommentDto } from '@repo/dto';
-import { postKeys } from '@/queryKeys';
+import { postKeys } from '@/services/cache/queryKeys';
 import { createQueryClientWrapper, createTestQueryClient } from '@/test-utils/QueryClientWrapper';
 
-jest.mock('@/api/internal/post', () => ({ getPostDetail: jest.fn(() => new Promise(() => undefined)) }));
+jest.mock('@/services/api/internal/post', () => ({ getPostDetail: jest.fn(() => new Promise(() => undefined)) }));
 
 const post = {
   id: 'post-1',

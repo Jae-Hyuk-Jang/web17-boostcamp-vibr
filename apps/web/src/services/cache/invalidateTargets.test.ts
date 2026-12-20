@@ -12,7 +12,7 @@ import {
   privacyKeys,
   profileKeys,
   userKeys,
-} from '@/queryKeys';
+} from '@/services/cache/queryKeys';
 import { invalidateTargets } from './invalidateTargets';
 
 /** 종류마다 캐시를 하나씩 둔다. 이름은 테스트 결과를 읽기 쉽게 하려는 것 */

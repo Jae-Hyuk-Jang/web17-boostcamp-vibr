@@ -2,7 +2,7 @@ import { act, renderHook, waitFor } from '@testing-library/react';
 import type { QueryClient, QueryKey } from '@tanstack/react-query';
 import type { CommentDto, PostResponseDto as Post } from '@repo/dto';
 import { createQueryClientWrapper, createTestQueryClient } from '@/test-utils/QueryClientWrapper';
-import { feedKeys, playlistKeys, postKeys, profileKeys } from '@/queryKeys';
+import { feedKeys, playlistKeys, postKeys, profileKeys } from '@/services/cache/queryKeys';
 import {
   useCreateComment,
   useCreatePost,
@@ -15,20 +15,20 @@ import {
   useUpdatePostContent,
 } from './post';
 
-jest.mock('@/api/internal/post', () => ({
+jest.mock('@/services/api/internal/post', () => ({
   getPostDetail: jest.fn(),
   createPost: jest.fn(),
   deletePost: jest.fn(),
   updatePost: jest.fn(),
 }));
 
-jest.mock('@/api/internal/like', () => ({
+jest.mock('@/services/api/internal/like', () => ({
   addLike: jest.fn(),
   removeLike: jest.fn(),
   getLikedUsers: jest.fn(),
 }));
 
-jest.mock('@/api/internal/comment', () => ({
+jest.mock('@/services/api/internal/comment', () => ({
   getComments: jest.fn(),
   createComment: jest.fn(),
 }));
@@ -37,14 +37,14 @@ jest.mock('react-toastify', () => ({
   toast: { error: jest.fn() },
 }));
 
-const api = jest.requireMock('@/api/internal/post') as {
+const api = jest.requireMock('@/services/api/internal/post') as {
   getPostDetail: jest.Mock;
   createPost: jest.Mock;
   deletePost: jest.Mock;
   updatePost: jest.Mock;
 };
-const likeApi = jest.requireMock('@/api/internal/like') as { addLike: jest.Mock; removeLike: jest.Mock; getLikedUsers: jest.Mock };
-const commentApi = jest.requireMock('@/api/internal/comment') as { getComments: jest.Mock; createComment: jest.Mock };
+const likeApi = jest.requireMock('@/services/api/internal/like') as { addLike: jest.Mock; removeLike: jest.Mock; getLikedUsers: jest.Mock };
+const commentApi = jest.requireMock('@/services/api/internal/comment') as { getComments: jest.Mock; createComment: jest.Mock };
 const { toast } = jest.requireMock('react-toastify') as { toast: { error: jest.Mock } };
 
 const POST_ID = 'post-1';

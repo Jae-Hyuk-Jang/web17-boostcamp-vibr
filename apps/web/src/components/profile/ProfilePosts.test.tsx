@@ -2,7 +2,7 @@ import { act, fireEvent, render, screen } from '@testing-library/react';
 import type { PostResponseDto as Post } from '@repo/dto';
 
 import ProfilePosts from './ProfilePosts';
-import { postKeys } from '@/queryKeys';
+import { postKeys } from '@/services/cache/queryKeys';
 import { MODAL_TYPES, useModalStore } from '@/stores';
 import { createQueryClientWrapper, createTestQueryClient } from '@/test-utils/QueryClientWrapper';
 

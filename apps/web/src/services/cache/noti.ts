@@ -1,9 +1,9 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import type { NotiResponseDto } from '@repo/dto';
 
-import { deleteAllNotis, getNotis, markAllNotiRead, markNotiRead } from '@/api/internal/noti';
-import { useAuthMeQuery } from '@/queries/auth';
-import { notiKeys } from '@/queryKeys';
+import { deleteAllNotis, getNotis, markAllNotiRead, markNotiRead } from '@/services/api/internal/noti';
+import { useAuthMeQuery } from '@/services/cache/auth';
+import { notiKeys } from '@/services/cache/queryKeys';
 
 /*
  * 알림을 읽고 바꾸는 훅.

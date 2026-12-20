@@ -2,7 +2,7 @@
 
 import type { FeedShelfDto } from '@repo/dto';
 import { FEED_SHELF_TITLES } from '@/constants';
-import { useFeedShelf } from '@/queries/feed';
+import { useFeedShelf } from '@/services/cache/feed';
 import HorizontalScroller from '@/ui/HorizontalScroller';
 import LoadMore from '@/ui/LoadMore';
 import FeedShelfCard from './FeedShelfCard';

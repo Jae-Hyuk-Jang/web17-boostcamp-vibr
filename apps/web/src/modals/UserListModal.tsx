@@ -9,8 +9,8 @@ import StateMessage from '@/ui/StateMessage';
 import { ProfileActionButton } from '@/components/profile';
 import { MODAL_TYPES, useModalProps, useModalStore } from '@/stores';
 import { useAuthMe } from '@/hooks/useAuthMe';
-import { useFollowList } from '@/queries/follow';
-import type { FollowListType } from '@/queries/follow';
+import { useFollowList } from '@/services/cache/follow';
+import type { FollowListType } from '@/services/cache/follow';
 
 interface UserListModalProps {
   /** 팔로워 목록인지 팔로잉 목록인지 */

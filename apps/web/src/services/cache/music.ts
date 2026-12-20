@@ -2,11 +2,11 @@
 
 import { useMutation, useQuery } from '@tanstack/react-query';
 import type { CreateMusicReqDto, MusicResponseDto as Music } from '@repo/dto';
-import { createMusics } from '@/api/internal/music';
-import { searchItunesSongs } from '@/api/itunes/searchSongs';
-import { searchYoutubeVideos } from '@/api/youtube/searchVideos';
+import { createMusics } from '@/services/api/internal/music';
+import { searchItunesSongs } from '@/services/api/itunes/searchSongs';
+import { searchYoutubeVideos } from '@/services/api/youtube/searchVideos';
 import { itunesSongToMusic, youtubeVideoToMusic } from '@/mappers';
-import { musicKeys } from '@/queryKeys';
+import { musicKeys } from '@/services/cache/queryKeys';
 
 /** 서버에 등록된 곡은 id가 DB의 UUID다. 외부 검색(iTunes·YouTube) 결과는 id가 그 서비스의 것이다 */
 const isRegistered = (music: Music): boolean =>

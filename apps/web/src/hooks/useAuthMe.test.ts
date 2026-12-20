@@ -4,17 +4,17 @@ import { useAuthMe } from './useAuthMe';
 import { usePostCommentThread } from '@/hooks/post-detail/usePostCommentThread';
 import { createTestQueryClient, createQueryClientWrapper } from '@/test-utils/QueryClientWrapper';
 
-jest.mock('@/api/internal/comment', () => ({
+jest.mock('@/services/api/internal/comment', () => ({
   getComments: jest.fn(),
   createComment: jest.fn(),
 }));
 
-jest.mock('@/api/internal/auth', () => ({
+jest.mock('@/services/api/internal/auth', () => ({
   authMe: jest.fn(),
 }));
 
-const { getComments } = jest.requireMock('@/api/internal/comment') as { getComments: jest.Mock };
-const { authMe } = jest.requireMock('@/api/internal/auth') as { authMe: jest.Mock };
+const { getComments } = jest.requireMock('@/services/api/internal/comment') as { getComments: jest.Mock };
+const { authMe } = jest.requireMock('@/services/api/internal/auth') as { authMe: jest.Mock };
 
 describe('authMe 중복 호출 계약 테스트 (#139) — useAuthMe과 게시글 상세의 댓글', () => {
   beforeEach(() => {

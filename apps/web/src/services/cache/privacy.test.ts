@@ -1,11 +1,11 @@
 import { act, renderHook, waitFor } from '@testing-library/react';
 import type { ConsentItemDto, GetRecentConsentListDto } from '@repo/dto';
 import { ConsentType } from '@repo/dto/values';
-import { privacyKeys } from '@/queryKeys';
+import { privacyKeys } from '@/services/cache/queryKeys';
 import { createQueryClientWrapper, createTestQueryClient } from '@/test-utils/QueryClientWrapper';
 import { useRecentConsents, useUpdateConsents } from './privacy';
 
-jest.mock('@/api/internal/privacy', () => ({
+jest.mock('@/services/api/internal/privacy', () => ({
   getRecentConsents: jest.fn(),
   updatePrivacyConsent: jest.fn(),
 }));
@@ -14,7 +14,7 @@ jest.mock('react-toastify', () => ({
   toast: { error: jest.fn() },
 }));
 
-const api = jest.requireMock('@/api/internal/privacy') as { getRecentConsents: jest.Mock; updatePrivacyConsent: jest.Mock };
+const api = jest.requireMock('@/services/api/internal/privacy') as { getRecentConsents: jest.Mock; updatePrivacyConsent: jest.Mock };
 const { toast } = jest.requireMock('react-toastify') as { toast: { error: jest.Mock } };
 
 const terms = (agreed: boolean): ConsentItemDto => ({ type: ConsentType.TERMS_OF_SERVICE, agreed });

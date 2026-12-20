@@ -4,7 +4,7 @@ import type { MusicResponseDto, PostResponseDto as Post } from '@repo/dto';
 import { MusicProvider } from '@repo/dto/values';
 
 import ProfilePostsFeed from './ProfilePostsFeed';
-import { postKeys } from '@/queryKeys';
+import { postKeys } from '@/services/cache/queryKeys';
 import { usePlayerStore } from '@/stores/usePlayerStore';
 import { MODAL_TYPES, useModalStore } from '@/stores/useModalStore';
 import { createTestQueryClient, createQueryClientWrapper } from '@/test-utils/QueryClientWrapper';
@@ -24,7 +24,7 @@ jest.mock('@/hooks/useIsMobile', () => ({
   default: () => false,
 }));
 
-jest.mock('@/api/internal/post', () => ({
+jest.mock('@/services/api/internal/post', () => ({
   getUserProfilePosts: jest.fn(),
 }));
 
@@ -42,7 +42,7 @@ jest.mock('@/components/post-card', () => ({
   ),
 }));
 
-const { getUserProfilePosts } = jest.requireMock('@/api/internal/post') as { getUserProfilePosts: jest.Mock };
+const { getUserProfilePosts } = jest.requireMock('@/services/api/internal/post') as { getUserProfilePosts: jest.Mock };
 
 const mockPost = (overrides: Partial<Post> = {}): Post => ({
   id: 'post-1',

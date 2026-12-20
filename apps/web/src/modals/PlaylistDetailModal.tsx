@@ -10,7 +10,7 @@ import { PlaylistTitleForm } from '@/components/playlist';
 import { MusicPickerResults } from '@/components/search';
 import { DEFAULT_IMAGES } from '@/constants';
 import { useDragReorder } from '@/hooks/useDragReorder';
-import { useAddPlaylistMusics, usePlaylistDetail, useUpdatePlaylistMusics } from '@/queries/playlist';
+import { useAddPlaylistMusics, usePlaylistDetail, useUpdatePlaylistMusics } from '@/services/cache/playlist';
 import { useModalStore, usePlayerStore } from '@/stores';
 import AlbumCover from '@/ui/AlbumCover';
 import Button from '@/ui/Button';

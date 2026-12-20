@@ -6,7 +6,7 @@ import LoadingSpinner from '@/ui/LoadingSpinner';
 import ModalShell from '@/ui/ModalShell';
 import StateMessage from '@/ui/StateMessage';
 import { MODAL_TYPES, useModalProps, useModalStore } from '@/stores';
-import { useLikedUsers } from '@/queries/post';
+import { useLikedUsers } from '@/services/cache/post';
 
 /** 좋아요한 사람 목록. 게시글 카드의 좋아요 수를 누르면 열리고, 열 때마다 새로 받는다(useLikedUsers) */
 export default function LikedUsersModal() {

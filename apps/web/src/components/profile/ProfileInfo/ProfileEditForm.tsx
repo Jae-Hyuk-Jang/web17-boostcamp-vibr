@@ -4,7 +4,7 @@ import { useState, type FormEvent } from 'react';
 import type { GetUserDto as Profile } from '@repo/dto';
 import { BIO_MAX_LENGTH, NICKNAME_MAX_LENGTH, NICKNAME_MIN_LENGTH } from '@repo/dto/values';
 
-import { useUpdateProfile } from '@/queries/profile';
+import { useUpdateProfile } from '@/services/cache/profile';
 import Button from '@/ui/Button';
 import TextField from '@/ui/TextField';
 import { getLengthError } from '@/utils/textLength';

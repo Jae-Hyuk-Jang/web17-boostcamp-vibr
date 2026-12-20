@@ -5,7 +5,7 @@ import Image from 'next/image';
 
 import { APP_ACCESS_TOKEN_STORAGE_KEY } from '@/constants/auth';
 import { writeStorage } from '@/utils/storage';
-import { useTmpLogin } from '@/queries/auth';
+import { useTmpLogin } from '@/services/cache/auth';
 import { MODAL_TYPES, useModalProps, useModalStore } from '@/stores/useModalStore';
 import Button from '@/ui/Button';
 import ModalShell from '@/ui/ModalShell';
@@ -94,7 +94,7 @@ const AUTH_ERROR_MESSAGES: Record<string, string> = {
   no_authorization_code: '로그인 인증 코드가 누락됐어요. 다시 시도해주세요.',
   token_exchange_failed: '로그인 처리 중 오류가 발생했어요. 다시 시도해주세요.',
   google_error_access_denied: 'Google 로그인 권한이 거부되었어요.',
-  // 로그인 중에 토큰이 만료되거나 거부됐다(api/internal/client.ts)
+  // 로그인 중에 토큰이 만료되거나 거부됐다(services/api/internal/client.ts)
   session_expired: '로그인이 만료됐어요. 다시 로그인해주세요.',
 };
 

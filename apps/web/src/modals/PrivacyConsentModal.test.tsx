@@ -6,7 +6,7 @@ import { useModalStore, MODAL_TYPES } from '@/stores/useModalStore';
 import { createQueryClientWrapper } from '@/test-utils/QueryClientWrapper';
 import { clickBackdrop } from '@/test-utils/layerTestUtils';
 
-jest.mock('@/api/internal/privacy', () => ({
+jest.mock('@/services/api/internal/privacy', () => ({
   getRecentConsents: jest.fn(),
   updatePrivacyConsent: jest.fn(),
 }));
@@ -15,7 +15,7 @@ jest.mock('react-toastify', () => ({
   toast: { error: jest.fn(), success: jest.fn() },
 }));
 
-const { updatePrivacyConsent } = jest.requireMock('@/api/internal/privacy') as { updatePrivacyConsent: jest.Mock };
+const { updatePrivacyConsent } = jest.requireMock('@/services/api/internal/privacy') as { updatePrivacyConsent: jest.Mock };
 const { toast } = jest.requireMock('react-toastify') as { toast: { error: jest.Mock; success: jest.Mock } };
 
 const renderModal = () => render(<PrivacyConsentModal />, { wrapper: createQueryClientWrapper() });

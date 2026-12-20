@@ -3,16 +3,16 @@ import type { QueryClient, QueryKey } from '@tanstack/react-query';
 import type { GetUserDto as Profile, UserDto } from '@repo/dto';
 
 import { useProfile, useUpdateProfile } from './profile';
-import { authKeys, feedKeys, notiKeys, postKeys, profileKeys, userKeys } from '@/queryKeys';
+import { authKeys, feedKeys, notiKeys, postKeys, profileKeys, userKeys } from '@/services/cache/queryKeys';
 import { seedAuthMe } from '@/test-utils/authMeTestUtils';
 import { createTestQueryClient, createQueryClientWrapper } from '@/test-utils/QueryClientWrapper';
 
-jest.mock('@/api/internal/user', () => ({
+jest.mock('@/services/api/internal/user', () => ({
   getUser: jest.fn(),
   updateProfile: jest.fn(),
 }));
 
-jest.mock('@/api/internal/post', () => ({
+jest.mock('@/services/api/internal/post', () => ({
   getUserProfilePosts: jest.fn(),
   getPostDetail: jest.fn(),
 }));
@@ -21,7 +21,7 @@ jest.mock('react-toastify', () => ({
   toast: { error: jest.fn() },
 }));
 
-const { getUser, updateProfile } = jest.requireMock('@/api/internal/user') as { getUser: jest.Mock; updateProfile: jest.Mock };
+const { getUser, updateProfile } = jest.requireMock('@/services/api/internal/user') as { getUser: jest.Mock; updateProfile: jest.Mock };
 const { toast } = jest.requireMock('react-toastify') as { toast: { error: jest.Mock } };
 
 const mockProfile = (overrides: Partial<Profile> = {}): Profile => ({

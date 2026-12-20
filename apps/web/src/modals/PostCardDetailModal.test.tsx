@@ -4,7 +4,7 @@ import type { MusicResponseDto as Music, PostResponseDto as Post } from '@repo/d
 import PostCardDetailModal from './PostCardDetailModal';
 import { MODAL_TYPES, useModalStore } from '@/stores/useModalStore';
 import { usePlayerStore } from '@/stores/usePlayerStore';
-import { postKeys } from '@/queryKeys';
+import { postKeys } from '@/services/cache/queryKeys';
 import { seedAuthMe } from '@/test-utils/authMeTestUtils';
 import { createQueryClientWrapper, createTestQueryClient } from '@/test-utils/QueryClientWrapper';
 import { clickBackdrop } from '@/test-utils/layerTestUtils';
@@ -30,22 +30,22 @@ jest.mock('react-toastify', () => ({
   toast: { success: jest.fn(), error: jest.fn() },
 }));
 
-jest.mock('@/api/internal/log', () => ({
-  ...jest.requireActual('@/api/internal/log'),
+jest.mock('@/services/api/internal/log', () => ({
+  ...jest.requireActual('@/services/api/internal/log'),
   enqueueLog: jest.fn(),
 }));
 
-jest.mock('@/api/internal/auth', () => ({ authMe: jest.fn() }));
-jest.mock('@/api/internal/post', () => ({ getPostDetail: jest.fn(), updatePost: jest.fn(), deletePost: jest.fn(), createPost: jest.fn() }));
-jest.mock('@/api/internal/comment', () => ({ getComments: jest.fn(), createComment: jest.fn() }));
-jest.mock('@/api/internal/like', () => ({ addLike: jest.fn(), removeLike: jest.fn(), getLikedUsers: jest.fn() }));
+jest.mock('@/services/api/internal/auth', () => ({ authMe: jest.fn() }));
+jest.mock('@/services/api/internal/post', () => ({ getPostDetail: jest.fn(), updatePost: jest.fn(), deletePost: jest.fn(), createPost: jest.fn() }));
+jest.mock('@/services/api/internal/comment', () => ({ getComments: jest.fn(), createComment: jest.fn() }));
+jest.mock('@/services/api/internal/like', () => ({ addLike: jest.fn(), removeLike: jest.fn(), getLikedUsers: jest.fn() }));
 
-const { enqueueLog } = jest.requireMock('@/api/internal/log') as { enqueueLog: jest.Mock };
+const { enqueueLog } = jest.requireMock('@/services/api/internal/log') as { enqueueLog: jest.Mock };
 const { toast } = jest.requireMock('react-toastify') as { toast: { success: jest.Mock; error: jest.Mock } };
-const { authMe } = jest.requireMock('@/api/internal/auth') as { authMe: jest.Mock };
-const { updatePost, getPostDetail } = jest.requireMock('@/api/internal/post') as { updatePost: jest.Mock; getPostDetail: jest.Mock };
-const { getComments, createComment } = jest.requireMock('@/api/internal/comment') as { getComments: jest.Mock; createComment: jest.Mock };
-const { addLike, getLikedUsers } = jest.requireMock('@/api/internal/like') as { addLike: jest.Mock; getLikedUsers: jest.Mock };
+const { authMe } = jest.requireMock('@/services/api/internal/auth') as { authMe: jest.Mock };
+const { updatePost, getPostDetail } = jest.requireMock('@/services/api/internal/post') as { updatePost: jest.Mock; getPostDetail: jest.Mock };
+const { getComments, createComment } = jest.requireMock('@/services/api/internal/comment') as { getComments: jest.Mock; createComment: jest.Mock };
+const { addLike, getLikedUsers } = jest.requireMock('@/services/api/internal/like') as { addLike: jest.Mock; getLikedUsers: jest.Mock };
 
 const music = (id: string): Music => ({
   id,

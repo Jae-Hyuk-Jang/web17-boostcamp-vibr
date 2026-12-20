@@ -1,7 +1,7 @@
 import { act, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import type { MusicResponseDto as Music } from '@repo/dto';
 
-import { playlistKeys } from '@/queryKeys';
+import { playlistKeys } from '@/services/cache/queryKeys';
 import { createQueryClientWrapper, createTestQueryClient } from '@/test-utils/QueryClientWrapper';
 
 import MusicPicker from './MusicPicker';
@@ -27,9 +27,9 @@ jest.mock('@/hooks/search/useYoutubeSearch', () => ({
   __esModule: true,
   default: () => ({ status: 'idle', results: [], errorMessage: null, trimmedQuery: '' }),
 }));
-jest.mock('@/api/internal/playlist', () => ({ getAllPlaylists: jest.fn(), getPlaylistDetail: jest.fn() }));
+jest.mock('@/services/api/internal/playlist', () => ({ getAllPlaylists: jest.fn(), getPlaylistDetail: jest.fn() }));
 
-const { getAllPlaylists, getPlaylistDetail } = jest.requireMock('@/api/internal/playlist') as {
+const { getAllPlaylists, getPlaylistDetail } = jest.requireMock('@/services/api/internal/playlist') as {
   getAllPlaylists: jest.Mock;
   getPlaylistDetail: jest.Mock;
 };

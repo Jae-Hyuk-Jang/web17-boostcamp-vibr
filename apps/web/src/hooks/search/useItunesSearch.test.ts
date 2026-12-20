@@ -1,15 +1,15 @@
 import { act, renderHook, waitFor } from '@testing-library/react';
-import type { ItunesSongResult } from '@/api/itunes/searchSongs';
+import type { ItunesSongResult } from '@/services/api/itunes/searchSongs';
 
 import useItunesSearch from './useItunesSearch';
-import { createQueryClient } from '@/queryClient';
+import { createQueryClient } from '@/services/cache/queryClient';
 import { createQueryClientWrapper, createTestQueryClient } from '@/test-utils/QueryClientWrapper';
 
-jest.mock('@/api/itunes/searchSongs', () => ({
+jest.mock('@/services/api/itunes/searchSongs', () => ({
   searchItunesSongs: jest.fn(),
 }));
 
-const { searchItunesSongs } = jest.requireMock('@/api/itunes/searchSongs') as { searchItunesSongs: jest.Mock };
+const { searchItunesSongs } = jest.requireMock('@/services/api/itunes/searchSongs') as { searchItunesSongs: jest.Mock };
 
 const song = (trackId: number, previewUrl?: string): ItunesSongResult => ({
   trackId,

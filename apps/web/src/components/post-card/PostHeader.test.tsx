@@ -2,18 +2,18 @@ import { render, screen, fireEvent, waitFor, within } from '@testing-library/rea
 import type { PostResponseDto as Post } from '@repo/dto';
 
 import PostHeader from './PostHeader';
-import { feedKeys, playlistKeys, postKeys, profileKeys } from '@/queryKeys';
+import { feedKeys, playlistKeys, postKeys, profileKeys } from '@/services/cache/queryKeys';
 import { createTestQueryClient, createQueryClientWrapper } from '@/test-utils/QueryClientWrapper';
 
 jest.mock('react-toastify', () => ({
   toast: { success: jest.fn(), error: jest.fn() },
 }));
 
-jest.mock('@/api/internal/post', () => ({
+jest.mock('@/services/api/internal/post', () => ({
   deletePost: jest.fn(),
 }));
 
-const { deletePost } = jest.requireMock('@/api/internal/post') as { deletePost: jest.Mock };
+const { deletePost } = jest.requireMock('@/services/api/internal/post') as { deletePost: jest.Mock };
 const { toast } = jest.requireMock('react-toastify') as { toast: { success: jest.Mock; error: jest.Mock } };
 
 const mockPost = (overrides: Partial<Post> = {}): Post => ({

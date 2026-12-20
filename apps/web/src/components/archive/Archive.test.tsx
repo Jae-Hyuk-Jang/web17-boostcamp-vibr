@@ -4,7 +4,7 @@ import { PlaylistVisibility } from '@repo/dto/values';
 
 import Archive from './Archive';
 import { MAX_PLAYLIST_TITLE_LENGTH } from '@/constants';
-import { playlistKeys } from '@/queryKeys';
+import { playlistKeys } from '@/services/cache/queryKeys';
 import { MODAL_TYPES, useModalStore } from '@/stores/useModalStore';
 import { createTestQueryClient, createQueryClientWrapper } from '@/test-utils/QueryClientWrapper';
 import { clickBackdrop } from '@/test-utils/layerTestUtils';
@@ -12,21 +12,21 @@ import { clickBackdrop } from '@/test-utils/layerTestUtils';
 // 보관함을 진입점부터 실제 항목·쿼리 훅으로 그리고, 서버 요청만 바꿔 끼운다
 
 jest.mock('react-toastify', () => ({ toast: { success: jest.fn(), error: jest.fn(), info: jest.fn() } }));
-jest.mock('@/api/internal/playlist', () => ({
+jest.mock('@/services/api/internal/playlist', () => ({
   deletePlaylist: jest.fn(),
   updatePlaylistTitle: jest.fn(),
   createPlaylist: jest.fn(),
   getAllPlaylists: jest.fn(),
 }));
-jest.mock('@/api/internal/auth', () => ({ authMe: jest.fn() }));
+jest.mock('@/services/api/internal/auth', () => ({ authMe: jest.fn() }));
 
-const { getAllPlaylists, updatePlaylistTitle, deletePlaylist } = jest.requireMock('@/api/internal/playlist') as {
+const { getAllPlaylists, updatePlaylistTitle, deletePlaylist } = jest.requireMock('@/services/api/internal/playlist') as {
   getAllPlaylists: jest.Mock;
   updatePlaylistTitle: jest.Mock;
   deletePlaylist: jest.Mock;
 };
 
-const { authMe } = jest.requireMock('@/api/internal/auth') as { authMe: jest.Mock };
+const { authMe } = jest.requireMock('@/services/api/internal/auth') as { authMe: jest.Mock };
 
 const playlist = (n: number, overrides: Partial<PlaylistBriefResDto> = {}): PlaylistBriefResDto => ({
   id: `pl-${n}`,

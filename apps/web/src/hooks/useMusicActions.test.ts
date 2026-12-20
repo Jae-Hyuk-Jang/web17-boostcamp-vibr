@@ -4,25 +4,25 @@ import type { MusicResponseDto as Music } from '@repo/dto';
 import { MusicProvider } from '@repo/dto/values';
 import useMusicActions from './useMusicActions';
 import { MODAL_TYPES, useModalStore, usePlayerStore } from '@/stores';
-import { authKeys } from '@/queryKeys';
+import { authKeys } from '@/services/cache/queryKeys';
 import { createQueryClientWrapper, createTestQueryClient } from '@/test-utils/QueryClientWrapper';
 
-// 곡 등록 요청은 queries/music.ts의 useRegisterMusics가 보낸다
-jest.mock('@/api/internal/music', () => ({
+// 곡 등록 요청은 services/cache/music.ts의 useRegisterMusics가 보낸다
+jest.mock('@/services/api/internal/music', () => ({
   createMusics: jest.fn(),
 }));
 
-jest.mock('@/api/internal/auth', () => ({ authMe: jest.fn(() => new Promise(() => {})) }));
-jest.mock('@/api/internal/log', () => ({ ...jest.requireActual('@/api/internal/log'), enqueueLog: jest.fn() }));
+jest.mock('@/services/api/internal/auth', () => ({ authMe: jest.fn(() => new Promise(() => {})) }));
+jest.mock('@/services/api/internal/log', () => ({ ...jest.requireActual('@/services/api/internal/log'), enqueueLog: jest.fn() }));
 
 jest.mock('react-toastify', () => ({
   toast: { error: jest.fn() },
 }));
 
-const { createMusics } = jest.requireMock('@/api/internal/music') as { createMusics: jest.Mock };
+const { createMusics } = jest.requireMock('@/services/api/internal/music') as { createMusics: jest.Mock };
 const { toast } = jest.requireMock('react-toastify') as { toast: { error: jest.Mock } };
-const { enqueueLog } = jest.requireMock('@/api/internal/log') as { enqueueLog: jest.Mock };
-const { authMe } = jest.requireMock('@/api/internal/auth') as { authMe: jest.Mock };
+const { enqueueLog } = jest.requireMock('@/services/api/internal/log') as { enqueueLog: jest.Mock };
+const { authMe } = jest.requireMock('@/services/api/internal/auth') as { authMe: jest.Mock };
 
 const DB_ID = '019be163-4b37-76ad-aeb3-6986a3489de6';
 

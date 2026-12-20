@@ -2,11 +2,11 @@
 
 import { queryOptions, useIsMutating, useMutation, useQuery, useQueryClient, type QueryClient, type UseQueryResult } from '@tanstack/react-query';
 import type { CommentDto, PostResponseDto as Post, UserDto } from '@repo/dto';
-import { createPost, deletePost, getPostDetail, updatePost } from '@/api/internal/post';
-import { addLike, getLikedUsers, removeLike } from '@/api/internal/like';
-import { createComment, getComments } from '@/api/internal/comment';
-import { invalidationTargets, playlistKeys, postKeys } from '@/queryKeys';
-import { invalidateTargets } from '@/utils/invalidateTargets';
+import { createPost, deletePost, getPostDetail, updatePost } from '@/services/api/internal/post';
+import { addLike, getLikedUsers, removeLike } from '@/services/api/internal/like';
+import { createComment, getComments } from '@/services/api/internal/comment';
+import { invalidationTargets, playlistKeys, postKeys } from '@/services/cache/queryKeys';
+import { invalidateTargets } from '@/services/cache/invalidateTargets';
 
 /*
  * 게시글(공개된 플레이리스트의 반응 기록)을 읽고 바꾸는 훅. 화면은 이 파일의 훅을 쓰고 게시글·좋아요·댓글 API를 직접 부르지 않는다.

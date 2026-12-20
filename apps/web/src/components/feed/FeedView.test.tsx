@@ -4,7 +4,7 @@ import type { FeedShelfDto, FeedShelfItemDto, MusicResponseDto } from '@repo/dto
 import { FeedShelfKey, MusicProvider } from '@repo/dto/values';
 
 import FeedView from './FeedView';
-import { feedKeys } from '@/queryKeys';
+import { feedKeys } from '@/services/cache/queryKeys';
 import { MODAL_TYPES, useModalStore, usePlayerStore } from '@/stores';
 import { createTestQueryClient, createQueryClientWrapper } from '@/test-utils/QueryClientWrapper';
 import { createLinkRouterWrapper } from '@/test-utils/LinkRouterWrapper';
@@ -14,11 +14,11 @@ jest.mock('react-intersection-observer', () => ({
 }));
 const mockUseInView = useInView as jest.Mock;
 
-jest.mock('@/api/internal/feed', () => ({
+jest.mock('@/services/api/internal/feed', () => ({
   getFeedShelves: jest.fn(),
   getFeedShelfPage: jest.fn(),
 }));
-const { getFeedShelves, getFeedShelfPage } = jest.requireMock('@/api/internal/feed') as {
+const { getFeedShelves, getFeedShelfPage } = jest.requireMock('@/services/api/internal/feed') as {
   getFeedShelves: jest.Mock;
   getFeedShelfPage: jest.Mock;
 };

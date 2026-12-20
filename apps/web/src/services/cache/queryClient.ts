@@ -3,7 +3,7 @@ import { isAxiosError } from 'axios';
 import { toast } from 'react-toastify';
 
 import { APP_ACCESS_TOKEN_STORAGE_KEY } from '@/constants/auth';
-import { authKeys } from '@/queryKeys';
+import { authKeys } from '@/services/cache/queryKeys';
 import { MODAL_TYPES, useModalStore, usePlayerStore } from '@/stores';
 import { readStorage, removeStorage } from '@/utils/storage';
 

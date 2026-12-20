@@ -6,8 +6,8 @@ import { useModalStore, MODAL_TYPES } from '@/stores/useModalStore';
 import { createQueryClientWrapper } from '@/test-utils/QueryClientWrapper';
 import { clickBackdrop } from '@/test-utils/layerTestUtils';
 
-// 로그인 요청은 queries/auth.ts의 useTmpLogin이 보낸다
-jest.mock('@/api/internal/auth', () => ({
+// 로그인 요청은 services/cache/auth.ts의 useTmpLogin이 보낸다
+jest.mock('@/services/api/internal/auth', () => ({
   tmpLogin: jest.fn(),
   authMe: jest.fn(),
 }));
@@ -16,7 +16,7 @@ jest.mock('react-toastify', () => ({
   toast: { error: jest.fn() },
 }));
 
-const { tmpLogin } = jest.requireMock('@/api/internal/auth') as { tmpLogin: jest.Mock };
+const { tmpLogin } = jest.requireMock('@/services/api/internal/auth') as { tmpLogin: jest.Mock };
 const { toast } = jest.requireMock('react-toastify') as { toast: { error: jest.Mock } };
 
 const renderButtons = () => render(<LoginModal />, { wrapper: createQueryClientWrapper() });
@@ -53,7 +53,7 @@ describe('LoginModal — 배경 클릭/닫기 버튼 특성화 테스트 (#66)',
   });
 
   it.each([
-    // 로그인한 채로 토큰이 만료되면 api/internal/client.ts가 이 코드로 연다
+    // 로그인한 채로 토큰이 만료되면 services/api/internal/client.ts가 이 코드로 연다
     ['session_expired', '로그인이 만료됐어요. 다시 로그인해주세요.'],
     // google_error_로 시작해도 따로 적어 둔 문구가 먼저다
     ['google_error_access_denied', 'Google 로그인 권한이 거부되었어요.'],

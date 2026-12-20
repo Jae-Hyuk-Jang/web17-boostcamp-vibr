@@ -8,7 +8,7 @@ import { PLAYLIST_DESCRIPTION_MAX_LENGTH } from '@repo/dto/values';
 
 import { MusicPicker } from '@/components/search';
 import { DEFAULT_IMAGES } from '@/constants';
-import { useCreatePost } from '@/queries/post';
+import { useCreatePost } from '@/services/cache/post';
 import { MODAL_TYPES, useModalProps, useModalStore } from '@/stores';
 import AlbumCover from '@/ui/AlbumCover';
 import Button from '@/ui/Button';

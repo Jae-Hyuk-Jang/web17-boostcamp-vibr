@@ -5,15 +5,15 @@ import { createQueryClientWrapper, createTestQueryClient } from '@/test-utils/Qu
 import { useToggleFollow } from './follow';
 import { useUserSearchQuery } from './user';
 
-jest.mock('@/api/internal/user', () => ({ searchUsers: jest.fn() }));
-jest.mock('@/api/internal/follow', () => ({
+jest.mock('@/services/api/internal/user', () => ({ searchUsers: jest.fn() }));
+jest.mock('@/services/api/internal/follow', () => ({
   addFollow: jest.fn(),
   removeFollow: jest.fn(),
   getFollowUsers: jest.fn(),
 }));
 
-const { searchUsers } = jest.requireMock('@/api/internal/user') as { searchUsers: jest.Mock };
-const { addFollow } = jest.requireMock('@/api/internal/follow') as { addFollow: jest.Mock };
+const { searchUsers } = jest.requireMock('@/services/api/internal/user') as { searchUsers: jest.Mock };
+const { addFollow } = jest.requireMock('@/services/api/internal/follow') as { addFollow: jest.Mock };
 
 const user = (id: string, isFollowing = false): SearchUserDto => ({ id, nickname: id, profileImgUrl: null, isFollowing });
 

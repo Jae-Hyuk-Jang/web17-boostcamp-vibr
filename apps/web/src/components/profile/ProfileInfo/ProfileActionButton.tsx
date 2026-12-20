@@ -2,7 +2,7 @@
 
 import { useState } from 'react';
 import Button from '@/ui/Button';
-import { useToggleFollow } from '@/queries/follow';
+import { useToggleFollow } from '@/services/cache/follow';
 
 interface ProfileActionButtonProps {
   loggedInUserId: string | null;

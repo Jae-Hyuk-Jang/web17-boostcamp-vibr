@@ -1,6 +1,6 @@
 'use client';
 
-import { useFeedShelves } from '@/queries/feed';
+import { useFeedShelves } from '@/services/cache/feed';
 import LoadingSpinner from '@/ui/LoadingSpinner';
 import StateMessage from '@/ui/StateMessage';
 import FeedShelf from './FeedShelf';

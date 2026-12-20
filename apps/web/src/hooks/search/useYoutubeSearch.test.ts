@@ -1,15 +1,15 @@
 import { act, renderHook, waitFor } from '@testing-library/react';
-import type { YoutubeVideoResult } from '@/api/youtube/searchVideos';
+import type { YoutubeVideoResult } from '@/services/api/youtube/searchVideos';
 
 import useYoutubeSearch from './useYoutubeSearch';
-import { createQueryClient } from '@/queryClient';
+import { createQueryClient } from '@/services/cache/queryClient';
 import { createQueryClientWrapper } from '@/test-utils/QueryClientWrapper';
 
-jest.mock('@/api/youtube/searchVideos', () => ({
+jest.mock('@/services/api/youtube/searchVideos', () => ({
   searchYoutubeVideos: jest.fn(),
 }));
 
-const { searchYoutubeVideos } = jest.requireMock('@/api/youtube/searchVideos') as { searchYoutubeVideos: jest.Mock };
+const { searchYoutubeVideos } = jest.requireMock('@/services/api/youtube/searchVideos') as { searchYoutubeVideos: jest.Mock };
 
 const thumbnail = { url: 'https://example.com/hq.jpg', width: 480, height: 360 };
 const video = (videoId: string, title = `Video ${videoId}`) =>

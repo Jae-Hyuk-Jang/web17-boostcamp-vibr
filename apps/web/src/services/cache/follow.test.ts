@@ -3,14 +3,14 @@ import type { InfiniteData, QueryClient, QueryKey } from '@tanstack/react-query'
 import type { FollowStateResDto, GetUserDto as Profile, UserWithFollowStatusDto } from '@repo/dto';
 import { createQueryClientWrapper, createTestQueryClient } from '@/test-utils/QueryClientWrapper';
 import { seedAuthMe } from '@/test-utils/authMeTestUtils';
-import { feedKeys, profileKeys, userKeys } from '@/queryKeys';
+import { feedKeys, profileKeys, userKeys } from '@/services/cache/queryKeys';
 import { useFollowList, useToggleFollow } from './follow';
 
 jest.mock('react-intersection-observer', () => ({
   useInView: () => ({ ref: jest.fn(), inView: false }),
 }));
 
-jest.mock('@/api/internal/follow', () => ({
+jest.mock('@/services/api/internal/follow', () => ({
   addFollow: jest.fn(),
   removeFollow: jest.fn(),
   getFollowUsers: jest.fn(),
@@ -20,7 +20,7 @@ jest.mock('react-toastify', () => ({
   toast: { error: jest.fn() },
 }));
 
-const followApi = jest.requireMock('@/api/internal/follow') as {
+const followApi = jest.requireMock('@/services/api/internal/follow') as {
   addFollow: jest.Mock;
   removeFollow: jest.Mock;
   getFollowUsers: jest.Mock;

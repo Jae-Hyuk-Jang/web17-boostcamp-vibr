@@ -4,7 +4,7 @@ import { MusicProvider } from '@repo/dto/values';
 import { createQueryClientWrapper, createTestQueryClient } from '@/test-utils/QueryClientWrapper';
 import { useRegisterMusics } from './music';
 
-jest.mock('@/api/internal/music', () => ({
+jest.mock('@/services/api/internal/music', () => ({
   createMusics: jest.fn(),
 }));
 
@@ -12,7 +12,7 @@ jest.mock('react-toastify', () => ({
   toast: { error: jest.fn() },
 }));
 
-const { createMusics } = jest.requireMock('@/api/internal/music') as { createMusics: jest.Mock };
+const { createMusics } = jest.requireMock('@/services/api/internal/music') as { createMusics: jest.Mock };
 const { toast } = jest.requireMock('react-toastify') as { toast: { error: jest.Mock } };
 
 const DB_ID_A = '019be163-4b37-76ad-aeb3-6986a3489de6';

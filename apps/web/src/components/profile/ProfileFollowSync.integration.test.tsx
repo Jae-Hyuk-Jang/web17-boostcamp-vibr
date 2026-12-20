@@ -16,23 +16,23 @@ const mockUseInView = useInView as jest.Mock;
 
 jest.mock('next/navigation', () => ({ useRouter: () => ({ push: jest.fn() }) }));
 
-jest.mock('@/api/internal/post', () => ({
+jest.mock('@/services/api/internal/post', () => ({
   getUserProfilePosts: jest.fn(),
 }));
 
-jest.mock('@/api/internal/follow', () => ({
+jest.mock('@/services/api/internal/follow', () => ({
   addFollow: jest.fn(),
   removeFollow: jest.fn(),
   getFollowUsers: jest.fn(),
 }));
 
-jest.mock('@/api/internal/user', () => ({
+jest.mock('@/services/api/internal/user', () => ({
   getUser: jest.fn(),
 }));
 
-const { getUserProfilePosts } = jest.requireMock('@/api/internal/post') as { getUserProfilePosts: jest.Mock };
-const { addFollow, getFollowUsers } = jest.requireMock('@/api/internal/follow') as { addFollow: jest.Mock; getFollowUsers: jest.Mock };
-const { getUser } = jest.requireMock('@/api/internal/user') as { getUser: jest.Mock };
+const { getUserProfilePosts } = jest.requireMock('@/services/api/internal/post') as { getUserProfilePosts: jest.Mock };
+const { addFollow, getFollowUsers } = jest.requireMock('@/services/api/internal/follow') as { addFollow: jest.Mock; getFollowUsers: jest.Mock };
+const { getUser } = jest.requireMock('@/services/api/internal/user') as { getUser: jest.Mock };
 
 const myProfile = {
   id: 'my-id',

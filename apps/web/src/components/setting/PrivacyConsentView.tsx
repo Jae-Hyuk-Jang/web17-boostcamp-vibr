@@ -1,6 +1,6 @@
 'use client';
 
-import { useRecentConsents } from '@/queries/privacy';
+import { useRecentConsents } from '@/services/cache/privacy';
 import PrivacyConsentForm from './PrivacyConsentForm';
 import LoadingSpinner from '@/ui/LoadingSpinner';
 import StateMessage from '@/ui/StateMessage';

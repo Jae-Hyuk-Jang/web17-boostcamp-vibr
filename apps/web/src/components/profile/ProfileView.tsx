@@ -1,7 +1,7 @@
 'use client';
 
 import { useAuthMe } from '@/hooks/useAuthMe';
-import { useProfile, useProfilePosts } from '@/queries/profile';
+import { useProfile, useProfilePosts } from '@/services/cache/profile';
 import { ProfileInfo } from './ProfileInfo';
 import ProfilePosts from './ProfilePosts';
 import LoadingSpinner from '@/ui/LoadingSpinner';

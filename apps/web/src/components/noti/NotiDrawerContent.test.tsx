@@ -3,20 +3,20 @@ import type { QueryClient } from '@tanstack/react-query';
 import type { NotiResponseDto } from '@repo/dto';
 
 import NotiDrawerContent from './NotiDrawerContent';
-import { notiKeys } from '@/queryKeys';
+import { notiKeys } from '@/services/cache/queryKeys';
 import { seedAuthMe } from '@/test-utils/authMeTestUtils';
 import { createQueryClientWrapper, createTestQueryClient } from '@/test-utils/QueryClientWrapper';
 
 jest.mock('next/navigation', () => ({ useRouter: () => ({ push: jest.fn() }) }));
-jest.mock('@/api/internal/noti', () => ({
+jest.mock('@/services/api/internal/noti', () => ({
   getNotis: jest.fn(),
   markNotiRead: jest.fn(),
   markAllNotiRead: jest.fn().mockResolvedValue(undefined),
   deleteAllNotis: jest.fn().mockResolvedValue(undefined),
 }));
-jest.mock('@/api/internal/auth', () => ({ authMe: jest.fn(() => new Promise(() => undefined)) }));
+jest.mock('@/services/api/internal/auth', () => ({ authMe: jest.fn(() => new Promise(() => undefined)) }));
 
-const { getNotis } = jest.requireMock('@/api/internal/noti') as { getNotis: jest.Mock };
+const { getNotis } = jest.requireMock('@/services/api/internal/noti') as { getNotis: jest.Mock };
 
 const noti = (id: string, isRead: boolean, createdAt: string) =>
   ({

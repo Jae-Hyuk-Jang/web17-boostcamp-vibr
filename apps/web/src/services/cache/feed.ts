@@ -1,8 +1,8 @@
 import { useInfiniteQuery, useQuery } from '@tanstack/react-query';
 import type { FeedShelfDto, FeedShelfItemDto } from '@repo/dto';
 
-import { getFeedShelfPage, getFeedShelves } from '@/api/internal/feed';
-import { feedKeys } from '@/queryKeys';
+import { getFeedShelfPage, getFeedShelves } from '@/services/api/internal/feed';
+import { feedKeys } from '@/services/cache/queryKeys';
 import { cursorPageOptions } from '@/utils/cursorPage';
 
 /*

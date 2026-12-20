@@ -6,12 +6,12 @@ import { seedAuthMe } from '@/test-utils/authMeTestUtils';
 import { createQueryClientWrapper, createTestQueryClient } from '@/test-utils/QueryClientWrapper';
 import PrivacyConsentGate from './PrivacyConsentGate';
 
-jest.mock('@/api/internal/privacy', () => ({
+jest.mock('@/services/api/internal/privacy', () => ({
   getRecentConsents: jest.fn(),
   updatePrivacyConsent: jest.fn(),
 }));
 
-const { getRecentConsents } = jest.requireMock('@/api/internal/privacy') as { getRecentConsents: jest.Mock };
+const { getRecentConsents } = jest.requireMock('@/services/api/internal/privacy') as { getRecentConsents: jest.Mock };
 
 const renderGate = (queryClient: QueryClient) => render(<PrivacyConsentGate />, { wrapper: createQueryClientWrapper(queryClient) });
 const openedModal = () => useModalStore.getState().modalType;

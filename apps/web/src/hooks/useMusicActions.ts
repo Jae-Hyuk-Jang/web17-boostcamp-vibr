@@ -2,8 +2,8 @@
 
 import { MODAL_TYPES, useModalStore, usePlayerStore } from '@/stores';
 import type { MusicResponseDto as Music } from '@repo/dto';
-import { enqueueLog, makeAddMusicsLog } from '@/api/internal/log';
-import { useRegisterMusics } from '@/queries/music';
+import { enqueueLog, makeAddMusicsLog } from '@/services/api/internal/log';
+import { useRegisterMusics } from '@/services/cache/music';
 import { uniqueById } from '@/utils';
 import { useRequireLogin, useWaitForLogin } from './useAuthMe';
 

@@ -2,16 +2,16 @@ import { fireEvent, render, screen, waitFor } from '@testing-library/react';
 import type { PostResponseDto as Post } from '@repo/dto';
 
 import PostDetailActions from './PostDetailActions';
-import { postKeys } from '@/queryKeys';
+import { postKeys } from '@/services/cache/queryKeys';
 import { seedAuthMe } from '@/test-utils/authMeTestUtils';
 import { createQueryClientWrapper, createTestQueryClient } from '@/test-utils/QueryClientWrapper';
 
 jest.mock('react-toastify', () => ({ toast: { success: jest.fn(), error: jest.fn() } }));
-jest.mock('@/api/internal/auth', () => ({ authMe: jest.fn() }));
-jest.mock('@/api/internal/like', () => ({ addLike: jest.fn(), removeLike: jest.fn(), getLikedUsers: jest.fn() }));
+jest.mock('@/services/api/internal/auth', () => ({ authMe: jest.fn() }));
+jest.mock('@/services/api/internal/like', () => ({ addLike: jest.fn(), removeLike: jest.fn(), getLikedUsers: jest.fn() }));
 
-const { authMe } = jest.requireMock('@/api/internal/auth') as { authMe: jest.Mock };
-const { addLike } = jest.requireMock('@/api/internal/like') as { addLike: jest.Mock };
+const { authMe } = jest.requireMock('@/services/api/internal/auth') as { authMe: jest.Mock };
+const { addLike } = jest.requireMock('@/services/api/internal/like') as { addLike: jest.Mock };
 
 const post = { id: 'post-1', isLiked: false, likeCount: 7 } as Post;
 

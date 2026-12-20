@@ -8,7 +8,7 @@ import type { MusicResponseDto as Music } from '@repo/dto';
 import { PlaylistBriefItem } from '@/components/playlist';
 import useMusicActions from '@/hooks/useMusicActions';
 import { useOutsideMouseDown } from '@/hooks/useOutsideMouseDown';
-import { playlistDetailQuery, usePlaylists } from '@/queries/playlist';
+import { playlistDetailQuery, usePlaylists } from '@/services/cache/playlist';
 import LoadingSpinner from '@/ui/LoadingSpinner';
 import SearchField from '@/ui/SearchField';
 import StateMessage from '@/ui/StateMessage';

@@ -3,10 +3,10 @@ import type { GetUserDto as Profile } from '@repo/dto';
 import { NICKNAME_MAX_LENGTH } from '@repo/dto/values';
 
 import ProfileInfo from './ProfileInfo';
-import { profileKeys } from '@/queryKeys';
+import { profileKeys } from '@/services/cache/queryKeys';
 import { createTestQueryClient, createQueryClientWrapper } from '@/test-utils/QueryClientWrapper';
 
-jest.mock('@/api/internal/user', () => ({
+jest.mock('@/services/api/internal/user', () => ({
   updateProfile: jest.fn(),
 }));
 
@@ -14,12 +14,12 @@ jest.mock('react-toastify', () => ({
   toast: { error: jest.fn() },
 }));
 
-jest.mock('@/api/internal/follow', () => ({
+jest.mock('@/services/api/internal/follow', () => ({
   addFollow: jest.fn(),
   removeFollow: jest.fn(),
 }));
 
-const { updateProfile } = jest.requireMock('@/api/internal/user') as { updateProfile: jest.Mock };
+const { updateProfile } = jest.requireMock('@/services/api/internal/user') as { updateProfile: jest.Mock };
 const { toast } = jest.requireMock('react-toastify') as { toast: { error: jest.Mock } };
 
 const mockProfile = (overrides: Partial<Profile> = {}): Profile => ({

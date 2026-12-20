@@ -2,7 +2,7 @@
 
 import { useState } from 'react';
 import { toast } from 'react-toastify';
-import { useUpdateConsents } from '@/queries/privacy';
+import { useUpdateConsents } from '@/services/cache/privacy';
 import { ConsentType } from '@repo/dto/values';
 import type { ConsentItemDto } from '@repo/dto';
 import { PRIVACY_POLICY_TEXT, TERMS_OF_SERVICE_TEXT } from '@/constants';

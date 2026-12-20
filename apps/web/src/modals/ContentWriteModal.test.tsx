@@ -11,9 +11,9 @@ import { clickBackdrop } from '@/test-utils/layerTestUtils';
 // 글쓰기 모달을 진입점부터 실제 하위 컴포넌트와 훅으로 그리고, 서버 요청과 외부 검색만 바꿔 끼운다
 
 jest.mock('react-toastify', () => ({ toast: { success: jest.fn(), error: jest.fn() } }));
-jest.mock('@/api/internal/music', () => ({ createMusics: jest.fn() }));
-jest.mock('@/api/internal/post', () => ({ createPost: jest.fn() }));
-jest.mock('@/api/internal/playlist', () => ({ getAllPlaylists: jest.fn(), getPlaylistDetail: jest.fn() }));
+jest.mock('@/services/api/internal/music', () => ({ createMusics: jest.fn() }));
+jest.mock('@/services/api/internal/post', () => ({ createPost: jest.fn() }));
+jest.mock('@/services/api/internal/playlist', () => ({ getAllPlaylists: jest.fn(), getPlaylistDetail: jest.fn() }));
 
 // 외부 검색 결과(iTunes) 대신, 검색어가 있으면 결과 하나를 보여 주는 버튼으로 바꾼다
 const SEARCH_RESULT_TITLE = '검색 결과 곡';
@@ -40,9 +40,9 @@ jest.mock('@/components/search/MusicPickerResults', () => ({
     ) : null,
 }));
 
-const { createMusics } = jest.requireMock('@/api/internal/music') as { createMusics: jest.Mock };
-const { createPost } = jest.requireMock('@/api/internal/post') as { createPost: jest.Mock };
-const { getAllPlaylists, getPlaylistDetail } = jest.requireMock('@/api/internal/playlist') as {
+const { createMusics } = jest.requireMock('@/services/api/internal/music') as { createMusics: jest.Mock };
+const { createPost } = jest.requireMock('@/services/api/internal/post') as { createPost: jest.Mock };
+const { getAllPlaylists, getPlaylistDetail } = jest.requireMock('@/services/api/internal/playlist') as {
   getAllPlaylists: jest.Mock;
   getPlaylistDetail: jest.Mock;
 };

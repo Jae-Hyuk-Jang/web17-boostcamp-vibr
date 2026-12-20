@@ -5,7 +5,7 @@ import type { MusicResponseDto as Music } from '@repo/dto';
 
 import { usePlayerStore } from '@/stores';
 import useDebouncedValue from '@/hooks/useDebouncedValue';
-import { useSaveQueue, useSavedQueue } from '@/queries/nowPlaylist';
+import { useSaveQueue, useSavedQueue } from '@/services/cache/nowPlaylist';
 
 type Options = { enabled: boolean };
 
@@ -14,7 +14,7 @@ const QUEUE_SYNC_DEBOUNCE_MS = 1500;
 const idsOf = (queue: Music[]) => queue.map((music) => music.id).join(',');
 
 /**
- * 로그인했을 때 플레이어의 재생 큐를 서버와 맞춘다. 요청은 queries/nowPlaylist.ts에 있다.
+ * 로그인했을 때 플레이어의 재생 큐를 서버와 맞춘다. 요청은 services/cache/nowPlaylist.ts에 있다.
  * - 처음 한 번, 저장된 큐로 채운다. 받기 전에 넣은 곡은 저장된 큐 뒤에 붙인다.
  * - 저장된 큐를 받은 뒤로는 큐가 바뀔 때마다 변경을 잠시 모았다가 통째로 저장한다. 받기 전에는 저장하지 않는다.
  */

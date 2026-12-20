@@ -3,7 +3,7 @@ import type { LikedUserDto } from '@repo/dto';
 
 import LikedUsersModal from './LikedUsersModal';
 import { MODAL_TYPES, useModalStore } from '@/stores';
-import { postKeys } from '@/queryKeys';
+import { postKeys } from '@/services/cache/queryKeys';
 import { createQueryClientWrapper, createTestQueryClient } from '@/test-utils/QueryClientWrapper';
 import { clickBackdrop } from '@/test-utils/layerTestUtils';
 import { createLinkRouterWrapper } from '@/test-utils/LinkRouterWrapper';
@@ -12,9 +12,9 @@ const mockPush = jest.fn();
 
 jest.mock('react-toastify', () => ({ toast: { error: jest.fn() } }));
 
-jest.mock('@/api/internal/like', () => ({ getLikedUsers: jest.fn(), addLike: jest.fn(), removeLike: jest.fn() }));
+jest.mock('@/services/api/internal/like', () => ({ getLikedUsers: jest.fn(), addLike: jest.fn(), removeLike: jest.fn() }));
 
-const { getLikedUsers } = jest.requireMock('@/api/internal/like') as { getLikedUsers: jest.Mock };
+const { getLikedUsers } = jest.requireMock('@/services/api/internal/like') as { getLikedUsers: jest.Mock };
 
 const user = (id: string, nickname: string): LikedUserDto => ({ id, nickname, profileImgUrl: null });
 

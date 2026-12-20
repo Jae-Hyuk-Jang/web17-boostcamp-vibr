@@ -1,7 +1,7 @@
 'use client';
 
 import { useEffect, useRef } from 'react';
-import { enqueueLog, makePostDetailLog } from '@/api/internal/log';
+import { enqueueLog, makePostDetailLog } from '@/services/api/internal/log';
 
 type Options = {
   postId: string;

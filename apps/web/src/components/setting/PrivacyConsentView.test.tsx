@@ -4,7 +4,7 @@ import { ConsentType } from '@repo/dto/values';
 import { createQueryClientWrapper, createTestQueryClient } from '@/test-utils/QueryClientWrapper';
 import PrivacyConsentView from './PrivacyConsentView';
 
-jest.mock('@/api/internal/privacy', () => ({
+jest.mock('@/services/api/internal/privacy', () => ({
   getRecentConsents: jest.fn(),
   updatePrivacyConsent: jest.fn(),
 }));
@@ -13,7 +13,7 @@ jest.mock('react-toastify', () => ({
   toast: { error: jest.fn(), success: jest.fn() },
 }));
 
-const api = jest.requireMock('@/api/internal/privacy') as { getRecentConsents: jest.Mock; updatePrivacyConsent: jest.Mock };
+const api = jest.requireMock('@/services/api/internal/privacy') as { getRecentConsents: jest.Mock; updatePrivacyConsent: jest.Mock };
 const { toast } = jest.requireMock('react-toastify') as { toast: { error: jest.Mock; success: jest.Mock } };
 
 const consents = (terms: boolean, privacy: boolean) => ({

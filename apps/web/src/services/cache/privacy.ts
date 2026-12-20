@@ -2,9 +2,9 @@
 
 import { useMutation, useQuery, useQueryClient, type UseQueryResult } from '@tanstack/react-query';
 import type { ConsentItemDto, GetRecentConsentListDto } from '@repo/dto';
-import { getRecentConsents, updatePrivacyConsent } from '@/api/internal/privacy';
-import { invalidationTargets, privacyKeys } from '@/queryKeys';
-import { invalidateTargets } from '@/utils/invalidateTargets';
+import { getRecentConsents, updatePrivacyConsent } from '@/services/api/internal/privacy';
+import { invalidationTargets, privacyKeys } from '@/services/cache/queryKeys';
+import { invalidateTargets } from '@/services/cache/invalidateTargets';
 
 /**
  * 약관 동의를 읽고 바꾸는 훅. 로그인 직후 동의를 받을지 정하는 곳(PrivacyConsentGate)과 설정의 약관 화면이

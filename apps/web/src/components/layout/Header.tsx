@@ -4,9 +4,9 @@ import { usePathname, useRouter } from 'next/navigation';
 import { Bell } from 'lucide-react';
 import { useQueryClient } from '@tanstack/react-query';
 
-import { useUnreadNotiCount } from '@/queries/noti';
+import { useUnreadNotiCount } from '@/services/cache/noti';
 import { useNotiOverlayStore } from '@/stores/useNotiOverlayStore';
-import { feedKeys } from '@/queryKeys';
+import { feedKeys } from '@/services/cache/queryKeys';
 import Button from '@/ui/Button';
 
 export default function Header() {

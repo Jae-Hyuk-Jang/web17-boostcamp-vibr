@@ -7,7 +7,7 @@ import type { PlaylistBriefResDto } from '@repo/dto';
 import { LoginRequestScreen } from '@/components/layout';
 import { PlaylistCover, PlaylistTitleForm } from '@/components/playlist';
 import { useAuthMe } from '@/hooks/useAuthMe';
-import { useCreatePlaylist, useDeletePlaylist, usePlaylists } from '@/queries/playlist';
+import { useCreatePlaylist, useDeletePlaylist, usePlaylists } from '@/services/cache/playlist';
 import { MODAL_TYPES, useModalStore } from '@/stores';
 import Button from '@/ui/Button';
 import ConfirmOverlay from '@/ui/ConfirmOverlay';

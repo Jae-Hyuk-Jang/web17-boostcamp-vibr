@@ -3,9 +3,9 @@
 import { USER_SEARCH } from '@/constants';
 import type { SearchOptions } from '@/hooks/search/search.types';
 import useSearchTerm from '@/hooks/search/useSearchTerm';
-import { useUserSearchQuery } from '@/queries/user';
+import { useUserSearchQuery } from '@/services/cache/user';
 
-/** 검색 화면이 쓰는 사용자 검색 상태. 검색어 규칙은 useSearchTerm, 검색 요청과 결과 캐시는 queries/user.ts에 있다 */
+/** 검색 화면이 쓰는 사용자 검색 상태. 검색어 규칙은 useSearchTerm, 검색 요청과 결과 캐시는 services/cache/user.ts에 있다 */
 export default function useUserSearch({
   query,
   enabled = true,

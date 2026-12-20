@@ -6,7 +6,7 @@ import PlaylistDetailModal from './PlaylistDetailModal';
 import { useModalStore, MODAL_TYPES } from '@/stores/useModalStore';
 import { usePlayerStore } from '@/stores/usePlayerStore';
 import { createTestQueryClient, createQueryClientWrapper } from '@/test-utils/QueryClientWrapper';
-import { playlistKeys } from '@/queryKeys';
+import { playlistKeys } from '@/services/cache/queryKeys';
 import type { MusicResponseDto, GetPlaylistDetailResDto } from '@repo/dto';
 import { clickBackdrop } from '@/test-utils/layerTestUtils';
 
@@ -14,7 +14,7 @@ jest.mock('react-toastify', () => ({
   toast: { success: jest.fn(), error: jest.fn() },
 }));
 
-jest.mock('@/api/internal/playlist', () => ({
+jest.mock('@/services/api/internal/playlist', () => ({
   updatePlaylistMusics: jest.fn(),
   addMusicsToPlaylist: jest.fn(),
   deletePlaylist: jest.fn(),
@@ -43,12 +43,12 @@ jest.mock('@/components/search/MusicPickerResults', () => ({
   ),
 }));
 
-const { updatePlaylistMusics, addMusicsToPlaylist, updatePlaylistTitle } = jest.requireMock('@/api/internal/playlist') as {
+const { updatePlaylistMusics, addMusicsToPlaylist, updatePlaylistTitle } = jest.requireMock('@/services/api/internal/playlist') as {
   updatePlaylistMusics: jest.Mock;
   addMusicsToPlaylist: jest.Mock;
   updatePlaylistTitle: jest.Mock;
 };
-const { getPlaylistDetail } = jest.requireMock('@/api/internal/playlist') as { getPlaylistDetail: jest.Mock };
+const { getPlaylistDetail } = jest.requireMock('@/services/api/internal/playlist') as { getPlaylistDetail: jest.Mock };
 const { toast } = jest.requireMock('react-toastify') as { toast: { error: jest.Mock } };
 
 const song = (id: string, title: string): MusicResponseDto => ({

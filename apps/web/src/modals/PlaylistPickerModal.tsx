@@ -5,7 +5,7 @@ import { Plus } from 'lucide-react';
 import { toast } from 'react-toastify';
 
 import { MODAL_TYPES, useModalProps, useModalStore } from '@/stores/useModalStore';
-import { useAddPlaylistMusics, useCreatePlaylist, usePlaylists } from '@/queries/playlist';
+import { useAddPlaylistMusics, useCreatePlaylist, usePlaylists } from '@/services/cache/playlist';
 
 import { PlaylistBriefItem } from '@/components/playlist';
 import { uniqueById } from '@/utils';

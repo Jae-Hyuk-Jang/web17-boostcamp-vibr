@@ -1,7 +1,7 @@
 'use client';
 
 import { useQueryClient } from '@tanstack/react-query';
-import { authMeQueryOptions, useAuthMeQuery } from '@/queries/auth';
+import { authMeQueryOptions, useAuthMeQuery } from '@/services/cache/auth';
 import { MODAL_TYPES, useModalStore } from '@/stores';
 
 export function useAuthMe() {

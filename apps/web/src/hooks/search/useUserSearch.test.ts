@@ -8,12 +8,12 @@ jest.mock('react-intersection-observer', () => ({
   useInView: jest.fn(),
 }));
 
-jest.mock('@/api/internal/user', () => ({
+jest.mock('@/services/api/internal/user', () => ({
   searchUsers: jest.fn(),
 }));
 
 const mockUseInView = useInView as jest.Mock;
-const { searchUsers } = jest.requireMock('@/api/internal/user') as { searchUsers: jest.Mock };
+const { searchUsers } = jest.requireMock('@/services/api/internal/user') as { searchUsers: jest.Mock };
 
 describe('useUserSearch — 검색 초기 로드 실패 시 에러 상태 노출(#149에서 initialError 죽은 상태 정정)', () => {
   beforeEach(() => {

@@ -6,7 +6,7 @@ import { createQueryClientWrapper, createTestQueryClient } from '@/test-utils/Qu
 import Sidebar from './Sidebar';
 
 jest.mock('next/navigation', () => ({ useRouter: () => ({ push: jest.fn() }), usePathname: () => '/' }));
-jest.mock('@/api/internal/noti', () => ({
+jest.mock('@/services/api/internal/noti', () => ({
   getNotis: jest.fn().mockResolvedValue([
     {
       id: 'n1',

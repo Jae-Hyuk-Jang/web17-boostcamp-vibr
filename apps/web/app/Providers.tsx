@@ -1,7 +1,7 @@
 'use client';
 
 import { QueryClientProvider } from '@tanstack/react-query';
-import { getQueryClient } from '@/queryClient';
+import { getQueryClient } from '@/services/cache/queryClient';
 
 interface ProvidersProps {
   children: React.ReactNode;

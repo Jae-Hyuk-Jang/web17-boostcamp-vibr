@@ -7,7 +7,7 @@ import type { NotiResponseDto } from '@repo/dto';
 import { MODAL_TYPES, useModalStore } from '@/stores';
 import { useRouter } from 'next/navigation';
 import { useAuthMe } from '@/hooks/useAuthMe';
-import { useDeleteAllNotis, useNotiList, useReadAllNotis, useReadNoti } from '@/queries/noti';
+import { useDeleteAllNotis, useNotiList, useReadAllNotis, useReadNoti } from '@/services/cache/noti';
 import ConfirmOverlay from '@/ui/ConfirmOverlay';
 import Button from '@/ui/Button';
 import LoadingSpinner from '@/ui/LoadingSpinner';

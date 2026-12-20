@@ -1,8 +1,8 @@
 'use client';
 
 import { useState } from 'react';
-import { useAuthMeQuery } from '@/queries/auth';
-import { useCreateComment, usePostComments } from '@/queries/post';
+import { useAuthMeQuery } from '@/services/cache/auth';
+import { useCreateComment, usePostComments } from '@/services/cache/post';
 
 const COMMENT_REFETCH_INTERVAL_MS = 5000;
 

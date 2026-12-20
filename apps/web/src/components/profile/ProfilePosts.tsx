@@ -7,7 +7,7 @@ import type { PostResponseDto as Post } from '@repo/dto';
 import { Heart, MessageCircle } from 'lucide-react';
 import useIsMobile from '@/hooks/useIsMobile';
 import StateMessage from '@/ui/StateMessage';
-import { usePostCacheSync } from '@/queries/post';
+import { usePostCacheSync } from '@/services/cache/post';
 
 export default function ProfilePosts({ posts, isMyProfile, userId }: { posts: Post[]; isMyProfile: boolean; userId: string }) {
   const router = useRouter();

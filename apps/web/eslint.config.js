@@ -1,5 +1,7 @@
 import { nextJsConfig } from '@repo/eslint-config/next-js';
 
+const QUERY_CLIENT_FILES = ['src/services/cache/queryClient.ts', 'src/services/cache/queryClient.test.ts'];
+
 /** @type {import("eslint").Linter.Config[]} */
 export default [
   ...nextJsConfig,
@@ -12,7 +14,7 @@ export default [
     },
   },
 
-  // src/의 .ts 파일(훅/스토어/api/mappers/utils 등)은 export되는 심볼명과 맞춘
+  // src/의 .ts 파일(훅/스토어/services/mappers/utils 등)은 export되는 심볼명과 맞춘
   // camelCase 파일명이 실제 컨벤션이라 kebab-case 대신 CAMEL_CASE로 검사
   {
     files: ['src/**/*.ts'],
@@ -66,7 +68,7 @@ export default [
         {
           patterns: [
             {
-              regex: '^@/(components|modals|stores|queries|api|mappers)(/|$)',
+              regex: '^@/(components|modals|stores|services|mappers)(/|$)',
               message: 'src/ui의 부품은 앱의 데이터를 모릅니다. 값은 props로 받으세요.',
             },
           ],
@@ -75,7 +77,7 @@ export default [
     },
   },
 
-  // src/utils는 화면과 서버를 모르는 함수만 둔다. 로그처럼 서버에 보내는 코드는 api/internal, 화면 상태는 hooks에 둔다
+  // src/utils는 화면과 서버를 모르는 함수만 둔다. 로그처럼 서버에 보내는 코드는 services/api/internal, 화면 상태는 hooks에 둔다
   {
     files: ['src/utils/**/*.{ts,tsx}'],
     rules: {
@@ -84,9 +86,9 @@ export default [
         {
           patterns: [
             {
-              regex: '^@/(components|modals|ui|stores|queries|api|hooks)(/|$)',
+              regex: '^@/(components|modals|ui|stores|services|hooks)(/|$)',
               message:
-                'src/utils에는 화면과 서버를 모르는 함수만 둡니다. 서버에 보내는 코드는 src/api/internal, 화면 상태를 다루는 코드는 src/hooks에 두세요.',
+                'src/utils에는 화면과 서버를 모르는 함수만 둡니다. 서버에 보내는 코드는 src/services/api/internal, 화면 상태를 다루는 코드는 src/hooks에 두세요.',
             },
           ],
         },
@@ -94,17 +96,17 @@ export default [
     },
   },
 
-  // src/api는 요청만 한다. 요청이 실패했을 때 화면에서 할 일(로그인 창, 알림)은 queryClient.ts나 부른 쪽이 정한다
+  // src/services/api는 요청만 한다. 요청이 실패했을 때 화면에서 할 일(로그인 창, 알림)은 queryClient.ts나 부른 쪽이 정한다
   {
-    files: ['src/api/**/*.{ts,tsx}'],
+    files: ['src/services/api/**/*.{ts,tsx}'],
     rules: {
       'no-restricted-imports': [
         'error',
         {
           patterns: [
             {
-              regex: '^@/(components|modals|ui|stores|queries|hooks|mappers|queryKeys|queryClient)(/|$)',
-              message: 'src/api는 요청만 하고 화면과 캐시를 모릅니다. 실패했을 때 화면에서 할 일은 queryClient.ts나 부른 쪽에 두세요.',
+              regex: '^@/(components|modals|ui|stores|hooks|mappers|services/cache)(/|$)',
+              message: 'src/services/api는 요청만 하고 화면과 캐시를 모릅니다. 실패했을 때 화면에서 할 일은 queryClient.ts나 부른 쪽에 두세요.',
             },
           ],
         },
@@ -112,9 +114,10 @@ export default [
     },
   },
 
-  // src/queries는 서버 데이터를 읽고 바꾸는 훅만 둔다. 화면 상태는 hooks가 queries를 조합해 다룬다
+  // src/services/cache는 서버 데이터를 읽고 바꾸는 훅과 그 캐시의 키·정책만 둔다. 화면 상태는 hooks가 이 훅을 조합해 다룬다
   {
-    files: ['src/queries/**/*.{ts,tsx}'],
+    files: ['src/services/cache/**/*.{ts,tsx}'],
+    ignores: QUERY_CLIENT_FILES,
     rules: {
       'no-restricted-imports': [
         'error',
@@ -122,7 +125,25 @@ export default [
           patterns: [
             {
               regex: '^@/(components|modals|ui|stores|hooks)(/|$)',
-              message: 'src/queries는 화면 상태를 모릅니다. 화면 상태를 다루는 훅은 src/hooks에 두고, 그 훅이 queries를 조합하세요.',
+              message: 'src/services/cache는 화면 상태를 모릅니다. 화면 상태를 다루는 훅은 src/hooks에 두고, 그 훅이 cache의 훅을 조합하세요.',
+            },
+          ],
+        },
+      ],
+    },
+  },
+
+  // queryClient.ts는 세션이 끝났을 때 앱이 할 일(로그인 창, 재생 큐 비우기)을 정하므로 스토어는 쓴다
+  {
+    files: QUERY_CLIENT_FILES,
+    rules: {
+      'no-restricted-imports': [
+        'error',
+        {
+          patterns: [
+            {
+              regex: '^@/(components|modals|ui|hooks)(/|$)',
+              message: 'queryClient.ts는 스토어로만 화면에 알립니다. 컴포넌트·모달·훅은 가져오지 마세요.',
             },
           ],
         },

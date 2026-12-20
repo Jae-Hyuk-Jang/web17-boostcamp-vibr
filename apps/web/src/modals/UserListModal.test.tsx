@@ -6,8 +6,8 @@ import type { UserWithFollowStatusDto } from '@repo/dto';
 import UserListModal from './UserListModal';
 import { useModalStore, MODAL_TYPES } from '@/stores/useModalStore';
 import { seedAuthMe } from '@/test-utils/authMeTestUtils';
-import { profileKeys } from '@/queryKeys';
-import type { FollowListType } from '@/queries/follow';
+import { profileKeys } from '@/services/cache/queryKeys';
+import type { FollowListType } from '@/services/cache/follow';
 import { createTestQueryClient, createQueryClientWrapper } from '@/test-utils/QueryClientWrapper';
 import { clickBackdrop } from '@/test-utils/layerTestUtils';
 
@@ -23,13 +23,13 @@ jest.mock('react-toastify', () => ({
   toast: { error: jest.fn() },
 }));
 
-jest.mock('@/api/internal/follow', () => ({
+jest.mock('@/services/api/internal/follow', () => ({
   addFollow: jest.fn(),
   removeFollow: jest.fn(),
   getFollowUsers: jest.fn(),
 }));
 
-const followApi = jest.requireMock('@/api/internal/follow') as {
+const followApi = jest.requireMock('@/services/api/internal/follow') as {
   addFollow: jest.Mock;
   removeFollow: jest.Mock;
   getFollowUsers: jest.Mock;

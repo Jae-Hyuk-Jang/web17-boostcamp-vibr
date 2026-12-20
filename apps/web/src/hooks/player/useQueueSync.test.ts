@@ -3,10 +3,10 @@ import type { MusicResponseDto as Music } from '@repo/dto';
 
 import { useQueueSync } from './useQueueSync';
 import { usePlayerStore } from '@/stores/usePlayerStore';
-import { getNowPlaylist, updateNowPlaylist } from '@/api/internal/nowPlaylist';
+import { getNowPlaylist, updateNowPlaylist } from '@/services/api/internal/nowPlaylist';
 import { createTestQueryClient, createQueryClientWrapper } from '@/test-utils/QueryClientWrapper';
 
-jest.mock('@/api/internal/nowPlaylist', () => ({
+jest.mock('@/services/api/internal/nowPlaylist', () => ({
   getNowPlaylist: jest.fn(),
   updateNowPlaylist: jest.fn(),
 }));

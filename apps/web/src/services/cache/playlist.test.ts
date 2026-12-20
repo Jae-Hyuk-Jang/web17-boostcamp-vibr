@@ -3,7 +3,7 @@ import { QueryObserver, type QueryClient, type QueryKey } from '@tanstack/react-
 import type { GetPlaylistDetailResDto, MusicResponseDto } from '@repo/dto';
 import { MusicProvider, PlaylistVisibility } from '@repo/dto/values';
 import { createQueryClientWrapper, createTestQueryClient } from '@/test-utils/QueryClientWrapper';
-import { feedKeys, playlistKeys, postKeys, profileKeys } from '@/queryKeys';
+import { feedKeys, playlistKeys, postKeys, profileKeys } from '@/services/cache/queryKeys';
 import {
   useAddPlaylistMusics,
   useCreatePlaylist,
@@ -13,7 +13,7 @@ import {
   useUpdatePlaylistMusics,
 } from './playlist';
 
-jest.mock('@/api/internal/playlist', () => ({
+jest.mock('@/services/api/internal/playlist', () => ({
   getAllPlaylists: jest.fn(),
   getPlaylistDetail: jest.fn(),
   createPlaylist: jest.fn(),
@@ -27,7 +27,7 @@ jest.mock('react-toastify', () => ({
   toast: { error: jest.fn() },
 }));
 
-const api = jest.requireMock('@/api/internal/playlist') as {
+const api = jest.requireMock('@/services/api/internal/playlist') as {
   getAllPlaylists: jest.Mock;
   getPlaylistDetail: jest.Mock;
   createPlaylist: jest.Mock;

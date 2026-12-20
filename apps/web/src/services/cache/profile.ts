@@ -1,10 +1,10 @@
 import { useInfiniteQuery, useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import type { GetUserDto as Profile, UserDto } from '@repo/dto';
 
-import { getUserProfilePosts } from '@/api/internal/post';
-import { getUser, updateProfile } from '@/api/internal/user';
-import { authKeys, invalidationTargets, postKeys, profileKeys } from '@/queryKeys';
-import { invalidateTargets } from '@/utils/invalidateTargets';
+import { getUserProfilePosts } from '@/services/api/internal/post';
+import { getUser, updateProfile } from '@/services/api/internal/user';
+import { authKeys, invalidationTargets, postKeys, profileKeys } from '@/services/cache/queryKeys';
+import { invalidateTargets } from '@/services/cache/invalidateTargets';
 import { cursorPageOptions } from '@/utils/cursorPage';
 
 /*
@@ -12,7 +12,7 @@ import { cursorPageOptions } from '@/utils/cursorPage';
  * - 프로필 정보(닉네임, 소개, 팔로워·팔로잉 수)와 게시물 목록(격자와 세로 피드가 함께 쓴다)을 읽는다.
  * - 닉네임은 프로필 밖에서도 보인다(게시글 작성자, 댓글, 피드 카드, 팔로우 목록, 검색 결과).
  *   그래서 프로필을 고치면 그 캐시들도 함께 갱신한다.
- * - 팔로우 여부와 팔로워·팔로잉 수를 바꾸는 것은 queries/follow.ts가 맡는다.
+ * - 팔로우 여부와 팔로워·팔로잉 수를 바꾸는 것은 services/cache/follow.ts가 맡는다.
  */
 
 /** 프로필 정보. 같은 사용자를 다른 진입점에서 다시 열어도 앱 기본값(queryClient.ts의 staleTime, 60초) 동안은 캐시를 쓴다 */

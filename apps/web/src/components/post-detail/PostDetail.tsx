@@ -12,7 +12,7 @@ import { usePostDetailMobileRedirect } from '@/hooks/post-detail/usePostDetailMo
 import usePostDetailUxLog from '@/hooks/post-detail/usePostDetailUxLog';
 import { useAuthMe } from '@/hooks/useAuthMe';
 import useIsMobile from '@/hooks/useIsMobile';
-import { usePostDetail, useUpdatePostContent } from '@/queries/post';
+import { usePostDetail, useUpdatePostContent } from '@/services/cache/post';
 import { useModalStore, usePlayerStore } from '@/stores';
 import Button from '@/ui/Button';
 import LoadingSpinner from '@/ui/LoadingSpinner';

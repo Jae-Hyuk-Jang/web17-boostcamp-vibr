@@ -4,7 +4,7 @@ import { useInView } from 'react-intersection-observer';
 import type { GetUserDto as Profile, PostResponseDto as Post } from '@repo/dto';
 
 import ProfileView from './ProfileView';
-import { profileKeys } from '@/queryKeys';
+import { profileKeys } from '@/services/cache/queryKeys';
 import { createTestQueryClient, createQueryClientWrapper } from '@/test-utils/QueryClientWrapper';
 
 jest.mock('react-intersection-observer', () => ({
@@ -13,17 +13,17 @@ jest.mock('react-intersection-observer', () => ({
 
 const mockUseInView = useInView as jest.Mock;
 
-jest.mock('@/api/internal/post', () => ({
+jest.mock('@/services/api/internal/post', () => ({
   getUserProfilePosts: jest.fn(),
 }));
 
-jest.mock('@/api/internal/user', () => ({
+jest.mock('@/services/api/internal/user', () => ({
   getUser: jest.fn(),
 }));
 
 // ProfileView가 내부적으로 useAuthMe()(→ authMe)를 구독한다 — 이 테스트들은 loggedInUserId 값 자체를
 // 검증하지 않으므로(ProfileInfo가 mock으로 대체됨) 실제 응답을 시딩하지 않고 mock만 등록해둔다.
-jest.mock('@/api/internal/auth', () => ({
+jest.mock('@/services/api/internal/auth', () => ({
   authMe: jest.fn(),
 }));
 
@@ -42,8 +42,8 @@ jest.mock('./ProfilePosts', () => ({
   ),
 }));
 
-const { getUserProfilePosts } = jest.requireMock('@/api/internal/post') as { getUserProfilePosts: jest.Mock };
-const { getUser } = jest.requireMock('@/api/internal/user') as { getUser: jest.Mock };
+const { getUserProfilePosts } = jest.requireMock('@/services/api/internal/post') as { getUserProfilePosts: jest.Mock };
+const { getUser } = jest.requireMock('@/services/api/internal/user') as { getUser: jest.Mock };
 
 const mockProfile = (overrides: Partial<Profile> = {}): Profile => ({
   id: 'user-1',

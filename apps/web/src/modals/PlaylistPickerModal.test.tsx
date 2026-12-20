@@ -3,7 +3,7 @@ import { render, screen, fireEvent, waitFor } from '@testing-library/react';
 
 import PlaylistPickerModal from './PlaylistPickerModal';
 import { useModalStore, MODAL_TYPES } from '@/stores/useModalStore';
-import { playlistKeys } from '@/queryKeys';
+import { playlistKeys } from '@/services/cache/queryKeys';
 import { createTestQueryClient, createQueryClientWrapper } from '@/test-utils/QueryClientWrapper';
 import type { MusicResponseDto as Music, PlaylistBriefResDto } from '@repo/dto';
 import { clickBackdrop } from '@/test-utils/layerTestUtils';
@@ -12,17 +12,17 @@ jest.mock('react-toastify', () => ({
   toast: { success: jest.fn(), error: jest.fn(), info: jest.fn() },
 }));
 
-jest.mock('@/api/internal/playlist', () => ({
+jest.mock('@/services/api/internal/playlist', () => ({
   addMusicsToPlaylist: jest.fn(),
   createPlaylist: jest.fn(),
   getAllPlaylists: jest.fn(),
 }));
 
-const { addMusicsToPlaylist, createPlaylist } = jest.requireMock('@/api/internal/playlist') as {
+const { addMusicsToPlaylist, createPlaylist } = jest.requireMock('@/services/api/internal/playlist') as {
   addMusicsToPlaylist: jest.Mock;
   createPlaylist: jest.Mock;
 };
-const { getAllPlaylists } = jest.requireMock('@/api/internal/playlist') as { getAllPlaylists: jest.Mock };
+const { getAllPlaylists } = jest.requireMock('@/services/api/internal/playlist') as { getAllPlaylists: jest.Mock };
 const { toast } = jest.requireMock('react-toastify') as { toast: { success: jest.Mock; error: jest.Mock; info: jest.Mock } };
 
 const MUSIC_ID = '019be163-4b37-76ad-aeb3-6986a3489de6';

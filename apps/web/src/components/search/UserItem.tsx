@@ -2,7 +2,7 @@
 
 import type { SearchUserDto } from '@repo/dto';
 
-import { useToggleFollow } from '@/queries/follow';
+import { useToggleFollow } from '@/services/cache/follow';
 import Avatar from '@/ui/Avatar';
 import Button from '@/ui/Button';
 import ListRow from '@/ui/ListRow';

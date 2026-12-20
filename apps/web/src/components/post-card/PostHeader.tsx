@@ -4,7 +4,7 @@ import { useState } from 'react';
 import { Pencil, Trash2 } from 'lucide-react';
 import { formatRelativeTime } from '@/utils';
 import type { PostResponseDto } from '@repo/dto';
-import { useDeletePost } from '@/queries/post';
+import { useDeletePost } from '@/services/cache/post';
 import Avatar from '@/ui/Avatar';
 import ConfirmOverlay from '@/ui/ConfirmOverlay';
 import Menu, { type MenuItem } from '@/ui/Menu';

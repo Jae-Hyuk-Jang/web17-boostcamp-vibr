@@ -2,20 +2,20 @@ import { act, renderHook, waitFor } from '@testing-library/react';
 import type { NotiResponseDto } from '@repo/dto';
 
 import { useDeleteAllNotis, useNotiList, useReadAllNotis, useReadNoti, useUnreadNotiCount } from './noti';
-import { notiKeys } from '@/queryKeys';
+import { notiKeys } from '@/services/cache/queryKeys';
 import { seedAuthMe } from '@/test-utils/authMeTestUtils';
 import { createQueryClientWrapper, createTestQueryClient } from '@/test-utils/QueryClientWrapper';
 
-jest.mock('@/api/internal/noti', () => ({
+jest.mock('@/services/api/internal/noti', () => ({
   getNotis: jest.fn(),
   markNotiRead: jest.fn(),
   markAllNotiRead: jest.fn(),
   deleteAllNotis: jest.fn(),
 }));
-jest.mock('@/api/internal/auth', () => ({ authMe: jest.fn(() => new Promise(() => undefined)) }));
+jest.mock('@/services/api/internal/auth', () => ({ authMe: jest.fn(() => new Promise(() => undefined)) }));
 jest.mock('react-toastify', () => ({ toast: { error: jest.fn() } }));
 
-const { getNotis, markNotiRead, markAllNotiRead, deleteAllNotis } = jest.requireMock('@/api/internal/noti') as {
+const { getNotis, markNotiRead, markAllNotiRead, deleteAllNotis } = jest.requireMock('@/services/api/internal/noti') as {
   getNotis: jest.Mock;
   markNotiRead: jest.Mock;
   markAllNotiRead: jest.Mock;
@@ -37,7 +37,7 @@ const renderWithList = <T>(useMutationHook: () => T, notis: NotiResponseDto[]) =
   return result;
 };
 
-describe('queries/noti — 알림 목록과 읽지 않은 수', () => {
+describe('services/cache/noti — 알림 목록과 읽지 않은 수', () => {
   beforeEach(() => jest.clearAllMocks());
 
   it('로그인하지 않았으면 받지 않는다', () => {
@@ -90,7 +90,7 @@ describe('queries/noti — 알림 목록과 읽지 않은 수', () => {
   });
 });
 
-describe('queries/noti — 읽음 처리와 삭제', () => {
+describe('services/cache/noti — 읽음 처리와 삭제', () => {
   beforeEach(() => jest.clearAllMocks());
 
   it('알림 하나를 읽으면 그 알림만 먼저 읽음으로 바뀌고 읽지 않은 수가 준다', async () => {
