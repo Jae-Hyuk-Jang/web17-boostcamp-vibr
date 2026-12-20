@@ -6,6 +6,7 @@ import { ArrowLeft } from 'lucide-react';
 
 import { useProfilePosts } from '@/services/cache/profile';
 import useIsMobile from '@/hooks/useIsMobile';
+import useSwipeBack from '@/hooks/useSwipeBack';
 import { useModalStore, MODAL_TYPES, usePlayerStore } from '@/stores';
 import { PostCard } from '@/components/post-card';
 import LoadingSpinner from '@/ui/LoadingSpinner';
@@ -26,13 +27,10 @@ export default function ProfilePostsFeed({ userId, initialPostId }: Props) {
   const playAll = usePlayerStore((s) => s.playAll);
 
   const isMobile = useIsMobile();
-  const isMobileInitializedRef = useRef(false);
-  const prevIsMobileRef = useRef(false);
+  // 직전 폭. 마운트 직후(null)에는 비교할 값이 없다
+  const prevIsMobileRef = useRef<boolean | null>(null);
   const didScrollRef = useRef(false);
-
-  // 스와이프 백 제스처
-  const pageRef = useRef<HTMLDivElement>(null);
-  const swipe = useRef({ startX: 0, startY: 0, isHorizontal: null as boolean | null });
+  const { ref: pageRef, swipeHandlers } = useSwipeBack<HTMLDivElement>();
 
   const { data, isPending, isFetchNextPageError, refetch, fetchNextPage, hasNextPage, isFetchingNextPage } = useProfilePosts(userId);
 
@@ -51,19 +49,12 @@ export default function ProfilePostsFeed({ userId, initialPostId }: Props) {
 
   // 화면이 데스크탑 크기로 커지면 프로필 페이지로 돌아가며 모달 열기
   useEffect(() => {
-    if (!isMobileInitializedRef.current) {
-      isMobileInitializedRef.current = true;
-      prevIsMobileRef.current = isMobile;
-      return;
-    }
-
     const isPreviouslyMobile = prevIsMobileRef.current;
     prevIsMobileRef.current = isMobile;
+    if (isPreviouslyMobile !== true || isMobile || !initialPostId) return;
 
-    if (isPreviouslyMobile && !isMobile && initialPostId) {
-      openModal(MODAL_TYPES.POST_DETAIL, { postId: initialPostId });
-      router.replace(`/profile/${userId}`);
-    }
+    openModal(MODAL_TYPES.POST_DETAIL, { postId: initialPostId });
+    router.replace(`/profile/${userId}`);
   }, [isMobile, userId, initialPostId, openModal, router]);
 
   const handlePlay = (music: Music) => playMusic(music);
@@ -71,60 +62,9 @@ export default function ProfilePostsFeed({ userId, initialPostId }: Props) {
   const handleUserClick = (uid: string) => router.push(`/profile/${uid}`);
   const handleOpenDetail = (post: Post) => openModal(MODAL_TYPES.POST_DETAIL, { postId: post.id });
 
-  const handleTouchStart = (e: React.TouchEvent) => {
-    if ((e.target as HTMLElement).closest('[data-swipe-carousel]')) return;
-    const t = e.touches[0];
-    if (!t) return;
-    swipe.current = { startX: t.clientX, startY: t.clientY, isHorizontal: null };
-  };
-
-  const handleTouchMove = (e: React.TouchEvent) => {
-    const t = e.touches[0];
-    if (!t) return;
-    const { startX, startY } = swipe.current;
-    const dx = t.clientX - startX;
-    const dy = t.clientY - startY;
-
-    if (swipe.current.isHorizontal === null) {
-      if (Math.abs(dx) < 8 && Math.abs(dy) < 8) return;
-      swipe.current.isHorizontal = Math.abs(dx) > Math.abs(dy);
-    }
-    if (!swipe.current.isHorizontal || dx <= 0) return;
-
-    if (pageRef.current) {
-      pageRef.current.style.transition = 'none';
-      pageRef.current.style.transform = `translateX(${dx}px)`;
-    }
-  };
-
-  const handleTouchEnd = (e: React.TouchEvent) => {
-    if (!swipe.current.isHorizontal) return;
-    const t = e.changedTouches[0];
-    if (!t) return;
-    const dx = t.clientX - swipe.current.startX;
-    if (dx > window.innerWidth * 0.3) {
-      if (pageRef.current) {
-        pageRef.current.style.transition = 'transform 0.3s ease-out';
-        pageRef.current.style.transform = 'translateX(100%)';
-      }
-      setTimeout(() => router.back(), 300);
-    } else {
-      if (pageRef.current) {
-        pageRef.current.style.transition = 'transform 0.3s ease-out';
-        pageRef.current.style.transform = 'translateX(0)';
-      }
-    }
-    swipe.current.isHorizontal = null;
-  };
-
   return (
-    <div
-      ref={pageRef}
-      className="flex-1 p-4 md:p-8 max-xs:px-0"
-      onTouchStart={handleTouchStart}
-      onTouchMove={handleTouchMove}
-      onTouchEnd={handleTouchEnd}
-    >
+    // 오른쪽으로 밀어 프로필로 돌아간다
+    <div ref={pageRef} className="flex-1 p-4 md:p-8 max-xs:px-0" {...swipeHandlers}>
       <div className="max-w-2xl mx-auto space-y-4">
         <Button variant="ghost" onClick={() => router.back()}>
           <ArrowLeft />
