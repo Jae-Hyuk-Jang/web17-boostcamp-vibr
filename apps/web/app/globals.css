@@ -94,12 +94,15 @@ body {
     sans-serif;
 }
 
-button {
-  cursor: pointer;
-}
+/* 기본값이라 base 층에 둔다. 층 밖에 두면 부품이 정한 커서(누를 수 없을 때 not-allowed)를 덮는다 */
+@layer base {
+  button {
+    cursor: pointer;
+  }
 
-button:disabled {
-  cursor: default;
+  button:disabled {
+    cursor: default;
+  }
 }
 
 ::-webkit-scrollbar {
