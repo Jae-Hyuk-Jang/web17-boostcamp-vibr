@@ -10,7 +10,7 @@ import Button from '@/ui/Button';
 import TextField from '@/ui/TextField';
 import styles from './PostDetailCommentComposer.module.css';
 
-import type { usePostCommentThread } from '@/hooks/post/usePostCommentThread';
+import type { usePostCommentThread } from '@/hooks/post-detail/usePostCommentThread';
 
 type Props = {
   commentThread: ReturnType<typeof usePostCommentThread>;

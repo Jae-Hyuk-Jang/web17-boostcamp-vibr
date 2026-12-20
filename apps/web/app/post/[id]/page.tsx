@@ -2,7 +2,7 @@ import { notFound } from 'next/navigation';
 import { Metadata } from 'next';
 import type { PostResponseDto } from '@repo/dto';
 import { FeedView } from '@/components/feed';
-import { SharedPostDetailOpener } from '@/components/post';
+import { SharedPostDetailOpener } from '@/components/post-detail';
 
 interface Props {
   params: Promise<{ id: string }>;

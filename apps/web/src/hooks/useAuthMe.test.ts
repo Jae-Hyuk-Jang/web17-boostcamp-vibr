@@ -1,7 +1,7 @@
 import { renderHook, waitFor } from '@testing-library/react';
 
 import { useAuthMe } from './useAuthMe';
-import { usePostCommentThread } from '@/hooks/post/usePostCommentThread';
+import { usePostCommentThread } from '@/hooks/post-detail/usePostCommentThread';
 import { createTestQueryClient, createQueryClientWrapper } from '@/test-utils/QueryClientWrapper';
 
 jest.mock('@/api/internal/comment', () => ({

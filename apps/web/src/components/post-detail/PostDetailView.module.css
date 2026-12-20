@@ -1,0 +1,61 @@
+/* MobileBottomSheet에 넘기는 클래스가 부품 자신의 규칙(components.ui)을 이기도록 한 층 위에 둔다 */
+@layer components {
+  .sheet {
+    height: 90dvh;
+  }
+
+  .layout {
+    display: flex;
+    min-height: 0;
+    flex: 1 1 0%;
+    flex-direction: column;
+  }
+
+  .mediaError {
+    flex: 1 1 0%;
+    background-color: var(--color-gray-4);
+  }
+
+  /* 머리, 본문(또는 편집 폼), 좋아요, 댓글 입력 */
+  .side {
+    display: flex;
+    width: 100%;
+    min-height: 0;
+    flex: 1 1 0%;
+    flex-direction: column;
+    border-left-width: 2px;
+    border-color: var(--color-primary);
+    background-color: var(--color-white);
+  }
+
+  .header {
+    padding: 1.5rem 1rem;
+    border-bottom-width: 2px;
+    border-color: color-mix(in oklab, var(--color-primary) 10%, transparent);
+  }
+
+  .editForm {
+    display: flex;
+    flex: 1 1 0%;
+    flex-direction: column;
+    gap: 1rem;
+    overflow-y: auto;
+    padding: 1rem;
+  }
+
+  .editActions {
+    display: flex;
+    justify-content: flex-end;
+    gap: 0.5rem;
+  }
+
+  @media (min-width: 48rem) {
+    .layout {
+      flex-direction: row;
+    }
+
+    .side {
+      width: 26.25rem;
+    }
+  }
+}
