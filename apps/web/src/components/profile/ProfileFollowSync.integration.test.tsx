@@ -2,7 +2,7 @@ import { act, render, screen, fireEvent, waitFor } from '@testing-library/react'
 import { useInView } from 'react-intersection-observer';
 import type { FollowStateResDto, UserWithFollowStatusDto } from '@repo/dto';
 
-import ProfileView from './ProfileView';
+import Profile from './Profile';
 import UserListModal from '@/modals/UserListModal';
 import { useModalStore, MODAL_TYPES } from '@/stores';
 import { seedAuthMe } from '@/test-utils/authMeTestUtils';
@@ -52,7 +52,7 @@ const mockListUser = (overrides: Partial<UserWithFollowStatusDto> = {}): UserWit
   ...overrides,
 });
 
-describe('프로필 쓰기 전파 통합 테스트 — UserListModal ↔ ProfileView (profile-info-caching #206, Success Criteria)', () => {
+describe('프로필 쓰기 전파 통합 테스트 — UserListModal ↔ Profile (profile-info-caching #206, Success Criteria)', () => {
   beforeEach(() => {
     jest.clearAllMocks();
     mockUseInView.mockReturnValue({ ref: jest.fn(), inView: false });
@@ -62,7 +62,7 @@ describe('프로필 쓰기 전파 통합 테스트 — UserListModal ↔ Profile
     getFollowUsers.mockResolvedValue({ items: [mockListUser({ isFollowing: false })] });
   });
 
-  it('UserListModal에서 내 프로필을 대상으로 팔로우하면, 응답이 온 뒤 같은 화면의 ProfileView 팔로잉 수가 응답 값으로 바뀌고 프로필을 다시 받지 않는다', async () => {
+  it('UserListModal에서 내 프로필을 대상으로 팔로우하면, 응답이 온 뒤 같은 화면의 Profile 팔로잉 수가 응답 값으로 바뀌고 프로필을 다시 받지 않는다', async () => {
     const queryClient = createTestQueryClient();
     seedAuthMe(queryClient, { userId: 'my-id', isAuthenticated: true });
     let resolveAddFollow: (state: FollowStateResDto) => void = () => undefined;
@@ -74,7 +74,7 @@ describe('프로필 쓰기 전파 통합 테스트 — UserListModal ↔ Profile
 
     render(
       <>
-        <ProfileView userId="my-id" />
+        <Profile userId="my-id" />
         <UserListModal type="following" />
       </>,
       { wrapper: createQueryClientWrapper(queryClient) },

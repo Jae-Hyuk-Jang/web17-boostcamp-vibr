@@ -1,5 +1,5 @@
 import { render, screen, fireEvent, waitFor } from '@testing-library/react';
-import type { GetUserDto as Profile } from '@repo/dto';
+import type { GetUserDto } from '@repo/dto';
 import { NICKNAME_MAX_LENGTH } from '@repo/dto/values';
 
 import ProfileInfo from './ProfileInfo';
@@ -22,7 +22,7 @@ jest.mock('@/services/api/internal/follow', () => ({
 const { updateProfile } = jest.requireMock('@/services/api/internal/user') as { updateProfile: jest.Mock };
 const { toast } = jest.requireMock('react-toastify') as { toast: { error: jest.Mock } };
 
-const mockProfile = (overrides: Partial<Profile> = {}): Profile => ({
+const mockProfile = (overrides: Partial<GetUserDto> = {}): GetUserDto => ({
   id: 'user-1',
   nickname: '닉네임',
   profileImgUrl: null,

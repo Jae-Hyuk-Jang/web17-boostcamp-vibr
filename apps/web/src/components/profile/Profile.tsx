@@ -2,13 +2,13 @@
 
 import { useAuthMe } from '@/hooks/useAuthMe';
 import { useProfile, useProfilePosts } from '@/services/cache/profile';
-import { ProfileInfo } from './ProfileInfo';
+import ProfileInfo from './ProfileInfo';
 import ProfilePosts from './ProfilePosts';
 import LoadingSpinner from '@/ui/LoadingSpinner';
 import LoadMore from '@/ui/LoadMore';
 import StateMessage from '@/ui/StateMessage';
 
-export default function ProfileView({ userId }: { userId: string }) {
+export default function Profile({ userId }: { userId: string }) {
   const { userId: loggedInUserId } = useAuthMe();
 
   const isMyProfile = loggedInUserId === userId;

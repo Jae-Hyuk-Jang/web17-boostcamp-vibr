@@ -1,9 +1,9 @@
 import { fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { act, Component, type ReactNode } from 'react';
 import { useInView } from 'react-intersection-observer';
-import type { GetUserDto as Profile, PostResponseDto as Post } from '@repo/dto';
+import type { GetUserDto, PostResponseDto as Post } from '@repo/dto';
 
-import ProfileView from './ProfileView';
+import Profile from './Profile';
 import { profileKeys } from '@/services/cache/queryKeys';
 import { createTestQueryClient, createQueryClientWrapper } from '@/test-utils/QueryClientWrapper';
 
@@ -21,14 +21,15 @@ jest.mock('@/services/api/internal/user', () => ({
   getUser: jest.fn(),
 }));
 
-// ProfileView가 내부적으로 useAuthMe()(→ authMe)를 구독한다 — 이 테스트들은 loggedInUserId 값 자체를
+// Profile이 내부적으로 useAuthMe()(→ authMe)를 구독한다 — 이 테스트들은 loggedInUserId 값 자체를
 // 검증하지 않으므로(ProfileInfo가 mock으로 대체됨) 실제 응답을 시딩하지 않고 mock만 등록해둔다.
 jest.mock('@/services/api/internal/auth', () => ({
   authMe: jest.fn(),
 }));
 
 jest.mock('./ProfileInfo', () => ({
-  ProfileInfo: () => <div data-testid="profile-info" />,
+  __esModule: true,
+  default: () => <div data-testid="profile-info" />,
 }));
 
 jest.mock('./ProfilePosts', () => ({
@@ -45,7 +46,7 @@ jest.mock('./ProfilePosts', () => ({
 const { getUserProfilePosts } = jest.requireMock('@/services/api/internal/post') as { getUserProfilePosts: jest.Mock };
 const { getUser } = jest.requireMock('@/services/api/internal/user') as { getUser: jest.Mock };
 
-const mockProfile = (overrides: Partial<Profile> = {}): Profile => ({
+const mockProfile = (overrides: Partial<GetUserDto> = {}): GetUserDto => ({
   id: 'user-1',
   nickname: 'user',
   profileImgUrl: null,
@@ -56,8 +57,8 @@ const mockProfile = (overrides: Partial<Profile> = {}): Profile => ({
   ...overrides,
 });
 
-const renderProfileView = (userId = 'user-1', queryClient = createTestQueryClient()) =>
-  render(<ProfileView userId={userId} />, { wrapper: createQueryClientWrapper(queryClient) });
+const renderProfile = (userId = 'user-1', queryClient = createTestQueryClient()) =>
+  render(<Profile userId={userId} />, { wrapper: createQueryClientWrapper(queryClient) });
 
 class TestErrorBoundary extends Component<{ children: ReactNode }, { error: Error | null }> {
   state: { error: Error | null } = { error: null };
@@ -70,7 +71,7 @@ class TestErrorBoundary extends Component<{ children: ReactNode }, { error: Erro
   }
 }
 
-describe('ProfileView — 무한스크롤/쿼리 무효화 특성화(#166)', () => {
+describe('Profile — 무한스크롤/쿼리 무효화 특성화(#166)', () => {
   beforeEach(() => {
     jest.clearAllMocks();
     mockUseInView.mockReturnValue({ ref: jest.fn(), inView: false });
@@ -80,7 +81,7 @@ describe('ProfileView — 무한스크롤/쿼리 무효화 특성화(#166)', () 
     getUser.mockResolvedValue(mockProfile());
     getUserProfilePosts.mockResolvedValue({ items: [{ id: 'a' }] });
 
-    renderProfileView();
+    renderProfile();
 
     await waitFor(() => expect(screen.getByTestId('profile-info')).toBeInTheDocument());
     expect(screen.getByTestId('profile-posts')).toHaveTextContent('a');
@@ -92,7 +93,7 @@ describe('ProfileView — 무한스크롤/쿼리 무효화 특성화(#166)', () 
     getUserProfilePosts.mockResolvedValueOnce({ items: [{ id: 'a' }] });
 
     const queryClient = createTestQueryClient();
-    renderProfileView('user-1', queryClient);
+    renderProfile('user-1', queryClient);
     await waitFor(() => expect(screen.getByTestId('profile-posts')).toHaveTextContent('a'));
 
     getUserProfilePosts.mockResolvedValueOnce({ items: [{ id: 'x' }] });
@@ -109,7 +110,7 @@ describe('ProfileView — 무한스크롤/쿼리 무효화 특성화(#166)', () 
     getUserProfilePosts.mockResolvedValue({ items: [{ id: 'a' }] });
 
     const queryClient = createTestQueryClient();
-    renderProfileView('user-1', queryClient);
+    renderProfile('user-1', queryClient);
     await waitFor(() => expect(screen.getByTestId('profile-posts')).toHaveTextContent('a'));
 
     await act(async () => {
@@ -124,7 +125,7 @@ describe('ProfileView — 무한스크롤/쿼리 무효화 특성화(#166)', () 
     getUser.mockResolvedValue(mockProfile());
     getUserProfilePosts.mockRejectedValue(new Error('network error'));
 
-    renderProfileView();
+    renderProfile();
 
     await waitFor(() => expect(screen.getByTestId('profile-info')).toBeInTheDocument());
     expect(await screen.findByText('게시글을 불러오지 못했습니다.')).toBeInTheDocument();
@@ -142,7 +143,7 @@ describe('ProfileView — 무한스크롤/쿼리 무효화 특성화(#166)', () 
 
     render(
       <TestErrorBoundary>
-        <ProfileView userId="user-1" />
+        <Profile userId="user-1" />
       </TestErrorBoundary>,
       { wrapper: createQueryClientWrapper() },
     );
@@ -152,15 +153,15 @@ describe('ProfileView — 무한스크롤/쿼리 무효화 특성화(#166)', () 
   });
 
   it('프로필 조회가 끝나기 전까지는 스켈레톤을 유지한다', async () => {
-    let resolveGetUser: (p: Profile) => void = () => {};
+    let resolveGetUser: (p: GetUserDto) => void = () => {};
     getUser.mockReturnValue(
-      new Promise<Profile>((resolve) => {
+      new Promise<GetUserDto>((resolve) => {
         resolveGetUser = resolve;
       }),
     );
     getUserProfilePosts.mockResolvedValue({ items: [] });
 
-    renderProfileView('user-1');
+    renderProfile('user-1');
 
     expect(screen.getByRole('status')).toHaveTextContent('프로필을 불러오는 중...');
     expect(screen.queryByTestId('profile-info')).not.toBeInTheDocument();
@@ -177,11 +178,11 @@ describe('ProfileView — 무한스크롤/쿼리 무효화 특성화(#166)', () 
     getUserProfilePosts.mockResolvedValue({ items: [] });
 
     const queryClient = createTestQueryClient();
-    const { rerender } = render(<ProfileView userId="user-1" />, { wrapper: createQueryClientWrapper(queryClient) });
+    const { rerender } = render(<Profile userId="user-1" />, { wrapper: createQueryClientWrapper(queryClient) });
     await waitFor(() => expect(screen.getByTestId('profile-info')).toBeInTheDocument());
     expect(getUser).toHaveBeenCalledWith('user-1');
 
-    rerender(<ProfileView userId="user-2" />);
+    rerender(<Profile userId="user-2" />);
 
     await waitFor(() => expect(getUser).toHaveBeenCalledWith('user-2'));
   });
