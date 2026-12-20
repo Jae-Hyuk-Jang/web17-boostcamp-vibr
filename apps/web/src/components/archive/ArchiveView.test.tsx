@@ -269,12 +269,12 @@ describe('ArchiveView', () => {
 
       placeMenuButton('플리1', 100);
       openMenu('플리1');
-      expect(openedMenu()).toHaveClass('top-full');
+      expect(openedMenu()).toHaveAttribute('data-placement', 'below');
       openMenu('플리1');
 
       placeMenuButton('플리1', 700);
       openMenu('플리1');
-      expect(openedMenu()).toHaveClass('bottom-full');
+      expect(openedMenu()).toHaveAttribute('data-placement', 'above');
     });
   });
 

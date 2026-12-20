@@ -5,32 +5,36 @@ import { X } from 'lucide-react';
 import Button from './Button';
 
 describe('Button', () => {
+  // 모양은 Button.module.css가 data-variant·data-size를 보고 그린다. 색과 크기 자체는 브라우저에서만 확인된다
   it('기본값은 primary, md, type="button"이다', () => {
     render(<Button>등록</Button>);
 
     const button = screen.getByRole('button', { name: '등록' });
     expect(button).toHaveAttribute('type', 'button');
-    expect(button).toHaveClass('bg-primary', 'text-white', 'h-10', 'px-5');
+    expect(button).toHaveAttribute('data-variant', 'primary');
+    expect(button).toHaveAttribute('data-size', 'md');
   });
 
-  it.each([
-    ['secondary', ['bg-white', 'text-primary', 'border-primary']],
-    ['danger', ['bg-accent-pink', 'text-white']],
-    ['ghost', ['border-transparent', 'text-primary']],
-  ] as const)('variant="%s"의 색을 쓴다', (variant, classNames) => {
-    render(<Button variant={variant}>버튼</Button>);
+  it.each(['secondary', 'danger', 'ghost', 'link'] as const)('variant="%s"를 스타일이 보는 속성으로 넘긴다', (variant) => {
+    render(
+      <Button variant={variant} size="sm">
+        버튼
+      </Button>,
+    );
 
-    expect(screen.getByRole('button', { name: '버튼' })).toHaveClass(...classNames);
+    const button = screen.getByRole('button', { name: '버튼' });
+    expect(button).toHaveAttribute('data-variant', variant);
+    expect(button).toHaveAttribute('data-size', 'sm');
   });
 
-  it('아이콘 버튼은 정사각형이고 aria-label이 이름이 된다', () => {
+  it('아이콘 버튼은 aria-label이 이름이 된다', () => {
     render(
       <Button variant="ghost" size="icon" aria-label="닫기">
         <X />
       </Button>,
     );
 
-    expect(screen.getByRole('button', { name: '닫기' })).toHaveClass('size-10');
+    expect(screen.getByRole('button', { name: '닫기' })).toHaveAttribute('data-size', 'icon');
   });
 
   it('아이콘 버튼은 마우스를 올리면 aria-label을 안내로 보여 주고, title을 주면 그 문구를 쓴다', () => {
@@ -59,24 +63,11 @@ describe('Button', () => {
     expect(screen.getByRole('button')).toBeInTheDocument();
   });
 
-  it('link는 높이와 안쪽 여백 없이 글자 크기만 따른다', () => {
-    render(
-      <Button variant="link" size="sm">
-        다시 시도
-      </Button>,
-    );
-
-    const button = screen.getByRole('button', { name: '다시 시도' });
-    expect(button).toHaveClass('underline', 'text-xs');
-    expect(button).not.toHaveClass('h-8', 'px-3');
-  });
-
-  it('className은 기본 클래스와 합쳐지고, 같은 속성을 겨냥하면 className이 이긴다', () => {
+  it('className은 버튼의 클래스에 더한다(같은 속성에서는 className이 이긴다: 버튼의 스타일이 Tailwind보다 낮은 층에 있다)', () => {
     render(<Button className="hidden w-full lg:inline-flex">저장</Button>);
 
     const button = screen.getByRole('button', { name: '저장' });
-    expect(button).toHaveClass('w-full', 'hidden', 'lg:inline-flex', 'bg-primary');
-    expect(button).not.toHaveClass('inline-flex');
+    expect(button).toHaveClass('button', 'hidden', 'w-full', 'lg:inline-flex');
   });
 
   it('요청 중에는 누를 수 없고 스피너를 보여 주며, 이름은 그대로 읽힌다', () => {
@@ -90,7 +81,7 @@ describe('Button', () => {
     const button = screen.getByRole('button', { name: '저장' });
     expect(button).toBeDisabled();
     expect(button).toHaveAttribute('aria-busy', 'true');
-    expect(button.querySelector('.animate-spin')).toBeInTheDocument();
+    expect(button.querySelector('.spinner')).toBeInTheDocument();
 
     fireEvent.click(button);
     expect(handleClick).not.toHaveBeenCalled();

@@ -1,3 +1,5 @@
+import styles from './FilterTabs.module.css';
+
 interface FilterTabsProps<T extends string> {
   /** 무엇을 고르는 버튼들인지. 스크린리더가 읽는다 */
   label: string;
@@ -12,17 +14,9 @@ interface FilterTabsProps<T extends string> {
  */
 export default function FilterTabs<T extends string>({ label, options, value, onChange }: FilterTabsProps<T>) {
   return (
-    <div role="group" aria-label={label} className="flex border-b-2 border-primary/10">
+    <div role="group" aria-label={label} className={styles.tabs}>
       {options.map((option) => (
-        <button
-          key={option.value}
-          type="button"
-          aria-pressed={option.value === value}
-          onClick={() => onChange(option.value)}
-          className={`-mb-0.5 flex-1 border-b-2 p-2 text-sm transition-colors sm:text-base ${
-            option.value === value ? 'border-accent-pink font-bold text-primary' : 'border-transparent text-gray-1 hover:text-primary'
-          }`}
-        >
+        <button key={option.value} type="button" aria-pressed={option.value === value} onClick={() => onChange(option.value)} className={styles.tab}>
           {option.label}
         </button>
       ))}

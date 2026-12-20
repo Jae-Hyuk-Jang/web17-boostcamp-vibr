@@ -42,7 +42,8 @@
   }
 }
 
-@theme {
+/* static: Tailwind 클래스가 쓰지 않는 변수도 :root에 남긴다. CSS 모듈(src/ui/*.module.css)이 var(--color-*)로 읽는다 */
+@theme static {
   --animate-slide-up: slide-up 0.3s ease-out;
   --animate-fade-in: fade-in 0.2s ease-out;
   --animate-scale-up: scale-up 0.2s ease-out;

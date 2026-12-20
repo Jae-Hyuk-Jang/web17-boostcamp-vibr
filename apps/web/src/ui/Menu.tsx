@@ -4,6 +4,7 @@ import { useEffect, useRef, useState, type FocusEvent, type MouseEvent as ReactM
 import { MoreHorizontal, type LucideIcon } from 'lucide-react';
 import { useOutsideMouseDown } from '@/hooks/useOutsideMouseDown';
 import Button from './Button';
+import styles from './Menu.module.css';
 
 export interface MenuItem {
   label: string;
@@ -62,16 +63,12 @@ export default function Menu({ label, items }: MenuProps) {
   };
 
   return (
-    <div ref={areaRef} className="relative shrink-0" onClick={(e) => e.stopPropagation()} onBlur={handleBlur}>
+    <div ref={areaRef} className={styles.area} onClick={(e) => e.stopPropagation()} onBlur={handleBlur}>
       <Button ref={buttonRef} variant="ghost" size="icon" onClick={handleToggle} aria-label={label} aria-expanded={isOpen}>
         <MoreHorizontal />
       </Button>
       {isOpen && (
-        <div
-          className={`absolute right-0 z-30 w-36 overflow-hidden rounded-lg border-2 border-primary bg-white px-1 py-2 shadow-[4px_4px_0px_0px_var(--color-primary)] animate-fade-in ${
-            placement === 'above' ? 'bottom-full mb-2' : 'top-full mt-2'
-          }`}
-        >
+        <div className={styles.panel} data-placement={placement}>
           {items.map(({ label: itemLabel, icon: Icon, onSelect, isDanger }) => (
             <button
               key={itemLabel}
@@ -82,11 +79,10 @@ export default function Menu({ label, items }: MenuProps) {
                 buttonRef.current?.focus();
                 onSelect();
               }}
-              className={`flex w-full items-center gap-2 px-3 py-2 text-sm font-bold ${
-                isDanger ? 'text-accent-pink hover:bg-accent-pink/10' : 'text-primary hover:bg-gray-4'
-              }`}
+              className={styles.item}
+              data-danger={isDanger || undefined}
             >
-              <Icon className="size-4" />
+              <Icon />
               {itemLabel}
             </button>
           ))}
