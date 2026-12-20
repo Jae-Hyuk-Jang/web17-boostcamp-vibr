@@ -15,6 +15,11 @@ type Props = {
   playOnHover?: boolean;
 };
 
+/** 한 바퀴에 걸리는 시간의 하한(초). 너무 빠르면 읽을 수 없다 */
+const MIN_DURATION_SEC = 2;
+/** 이보다 많이 넘칠 때만 흐르게 한다. 조금 넘치는 글자는 말줄임으로 둔다 */
+const OVERFLOW_TOLERANCE_PX = 4;
+
 export default function TickerText({ text, className, title, durationSec = 8, gapPx = 24, playOnHover = true }: Props) {
   const tickerClassName = className ? `${styles.ticker} ${className}` : styles.ticker;
   const wrapRef = useRef<HTMLDivElement | null>(null);
@@ -28,6 +33,11 @@ export default function TickerText({ text, className, title, durationSec = 8, ga
   const isTouchLike =
     typeof window !== 'undefined' && (window.matchMedia?.('(hover: none)').matches || window.matchMedia?.('(pointer: coarse)').matches);
 
+  const loopSec = Math.max(MIN_DURATION_SEC, durationSec);
+  // 터치 기기는 눌러서 켠 동안 흐른다. 데스크톱은 올렸을 때만 흐르게 했으면 멈춘 채로 둔다
+  const shouldRun = isTouchLike ? isMobileRunning : !playOnHover;
+  const playState = shouldRun ? 'running' : 'paused';
+
   const resetToStart = () => {
     const el = trackRef.current;
     if (!el) return;
@@ -35,9 +45,8 @@ export default function TickerText({ text, className, title, durationSec = 8, ga
     // 애니메이션 끄고 → 다음 프레임에 다시 세팅(= 시작 위치로 리셋)
     el.style.animation = 'none';
     requestAnimationFrame(() => {
-      el.style.animation = `vibr-ticker ${Math.max(2, durationSec)}s linear infinite`;
-      // 데스크탑 hover 모드면 paused 기본, 모바일은 상태에 따라
-      el.style.animationPlayState = isTouchLike ? (isMobileRunning ? 'running' : 'paused') : playOnHover ? 'paused' : 'running';
+      el.style.animation = `vibr-ticker ${loopSec}s linear infinite`;
+      el.style.animationPlayState = playState;
     });
   };
 
@@ -47,7 +56,7 @@ export default function TickerText({ text, className, title, durationSec = 8, ga
       const span = measureRef.current;
       if (!wrap || !span) return;
 
-      const isOverflow = span.scrollWidth > wrap.clientWidth + 4;
+      const isOverflow = span.scrollWidth > wrap.clientWidth + OVERFLOW_TOLERANCE_PX;
       setIsOverflowed(isOverflow);
 
       // overflow가 아니면 모바일 토글 상태도 꺼줌
@@ -104,11 +113,10 @@ export default function TickerText({ text, className, title, durationSec = 8, ga
         className={styles.track}
         style={{
           animationName: 'vibr-ticker',
-          animationDuration: `${Math.max(2, durationSec)}s`,
+          animationDuration: `${loopSec}s`,
           animationTimingFunction: 'linear',
           animationIterationCount: 'infinite',
-          // 데스크탑: hover 전용이면 paused 기본 / 모바일: isMobileRunning 따라감
-          animationPlayState: isTouchLike ? (isMobileRunning ? 'running' : 'paused') : playOnHover ? 'paused' : 'running',
+          animationPlayState: playState,
           cursor: isTouchLike ? 'pointer' : 'default',
         }}
         // 데스크탑 hover
@@ -117,16 +125,9 @@ export default function TickerText({ text, className, title, durationSec = 8, ga
           if (!playOnHover) return;
           (e.currentTarget as HTMLDivElement).style.animationPlayState = 'running';
         }}
-        onMouseLeave={(e) => {
-          if (isTouchLike) return;
-          if (!playOnHover) return;
-
-          const el = e.currentTarget as HTMLDivElement;
-          el.style.animation = 'none';
-          requestAnimationFrame(() => {
-            el.style.animation = `vibr-ticker ${Math.max(2, durationSec)}s linear infinite`;
-            el.style.animationPlayState = 'paused';
-          });
+        onMouseLeave={() => {
+          if (isTouchLike || !playOnHover) return;
+          resetToStart();
         }}
       >
         <div className={styles.copy} style={{ paddingRight: gapPx }}>

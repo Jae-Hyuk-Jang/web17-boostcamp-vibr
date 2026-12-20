@@ -23,12 +23,18 @@ const MAX_BUFFER_SIZE = 200;
 const MAX_EVENT_BYTES = 8_000;
 /** 한 번에 보내는 최대 개수 */
 const MAX_BATCH_SIZE = 50;
+/** 보내기에 실패하면 이만큼 기다렸다 다시 보낸다. 또 실패하면 두 배씩 늘린다 */
+const BACKOFF_START_MS = 1000;
+/** 다시 보내기까지 가장 오래 기다리는 시간 */
+const BACKOFF_MAX_MS = 16_000;
+/** 기다리는 동안 들어온 이벤트는 기다림이 끝날 때 보낸다. 남은 시간이 짧아도 이만큼은 기다린다 */
+const BACKOFF_MIN_WAIT_MS = 500;
 
 let buffer: LogEventDto[] = [];
 let flushTimer: number | null = null;
 let isFlushing = false;
 
-/** 실패하면 1초부터 두 배씩(최대 16초) 기다렸다 다시 보낸다 */
+/** 지금 기다리는 시간과, 기다림이 끝나는 시각 */
 let backoffMs = 0;
 let backoffUntil = 0;
 
@@ -56,8 +62,10 @@ const approxBytes = (obj: unknown): number => {
 
 const canFlushNow = () => backoffUntil <= 0 || Date.now() >= backoffUntil;
 
+const scheduleFlushAfterBackoff = () => scheduleFlush(Math.max(BACKOFF_MIN_WAIT_MS, backoffUntil - Date.now()));
+
 const setBackoff = () => {
-  backoffMs = backoffMs === 0 ? 1000 : Math.min(backoffMs * 2, 16000);
+  backoffMs = backoffMs === 0 ? BACKOFF_START_MS : Math.min(backoffMs * 2, BACKOFF_MAX_MS);
   backoffUntil = Date.now() + backoffMs;
 };
 
@@ -80,7 +88,7 @@ const flushLogs = async () => {
   if (isFlushing || buffer.length === 0) return;
 
   if (!canFlushNow()) {
-    scheduleFlush(Math.max(500, backoffUntil - Date.now()));
+    scheduleFlushAfterBackoff();
     return;
   }
 
@@ -117,7 +125,7 @@ export const enqueueLog = (event: LogEventDto) => {
   dropOldestIfOverflow();
 
   if (!canFlushNow()) {
-    scheduleFlush(Math.max(500, backoffUntil - Date.now()));
+    scheduleFlushAfterBackoff();
     return;
   }
 
