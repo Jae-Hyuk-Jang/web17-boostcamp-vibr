@@ -9,6 +9,7 @@ import Button from '@/ui/Button';
 import PostActions from './PostActions';
 import PostHeader from './PostHeader';
 import PostMedia from './PostMedia';
+import styles from './PostCard.module.css';
 
 interface PostCardProps {
   post: Post;
@@ -44,17 +45,16 @@ export default function PostCard({ post, onPlay, onPlayAll, onUserClick, onOpenD
   };
 
   return (
-    <article onClick={handleOpenDetail} className="bg-white py-6 cursor-pointer">
-      {/* 이미지 제외한 텍스트 섹션은 개별 패딩 적용 */}
-      <div className="px-4 sm:px-6">
+    <article onClick={handleOpenDetail} className={styles.card}>
+      <div className={styles.section}>
         <PostHeader post={post} isOwner={isOwner} onUserClick={onUserClick} onEditPost={isOwner ? openEditPostModal : undefined} />
       </div>
 
-      <div className="xs:px-4 sm:px-6">
+      <div className={styles.mediaSection}>
         <PostMedia post={post} variant="card" onPlay={onPlay} onPlayAll={onPlayAll} onClickContainer={handleOpenDetail} />
       </div>
 
-      <div className="px-4 sm:px-6">
+      <div className={styles.footer}>
         <PostActions
           post={cachedPost}
           onClickLike={handleToggleLike}
@@ -77,8 +77,8 @@ function PostContentPreview({ content, onClickMore }: { content: string; onClick
   };
 
   return (
-    <div className="flex flex-col items-start gap-2 text-primary">
-      <p className="text-sm sm:text-base font-medium leading-relaxed line-clamp-3">{content}</p>
+    <div className={styles.preview}>
+      <p className={styles.previewText}>{content}</p>
       <Button variant="link" size="sm" onClick={handleMore}>
         더보기...
       </Button>

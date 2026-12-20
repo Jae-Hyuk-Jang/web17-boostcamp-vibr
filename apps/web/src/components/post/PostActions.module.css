@@ -1,0 +1,89 @@
+@layer components {
+  .actions {
+    display: flex;
+    align-items: center;
+    gap: 1.5rem;
+  }
+
+  .like {
+    display: flex;
+    align-items: center;
+    gap: 0.25rem;
+  }
+
+  .likeButton:disabled {
+    opacity: 0.4;
+    cursor: not-allowed;
+  }
+
+  .icon {
+    width: 1.25rem;
+    height: 1.25rem;
+    color: var(--color-primary);
+    transition-property: color, background-color, border-color, outline-color, text-decoration-color, fill, stroke;
+    transition-duration: 150ms;
+    transition-timing-function: cubic-bezier(0.4, 0, 0.2, 1);
+  }
+
+  .like[data-liked='true'] .icon {
+    color: var(--color-accent-pink);
+    fill: var(--color-accent-pink);
+  }
+
+  .count {
+    font-size: 0.75rem;
+    line-height: 1rem;
+    font-weight: 700;
+    color: var(--color-primary);
+  }
+
+  .comment .count {
+    transition-property: color, background-color, border-color, outline-color, text-decoration-color, fill, stroke;
+    transition-duration: 150ms;
+    transition-timing-function: cubic-bezier(0.4, 0, 0.2, 1);
+  }
+
+  .like[data-liked='true'] .count {
+    color: var(--color-accent-pink);
+  }
+
+  /* 아무도 누르지 않아 열 목록이 없으면 끈다 */
+  .count:disabled {
+    cursor: default;
+  }
+
+  .comment {
+    display: flex;
+    align-items: center;
+    gap: 0.25rem;
+  }
+
+  @media (min-width: 40rem) {
+    .icon {
+      width: 1.75rem;
+      height: 1.75rem;
+    }
+
+    .count {
+      font-size: 0.875rem;
+      line-height: 1.25rem;
+    }
+  }
+
+  @media (hover: hover) {
+    .likeButton:hover .icon {
+      color: var(--color-accent-pink);
+      fill: var(--color-accent-pink);
+    }
+
+    .like .count:enabled:hover {
+      text-decoration-line: underline;
+    }
+
+    .comment:hover .icon,
+    .comment:hover .count,
+    .share:hover .icon {
+      color: var(--color-accent-cyan);
+    }
+  }
+}

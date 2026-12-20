@@ -6,6 +6,7 @@ import StateMessage from '@/ui/StateMessage';
 import { formatRelativeTime } from '@/utils';
 import type { usePostCommentThread } from '@/hooks/post/usePostCommentThread';
 import { usePostDetail } from '@/queries/post';
+import styles from './PostDetailBody.module.css';
 
 type Props = {
   postId: string;
@@ -17,35 +18,33 @@ export default function PostDetailBody({ postId, commentThread }: Props) {
   const { comments, isLoading: isCommentsLoading } = commentThread;
 
   return (
-    <div className="flex-1 overflow-y-auto p-4 space-y-6">
+    <div className={styles.body}>
       {/* 게시글을 받는 동안에는 본문 자리를 비워 둔다(빈 작성자를 그리지 않는다) */}
       {post && (
         <>
-          <div className="flex space-x-3">
+          <div className={styles.row}>
             <Avatar src={post.author.profileImgUrl} alt="" size="sm" />
-            <div className="text-sm min-w-0">
-              <p className="font-bold text-primary mb-1">{post.author.nickname}</p>
-              <p className="text-primary/80 leading-relaxed font-medium whitespace-pre-wrap">{post.content}</p>
+            <div className={styles.text}>
+              <p className={styles.name}>{post.author.nickname}</p>
+              <p className={`${styles.content} ${styles.postContent}`}>{post.content}</p>
             </div>
           </div>
 
-          <div className="h-px bg-gray-100" />
+          <div className={styles.divider} />
         </>
       )}
 
-      <div className="space-y-6">
+      <div className={styles.comments}>
         {isCommentsLoading ? (
           <LoadingSpinner />
         ) : comments.length > 0 ? (
           comments.map((c) => (
-            <div key={c.id} className="flex space-x-3">
+            <div key={c.id} className={styles.row}>
               <Avatar src={c.author.profileImgUrl} alt="" size="sm" />
-              <div className="flex-1 text-sm min-w-0">
-                <p className="font-bold text-primary mb-1 inline-block mr-2">{c.author.nickname}</p>
-                <span className="text-[10px] text-gray-400 font-bold">{formatRelativeTime(c.createdAt)}</span>
-                <div className="mt-2">
-                  <p className="text-primary/70 font-medium whitespace-pre-wrap wrap-break-word">{c.content}</p>
-                </div>
+              <div className={`${styles.text} ${styles.commentText}`}>
+                <p className={`${styles.name} ${styles.commentName}`}>{c.author.nickname}</p>
+                <span className={styles.time}>{formatRelativeTime(c.createdAt)}</span>
+                <p className={`${styles.content} ${styles.commentContent}`}>{c.content}</p>
               </div>
             </div>
           ))

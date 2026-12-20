@@ -5,6 +5,7 @@ import { copyPostLink } from '@/utils/postLink';
 
 import { useAuthMe } from '@/hooks/useAuthMe';
 import { usePostDetail, useTogglePostLike } from '@/queries/post';
+import styles from './PostDetailActions.module.css';
 
 type Props = {
   postId: string;
@@ -19,8 +20,8 @@ export default function PostDetailActions({ postId }: Props) {
   const likeCount = post?.likeCount ?? 0;
 
   return (
-    <div className="p-4 border-t-2 border-primary/10 bg-gray-4/30 shrink-0">
-      <div className="flex items-center space-x-4">
+    <div className={styles.actions}>
+      <div className={styles.row}>
         <button
           type="button"
           onClick={(e) => {
@@ -29,20 +30,16 @@ export default function PostDetailActions({ postId }: Props) {
           }}
           disabled={!isAuthenticated || isSubmitting}
           title={isAuthenticated ? '좋아요' : '로그인 후 사용 가능'}
-          className="disabled:opacity-40 disabled:cursor-not-allowed"
+          className={styles.likeButton}
+          data-liked={isLiked}
         >
-          <Heart
-            className={[
-              'w-7 h-7 transition-colors',
-              isLiked ? 'text-accent-pink fill-accent-pink' : 'text-primary hover:text-accent-pink hover:fill-accent-pink',
-            ].join(' ')}
-          />
+          <Heart className={styles.heart} />
         </button>
 
         {/* 좋아요한 사람 목록은 게시글 카드의 좋아요 수에서 연다. 모달 위에 모달을 또 띄우지 않는다 */}
-        <span className="font-black text-sm text-primary">좋아요 {likeCount}개</span>
+        <span className={styles.count}>좋아요 {likeCount}개</span>
 
-        <button onClick={() => void copyPostLink(postId)} aria-label="링크 복사" className="font-black text-sm text-primary hover:underline">
+        <button onClick={() => void copyPostLink(postId)} aria-label="링크 복사" className={styles.share}>
           <Send />
         </button>
       </div>

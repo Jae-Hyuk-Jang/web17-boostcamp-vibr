@@ -6,6 +6,7 @@ import { ChevronLeft, ChevronRight, Pause, Play } from 'lucide-react';
 import { usePostMedia } from '@/hooks/post/usePostMedia';
 import type { MusicResponseDto as Music, PostResponseDto as Post } from '@repo/dto';
 import TickerText from '@/ui/TickerText';
+import styles from './PostMedia.module.css';
 
 type Variant = 'card' | 'modal';
 
@@ -21,36 +22,18 @@ type Props = {
   onClickContainer?: () => void;
 };
 
-// imageSizes: 이미지가 그려지는 폭. 카드는 프로필 피드(max-w-2xl) 안, 모달은 넓은 화면에서만 열리고 댓글 칸을 뺀 폭
-const stylesByVariant: Record<Variant, { container: string; imageSizes: string; playBtn: string; infoBox: string; navBtn: string }> = {
-  card: {
-    container: 'relative group w-full aspect-square overflow-hidden mb-4 bg-gray-100',
-    imageSizes: '(min-width: 768px) 672px, 100vw',
-    playBtn:
-      'w-12 aspect-square rounded-full bg-primary text-white flex items-center justify-center transition-all hover:shadow-[2px_2px_0px_0px_#00ebc7]',
-    infoBox:
-      'absolute max-w-4/5 bottom-4 left-4 bg-white/90 backdrop-blur-sm px-4 py-2 rounded-lg border-2 border-primary shadow-[4px_4px_0px_0px_#FDE24F]',
-    navBtn:
-      'absolute top-1/2 -translate-y-1/2 w-10 h-10 rounded-full bg-white/80 border border-primary text-primary flex items-center justify-center hover:bg-white transition-opacity ' +
-      'lg:opacity-0 lg:group-hover:opacity-100 lg:pointer-events-none lg:group-hover:pointer-events-auto',
-  },
-  modal: {
-    container: 'w-full aspect-[7/4] md:aspect-[7/3] md:flex-1 bg-gray-4 relative group overflow-hidden',
-    imageSizes: '600px',
-    playBtn:
-      'w-10 md:w-12 aspect-square rounded-full bg-primary text-white flex items-center justify-center transition-all hover:scale-105 hover:shadow-[3px_3px_0px_0px_#00ebc7]',
-    infoBox:
-      'absolute max-w-4/5 bottom-3 left-3 md:bottom-6 md:left-6 bg-white/90 backdrop-blur-sm px-2.5 py-1.5 sm:px-5 sm:py-3 rounded-xl border-2 border-primary shadow-[3px_3px_0px_0px_#FDE24F] md:shadow-[6px_6px_0px_0px_#FDE24F]',
-    navBtn:
-      'absolute top-1/2 -translate-y-1/2 w-8 md:w-12 aspect-square rounded-full bg-white/80 border border-primary text-primary flex items-center justify-center hover:bg-white transition-opacity ' +
-      'lg:opacity-0 lg:group-hover:opacity-100 lg:pointer-events-none lg:group-hover:pointer-events-auto',
-  },
+// 이미지가 그려지는 폭. 카드는 프로필 피드(max-w-2xl) 안, 모달은 넓은 화면에서만 열리고 댓글 칸을 뺀 폭
+const IMAGE_SIZES: Record<Variant, string> = {
+  card: '(min-width: 768px) 672px, 100vw',
+  modal: '600px',
 };
 
 export default function PostMedia({ post, variant, onPlay, onPlayAll, onClickContainer }: Props) {
   const { isMulti, activeMusic, coverUrl, isActivePlaying, prev, next, activeIndex, totalLength } = usePostMedia({ post });
 
-  const styles = stylesByVariant[variant];
+  const imageSizes = IMAGE_SIZES[variant];
+  // 모달은 그림 전체를 보여 주고(contain) 빈 자리를 흐린 그림으로 채운다. 카드는 칸에 맞춰 자른다(cover)
+  const fitClassName = variant === 'modal' ? styles.contain : styles.cover;
 
   // 스와이프 캐러셀 상태
   const [dragOffset, setDragOffset] = useState(0);
@@ -159,10 +142,25 @@ export default function PostMedia({ post, variant, onPlay, onPlayAll, onClickCon
     transition: isTransitioning ? 'transform 0.25s ease-out' : 'none',
   };
 
+  const sideImage = (src: string, alt: string) => (
+    <>
+      {variant === 'modal' && <Image src={src} alt="" aria-hidden fill sizes={imageSizes} className={styles.backdrop} />}
+      <Image src={src} alt={alt} fill sizes={imageSizes} className={fitClassName} />
+    </>
+  );
+
+  const activeImage = (
+    <>
+      {variant === 'modal' && <Image src={coverUrl} alt="" aria-hidden fill sizes={imageSizes} className={styles.backdrop} />}
+      <Image src={coverUrl} alt={activeMusic?.title ?? 'cover'} fill sizes={imageSizes} className={`${fitClassName} ${styles.zoom}`} />
+    </>
+  );
+
   return (
     <div
       ref={containerRef}
-      className={styles.container}
+      className={styles.media}
+      data-variant={variant}
       data-swipe-carousel
       onClick={handleContainerClick}
       onTouchStart={handleTouchStart}
@@ -171,121 +169,60 @@ export default function PostMedia({ post, variant, onPlay, onPlayAll, onClickCon
     >
       {/* 이미지 슬라이드 트랙 */}
       {isMulti ? (
-        <div className="flex h-full w-[300%]" style={trackStyle}>
-          <div className="w-1/3 h-full flex-shrink-0 relative overflow-hidden">
-            {prevUrl &&
-              (variant === 'modal' ? (
-                <>
-                  <Image src={prevUrl} alt="" aria-hidden fill sizes={styles.imageSizes} className="object-cover scale-110 blur-md brightness-75" />
-                  <Image src={prevUrl} alt="이전" fill sizes={styles.imageSizes} className="object-contain" />
-                </>
-              ) : (
-                <Image src={prevUrl} alt="이전" fill sizes={styles.imageSizes} className="object-cover" />
-              ))}
-          </div>
-          <div className="w-1/3 h-full flex-shrink-0 relative overflow-hidden">
-            {variant === 'modal' ? (
-              <>
-                <Image src={coverUrl} alt="" aria-hidden fill sizes={styles.imageSizes} className="object-cover scale-110 blur-md brightness-75" />
-                <Image
-                  src={coverUrl}
-                  alt={activeMusic?.title ?? 'cover'}
-                  fill
-                  sizes={styles.imageSizes}
-                  className="object-contain transition-transform duration-500 group-hover:scale-105"
-                />
-              </>
-            ) : (
-              <Image
-                src={coverUrl}
-                alt={activeMusic?.title ?? 'cover'}
-                fill
-                sizes={styles.imageSizes}
-                className="object-cover transition-transform duration-500 group-hover:scale-105"
-              />
-            )}
-          </div>
-          <div className="w-1/3 h-full flex-shrink-0 relative overflow-hidden">
-            {nextUrl &&
-              (variant === 'modal' ? (
-                <>
-                  <Image src={nextUrl} alt="" aria-hidden fill sizes={styles.imageSizes} className="object-cover scale-110 blur-md brightness-75" />
-                  <Image src={nextUrl} alt="다음" fill sizes={styles.imageSizes} className="object-contain" />
-                </>
-              ) : (
-                <Image src={nextUrl} alt="다음" fill sizes={styles.imageSizes} className="object-cover" />
-              ))}
-          </div>
+        <div className={styles.track} style={trackStyle}>
+          <div className={styles.slide}>{prevUrl && sideImage(prevUrl, '이전')}</div>
+          <div className={styles.slide}>{activeImage}</div>
+          <div className={styles.slide}>{nextUrl && sideImage(nextUrl, '다음')}</div>
         </div>
-      ) : variant === 'modal' ? (
-        <>
-          <Image src={coverUrl} alt="" aria-hidden fill sizes={styles.imageSizes} className="object-cover scale-110 blur-md brightness-75" />
-          <Image
-            src={coverUrl}
-            alt={activeMusic?.title ?? 'cover'}
-            fill
-            sizes={styles.imageSizes}
-            className="object-contain transition-transform duration-500 group-hover:scale-105"
-          />
-        </>
       ) : (
-        <Image
-          src={coverUrl}
-          alt={activeMusic?.title ?? 'cover'}
-          fill
-          sizes={styles.imageSizes}
-          className="object-cover transition-transform duration-500 group-hover:scale-105"
-        />
+        activeImage
       )}
 
       {/* 오버레이 (버튼, 배지, 음악 정보) */}
-      <div className="absolute inset-0 bg-black/10 group-hover:bg-black/35 transition-colors">
+      <div className={styles.overlay}>
         {isCoverPage && post.musics.length > 0 && onPlayAll && (
-          <div className="absolute inset-0 flex items-center justify-center opacity-100 md:opacity-0 md:group-hover:opacity-100 transition-opacity">
-            <button type="button" onClick={handlePlayAll} className={styles.playBtn} title="전체 재생">
-              <Play className="w-6 h-6 ml-0.5" />
+          // 넓은 화면에서는 올렸을 때만 보인다
+          <div className={styles.playLayer} data-reveal="hover">
+            <button type="button" onClick={handlePlayAll} className={styles.playButton} title="전체 재생">
+              <Play className={styles.playIcon} />
             </button>
           </div>
         )}
         {!isCoverPage && activeMusic && (
-          <div className="absolute inset-0 flex items-center justify-center opacity-100 md:group-hover:opacity-100 transition-opacity">
-            <button type="button" onClick={handlePlay} className={styles.playBtn} title={isActivePlaying ? '일시정지' : '재생'}>
-              {isActivePlaying ? <Pause className="w-6 h-6" /> : <Play className="w-6 h-6 ml-0.5" />}
+          <div className={styles.playLayer}>
+            <button type="button" onClick={handlePlay} className={styles.playButton} title={isActivePlaying ? '일시정지' : '재생'}>
+              {isActivePlaying ? <Pause className={styles.icon} /> : <Play className={styles.playIcon} />}
             </button>
           </div>
         )}
         {isMulti && (
           <>
             {activeIndex > 0 && (
-              <button type="button" onClick={handlePrev} className={`${styles.navBtn} left-3`} title="이전">
-                <ChevronLeft className="w-6 h-6" />
+              <button type="button" onClick={handlePrev} className={`${styles.navButton} ${styles.navPrev}`} title="이전">
+                <ChevronLeft className={styles.icon} />
               </button>
             )}
             {activeIndex < totalLength - 1 && (
-              <button type="button" onClick={handleNext} className={`${styles.navBtn} right-3`} title="다음">
-                <ChevronRight className="w-6 h-6" />
+              <button type="button" onClick={handleNext} className={`${styles.navButton} ${styles.navNext}`} title="다음">
+                <ChevronRight className={styles.icon} />
               </button>
             )}
           </>
         )}
       </div>
 
-      {isMulti && (
-        <div className="absolute top-3 right-3 bg-white/90 backdrop-blur-sm px-3 py-1 rounded-full border-2 border-primary text-xs font-black">
-          {post.musics.length}곡
-        </div>
-      )}
+      {isMulti && <div className={styles.badge}>{post.musics.length}곡</div>}
 
       {isCoverPage && post.musics.length > 0 && onPlayAll ? (
-        <div className={`${styles.infoBox} min-w-0`}>
-          <span className="text-sm md:text-base font-black text-primary">전체 재생</span>
-          <p className="text-xs font-bold text-gray-600">{post.musics.length}곡</p>
+        <div className={styles.info}>
+          <span className={styles.infoTitle}>전체 재생</span>
+          <p className={styles.infoSub}>{post.musics.length}곡</p>
         </div>
       ) : (
         activeMusic && (
-          <div className={`${styles.infoBox} max-w-[70%] md:max-w-[60%] min-w-0`}>
-            <TickerText text={activeMusic.title} className="text-sm md:text-base font-black text-primary" />
-            <TickerText text={activeMusic.artistName} className="text-xs font-bold text-gray-600" />
+          <div className={styles.info} data-page="track">
+            <TickerText text={activeMusic.title} className={styles.infoTitle} />
+            <TickerText text={activeMusic.artistName} className={styles.infoSub} />
           </div>
         )
       )}

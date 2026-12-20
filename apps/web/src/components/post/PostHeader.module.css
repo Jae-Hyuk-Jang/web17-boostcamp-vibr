@@ -1,0 +1,62 @@
+/* Avatar에 넘기는 클래스가 부품 자신의 규칙(components.ui)을 이기도록 한 층 위에 둔다 */
+@layer components {
+  .header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+
+  .author {
+    display: flex;
+    min-width: 0;
+    align-items: center;
+    gap: 0.75rem;
+    text-align: left;
+  }
+
+  .avatar {
+    border-width: 2px;
+    transition-property: all;
+    transition-duration: 150ms;
+    transition-timing-function: cubic-bezier(0.4, 0, 0.2, 1);
+  }
+
+  .authorText {
+    min-width: 0;
+  }
+
+  .name {
+    display: block;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    font-weight: 700;
+    line-height: 1;
+    transition-property: color, background-color, border-color, outline-color, text-decoration-color, fill, stroke;
+    transition-duration: 150ms;
+    transition-timing-function: cubic-bezier(0.4, 0, 0.2, 1);
+  }
+
+  .time {
+    font-size: 0.75rem;
+    line-height: 1rem;
+    font-weight: 500;
+    color: var(--color-gray-1);
+  }
+
+  @media (min-width: 64rem) {
+    .name {
+      font-size: 1.125rem;
+    }
+  }
+
+  @media (hover: hover) {
+    .author:hover .avatar {
+      box-shadow: 0 0 0 2px var(--color-accent-cyan);
+    }
+
+    .author:hover .name {
+      color: var(--color-accent-pink);
+    }
+  }
+}

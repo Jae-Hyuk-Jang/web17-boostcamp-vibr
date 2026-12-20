@@ -9,6 +9,7 @@ import Avatar from '@/ui/Avatar';
 import ConfirmOverlay from '@/ui/ConfirmOverlay';
 import Menu, { type MenuItem } from '@/ui/Menu';
 import { toast } from 'react-toastify';
+import styles from './PostHeader.module.css';
 
 type Props = {
   post: PostResponseDto;
@@ -41,21 +42,19 @@ export default function PostHeader({ post, isOwner, onUserClick, onEditPost, isD
   };
 
   return (
-    <div className="flex items-center justify-between mb-4">
+    <div className={styles.header}>
       <button
         type="button"
-        className="group flex min-w-0 items-center gap-3 text-left"
+        className={styles.author}
         onClick={(e) => {
           e.stopPropagation();
           onUserClick(post.author.id);
         }}
       >
-        <Avatar src={post.author.profileImgUrl} alt="" className="border-2 ring-accent-cyan transition-all group-hover:ring-2" />
-        <span className="min-w-0">
-          <span className="block truncate font-bold leading-none transition-colors group-hover:text-accent-pink lg:text-lg">
-            {post.author.nickname}
-          </span>
-          <span className="text-xs text-gray-500 font-medium">{createdAtText}</span>
+        <Avatar src={post.author.profileImgUrl} alt="" className={styles.avatar} />
+        <span className={styles.authorText}>
+          <span className={styles.name}>{post.author.nickname}</span>
+          <span className={styles.time}>{createdAtText}</span>
         </span>
       </button>
 

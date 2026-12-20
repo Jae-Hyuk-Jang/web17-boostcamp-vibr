@@ -8,6 +8,7 @@ import { handleEnterSubmitWithShiftNewline } from '@/utils';
 import { getLengthError } from '@/utils/textLength';
 import Button from '@/ui/Button';
 import TextField from '@/ui/TextField';
+import styles from './PostDetailCommentComposer.module.css';
 
 import type { usePostCommentThread } from '@/hooks/post/usePostCommentThread';
 
@@ -24,7 +25,7 @@ export default function PostDetailCommentComposer({ commentThread }: Props) {
   const isSubmitDisabled = !isAuthenticated || !value.trim() || Boolean(error);
 
   return (
-    <div className="p-4 border-t-2 border-primary flex items-end gap-3 bg-white">
+    <div className={styles.composer}>
       <TextField
         ref={textareaRef}
         rows={1}
@@ -44,8 +45,7 @@ export default function PostDetailCommentComposer({ commentThread }: Props) {
         }
         disabled={!isAuthenticated || isSubmitting}
         error={error}
-        // 높이는 글에 맞춰 늘다가(useAutoResizeTextarea) 넘치면 안에서 스크롤한다. 여백을 줄여 전송 버튼과 높이를 맞춘다
-        className="overflow-y-auto py-1.5"
+        className={styles.field}
       />
 
       <Button

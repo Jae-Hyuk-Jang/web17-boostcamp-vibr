@@ -1,0 +1,18 @@
+/* TextField에 넘기는 클래스가 부품 자신의 규칙(components.ui)을 이기도록 한 층 위에 둔다 */
+@layer components {
+  .composer {
+    display: flex;
+    align-items: flex-end;
+    gap: 0.75rem;
+    padding: 1rem;
+    border-top-width: 2px;
+    border-color: var(--color-primary);
+    background-color: var(--color-white);
+  }
+
+  /* 높이는 글에 맞춰 늘다가(useAutoResizeTextarea) 넘치면 안에서 스크롤한다. 여백을 줄여 전송 버튼과 높이를 맞춘다 */
+  .field {
+    overflow-y: auto;
+    padding-block: 0.375rem;
+  }
+}

@@ -3,6 +3,7 @@
 import type { PostResponseDto } from '@repo/dto';
 import { Heart, MessageCircle, Send } from 'lucide-react';
 import { copyPostLink } from '@/utils/postLink';
+import styles from './PostActions.module.css';
 
 type Props = {
   post: PostResponseDto;
@@ -19,19 +20,9 @@ export default function PostActions({ post, onClickLike, onClickLikeCount, onCli
   const stop = (e: React.MouseEvent<HTMLButtonElement>) => e.stopPropagation();
   const isLiked = Boolean(post.isLiked);
 
-  const heartClassName = [
-    'w-5 h-5 sm:w-7 sm:h-7 transition-colors',
-    isLiked ? 'text-accent-pink fill-accent-pink' : 'text-primary group-hover:text-accent-pink group-hover:fill-accent-pink',
-  ].join(' ');
-
-  const likeCountClassName = [
-    'font-bold text-xs sm:text-sm enabled:hover:underline disabled:cursor-default',
-    isLiked ? 'text-accent-pink' : 'text-primary',
-  ].join(' ');
-
   return (
-    <div className="flex items-center gap-6 mb-4">
-      <div className="flex items-center gap-1">
+    <div className={styles.actions}>
+      <div className={styles.like} data-liked={isLiked}>
         <button
           type="button"
           onClick={(e) => {
@@ -39,10 +30,10 @@ export default function PostActions({ post, onClickLike, onClickLikeCount, onCli
             onClickLike?.();
           }}
           disabled={disabledLike}
-          className="group disabled:opacity-40 disabled:cursor-not-allowed"
+          className={styles.likeButton}
           title={disabledLike ? '로그인 후 사용 가능' : '좋아요'}
         >
-          <Heart className={heartClassName} />
+          <Heart className={styles.icon} />
         </button>
         {/* 목록은 비로그인도 볼 수 있다. 아무도 누르지 않았으면 열 것이 없어 끈다 */}
         <button
@@ -52,7 +43,7 @@ export default function PostActions({ post, onClickLike, onClickLikeCount, onCli
             onClickLikeCount?.();
           }}
           disabled={post.likeCount === 0}
-          className={likeCountClassName}
+          className={styles.count}
           aria-label={`좋아요 ${post.likeCount}개`}
           title="좋아요한 사람 보기"
         >
@@ -66,11 +57,11 @@ export default function PostActions({ post, onClickLike, onClickLikeCount, onCli
           stop(e);
           onClickComment?.();
         }}
-        className="flex items-center gap-1 group"
+        className={styles.comment}
         title="댓글"
       >
-        <MessageCircle className="w-5 h-5 sm:w-7 sm:h-7 text-primary group-hover:text-accent-cyan transition-colors" />
-        <span className="font-bold text-xs sm:text-sm text-primary group-hover:text-accent-cyan transition-colors">{post.commentCount}</span>
+        <MessageCircle className={styles.icon} />
+        <span className={styles.count}>{post.commentCount}</span>
       </button>
 
       <button
@@ -79,10 +70,10 @@ export default function PostActions({ post, onClickLike, onClickLikeCount, onCli
           stop(e);
           void copyPostLink(post.id);
         }}
-        className="group"
+        className={styles.share}
         title="링크 복사"
       >
-        <Send className="w-5 h-5 sm:w-7 sm:h-7 text-primary group-hover:text-accent-cyan transition-colors" />
+        <Send className={styles.icon} />
       </button>
     </div>
   );

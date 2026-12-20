@@ -104,7 +104,7 @@ function PostDetail({ postId, isInitiallyEditing }: Props) {
         <div className="w-full md:w-105 flex flex-col bg-white border-l-2 border-primary flex-1 min-h-0">
           {/* 받는 동안에는 머리를 그리지 않는다(빈 글을 그리면 작성일이 1970년으로 나온다) */}
           {post && (
-            <div className="mt-4 px-4 py-2 border-b-2 border-primary/10">
+            <div className="mt-4 px-4 pt-2 pb-6 border-b-2 border-primary/10">
               <PostHeader post={post} isOwner={isOwner} onUserClick={handleUserClick} onEditPost={() => setIsEditing(true)} isDeletable={false} />
             </div>
           )}
