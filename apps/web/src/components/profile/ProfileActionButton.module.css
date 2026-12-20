@@ -1,0 +1,25 @@
+@layer components {
+  .recap {
+    position: relative;
+  }
+
+  /* 바깥은 가로 가운데 맞추고, 안쪽은 떠오르며 사라진다(둘의 이동이 겹치지 않게 나눈다) */
+  .hint {
+    position: absolute;
+    bottom: 100%;
+    left: 50%;
+    translate: -50% 0;
+    margin-bottom: 0.25rem;
+    pointer-events: none;
+  }
+
+  .hintText {
+    display: block;
+    white-space: nowrap;
+    font-size: 0.875rem;
+    line-height: 1.25rem;
+    font-weight: 700;
+    color: var(--color-primary);
+    animation: var(--animate-float-up);
+  }
+}

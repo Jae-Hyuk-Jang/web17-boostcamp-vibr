@@ -1,0 +1,130 @@
+@layer components {
+  .empty,
+  .grid {
+    width: 100%;
+    border-top: 1px solid color-mix(in oklab, var(--color-primary) 20%, transparent);
+  }
+
+  .empty {
+    flex: 1 1 0%;
+  }
+
+  .grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 1.5rem;
+    padding-block: 2rem;
+  }
+
+  .tile {
+    position: relative;
+    display: block;
+    width: 100%;
+    cursor: pointer;
+    text-align: left;
+  }
+
+  /* 곡이 여럿인 게시글은 뒤에 카드 두 장을 겹쳐 보인다 */
+  .stackBack,
+  .stackFront {
+    position: absolute;
+    inset: 0;
+    z-index: 0;
+    transition: translate 200ms cubic-bezier(0.4, 0, 0.2, 1);
+  }
+
+  .stackBack {
+    background-color: var(--color-gray-3);
+    translate: 0.25rem 0.25rem;
+  }
+
+  .stackFront {
+    background-color: color-mix(in oklab, var(--color-primary) 20%, transparent);
+    translate: 0.5rem 0.5rem;
+  }
+
+  .cover {
+    position: relative;
+    z-index: 10;
+    aspect-ratio: 1 / 1;
+    overflow: hidden;
+    background-color: var(--color-gray-4);
+    transition: translate 200ms cubic-bezier(0.4, 0, 0.2, 1);
+  }
+
+  .coverImage {
+    object-fit: cover;
+    transition: scale 300ms cubic-bezier(0.4, 0, 0.2, 1);
+  }
+
+  /* 올리거나 키보드로 고르면 좋아요·댓글 수를 덮어 보인다 */
+  .counts {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    background-color: color-mix(in oklab, var(--color-primary) 60%, transparent);
+    color: var(--color-white);
+    opacity: 0;
+    transition: opacity 200ms cubic-bezier(0.4, 0, 0.2, 1);
+  }
+
+  .tile:focus-visible .counts {
+    opacity: 1;
+  }
+
+  .count {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    font-weight: 700;
+  }
+
+  .countIcon {
+    width: 1.5rem;
+    height: 1.5rem;
+    fill: currentColor;
+  }
+
+  @media (hover: hover) {
+    .tile:hover .stackFront {
+      translate: 0.75rem 0.75rem;
+    }
+
+    .tile:hover .cover {
+      translate: 0 -0.25rem;
+    }
+
+    .tile[data-stacked='true']:hover .cover {
+      translate: -0.25rem -0.25rem;
+    }
+
+    .tile:hover .coverImage {
+      scale: 1.1;
+    }
+
+    .tile:hover .counts {
+      opacity: 1;
+    }
+  }
+
+  @media (min-width: 48rem) {
+    .grid {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+  }
+
+  @media (min-width: 96rem) {
+    .grid {
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+    }
+
+    .count {
+      font-size: 1.125rem;
+      line-height: 1.75rem;
+    }
+  }
+}

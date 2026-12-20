@@ -7,6 +7,7 @@ import ProfilePosts from './ProfilePosts';
 import LoadingSpinner from '@/ui/LoadingSpinner';
 import LoadMore from '@/ui/LoadMore';
 import StateMessage from '@/ui/StateMessage';
+import styles from './Profile.module.css';
 
 export default function Profile({ userId }: { userId: string }) {
   const { userId: loggedInUserId } = useAuthMe();
@@ -25,10 +26,10 @@ export default function Profile({ userId }: { userId: string }) {
   }
 
   // 최초 요청 처리 중이거나 프로필 정보가 아직 없을 때
-  if (isPending || isProfilePending || !profile) return <LoadingSpinner hStyle="py-16" label="프로필을 불러오는 중..." />;
+  if (isPending || isProfilePending || !profile) return <LoadingSpinner hStyle={styles.loading} label="프로필을 불러오는 중..." />;
 
   return (
-    <div className="h-full flex flex-col mx-auto p-6 md:p-10 gap-y-4">
+    <div className={styles.layout}>
       <ProfileInfo profile={profile} loggedInUserId={loggedInUserId} />
       {/* 받지 못한 것을 "등록된 글이 없습니다"로 보여 주지 않는다 */}
       {data ? (

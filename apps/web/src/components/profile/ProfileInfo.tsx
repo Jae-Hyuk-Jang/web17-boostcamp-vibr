@@ -14,6 +14,7 @@ import TextField from '@/ui/TextField';
 import { formatFollowCount } from '@/utils';
 import { getLengthError } from '@/utils/textLength';
 import ProfileActionButton from './ProfileActionButton';
+import styles from './ProfileInfo.module.css';
 
 export default function ProfileInfo({ profile, loggedInUserId }: { profile: GetUserDto; loggedInUserId: string | null }) {
   const isOwner = loggedInUserId === profile.id;
@@ -22,28 +23,26 @@ export default function ProfileInfo({ profile, loggedInUserId }: { profile: GetU
   const { nickname, profileImgUrl, bio, followerCount, followingCount, isFollowing } = profile;
 
   return (
-    <section className="max-w-4xl">
-      <div className="flex flex-col md:flex-row items-center md:items-start space-y-6 md:space-y-0 md:space-x-10 mb-2 md:mb-4">
-        {/* 프로필 이미지 아바타 */}
-        <div className="shrink-0 relative w-24 h-24 md:w-40 md:h-40 rounded-full overflow-hidden border-4 border-primary p-1 bg-white shadow-[3px_3px_0px_0px_#00214D]">
+    <section className={styles.info}>
+      <div className={styles.row}>
+        <div className={styles.avatar}>
           <Image
             src={profileImgUrl ?? DEFAULT_IMAGES.PROFILE}
             alt={nickname}
             fill
             sizes="(min-width: 768px) 160px, 96px"
-            className="object-cover rounded-full"
+            className={styles.avatarImage}
           />
         </div>
 
-        {/* 사용자 정보 영역. 고치는 동안에는 폼이 이 자리를 차지한다 */}
-        <div className="w-full flex-1 text-center md:text-left">
+        <div className={styles.details}>
           {isEditing ? (
             <ProfileEditForm profile={profile} onClose={() => setIsEditing(false)} />
           ) : (
             <>
-              <div className="flex flex-col md:flex-row items-center md:items-center mb-4 space-y-2 md:space-y-0">
-                <div className="flex items-center md:mr-6 gap-2">
-                  <h2 className="text-xl md:text-2xl font-black text-primary">{nickname}</h2>
+              <div className={styles.nameRow}>
+                <div className={styles.name}>
+                  <h2 className={styles.nickname}>{nickname}</h2>
                   {isOwner && (
                     <Button variant="ghost" size="icon-sm" onClick={() => setIsEditing(true)} aria-label="프로필 수정">
                       <Pencil />
@@ -54,14 +53,10 @@ export default function ProfileInfo({ profile, loggedInUserId }: { profile: GetU
                 <ProfileActionButton loggedInUserId={loggedInUserId} profileUserId={profile.id} isFollowing={isFollowing} renderIn="page" />
               </div>
 
-              {/* 팔로우/팔로잉 사용자 정보 */}
               <FollowStats profileUserId={profile.id} followerCount={followerCount} followingCount={followingCount} />
 
-              {/* 프로필 소개란 */}
-              <div className="relative mt-4 md:mt-0 max-w-md lg:max-w-lg mx-auto md:mx-0">
-                <p className="text-primary font-medium text-sm xs:text-base whitespace-pre-wrap leading-relaxed text-center md:text-justify">
-                  {bio || (isOwner ? '자기소개를 입력해주세요.' : '')}
-                </p>
+              <div className={styles.bio}>
+                <p className={styles.bioText}>{bio || (isOwner ? '자기소개를 입력해주세요.' : '')}</p>
               </div>
             </>
           )}
@@ -84,14 +79,14 @@ function FollowStats({ profileUserId, followerCount, followingCount }: FollowSta
   const handleOpenFollowingModal = () => openModal(MODAL_TYPES.FOLLOWING_USER, { profileUserId });
 
   return (
-    <div className="flex items-center justify-center md:justify-start space-x-6 mb-4 text-primary">
-      <button onClick={handleOpenFollowerModal} title="팔로워 목록" className="flex flex-col-reverse items-center md:flex-row ">
-        <span className="text-sm font-medium text-gray-1">팔로워</span>
-        <span className="font-bold text-xl md:ml-2">{formatFollowCount(followerCount)}</span>
+    <div className={styles.stats}>
+      <button onClick={handleOpenFollowerModal} title="팔로워 목록" className={styles.stat}>
+        <span className={styles.statLabel}>팔로워</span>
+        <span className={styles.statCount}>{formatFollowCount(followerCount)}</span>
       </button>
-      <button onClick={handleOpenFollowingModal} title="팔로잉 목록" className="flex flex-col-reverse items-center md:flex-row ">
-        <span className="text-sm font-medium text-gray-1">팔로잉</span>
-        <span className="font-bold text-xl md:ml-2">{formatFollowCount(followingCount)}</span>
+      <button onClick={handleOpenFollowingModal} title="팔로잉 목록" className={styles.stat}>
+        <span className={styles.statLabel}>팔로잉</span>
+        <span className={styles.statCount}>{formatFollowCount(followingCount)}</span>
       </button>
     </div>
   );
@@ -123,10 +118,10 @@ function ProfileEditForm({ profile, onClose }: ProfileEditFormProps) {
   };
 
   return (
-    <form onSubmit={handleSubmit} className="mx-auto flex w-full max-w-md flex-col gap-4 text-left md:mx-0 lg:max-w-lg">
+    <form onSubmit={handleSubmit} className={styles.editForm}>
       <TextField label="닉네임" value={nickname} onChange={setNickname} error={nicknameError} autoFocus />
       <TextField label="소개" rows={4} value={bio} onChange={setBio} error={bioError} placeholder="자기소개를 입력해주세요." />
-      <div className="flex justify-end gap-2">
+      <div className={styles.editActions}>
         <Button variant="secondary" size="sm" onClick={onClose}>
           취소
         </Button>

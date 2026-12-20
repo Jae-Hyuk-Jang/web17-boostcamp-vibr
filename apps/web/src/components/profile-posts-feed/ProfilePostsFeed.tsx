@@ -14,6 +14,7 @@ import LoadMore from '@/ui/LoadMore';
 import type { PostResponseDto as Post, MusicResponseDto as Music } from '@repo/dto';
 import Button from '@/ui/Button';
 import StateMessage from '@/ui/StateMessage';
+import styles from './ProfilePostsFeed.module.css';
 
 interface Props {
   userId: string;
@@ -64,9 +65,9 @@ export default function ProfilePostsFeed({ userId, initialPostId }: Props) {
 
   return (
     // 오른쪽으로 밀어 프로필로 돌아간다
-    <div ref={pageRef} className="flex-1 p-4 md:p-8 max-xs:px-0" {...swipeHandlers}>
-      <div className="max-w-2xl mx-auto space-y-4">
-        <Button variant="ghost" onClick={() => router.back()}>
+    <div ref={pageRef} className={styles.page} {...swipeHandlers}>
+      <div className={styles.column}>
+        <Button variant="ghost" className={styles.back} onClick={() => router.back()}>
           <ArrowLeft />
           프로필로 돌아가기
         </Button>
@@ -74,9 +75,9 @@ export default function ProfilePostsFeed({ userId, initialPostId }: Props) {
         {isInitialLoading ? (
           <LoadingSpinner />
         ) : (
-          <div className="space-y-4">
+          <div className={styles.posts}>
             {items.map((post) => (
-              <div key={post.id} id={`post-${post.id}`} style={{ scrollMarginTop: '80px' }}>
+              <div key={post.id} id={`post-${post.id}`} className={styles.post}>
                 <PostCard
                   post={post}
                   onPlay={handlePlay}

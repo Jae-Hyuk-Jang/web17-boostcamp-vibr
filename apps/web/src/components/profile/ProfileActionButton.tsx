@@ -3,6 +3,7 @@
 import { useState } from 'react';
 import Button from '@/ui/Button';
 import { useToggleFollow } from '@/services/cache/follow';
+import styles from './ProfileActionButton.module.css';
 
 interface ProfileActionButtonProps {
   loggedInUserId: string | null;
@@ -34,12 +35,11 @@ export default function ProfileActionButton({ loggedInUserId, profileUserId, isF
   // 내 프로필이면 -> 프로필 페이지에서는 리캡 생성 버튼, 모달에서는 버튼 필요 x
   if (isMyProfile) {
     return renderIn === 'modal' ? null : (
-      <div className="relative">
+      <div className={styles.recap}>
         {/* ⚠️ 리캡 기능 구현 이후 삭제 예정 - 클릭 시 '준비중' 둥실 안내 */}
         {isShowingRecapHint && (
-          // 바깥: 가로 중앙 정렬 / 안쪽: 위로 둥실 떠오르며 페이드아웃 (transform 충돌 방지)
-          <span className="pointer-events-none absolute bottom-full left-1/2 -translate-x-1/2 mb-1">
-            <span className="block whitespace-nowrap text-sm font-bold text-primary animate-float-up">🚧 준비중!</span>
+          <span className={styles.hint}>
+            <span className={styles.hintText}>🚧 준비중!</span>
           </span>
         )}
         <Button
