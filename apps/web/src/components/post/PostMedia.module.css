@@ -22,6 +22,11 @@
     height: 100%;
   }
 
+  /* 놓은 뒤에만 미끄러진다. 끄는 동안에는 손가락을 바로 따라간다 */
+  .track[data-transitioning='true'] {
+    transition: transform 250ms ease-out;
+  }
+
   .slide {
     position: relative;
     flex-shrink: 0;

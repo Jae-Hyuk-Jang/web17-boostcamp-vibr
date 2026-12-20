@@ -51,7 +51,7 @@ export default function PostCard({ post, onPlay, onPlayAll, onUserClick, onOpenD
       </div>
 
       <div className={styles.mediaSection}>
-        <PostMedia post={post} variant="card" onPlay={onPlay} onPlayAll={onPlayAll} onClickContainer={handleOpenDetail} />
+        <PostMedia post={post} variant="card" onPlay={onPlay} onPlayAll={onPlayAll} />
       </div>
 
       <div className={styles.footer}>
