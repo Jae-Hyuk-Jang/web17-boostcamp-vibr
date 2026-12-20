@@ -6,7 +6,7 @@ import type {
   GetPlaylistDetailResDto,
   PlaylistResDto,
   UpdateMusicsOrderOfPlaylistReqDto,
-  UpdateTitlePlaylitReqDto,
+  UpdateTitlePlaylistReqDto,
 } from '@repo/dto';
 
 /** [GET] 로그인한 사용자의 플레이리스트 목록(보관함). 곡은 담지 않은 미리보기다 */
@@ -28,7 +28,7 @@ export const createPlaylist = async (): Promise<PlaylistResDto> => {
 };
 
 /** [PATCH] 플레이리스트 제목 바꾸기 */
-export const updatePlaylistTitle = async (playlistId: string, dto: UpdateTitlePlaylitReqDto): Promise<void> => {
+export const updatePlaylistTitle = async (playlistId: string, dto: UpdateTitlePlaylistReqDto): Promise<void> => {
   await internalClient.patch(`/playlist/${playlistId}`, dto);
 };
 
