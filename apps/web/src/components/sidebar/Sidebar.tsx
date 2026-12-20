@@ -27,139 +27,85 @@ const isDrawerItem = (type: SidebarItemTypeValues): boolean => (drawerTypes as r
 const needLogin = (type: SidebarItemTypeValues) => {
   return type === SidebarItemType.PROFILE || type === SidebarItemType.ARCHIVE || type === SidebarItemType.SETTING;
 };
+/** 주소의 첫 마디가 메뉴다(/profile/{id}는 프로필) */
+const itemFromPath = (pathname: string) => (pathname === '/' ? SidebarItemType.HOME : (pathname.split('/')[1] as SidebarItemTypeValues));
 
 export default function Sidebar() {
   const router = useRouter();
   const pathname = usePathname();
-
-  const openModal = useModalStore((s) => s.openModal);
-  const { isAuthenticated, isLoading } = useAuthMe();
   const requireLogin = useRequireLogin();
-
   const { data: unreadNotiCount = 0 } = useUnreadNotiCount();
 
-  const initialActiveItem = pathname === '/' ? SidebarItemType.HOME : (pathname.split('/')[1] as SidebarItemTypeValues);
-
   const [isExpanded, setIsExpanded] = useState(false);
-  const [activeItem, setActiveItem] = useState<SidebarItemTypeValues>(initialActiveItem);
   const [activeDrawer, setActiveDrawer] = useState<SidebarItemTypeValues | null>(null);
+  // 드로어가 열려 있으면 그 메뉴를, 아니면 지금 주소의 메뉴를 강조한다
+  const activeItem = activeDrawer ?? itemFromPath(pathname);
 
-  // 드로어 너비 드래그 조절 (검색·알림 드로어가 동일 너비 공유)
-  const {
-    width: drawerWidth,
-    isDragging: isDrawerResizing,
-    onPointerDown: onDrawerResizePointerDown,
-  } = useResizable({ defaultWidth: 384, min: 256, max: 600, direction: 'right', storageKey: 'vibr:drawerWidth' });
+  // 검색·알림 드로어가 같은 너비를 쓴다
+  const { width, isDragging, onPointerDown } = useResizable({
+    defaultWidth: 384,
+    min: 256,
+    max: 600,
+    direction: 'right',
+    storageKey: 'vibr:drawerWidth',
+  });
+  const drawerFrame = { isSidebarExpanded: isExpanded, width, isResizing: isDragging, onResizePointerDown: onPointerDown };
 
-  // 사이드바 영역 클릭 여부 관리
   const sidebarRef = useRef<HTMLDivElement>(null);
-
-  // 드로어별 open/close 여부 상태 관리
-  const isSearchOpen = activeDrawer === SidebarItemType.SEARCH;
-  const isNotificationOpen = activeDrawer === SidebarItemType.NOTIFICATION;
-
-  const handleToggleSidebar = () => setIsExpanded((prev) => !prev);
-
-  const handleCloseDrawer = () => setActiveDrawer(null);
-
-  const handleOpenDrawer = (type: SidebarItemTypeValues) => {
-    setActiveDrawer((currentDrawer) => {
-      if (currentDrawer === type) {
-        return null;
-      }
-
-      if (isExpanded) setIsExpanded(false);
-      return type;
-    });
-  };
-
-  const handleMyProfileNavigate = (meId: string) => {
-    setActiveItem(SidebarItemType.PROFILE);
-    router.push(`/profile/${meId}`);
-  };
-
-  const handleNavigate = (type: SidebarItemTypeValues) => {
-    setActiveItem(type);
-    router.push(type === SidebarItemType.HOME ? '/' : `/${type}`);
-  };
+  const closeDrawer = () => setActiveDrawer(null);
 
   const handleItemClick = async (type: SidebarItemTypeValues) => {
-    // 드로어 아이콘 클릭 시 토글 로직 수행
+    // 드로어 메뉴는 누를 때마다 열고 닫는다. 열 때는 펼친 사이드바를 접어 드로어 자리를 만든다
     if (isDrawerItem(type)) {
-      setActiveItem(type);
-      handleOpenDrawer(type);
+      if (activeDrawer === type) {
+        closeDrawer();
+        return;
+      }
+      setIsExpanded(false);
+      setActiveDrawer(type);
       return;
     }
 
-    // 일반 메뉴 아이템 클릭 시, 열려 있는 드로어를 닫고 페이지 이동/모달 오픈
-    handleCloseDrawer();
-
-    const meId = needLogin(type) ? await requireLogin() : null;
-    if (needLogin(type) && !meId) return;
-
-    if (type === SidebarItemType.PROFILE && meId) handleMyProfileNavigate(meId);
-    else handleNavigate(type);
-  };
-
-  const handleOpenWriteModal = async () => {
-    if (await requireLogin()) openModal(MODAL_TYPES.WRITE);
-  };
-
-  const handleLoginButtonClick = () => {
-    if (isLoading) return;
-
-    if (!isAuthenticated) {
-      openModal(MODAL_TYPES.LOGIN);
+    closeDrawer();
+    if (!needLogin(type)) {
+      router.push(type === SidebarItemType.HOME ? '/' : `/${type}`);
       return;
     }
-
-    // 로그아웃: 토큰은 sessionStorage에만 있어 서버에 알릴 것이 없다. 지우고 새로 열어 인증 상태를 다시 읽는다
-    removeStorage('session', APP_ACCESS_TOKEN_STORAGE_KEY);
-    usePlayerStore.getState().clearQueue();
-    useModalStore.getState().closeModal();
-    clearGuestQueueSession();
-    window.location.assign('/');
+    const meId = await requireLogin();
+    if (meId) router.push(type === SidebarItemType.PROFILE ? `/profile/${meId}` : `/${type}`);
   };
-
-  useEffect(() => {
-    // 페이지 url 경로가 바뀔 때마다 사이드바 활성화 아이콘을 현재 pathname 기반으로 업데이트
-    setActiveItem(initialActiveItem);
-  }, [pathname, initialActiveItem]);
-
-  useEffect(() => {
-    // 드로어가 닫힐 때마다 사이드바 활성화 아이콘을 현재 pathname 기반으로 업데이트
-    if (!activeDrawer) setActiveItem(initialActiveItem);
-  }, [activeDrawer, initialActiveItem]);
 
   // 드로어에서 연 모달·확인창은 sidebarRef 밖에 그려지지만, 그 위를 누른 것은 바깥 클릭으로 보지 않는다
-  const handleMouseDownOutside = () => {
-    if (!hasOpenLayer()) handleCloseDrawer();
-  };
-  useOutsideMouseDown(sidebarRef, activeDrawer !== null, handleMouseDownOutside);
+  useOutsideMouseDown(sidebarRef, activeDrawer !== null, () => {
+    if (!hasOpenLayer()) closeDrawer();
+  });
 
   useEffect(() => {
-    // ESC 키로 열린 드로어 닫기 (모달이나 확인창이 떠 있으면 그것이 먼저 닫힌다)
-    const handleEsc = (event: KeyboardEvent) => {
-      if (event.key !== 'Escape' || hasOpenLayer()) return;
-      if (activeDrawer) setActiveDrawer(null);
+    if (activeDrawer === null) return;
+    // 모달이나 확인창이 떠 있으면 그것이 먼저 닫힌다
+    const handleKeyDown = (event: KeyboardEvent) => {
+      if (event.key === 'Escape' && !hasOpenLayer()) setActiveDrawer(null);
     };
-
-    document.addEventListener('keydown', handleEsc);
-    return () => document.removeEventListener('keydown', handleEsc);
+    document.addEventListener('keydown', handleKeyDown);
+    return () => document.removeEventListener('keydown', handleKeyDown);
   }, [activeDrawer]);
 
   return (
     <div className={styles.sidebar} ref={sidebarRef}>
-      {/* 메뉴 버튼 영역 */}
       <nav className={styles.nav} data-expanded={isExpanded}>
         <div className={styles.top}>
           <div className={styles.topRow}>
-            <button type="button" onClick={handleToggleSidebar} className={styles.toggle} title={isExpanded ? '사이드바 닫기' : '사이드바 열기'}>
+            <button
+              type="button"
+              onClick={() => setIsExpanded((prev) => !prev)}
+              className={styles.toggle}
+              title={isExpanded ? '사이드바 닫기' : '사이드바 열기'}
+            >
               <Menu className={styles.icon} />
             </button>
 
             {isExpanded && (
-              <button type="button" onClick={() => handleNavigate(SidebarItemType.HOME)}>
+              <button type="button" onClick={() => router.push('/')}>
                 <span className={styles.logo}>VIBR</span>
               </button>
             )}
@@ -184,51 +130,68 @@ export default function Sidebar() {
 
             <div className={styles.divider} />
 
-            <button type="button" onClick={handleOpenWriteModal} className={styles.write} title="추천">
-              <Plus className={styles.icon} />
-              {isExpanded && <span className={styles.label}>추천</span>}
-            </button>
+            <WriteButton isExpanded={isExpanded} />
           </div>
         </div>
 
-        {/* 로그인/로그아웃 토글 버튼 */}
-        <button
-          type="button"
-          onClick={handleLoginButtonClick}
-          disabled={isLoading}
-          className={styles.login}
-          title={isAuthenticated ? '로그아웃' : '로그인'}
-        >
-          {isAuthenticated ? <LogOut className={styles.icon} /> : <LogIn className={styles.icon} />}
-          {isExpanded && (
-            <span className={`${styles.label} ${styles.loginLabel}`}>{isLoading ? '...' : isAuthenticated ? '로그아웃' : '로그인'}</span>
-          )}
-        </button>
+        <LoginButton isExpanded={isExpanded} />
       </nav>
 
       {/* 1. 검색 */}
-      <Drawer
-        isOpen={isSearchOpen}
-        isSidebarExpanded={isExpanded}
-        title="검색"
-        width={drawerWidth}
-        isResizing={isDrawerResizing}
-        onResizePointerDown={onDrawerResizePointerDown}
-      >
-        <Search enabled={isSearchOpen} />
+      <Drawer {...drawerFrame} isOpen={activeDrawer === SidebarItemType.SEARCH} title="검색">
+        <Search enabled={activeDrawer === SidebarItemType.SEARCH} />
       </Drawer>
 
       {/* 2. 알림 */}
-      <Drawer
-        isOpen={isNotificationOpen}
-        isSidebarExpanded={isExpanded}
-        title="알림"
-        width={drawerWidth}
-        isResizing={isDrawerResizing}
-        onResizePointerDown={onDrawerResizePointerDown}
-      >
-        <Noti onNavigate={handleCloseDrawer} />
+      <Drawer {...drawerFrame} isOpen={activeDrawer === SidebarItemType.NOTIFICATION} title="알림">
+        <Noti onNavigate={closeDrawer} />
       </Drawer>
     </div>
+  );
+}
+
+type ButtonProps = { isExpanded: boolean };
+
+/** 글쓰기 모달을 연다. 로그인하지 않았으면 로그인 창을 연다 */
+function WriteButton({ isExpanded }: ButtonProps) {
+  const openModal = useModalStore((s) => s.openModal);
+  const requireLogin = useRequireLogin();
+
+  const handleClick = async () => {
+    if (await requireLogin()) openModal(MODAL_TYPES.WRITE);
+  };
+
+  return (
+    <button type="button" onClick={handleClick} className={styles.write} title="추천">
+      <Plus className={styles.icon} />
+      {isExpanded && <span className={styles.label}>추천</span>}
+    </button>
+  );
+}
+
+/** 로그인 창을 열거나 로그아웃한다. 로그인 정보를 받는 동안에는 누를 수 없다 */
+function LoginButton({ isExpanded }: ButtonProps) {
+  const openModal = useModalStore((s) => s.openModal);
+  const { isAuthenticated, isLoading } = useAuthMe();
+  const label = isAuthenticated ? '로그아웃' : '로그인';
+
+  const handleClick = () => {
+    if (!isAuthenticated) {
+      openModal(MODAL_TYPES.LOGIN);
+      return;
+    }
+    // 토큰은 sessionStorage에만 있어 서버에 알릴 것이 없다. 지우고 새로 열어 인증 상태를 다시 읽는다
+    removeStorage('session', APP_ACCESS_TOKEN_STORAGE_KEY);
+    usePlayerStore.getState().clearQueue();
+    useModalStore.getState().closeModal();
+    clearGuestQueueSession();
+    window.location.assign('/');
+  };
+
+  return (
+    <button type="button" onClick={handleClick} disabled={isLoading} className={styles.login} title={label}>
+      {isAuthenticated ? <LogOut className={styles.icon} /> : <LogIn className={styles.icon} />}
+      {isExpanded && <span className={`${styles.label} ${styles.loginLabel}`}>{isLoading ? '...' : label}</span>}
+    </button>
   );
 }
