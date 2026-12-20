@@ -15,13 +15,13 @@ import { useResizable } from '@/hooks/useResizable';
 
 import Drawer from './Drawer';
 import MenuButton from './MenuButton';
-import { NotiDrawerContent } from '../noti';
+import { Noti } from '@/components/noti';
 
 import { APP_ACCESS_TOKEN_STORAGE_KEY } from '@/constants/auth';
 import { removeStorage } from '@/utils/storage';
 import { useUnreadNotiCount } from '@/services/cache/noti';
 
-const SearchDrawerContent = lazy(() => import('@/components/search/SearchDrawerContent'));
+const Search = lazy(() => import('@/components/search/Search'));
 const isDrawerItem = (type: SidebarItemTypeValues): boolean => (drawerTypes as readonly SidebarItemTypeValues[]).includes(type);
 const needLogin = (type: SidebarItemTypeValues) => {
   return type === SidebarItemType.PROFILE || type === SidebarItemType.ARCHIVE || type === SidebarItemType.SETTING;
@@ -236,7 +236,7 @@ export default function Sidebar() {
         isResizing={isDrawerResizing}
         onResizePointerDown={onDrawerResizePointerDown}
       >
-        <SearchDrawerContent enabled={isSearchOpen} />
+        <Search enabled={isSearchOpen} />
       </Drawer>
 
       {/* 2. 알림 */}
@@ -248,7 +248,7 @@ export default function Sidebar() {
         isResizing={isDrawerResizing}
         onResizePointerDown={onDrawerResizePointerDown}
       >
-        <NotiDrawerContent onNavigate={handleCloseDrawer} />
+        <Noti onNavigate={handleCloseDrawer} />
       </Drawer>
     </div>
   );

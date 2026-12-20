@@ -13,7 +13,7 @@ import Button from '@/ui/Button';
 import LoadingSpinner from '@/ui/LoadingSpinner';
 import StateMessage from '@/ui/StateMessage';
 
-export default function NotiDrawerContent({ onNavigate }: { onNavigate?: () => void }) {
+export default function Noti({ onNavigate }: { onNavigate?: () => void }) {
   const openModal = useModalStore((s) => s.openModal);
   const router = useRouter();
 

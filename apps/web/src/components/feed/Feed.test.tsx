@@ -3,7 +3,7 @@ import { useInView } from 'react-intersection-observer';
 import type { FeedShelfDto, FeedShelfItemDto, MusicResponseDto } from '@repo/dto';
 import { FeedShelfKey, MusicProvider } from '@repo/dto/values';
 
-import FeedView from './FeedView';
+import Feed from './Feed';
 import { feedKeys } from '@/services/cache/queryKeys';
 import { MODAL_TYPES, useModalStore, usePlayerStore } from '@/stores';
 import { createTestQueryClient, createQueryClientWrapper } from '@/test-utils/QueryClientWrapper';
@@ -43,11 +43,11 @@ const item = (id: string, overrides: Partial<FeedShelfItemDto> = {}): FeedShelfI
 
 const shelf = (key: FeedShelfKey, items: FeedShelfItemDto[], nextCursor?: string): FeedShelfDto => ({ key, items, nextCursor });
 
-const renderFeedView = (queryClient = createTestQueryClient()) => render(<FeedView />, { wrapper: createQueryClientWrapper(queryClient) });
+const renderFeed = (queryClient = createTestQueryClient()) => render(<Feed />, { wrapper: createQueryClientWrapper(queryClient) });
 
 const shelfSection = (title: string) => screen.getByRole('region', { name: title });
 
-describe('FeedView — 출처별 선반', () => {
+describe('Feed — 출처별 선반', () => {
   beforeEach(() => {
     jest.clearAllMocks();
     mockUseInView.mockReturnValue({ ref: jest.fn(), inView: false });
@@ -59,7 +59,7 @@ describe('FeedView — 출처별 선반', () => {
       shelves: [shelf(FeedShelfKey.TRENDING, [item('t1')]), shelf(FeedShelfKey.RECENT, [item('r1'), item('r2')])],
     });
 
-    renderFeedView();
+    renderFeed();
 
     const headings = await screen.findAllByRole('heading', { level: 2 });
     expect(headings.map((h) => h.textContent)).toEqual(['지금 인기', '새로 올라온']);
@@ -75,7 +75,7 @@ describe('FeedView — 출처별 선반', () => {
   it('받는 동안에는 피드를 불러오는 중이라고 알린다', () => {
     getFeedShelves.mockReturnValue(new Promise(() => undefined));
 
-    renderFeedView();
+    renderFeed();
 
     expect(screen.getByRole('status')).toHaveTextContent('피드를 불러오는 중...');
   });
@@ -83,7 +83,7 @@ describe('FeedView — 출처별 선반', () => {
   it('보여 줄 선반이 없으면 빈 상태를 보여 준다', async () => {
     getFeedShelves.mockResolvedValue({ shelves: [] });
 
-    renderFeedView();
+    renderFeed();
 
     expect(await screen.findByText('아직 공개된 플레이리스트가 없어요.')).toBeInTheDocument();
   });
@@ -91,7 +91,7 @@ describe('FeedView — 출처별 선반', () => {
   it('불러오지 못하면 다시 시도할 수 있다', async () => {
     getFeedShelves.mockRejectedValueOnce(new Error('fail')).mockResolvedValue({ shelves: [shelf(FeedShelfKey.RECENT, [item('r1')])] });
 
-    renderFeedView();
+    renderFeed();
 
     fireEvent.click(await screen.findByRole('button', { name: '다시 시도' }));
     expect(await screen.findByText('플리 r1')).toBeInTheDocument();
@@ -100,7 +100,7 @@ describe('FeedView — 출처별 선반', () => {
   it('커버를 누르면 반응 기록 id로 상세 모달을 연다', async () => {
     getFeedShelves.mockResolvedValue({ shelves: [shelf(FeedShelfKey.RECENT, [item('r1')])] });
 
-    renderFeedView();
+    renderFeed();
     fireEvent.click(await screen.findByRole('button', { name: '플리 r1 열기' }));
 
     expect(useModalStore.getState().modalType).toBe(MODAL_TYPES.POST_DETAIL);
@@ -113,7 +113,7 @@ describe('FeedView — 출처별 선반', () => {
     const target = item('r1');
     getFeedShelves.mockResolvedValue({ shelves: [shelf(FeedShelfKey.RECENT, [target])] });
 
-    renderFeedView();
+    renderFeed();
     fireEvent.click(await screen.findByRole('button', { name: '플리 r1 전체 재생' }));
 
     expect(playAll).toHaveBeenCalledWith(target.musics);
@@ -122,7 +122,7 @@ describe('FeedView — 출처별 선반', () => {
   it('곡이 없는 플레이리스트에는 재생 버튼이 없다', async () => {
     getFeedShelves.mockResolvedValue({ shelves: [shelf(FeedShelfKey.RECENT, [item('r1', { musics: [] })])] });
 
-    renderFeedView();
+    renderFeed();
 
     expect(await screen.findByText('플리 r1')).toBeInTheDocument();
     expect(screen.queryByRole('button', { name: '플리 r1 전체 재생' })).not.toBeInTheDocument();
@@ -134,7 +134,7 @@ describe('FeedView — 출처별 선반', () => {
     const QueryWrapper = createQueryClientWrapper(createTestQueryClient());
     const LinkWrapper = createLinkRouterWrapper(push);
 
-    render(<FeedView />, {
+    render(<Feed />, {
       wrapper: ({ children }) => (
         <QueryWrapper>
           <LinkWrapper>{children}</LinkWrapper>
@@ -153,7 +153,7 @@ describe('FeedView — 출처별 선반', () => {
     getFeedShelfPage.mockResolvedValue({ items: [item('r2')], nextCursor: undefined });
     mockUseInView.mockReturnValue({ ref: jest.fn(), inView: true });
 
-    renderFeedView();
+    renderFeed();
 
     expect(await screen.findByText('플리 r2')).toBeInTheDocument();
     expect(getFeedShelfPage).toHaveBeenCalledTimes(1);
@@ -169,7 +169,7 @@ describe('FeedView — 출처별 선반', () => {
     getFeedShelfPage.mockResolvedValue({ items: [item('t1'), item('t2')], nextCursor: undefined });
     mockUseInView.mockReturnValue({ ref: jest.fn(), inView: true });
 
-    renderFeedView();
+    renderFeed();
 
     expect(await screen.findByText('플리 t2')).toBeInTheDocument();
     const titles = within(shelfSection('지금 인기'))
@@ -182,7 +182,7 @@ describe('FeedView — 출처별 선반', () => {
     getFeedShelves.mockResolvedValue({ shelves: [shelf(FeedShelfKey.RECENT, [item('r1')])] });
     mockUseInView.mockReturnValue({ ref: jest.fn(), inView: true });
 
-    renderFeedView();
+    renderFeed();
 
     expect(await screen.findByText('플리 r1')).toBeInTheDocument();
     expect(getFeedShelfPage).not.toHaveBeenCalled();
@@ -193,7 +193,7 @@ describe('FeedView — 출처별 선반', () => {
     getFeedShelfPage.mockRejectedValueOnce(new Error('fail')).mockResolvedValue({ items: [item('r2')] });
     mockUseInView.mockReturnValue({ ref: jest.fn(), inView: true });
 
-    renderFeedView();
+    renderFeed();
 
     const retry = await screen.findByRole('button', { name: /다시 시도/ });
     expect(getFeedShelfPage).toHaveBeenCalledTimes(1);
@@ -205,7 +205,7 @@ describe('FeedView — 출처별 선반', () => {
   it('선반을 처음 그릴 때는 선반 목록의 첫 페이지를 쓰고 따로 받지 않는다', async () => {
     getFeedShelves.mockResolvedValue({ shelves: [shelf(FeedShelfKey.RECENT, [item('r1')], 'cursor-1')] });
 
-    renderFeedView();
+    renderFeed();
 
     expect(await screen.findByText('플리 r1')).toBeInTheDocument();
     expect(getFeedShelfPage).not.toHaveBeenCalled();
@@ -219,7 +219,7 @@ describe('FeedView — 출처별 선반', () => {
     mockUseInView.mockReturnValue({ ref: jest.fn(), inView: true });
     const queryClient = createTestQueryClient();
 
-    renderFeedView(queryClient);
+    renderFeed(queryClient);
     expect(await screen.findByText('플리 r2')).toBeInTheDocument();
     getFeedShelfPage.mockClear();
 
@@ -242,7 +242,7 @@ describe('FeedView — 출처별 선반', () => {
     getFeedShelfPage.mockResolvedValue({ items: [item('r2')] });
     const queryClient = createTestQueryClient();
 
-    renderFeedView(queryClient);
+    renderFeed(queryClient);
     expect(await screen.findByText('플리 r1')).toBeInTheDocument();
 
     await act(async () => {

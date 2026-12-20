@@ -3,7 +3,9 @@
 import { useRef, useState, useEffect } from 'react';
 import { X } from 'lucide-react';
 
-import { QueueList, MiniPlayerBar, NowPlaying } from './index';
+import MiniPlayerBar from './MiniPlayerBar';
+import NowPlaying from './NowPlaying';
+import QueueList from './QueueList';
 import { useQueueSync } from '@/hooks/player/useQueueSync';
 import { useGuestQueueSession } from '@/hooks/player/useGuestQueueSession';
 import { useYouTubeVisiblePlayback } from '@/hooks/player/useYouTubeVisiblePlayback';

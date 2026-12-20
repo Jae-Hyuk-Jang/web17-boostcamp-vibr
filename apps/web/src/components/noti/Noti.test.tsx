@@ -2,7 +2,7 @@ import { fireEvent, render, screen, waitFor } from '@testing-library/react';
 import type { QueryClient } from '@tanstack/react-query';
 import type { NotiResponseDto } from '@repo/dto';
 
-import NotiDrawerContent from './NotiDrawerContent';
+import Noti from './Noti';
 import { notiKeys } from '@/services/cache/queryKeys';
 import { seedAuthMe } from '@/test-utils/authMeTestUtils';
 import { createQueryClientWrapper, createTestQueryClient } from '@/test-utils/QueryClientWrapper';
@@ -32,11 +32,11 @@ const noti = (id: string, isRead: boolean, createdAt: string) =>
 const renderDrawer = (setup: (queryClient: QueryClient) => void) => {
   const queryClient = createTestQueryClient();
   setup(queryClient);
-  render(<NotiDrawerContent />, { wrapper: createQueryClientWrapper(queryClient) });
+  render(<Noti />, { wrapper: createQueryClientWrapper(queryClient) });
   return queryClient;
 };
 
-describe('NotiDrawerContent — 알림 화면', () => {
+describe('Noti — 알림 화면', () => {
   beforeEach(() => jest.clearAllMocks());
 
   it('로그인하지 않았으면 로그인 안내를 보여 주고 받지 않는다', () => {

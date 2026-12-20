@@ -2,7 +2,7 @@ import { fireEvent, render, screen, waitFor } from '@testing-library/react';
 import type { QueryClient } from '@tanstack/react-query';
 import { ConsentType } from '@repo/dto/values';
 import { createQueryClientWrapper, createTestQueryClient } from '@/test-utils/QueryClientWrapper';
-import PrivacyConsentView from './PrivacyConsentView';
+import PrivacyConsent from './PrivacyConsent';
 
 jest.mock('@/services/api/internal/privacy', () => ({
   getRecentConsents: jest.fn(),
@@ -24,10 +24,10 @@ const consents = (terms: boolean, privacy: boolean) => ({
 });
 
 const renderView = (queryClient: QueryClient = createTestQueryClient()) =>
-  render(<PrivacyConsentView />, { wrapper: createQueryClientWrapper(queryClient) });
+  render(<PrivacyConsent />, { wrapper: createQueryClientWrapper(queryClient) });
 const submitButton = () => screen.getByRole('button', { name: '동의 변경하기' });
 
-describe('PrivacyConsentView — 설정의 약관 화면', () => {
+describe('PrivacyConsent — 설정의 약관 화면', () => {
   beforeEach(() => {
     jest.clearAllMocks();
   });

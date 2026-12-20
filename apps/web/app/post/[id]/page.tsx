@@ -1,7 +1,7 @@
 import { notFound } from 'next/navigation';
 import { Metadata } from 'next';
 import type { PostResponseDto } from '@repo/dto';
-import { FeedView } from '@/components/feed';
+import { Feed } from '@/components/feed';
 import { SharedPostDetailOpener } from '@/components/post-detail';
 
 interface Props {
@@ -47,7 +47,7 @@ export default async function PostPage({ params }: Props) {
   return (
     <>
       <SharedPostDetailOpener postId={post.id} />
-      <FeedView />
+      <Feed />
     </>
   );
 }

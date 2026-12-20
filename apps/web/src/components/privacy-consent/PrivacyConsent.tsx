@@ -5,7 +5,7 @@ import PrivacyConsentForm from './PrivacyConsentForm';
 import LoadingSpinner from '@/ui/LoadingSpinner';
 import StateMessage from '@/ui/StateMessage';
 
-export default function PrivacyConsentView() {
+export default function PrivacyConsent() {
   // 저장한 뒤의 기준값도 이 캐시에서 온다(저장 훅이 캐시를 고친다). 화면 상태로 복사해 두지 않는다
   const { data: consents, isLoading, refetch } = useRecentConsents();
 

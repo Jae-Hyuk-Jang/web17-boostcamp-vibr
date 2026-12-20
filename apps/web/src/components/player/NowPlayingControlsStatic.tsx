@@ -1,11 +1,86 @@
 'use client';
 
 import { useRef, useState } from 'react';
-import { VolumeX, Volume1, Volume2 } from 'lucide-react';
+import { Pause, Play, SkipBack, SkipForward, VolumeX, Volume1, Volume2 } from 'lucide-react';
 import { useOutsideMouseDown } from '@/hooks/useOutsideMouseDown';
 import Slider from '@/ui/Slider';
+import Button from '@/ui/Button';
 
 type Props = {
+  enabled: boolean;
+
+  isPlaying: boolean;
+  canPrev: boolean;
+  canNext: boolean;
+
+  onClearPlayError: () => void;
+  onTogglePlay: () => void;
+  onPrev: () => void;
+  onNext: () => void;
+
+  volume: number;
+  onVolumeChange: (v: number) => void;
+};
+
+export default function NowPlayingControlsStatic({
+  enabled,
+  isPlaying,
+  canPrev,
+  canNext,
+  onClearPlayError,
+  onTogglePlay,
+  onPrev,
+  onNext,
+  volume,
+  onVolumeChange,
+}: Props) {
+  return (
+    <div className="relative flex items-center justify-center gap-4">
+      <div className="w-5 aspect-square" />
+      <Button
+        variant="ghost"
+        size="icon"
+        onClick={() => {
+          onClearPlayError();
+          onPrev();
+        }}
+        disabled={!enabled || !canPrev}
+        aria-label={canPrev ? '이전 곡' : '이전 곡 없음'}
+      >
+        <SkipBack />
+      </Button>
+
+      <Button
+        size="icon-lg"
+        onClick={() => {
+          onClearPlayError();
+          onTogglePlay();
+        }}
+        disabled={!enabled}
+        aria-label={isPlaying ? '일시정지' : '재생'}
+      >
+        {enabled && isPlaying ? <Pause /> : <Play className="ml-0.5" />}
+      </Button>
+
+      <Button
+        variant="ghost"
+        size="icon"
+        onClick={() => {
+          onClearPlayError();
+          onNext();
+        }}
+        disabled={!enabled || !canNext}
+        aria-label={canNext ? '다음 곡' : '다음 곡 없음'}
+      >
+        <SkipForward />
+      </Button>
+
+      <VolumeControl value={volume} onChange={onVolumeChange} disabled={!enabled} />
+    </div>
+  );
+}
+
+type VolumeControlProps = {
   value: number; // 0~1
   onChange: (value: number) => void;
   disabled?: boolean;
@@ -17,7 +92,7 @@ const getVolumeIcon = (value: number) => {
   return Volume2;
 };
 
-export default function VolumeControl({ value, onChange, disabled = false }: Props) {
+function VolumeControl({ value, onChange, disabled = false }: VolumeControlProps) {
   const [isOpen, setIsOpen] = useState(false);
   const wrapRef = useRef<HTMLDivElement | null>(null);
   const Icon = getVolumeIcon(value);

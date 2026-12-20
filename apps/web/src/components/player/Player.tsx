@@ -13,7 +13,7 @@ const MINI_PLAYER_BAR_HEIGHT = 'h-16';
  * - 데스크탑(lg≥1024)에서만 너비 드래그 조절 + 왼쪽 가장자리 핸들
  * - 모바일에서는 하단 스트립(w-full)이라 너비 고정, 핸들 미렌더
  */
-export default function ResizableRightPanel() {
+export default function Player() {
   const isMobile = useIsMobile();
   const { width, isDragging, onPointerDown } = useResizable({
     defaultWidth: 380, // lg:w-95 = 95 * 0.25rem = 380px

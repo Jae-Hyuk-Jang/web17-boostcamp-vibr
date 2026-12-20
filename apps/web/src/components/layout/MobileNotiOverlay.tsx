@@ -9,7 +9,7 @@ import { usePathname } from 'next/navigation';
 import { useNotiOverlayStore } from '@/stores/useNotiOverlayStore';
 import { dismissWith, useCloseOnBackOrEscape } from '@/hooks/useCloseOnBackOrEscape';
 import useIsMobile from '@/hooks/useIsMobile';
-import { NotiDrawerContent } from '@/components/noti';
+import { Noti } from '@/components/noti';
 import ErrorScreen from '@/ui/ErrorScreen';
 import LoadingSpinner from '@/ui/LoadingSpinner';
 import Button from '@/ui/Button';
@@ -42,7 +42,7 @@ export default function MobileNotiOverlay() {
             <Drawer.Content className="flex-1 overflow-y-auto">
               <ErrorBoundary FallbackComponent={ErrorScreen}>
                 <Suspense fallback={<LoadingSpinner />}>
-                  <NotiDrawerContent />
+                  <Noti />
                 </Suspense>
               </ErrorBoundary>
             </Drawer.Content>

@@ -1,5 +1,5 @@
-import { FeedView } from '@/components/feed';
+import { Feed } from '@/components/feed';
 
 export default async function Home() {
-  return <FeedView />;
+  return <Feed />;
 }

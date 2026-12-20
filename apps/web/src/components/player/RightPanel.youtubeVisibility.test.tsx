@@ -19,10 +19,11 @@ jest.mock('@/hooks/useAuthMe', () => ({
   useAuthMe: () => ({ isAuthenticated: false, isLoading: true }),
 }));
 
-jest.mock('./index', () => ({
-  QueueList: () => null,
-  NowPlaying: () => <div data-testid="now-playing" />,
-  MiniPlayerBar: ({ onOpenFullPlayer }: { onOpenFullPlayer: () => void }) => (
+jest.mock('./QueueList', () => ({ __esModule: true, default: () => null }));
+jest.mock('./NowPlaying', () => ({ __esModule: true, default: () => <div data-testid="now-playing" /> }));
+jest.mock('./MiniPlayerBar', () => ({
+  __esModule: true,
+  default: ({ onOpenFullPlayer }: { onOpenFullPlayer: () => void }) => (
     <button type="button" onClick={onOpenFullPlayer}>
       풀 플레이어 열기
     </button>

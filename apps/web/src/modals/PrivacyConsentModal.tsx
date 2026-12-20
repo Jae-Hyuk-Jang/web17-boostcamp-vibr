@@ -1,6 +1,6 @@
 'use client';
 
-import { PrivacyConsentForm } from '@/components/setting';
+import { PrivacyConsentForm } from '@/components/privacy-consent';
 import { useModalStore } from '@/stores/useModalStore';
 import ModalShell from '@/ui/ModalShell';
 

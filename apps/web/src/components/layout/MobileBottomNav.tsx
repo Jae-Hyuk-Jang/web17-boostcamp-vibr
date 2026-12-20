@@ -2,7 +2,7 @@
 
 import React, { useState, lazy, Suspense, useEffect } from 'react';
 import { usePathname, useRouter } from 'next/navigation';
-import { Home, Box, Plus, Search, User } from 'lucide-react';
+import { Home, Box, Plus, Search as SearchIcon, User } from 'lucide-react';
 
 import { NAV_Z_INDEX, SidebarItemType } from '@/constants';
 import { useModalStore, MODAL_TYPES } from '@/stores';
@@ -10,7 +10,7 @@ import { useRequireLogin } from '@/hooks/useAuthMe';
 import LoadingSpinner from '@/ui/LoadingSpinner';
 import MobileBottomSheet from '@/ui/MobileBottomSheet';
 
-const SearchDrawerContent = lazy(() => import('@/components/search/SearchDrawerContent'));
+const Search = lazy(() => import('@/components/search/Search'));
 
 type NavItem = {
   key: string;
@@ -23,7 +23,7 @@ const navItems: NavItem[] = [
   { key: SidebarItemType.HOME, icon: Home, label: '홈' },
   { key: SidebarItemType.ARCHIVE, icon: Box, label: '보관함' },
   { key: 'create', icon: Plus, label: '추천', special: true },
-  { key: SidebarItemType.SEARCH, icon: Search, label: '검색' },
+  { key: SidebarItemType.SEARCH, icon: SearchIcon, label: '검색' },
   { key: SidebarItemType.PROFILE, icon: User, label: '프로필' },
 ];
 
@@ -75,7 +75,7 @@ export default function MobileBottomNav() {
     <>
       <MobileBottomSheet isOpen={isSearchOpen} title="검색" onClose={handleCloseSearch} className="h-[90vh]">
         <Suspense fallback={<LoadingSpinner />}>
-          <SearchDrawerContent enabled={isSearchOpen} />
+          <Search enabled={isSearchOpen} />
         </Suspense>
       </MobileBottomSheet>
 

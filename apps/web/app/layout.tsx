@@ -3,7 +3,7 @@ import './globals.css';
 import 'react-toastify/dist/ReactToastify.css';
 import { AuthLoginQueryHandler, Header, MobileBottomNav, PrivacyConsentGate, PwaInstallBanner, PwaRegister } from '@/components/layout';
 import { Sidebar } from '@/components/sidebar';
-import { ResizableRightPanel } from '@/components/player';
+import { Player } from '@/components/player';
 import ModalContainer from '@/modals/ModalContainer';
 import LoadingSpinner from '@/ui/LoadingSpinner';
 import MobileNotiOverlay from '@/components/layout/MobileNotiOverlay';
@@ -70,7 +70,7 @@ export default function RootLayout({
               </div>
 
               {/* 플레이어: 모바일 하단 스트립 / 데스크탑 우측 패널 (너비 드래그 조절) */}
-              <ResizableRightPanel />
+              <Player />
 
               {/* 모바일 하단 네비게이션 (flex 흐름 안에서 자연스럽게 맨 아래) */}
               <MobileBottomNav />
