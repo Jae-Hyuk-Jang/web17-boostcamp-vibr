@@ -9,41 +9,41 @@ import type {
   UpdateTitlePlaylitReqDto,
 } from '@repo/dto';
 
-// 보관함 목록 가져오기 (미리보기)
+/** [GET] 로그인한 사용자의 플레이리스트 목록(보관함). 곡은 담지 않은 미리보기다 */
 export const getAllPlaylists = async (): Promise<GetAllPlaylistsResDto['playlists']> => {
   const { data } = await internalClient.get<GetAllPlaylistsResDto>('/playlist');
-  return Array.isArray(data.playlists) ? data.playlists : [];
+  return data.playlists;
 };
 
-// 보관함 플레이리스트 하나 자세한 정보 가져오기 (상세보기)
+/** [GET] 플레이리스트 상세(곡 목록 포함) */
 export const getPlaylistDetail = async (playlistId: string): Promise<GetPlaylistDetailResDto> => {
   const { data } = await internalClient.get<GetPlaylistDetailResDto>(`/playlist/${playlistId}`);
   return data;
 };
 
-// 새로운 플리 추가
-export const createNewPlaylist = async (): Promise<PlaylistResDto> => {
+/** [POST] 새 비공개 플레이리스트 만들기 */
+export const createPlaylist = async (): Promise<PlaylistResDto> => {
   const { data } = await internalClient.post<PlaylistResDto>('/playlist');
   return data;
 };
 
-// 플리 제목 수정
-export const editTitleOfPlaylist = async (playlistId: string, dto: UpdateTitlePlaylitReqDto): Promise<void> => {
+/** [PATCH] 플레이리스트 제목 바꾸기 */
+export const updatePlaylistTitle = async (playlistId: string, dto: UpdateTitlePlaylitReqDto): Promise<void> => {
   await internalClient.patch(`/playlist/${playlistId}`, dto);
 };
 
-// 플리 삭제
+/** [DELETE] 플레이리스트 삭제 */
 export const deletePlaylist = async (playlistId: string): Promise<void> => {
   await internalClient.delete(`/playlist/${playlistId}`);
 };
 
-// 플리에 음악 추가
+/** [POST] 플레이리스트 끝에 곡 추가. 서버가 저장한 곡(DB id 포함)을 돌려준다 */
 export const addMusicsToPlaylist = async (playlistId: string, dto: AddMusicsToPlaylistReqDto): Promise<AddMusicsToPlaylistResDto> => {
   const { data } = await internalClient.post<AddMusicsToPlaylistResDto>(`/playlist/${playlistId}/music`, dto);
   return data;
 };
 
-// 플리 음악 순서 변경
-export const changeMusicOrderOfPlaylist = async (playlistId: string, dto: UpdateMusicsOrderOfPlaylistReqDto): Promise<void> => {
+/** [PUT] 플레이리스트의 곡 목록을 통째로 바꾼다(순서 바꾸기와 빼기). 남길 곡 id를 순서대로 보낸다 */
+export const updatePlaylistMusics = async (playlistId: string, dto: UpdateMusicsOrderOfPlaylistReqDto): Promise<void> => {
   await internalClient.put(`/playlist/${playlistId}/music`, dto);
 };

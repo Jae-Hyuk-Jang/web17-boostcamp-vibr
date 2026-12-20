@@ -1,4 +1,4 @@
-import type { CursorPageDto, PostResponseDto as Post, UpdatePostRequestDto } from '@repo/dto';
+import type { CursorPageDto, MusicRequestDto, PostResponseDto as Post, UpdatePostRequestDto } from '@repo/dto';
 import { internalClient } from './client';
 
 const DEFAULT_PROFILE_POSTS_LIMIT = 12;
@@ -15,13 +15,16 @@ export const getPostDetail = async (postId: string) => {
   return data;
 };
 
-/** [POST] 게시글 생성 (Post 생성 시 music upsert 후 post_music 생성) */
-export const createPost = async (formData: FormData) => {
-  await internalClient.post('/post', formData, {
-    headers: {
-      'Content-Type': 'multipart/form-data',
-    },
-  });
+/**
+ * [POST] 게시글 생성. 서버가 공개 플레이리스트와 반응 기록을 함께 만든다(없는 곡은 등록한다).
+ * 표지 파일이 있어 multipart로 보내고, 곡 목록은 JSON 문자열로 보낸다(CreatePostMultipartDto). 표지가 없으면 곡 표지를 쓴다
+ */
+export const createPost = async ({ content, musics, cover }: { content: string; musics: MusicRequestDto[]; cover: File | null }) => {
+  const formData = new FormData();
+  formData.append('content', content);
+  formData.append('musics', JSON.stringify(musics));
+  if (cover) formData.append('coverImgUrl', cover);
+  await internalClient.post('/post', formData, { headers: { 'Content-Type': 'multipart/form-data' } });
 };
 
 /** [DELETE] 게시글 삭제 */

@@ -23,7 +23,7 @@ interface PlaylistTitleFormProps {
 
 /** 플레이리스트 제목을 고치는 입력칸. 고치기 시작할 때 그린다. Enter는 저장, Escape는 취소다 */
 export default function PlaylistTitleForm({ playlistId, title, onClose, hasButtons = false, className = '' }: PlaylistTitleFormProps) {
-  const renamePlaylist = useRenamePlaylist(playlistId);
+  const { renamePlaylist, isPending } = useRenamePlaylist(playlistId);
   const [draft, setDraft] = useState(title);
   const nextTitle = draft.trim();
   const error = getLengthError(nextTitle, { max: MAX_PLAYLIST_TITLE_LENGTH });
@@ -67,7 +67,7 @@ export default function PlaylistTitleForm({ playlistId, title, onClose, hasButto
 
       {hasButtons && (
         <>
-          <Button variant="ghost" size="icon-sm" onClick={handleSave} aria-label="저장">
+          <Button variant="ghost" size="icon-sm" onClick={handleSave} isLoading={isPending} aria-label="저장">
             <Check />
           </Button>
           <Button variant="ghost" size="icon-sm" onClick={onClose} aria-label="취소">

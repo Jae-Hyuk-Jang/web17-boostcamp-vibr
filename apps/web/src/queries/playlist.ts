@@ -1,13 +1,13 @@
 'use client';
 
-import { queryOptions, useMutation, useQuery, useQueryClient, type QueryClient } from '@tanstack/react-query';
+import { queryOptions, useIsMutating, useMutation, useQuery, useQueryClient, type QueryClient } from '@tanstack/react-query';
 import type { GetPlaylistDetailResDto, MusicRequestDto, MusicResponseDto } from '@repo/dto';
 import {
   addMusicsToPlaylist,
-  changeMusicOrderOfPlaylist,
-  createNewPlaylist,
+  updatePlaylistMusics,
+  createPlaylist,
   deletePlaylist,
-  editTitleOfPlaylist,
+  updatePlaylistTitle,
   getAllPlaylists,
   getPlaylistDetail,
 } from '@/api/internal/playlist';
@@ -72,7 +72,7 @@ const markDetailStale = (queryClient: QueryClient, playlistId: string) =>
 export const useCreatePlaylist = () => {
   const queryClient = useQueryClient();
   return useMutation({
-    mutationFn: () => createNewPlaylist(),
+    mutationFn: () => createPlaylist(),
     meta: { errorMessage: '플레이리스트를 만들지 못했습니다.' },
     onSuccess: () => invalidateTargets(queryClient, invalidationTargets.playlistCreated()),
   });
@@ -84,9 +84,11 @@ export const useCreatePlaylist = () => {
  */
 export const useRenamePlaylist = (playlistId: string) => {
   const queryClient = useQueryClient();
+  const isPending = useIsMutating({ mutationKey: playlistKeys.rename(playlistId) }) > 0;
+
   const { mutate } = useMutation({
     mutationKey: playlistKeys.rename(playlistId),
-    mutationFn: (title: string) => editTitleOfPlaylist(playlistId, { title }),
+    mutationFn: (title: string) => updatePlaylistTitle(playlistId, { title }),
     meta: { errorMessage: '플레이리스트 이름을 바꾸지 못했습니다.' },
     onSuccess: async (_data, title) => {
       await updateDetail(queryClient, playlistId, (prev) => ({ ...prev, title }));
@@ -94,10 +96,12 @@ export const useRenamePlaylist = (playlistId: string) => {
     },
   });
 
-  return (title: string, options?: { onSuccess?: () => void }) => {
+  const renamePlaylist = (title: string, options?: { onSuccess?: () => void }) => {
     if (queryClient.isMutating({ mutationKey: playlistKeys.rename(playlistId) }) > 0) return;
     mutate(title, options);
   };
+
+  return { renamePlaylist, isPending };
 };
 
 /** 플레이리스트 삭제 */
@@ -135,7 +139,7 @@ export const useUpdatePlaylistMusics = () => {
   const queryClient = useQueryClient();
   return useMutation({
     mutationFn: ({ playlistId, musics }: { playlistId: string; musics: MusicResponseDto[] }) =>
-      changeMusicOrderOfPlaylist(playlistId, { musicIds: musics.map((music) => music.id) }),
+      updatePlaylistMusics(playlistId, { musicIds: musics.map((music) => music.id) }),
     meta: { errorMessage: '곡 목록을 바꾸지 못했습니다.' },
     onMutate: async ({ playlistId, musics }) => {
       let prevMusics: MusicResponseDto[] | undefined;

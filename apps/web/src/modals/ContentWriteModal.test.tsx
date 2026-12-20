@@ -80,7 +80,8 @@ const coverImg = () => screen.getByRole('button', { name: '표지 이미지 변�
 // 요청은 한 틱 뒤에 나간다. "요청하지 않았다"는 이만큼 기다린 뒤에 확인한다
 const flushRequests = () => act(async () => new Promise((resolve) => setTimeout(resolve, 0)));
 
-const sentForm = () => createPost.mock.calls[0]![0] as FormData;
+/** 글쓰기 요청에 넘긴 값(본문, 곡, 표지 파일) */
+const sentPost = () => createPost.mock.calls[0]![0] as { content: string; musics: unknown[]; cover: File | null };
 
 describe('ContentWriteModal', () => {
   const createObjectURL = jest.fn();
@@ -251,8 +252,8 @@ describe('ContentWriteModal', () => {
       fireEvent.click(submitButton());
 
       await waitFor(() => expect(createPost).toHaveBeenCalledTimes(1));
-      expect(sentForm().get('content')).toBe('좋은 노래');
-      expect(JSON.parse(sentForm().get('musics') as string)).toEqual([
+      expect(sentPost().content).toBe('좋은 노래');
+      expect(sentPost().musics).toEqual([
         {
           id: uuid(1),
           title: '곡1',
@@ -271,7 +272,7 @@ describe('ContentWriteModal', () => {
           durationMs: 1000,
         },
       ]);
-      expect(sentForm().get('coverImgUrl')).toBe(cover);
+      expect(sentPost().cover).toBe(cover);
     });
 
     it('표지를 고르지 않으면 표지 파일을 보내지 않는다', async () => {
@@ -280,7 +281,7 @@ describe('ContentWriteModal', () => {
       fireEvent.click(submitButton());
 
       await waitFor(() => expect(createPost).toHaveBeenCalledTimes(1));
-      expect(sentForm().has('coverImgUrl')).toBe(false);
+      expect(sentPost().cover).toBeNull();
     });
 
     it('등록하는 동안 버튼을 끄고, 성공하면 알리고 닫는다', async () => {

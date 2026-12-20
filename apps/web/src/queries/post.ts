@@ -48,7 +48,7 @@ const targetsOfLinkedPlaylist = (playlistId: string) => [...invalidationTargets.
 export const useCreatePost = () => {
   const queryClient = useQueryClient();
   return useMutation({
-    mutationFn: (formData: FormData) => createPost(formData),
+    mutationFn: (post: Parameters<typeof createPost>[0]) => createPost(post),
     meta: { errorMessage: '게시글을 등록하지 못했습니다.' },
     onSuccess: () => invalidateTargets(queryClient, invalidationTargets.playlistChanged()),
   });
@@ -83,6 +83,12 @@ export const useUpdatePostContent = () => {
 
 type LikeVariables = { postId: string; isLiked: boolean };
 
+/** 게시글 상세 캐시의 좋아요 상태만 바꾸는 갱신 함수. 그 사이 바뀐 댓글 수·본문은 그대로 둔다 */
+const withLike =
+  ({ isLiked, likeCount }: Pick<Post, 'isLiked' | 'likeCount'>) =>
+  (post: Post | undefined) =>
+    post ? { ...post, isLiked, likeCount } : post;
+
 /**
  * 좋아요 토글. 누르면 게시글 상세 캐시(카드와 상세 모달이 같이 본다)에 먼저 반영하고, 응답에 담긴 반영 직후의 상태로
  * 덮는다(그 사이 다른 사람의 좋아요 포함). 서버는 이미 그 상태여도 거절하지 않고 지금 상태를 돌려준다.
@@ -103,23 +109,15 @@ export const useTogglePostLike = (postId: string) => {
       // 진행 중인 상세 조회(창 포커스 때 다시 받기 등)가 늦게 끝나며 반영한 값을 덮지 않게 먼저 취소한다
       await queryClient.cancelQueries({ queryKey });
       const prev = queryClient.getQueryData<Post>(queryKey);
-      queryClient.setQueryData<Post>(queryKey, (post) =>
-        post ? { ...post, isLiked: like.isLiked, likeCount: post.likeCount + (like.isLiked ? 1 : -1) } : post,
-      );
+      if (prev) queryClient.setQueryData(queryKey, withLike({ isLiked: like.isLiked, likeCount: prev.likeCount + (like.isLiked ? 1 : -1) }));
       return { prev };
     },
     onError: (_error, like, context) => {
       const prev = context?.prev;
-      if (!prev) return;
-      // 그 사이 바뀐 댓글 수·본문은 두고 좋아요 상태만 되돌린다
-      queryClient.setQueryData<Post>(postKeys.detail(like.postId), (post) =>
-        post ? { ...post, isLiked: prev.isLiked, likeCount: prev.likeCount } : post,
-      );
+      if (prev) queryClient.setQueryData(postKeys.detail(like.postId), withLike(prev));
     },
     onSuccess: (state, like) => {
-      queryClient.setQueryData<Post>(postKeys.detail(like.postId), (post) =>
-        post ? { ...post, isLiked: state.isLiked, likeCount: state.likeCount } : post,
-      );
+      queryClient.setQueryData(postKeys.detail(like.postId), withLike(state));
       // 화면은 이미 바뀌었으므로 기다리지 않는다(기다리면 다른 화면을 다시 받는 동안 버튼이 잠긴다)
       void invalidateTargets(queryClient, invalidationTargets.likeChanged());
     },
@@ -189,11 +187,13 @@ type CreateCommentVariables = { content: string; author: UserDto };
 /**
  * 댓글 달기. 목록에 바로 보이게 임시 댓글을 넣고 댓글 수를 맞춘다. 성공하면 임시 댓글을 서버가 만든 댓글로 바꾸고,
  * 실패하면 그 댓글만 뺀다(그 사이 받아 온 다른 댓글은 그대로 둔다).
- * 진행 중인지는 보내는 순간 mutationKey로 기록되므로, queryClient.isMutating으로 같은 틱의 연타도 막을 수 있다.
+ * 같은 게시글의 댓글을 보내는 중이면 보내지 않는다. 진행 중 여부는 보내는 순간 기록되므로 같은 틱의 연타도 막는다.
  */
 export const useCreateComment = (postId: string) => {
   const queryClient = useQueryClient();
-  return useMutation({
+  const isPending = useIsMutating({ mutationKey: postKeys.createComment(postId) }) > 0;
+
+  const { mutate } = useMutation({
     mutationKey: postKeys.createComment(postId),
     mutationFn: ({ content }: CreateCommentVariables) => createComment({ postId, content }),
     meta: { errorMessage: '댓글을 등록하지 못했습니다.' },
@@ -213,4 +213,13 @@ export const useCreateComment = (postId: string) => {
       updateComments(queryClient, postId, (prev) => prev.filter((comment) => comment.id !== context.tmpId));
     },
   });
+
+  /** 댓글을 보낸다. 보냈으면 true, 앞의 댓글을 보내는 중이라 보내지 않았으면 false(입력한 글을 지우지 않게) */
+  const sendComment = (comment: CreateCommentVariables) => {
+    if (queryClient.isMutating({ mutationKey: postKeys.createComment(postId) }) > 0) return false;
+    mutate(comment);
+    return true;
+  };
+
+  return { sendComment, isPending };
 };

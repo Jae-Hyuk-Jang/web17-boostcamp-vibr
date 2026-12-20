@@ -110,11 +110,11 @@ describe('게시글 변경 훅 — 바꾼 뒤 갱신되는 캐시', () => {
   it('[경우 1] 글을 쓰면 보관함 목록도 갱신한다(글쓰기는 공개 플레이리스트를 만든다)', async () => {
     api.createPost.mockResolvedValue(undefined);
     const { queryClient, result } = setup(useCreatePost);
-    const formData = new FormData();
+    const post = { content: '좋은 노래', musics: [], cover: null };
 
-    await act(() => result.current.mutateAsync(formData));
+    await act(() => result.current.mutateAsync(post));
 
-    expect(api.createPost).toHaveBeenCalledWith(formData);
+    expect(api.createPost).toHaveBeenCalledWith(post);
     expect(invalidatedCaches(queryClient)).toEqual(['보관함 목록', '게시글 상세', '피드 선반', '프로필 게시물 목록']);
   });
 
@@ -300,10 +300,14 @@ describe('댓글 — 목록과 게시글 상세의 댓글 수를 함께 맞춘�
     const { queryClient, result } = setup(() => useCreateComment(POST_ID));
     queryClient.setQueryData<CommentDto[]>(postKeys.comments(POST_ID), []);
 
-    await act(() => result.current.mutateAsync({ content: '좋은 곡', author }));
+    act(() => {
+      result.current.sendComment({ content: '좋은 곡', author });
+    });
 
+    await waitFor(() =>
+      expect(commentsOf(queryClient)).toEqual([{ id: 'c-server', content: '좋은 곡', createdAt: '2026-03-01T00:00:00.000Z', author }]),
+    );
     expect(commentApi.createComment).toHaveBeenCalledWith({ postId: POST_ID, content: '좋은 곡' });
-    expect(commentsOf(queryClient)).toEqual([{ id: 'c-server', content: '좋은 곡', createdAt: '2026-03-01T00:00:00.000Z', author }]);
     expect(detailOf(queryClient)?.commentCount).toBe(1);
     expect(invalidatedCaches(queryClient)).toEqual([]);
   });
@@ -314,13 +318,32 @@ describe('댓글 — 목록과 게시글 상세의 댓글 수를 함께 맞춘�
     queryClient.setQueryData<CommentDto[]>(postKeys.comments(POST_ID), [comment('c1')]);
     queryClient.setQueryData<Post>(postKeys.detail(POST_ID), { ...post, commentCount: 1 });
 
-    await act(() => result.current.mutateAsync({ content: '실패할 댓글', author }).catch(() => undefined));
+    act(() => {
+      result.current.sendComment({ content: '실패할 댓글', author });
+    });
 
+    await waitFor(() => expect(toast.error).toHaveBeenCalledTimes(1));
     expect(commentsOf(queryClient)).toEqual([comment('c1')]);
     expect(detailOf(queryClient)?.commentCount).toBe(1);
     expect(invalidatedCaches(queryClient)).toEqual([]);
     expect(toast.error).toHaveBeenCalledTimes(1);
     expect(toast.error).toHaveBeenCalledWith('댓글을 등록하지 못했습니다.');
+  });
+
+  it('같은 게시글의 댓글을 보내는 중이면, 같은 틱에 다시 불러도 보내지 않고 false를 돌려준다', async () => {
+    commentApi.createComment.mockReturnValue(new Promise(() => undefined));
+    const { queryClient, result } = setup(() => useCreateComment(POST_ID));
+    queryClient.setQueryData<CommentDto[]>(postKeys.comments(POST_ID), []);
+    const isSent: boolean[] = [];
+
+    act(() => {
+      isSent.push(result.current.sendComment({ content: '첫 댓글', author }));
+      isSent.push(result.current.sendComment({ content: '두 번째 댓글', author }));
+    });
+
+    expect(isSent).toEqual([true, false]);
+    await waitFor(() => expect(result.current.isPending).toBe(true));
+    expect(commentApi.createComment).toHaveBeenCalledTimes(1);
   });
 
   it('댓글 목록을 받아 오면 게시글 상세의 댓글 수를 목록 길이에 맞추고, 조회가 실패하면 그대로 둔다', async () => {
@@ -357,7 +380,10 @@ describe('댓글 — 목록과 게시글 상세의 댓글 수를 함께 맞춘�
     await waitFor(() => expect(commentApi.getComments).toHaveBeenCalledTimes(1));
     const { result } = renderHook(() => useCreateComment(POST_ID), { wrapper });
 
-    await act(() => result.current.mutateAsync({ content: '새 댓글', author }));
+    act(() => {
+      result.current.sendComment({ content: '새 댓글', author });
+    });
+    await waitFor(() => expect(commentsOf(queryClient)).toEqual([{ ...comment('c-new'), content: '새 댓글' }]));
     await act(async () => {
       resolveOldList([]);
     });

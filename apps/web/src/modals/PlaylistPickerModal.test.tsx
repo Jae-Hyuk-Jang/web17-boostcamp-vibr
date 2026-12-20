@@ -14,13 +14,13 @@ jest.mock('react-toastify', () => ({
 
 jest.mock('@/api/internal/playlist', () => ({
   addMusicsToPlaylist: jest.fn(),
-  createNewPlaylist: jest.fn(),
+  createPlaylist: jest.fn(),
   getAllPlaylists: jest.fn(),
 }));
 
-const { addMusicsToPlaylist, createNewPlaylist } = jest.requireMock('@/api/internal/playlist') as {
+const { addMusicsToPlaylist, createPlaylist } = jest.requireMock('@/api/internal/playlist') as {
   addMusicsToPlaylist: jest.Mock;
-  createNewPlaylist: jest.Mock;
+  createPlaylist: jest.Mock;
 };
 const { getAllPlaylists } = jest.requireMock('@/api/internal/playlist') as { getAllPlaylists: jest.Mock };
 const { toast } = jest.requireMock('react-toastify') as { toast: { success: jest.Mock; error: jest.Mock; info: jest.Mock } };
@@ -145,21 +145,21 @@ describe('PlaylistPickerModal — 저장/생성 경로 특성화 (playlist-picke
   });
 
   it('생성+저장 성공: 새 플레이리스트를 만든 뒤 그 id로 저장한다', async () => {
-    createNewPlaylist.mockResolvedValue({ id: 'pl-new', title: '새 플레이리스트' });
+    createPlaylist.mockResolvedValue({ id: 'pl-new', title: '새 플레이리스트' });
     addMusicsToPlaylist.mockResolvedValue({ addedMusics: [mockMusic] });
     render(<PlaylistPickerModal />, { wrapper: createQueryClientWrapper() });
     await screen.findByText('새 플레이리스트 만들고 저장');
 
     fireEvent.click(screen.getByText('새 플레이리스트 만들고 저장'));
 
-    await waitFor(() => expect(createNewPlaylist).toHaveBeenCalled());
+    await waitFor(() => expect(createPlaylist).toHaveBeenCalled());
     await waitFor(() => expect(addMusicsToPlaylist).toHaveBeenCalledWith('pl-new', { musics: expect.any(Array) }));
     await waitFor(() => expect(toast.success).toHaveBeenCalledWith('보관함에 저장했어요.'));
     expect(useModalStore.getState().isOpen).toBe(false);
   });
 
   it('생성 실패: 에러 toast를 띄우고 저장은 시도하지 않는다', async () => {
-    createNewPlaylist.mockRejectedValue(new Error('fail'));
+    createPlaylist.mockRejectedValue(new Error('fail'));
     render(<PlaylistPickerModal />, { wrapper: createQueryClientWrapper() });
     await screen.findByText('새 플레이리스트 만들고 저장');
 

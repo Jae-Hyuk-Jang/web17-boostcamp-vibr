@@ -14,15 +14,15 @@ import { clickBackdrop } from '@/test-utils/layerTestUtils';
 jest.mock('react-toastify', () => ({ toast: { success: jest.fn(), error: jest.fn(), info: jest.fn() } }));
 jest.mock('@/api/internal/playlist', () => ({
   deletePlaylist: jest.fn(),
-  editTitleOfPlaylist: jest.fn(),
-  createNewPlaylist: jest.fn(),
+  updatePlaylistTitle: jest.fn(),
+  createPlaylist: jest.fn(),
   getAllPlaylists: jest.fn(),
 }));
 jest.mock('@/api/internal/auth', () => ({ authMe: jest.fn() }));
 
-const { getAllPlaylists, editTitleOfPlaylist, deletePlaylist } = jest.requireMock('@/api/internal/playlist') as {
+const { getAllPlaylists, updatePlaylistTitle, deletePlaylist } = jest.requireMock('@/api/internal/playlist') as {
   getAllPlaylists: jest.Mock;
-  editTitleOfPlaylist: jest.Mock;
+  updatePlaylistTitle: jest.Mock;
   deletePlaylist: jest.Mock;
 };
 
@@ -75,7 +75,7 @@ describe('ArchiveView', () => {
     jest.clearAllMocks();
     useModalStore.setState({ isOpen: false, modalType: null, modalProps: {} });
     authMe.mockResolvedValue({ id: 'me' });
-    editTitleOfPlaylist.mockResolvedValue(undefined);
+    updatePlaylistTitle.mockResolvedValue(undefined);
     deletePlaylist.mockResolvedValue(undefined);
   });
 
@@ -286,9 +286,9 @@ describe('ArchiveView', () => {
       fireEvent.change(input, { target: { value: '  새 제목  ' } });
       fireEvent.keyDown(input, { key: 'Enter' });
 
-      await waitFor(() => expect(editTitleOfPlaylist).toHaveBeenCalledWith('pl-1', { title: '새 제목' }));
+      await waitFor(() => expect(updatePlaylistTitle).toHaveBeenCalledWith('pl-1', { title: '새 제목' }));
       await waitFor(() => expect(screen.queryByRole('textbox')).not.toBeInTheDocument());
-      expect(editTitleOfPlaylist).toHaveBeenCalledTimes(1);
+      expect(updatePlaylistTitle).toHaveBeenCalledTimes(1);
       expect(openedModal()).toBeNull();
     });
 
@@ -299,7 +299,7 @@ describe('ArchiveView', () => {
       fireEvent.change(input, { target: { value: '새 제목' } });
       fireEvent.blur(input);
 
-      await waitFor(() => expect(editTitleOfPlaylist).toHaveBeenCalledWith('pl-1', { title: '새 제목' }));
+      await waitFor(() => expect(updatePlaylistTitle).toHaveBeenCalledWith('pl-1', { title: '새 제목' }));
       await waitFor(() => expect(screen.queryByRole('textbox')).not.toBeInTheDocument());
     });
 
@@ -311,7 +311,7 @@ describe('ArchiveView', () => {
       fireEvent.keyDown(input, { key: 'Escape' });
       await flushRequests();
 
-      expect(editTitleOfPlaylist).not.toHaveBeenCalled();
+      expect(updatePlaylistTitle).not.toHaveBeenCalled();
       expect(screen.queryByRole('textbox')).not.toBeInTheDocument();
       expect(screen.getByText('플리1')).toBeInTheDocument();
     });
@@ -328,7 +328,7 @@ describe('ArchiveView', () => {
       fireEvent.keyDown(input, { key: 'Enter' });
       await flushRequests();
 
-      expect(editTitleOfPlaylist).not.toHaveBeenCalled();
+      expect(updatePlaylistTitle).not.toHaveBeenCalled();
       expect(screen.queryByRole('textbox')).not.toBeInTheDocument();
       expect(screen.getByText('플리1')).toBeInTheDocument();
     });
@@ -344,7 +344,7 @@ describe('ArchiveView', () => {
       ).toBeInTheDocument();
       fireEvent.keyDown(input, { key: 'Enter' });
       await flushRequests();
-      expect(editTitleOfPlaylist).not.toHaveBeenCalled();
+      expect(updatePlaylistTitle).not.toHaveBeenCalled();
       expect(screen.getByRole('textbox')).toBeInTheDocument();
 
       fireEvent.change(input, { target: { value: '짧은 제목' } });
@@ -353,7 +353,7 @@ describe('ArchiveView', () => {
       ).not.toBeInTheDocument();
       fireEvent.keyDown(input, { key: 'Enter' });
 
-      await waitFor(() => expect(editTitleOfPlaylist).toHaveBeenCalledWith('pl-1', { title: '짧은 제목' }));
+      await waitFor(() => expect(updatePlaylistTitle).toHaveBeenCalledWith('pl-1', { title: '짧은 제목' }));
     });
 
     it('편집 중에는 항목이나 입력칸을 눌러도 상세 모달을 열지 않는다', async () => {
@@ -367,24 +367,24 @@ describe('ArchiveView', () => {
     });
 
     it('저장하지 못하면 편집을 그대로 두어 다시 저장할 수 있다', async () => {
-      editTitleOfPlaylist.mockRejectedValueOnce(new Error('fail'));
+      updatePlaylistTitle.mockRejectedValueOnce(new Error('fail'));
       await renderArchive();
       const input = startRename('플리1');
 
       fireEvent.change(input, { target: { value: '새 제목' } });
       fireEvent.keyDown(input, { key: 'Enter' });
-      await waitFor(() => expect(editTitleOfPlaylist).toHaveBeenCalledTimes(1));
+      await waitFor(() => expect(updatePlaylistTitle).toHaveBeenCalledTimes(1));
       await flushRequests();
 
       expect(screen.getByRole('textbox')).toHaveValue('새 제목');
 
       fireEvent.keyDown(screen.getByRole('textbox'), { key: 'Enter' });
-      await waitFor(() => expect(editTitleOfPlaylist).toHaveBeenCalledTimes(2));
+      await waitFor(() => expect(updatePlaylistTitle).toHaveBeenCalledTimes(2));
     });
 
     it('저장하는 동안 Enter를 다시 눌러도 요청은 한 번만 보낸다', async () => {
       let finish: () => void = () => undefined;
-      editTitleOfPlaylist.mockReturnValue(new Promise((resolve) => (finish = () => resolve(undefined))));
+      updatePlaylistTitle.mockReturnValue(new Promise((resolve) => (finish = () => resolve(undefined))));
       await renderArchive();
       const input = startRename('플리1');
 
@@ -392,12 +392,12 @@ describe('ArchiveView', () => {
       // 같은 틱에 연달아 누른다(화면이 다시 그려지기 전)
       fireEvent.keyDown(input, { key: 'Enter' });
       fireEvent.keyDown(input, { key: 'Enter' });
-      await waitFor(() => expect(editTitleOfPlaylist).toHaveBeenCalledTimes(1));
+      await waitFor(() => expect(updatePlaylistTitle).toHaveBeenCalledTimes(1));
       fireEvent.keyDown(input, { key: 'Enter' });
       fireEvent.blur(input);
       await flushRequests();
 
-      expect(editTitleOfPlaylist).toHaveBeenCalledTimes(1);
+      expect(updatePlaylistTitle).toHaveBeenCalledTimes(1);
       await act(async () => finish());
     });
   });

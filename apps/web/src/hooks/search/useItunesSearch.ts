@@ -1,34 +1,21 @@
 'use client';
 
-import useDebouncedValue from '@/hooks/useDebouncedValue';
 import { ITUNES_SEARCH } from '@/constants';
-import { SearchStatus } from '@/hooks/search/search.types';
+import type { SearchOptions } from '@/hooks/search/search.types';
+import useSearchTerm from '@/hooks/search/useSearchTerm';
 import { useItunesSearchQuery } from '@/queries/music';
 
-type Options = {
-  query: string;
-  enabled?: boolean;
-  debounceMs?: number;
-  minQueryLength?: number;
-};
-
-/**
- * 검색 화면이 쓰는 iTunes 곡 검색 상태. 입력을 잠시 기다렸다가(디바운스) 앞뒤 공백을 지우고, 최소 글자 수를 넘을 때만 검색한다.
- * 검색 요청과 결과 캐시는 queries/music.ts에 있다.
- */
+/** 검색 화면이 쓰는 iTunes 곡 검색 상태. 검색어 규칙은 useSearchTerm, 검색 요청과 결과 캐시는 queries/music.ts에 있다 */
 export default function useItunesSearch({
   query,
   enabled = true,
   debounceMs = ITUNES_SEARCH.DEBOUNCE_MS,
   minQueryLength = ITUNES_SEARCH.MIN_QUERY_LENGTH,
-}: Options) {
-  const debounced = useDebouncedValue(query, debounceMs);
-  const trimmedQuery = debounced.trim();
-  const isFetchable = enabled && trimmedQuery.length > 0 && trimmedQuery.length >= minQueryLength;
-
+}: SearchOptions) {
+  const { trimmedQuery, isFetchable, statusOf } = useSearchTerm({ query, enabled, debounceMs, minQueryLength });
   const { data: results = [], isPending, isError, error } = useItunesSearchQuery({ query: trimmedQuery, enabled: isFetchable });
 
-  const status: SearchStatus = !isFetchable ? 'idle' : isPending ? 'loading' : isError ? 'error' : results.length > 0 ? 'success' : 'empty';
+  const status = statusOf({ isPending, isError, resultCount: results.length });
   // 요청 함수가 응답 코드에 맞춘 한국어 문구로 실패를 알린다(api/itunes/searchSongs.ts)
   const errorMessage = status === 'error' ? (error?.message ?? null) : null;
 

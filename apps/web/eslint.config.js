@@ -94,6 +94,42 @@ export default [
     },
   },
 
+  // src/api는 요청만 한다. 요청이 실패했을 때 화면에서 할 일(로그인 창, 알림)은 queryClient.ts나 부른 쪽이 정한다
+  {
+    files: ['src/api/**/*.{ts,tsx}'],
+    rules: {
+      'no-restricted-imports': [
+        'error',
+        {
+          patterns: [
+            {
+              regex: '^@/(components|modals|ui|stores|queries|hooks|mappers|queryKeys|queryClient)(/|$)',
+              message: 'src/api는 요청만 하고 화면과 캐시를 모릅니다. 실패했을 때 화면에서 할 일은 queryClient.ts나 부른 쪽에 두세요.',
+            },
+          ],
+        },
+      ],
+    },
+  },
+
+  // src/queries는 서버 데이터를 읽고 바꾸는 훅만 둔다. 화면 상태는 hooks가 queries를 조합해 다룬다
+  {
+    files: ['src/queries/**/*.{ts,tsx}'],
+    rules: {
+      'no-restricted-imports': [
+        'error',
+        {
+          patterns: [
+            {
+              regex: '^@/(components|modals|ui|stores|hooks)(/|$)',
+              message: 'src/queries는 화면 상태를 모릅니다. 화면 상태를 다루는 훅은 src/hooks에 두고, 그 훅이 queries를 조합하세요.',
+            },
+          ],
+        },
+      ],
+    },
+  },
+
   // next.config.js는 브라우저가 아니라 Node(빌드 타임)에서 실행되므로 process 전역이 필요
   {
     files: ['next.config.js'],

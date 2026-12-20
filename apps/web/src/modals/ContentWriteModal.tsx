@@ -54,20 +54,17 @@ function ContentWriteForm({ initialMusics = [] }: { initialMusics?: Music[] }) {
   const handleMoveMusic = (from: number, to: number) => setSelectedMusics((prev) => moveItem(prev, from, to));
 
   const handleSubmit = () => {
-    const fd = new FormData();
-    fd.append('content', content.trim());
-    // 서버가 musics를 JSON string으로 받는 전제(CreatePostMultipartDto)
-    fd.append('musics', JSON.stringify(selectedMusics.map(musicToRequestDto)));
-    if (coverFile) fd.append('coverImgUrl', coverFile);
-
     // 피드·프로필·보관함 갱신은 useCreatePost가 맡고, 갱신이 끝난 뒤 닫는다.
     // 실패하면 공용 오류 처리가 알리고, 모달과 입력은 그대로 둔다
-    createPost.mutate(fd, {
-      onSuccess: () => {
-        toast.success('새 글이 등록되었습니다.');
-        closeModal();
+    createPost.mutate(
+      { content: content.trim(), musics: selectedMusics.map(musicToRequestDto), cover: coverFile },
+      {
+        onSuccess: () => {
+          toast.success('새 글이 등록되었습니다.');
+          closeModal();
+        },
       },
-    });
+    );
   };
 
   return (
