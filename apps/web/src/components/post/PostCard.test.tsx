@@ -7,8 +7,9 @@ import { postKeys } from '@/queryKeys';
 import { MODAL_TYPES, useModalStore } from '@/stores';
 import { createTestQueryClient, createQueryClientWrapper } from '@/test-utils/QueryClientWrapper';
 
-jest.mock('./index', () => ({
-  PostHeader: ({ onEditPost }: { onEditPost?: () => void }) => (
+jest.mock('./PostHeader', () => ({
+  __esModule: true,
+  default: ({ onEditPost }: { onEditPost?: () => void }) => (
     <div data-testid="post-header">
       {onEditPost && (
         <button type="button" onClick={onEditPost}>
@@ -17,8 +18,11 @@ jest.mock('./index', () => ({
       )}
     </div>
   ),
-  PostMedia: () => <div data-testid="post-media" />,
-  PostActions: ({
+}));
+jest.mock('./PostMedia', () => ({ __esModule: true, default: () => <div data-testid="post-media" /> }));
+jest.mock('./PostActions', () => ({
+  __esModule: true,
+  default: ({
     post,
     onClickLike,
     onClickLikeCount,

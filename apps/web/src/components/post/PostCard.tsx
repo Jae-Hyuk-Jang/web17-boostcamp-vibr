@@ -1,12 +1,14 @@
 'use client';
 
-import { PostHeader, PostMedia, PostActions } from './index';
 import type { MusicResponseDto as Music, PostResponseDto as Post } from '@repo/dto';
 
 import { usePostCacheSync, useTogglePostLike } from '@/queries/post';
 import { useAuthMe } from '@/hooks/useAuthMe';
 import { useModalStore, MODAL_TYPES } from '@/stores';
 import Button from '@/ui/Button';
+import PostActions from './PostActions';
+import PostHeader from './PostHeader';
+import PostMedia from './PostMedia';
 
 interface PostCardProps {
   post: Post;
