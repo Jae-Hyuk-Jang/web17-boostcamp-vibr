@@ -28,7 +28,7 @@ export type ButtonProps =
  *   ghost(테두리 없는 도구 버튼), link(글자 링크)
  * - size: sm·md·lg는 글자가 있는 버튼, icon-sm·icon·icon-lg는 아이콘만 있는 버튼(aria-label 필수).
  *   아이콘 버튼은 aria-label을 마우스를 올렸을 때의 안내(title)로도 보여 준다. 다른 안내가 필요할 때만 title을 준다
- * - className이 같은 속성을 겨냥하면 className이 이긴다(예: 숨겼다가 보일 때의 display). 버튼의 스타일이 Tailwind보다 낮은 층에 있다
+ * - className이 같은 속성을 겨냥하면 className이 이긴다(예: 숨겼다가 보일 때의 display). 버튼의 스타일이 화면의 클래스보다 낮은 층에 있다
  */
 export default function Button({
   variant = 'primary',

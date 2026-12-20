@@ -73,7 +73,7 @@ export default function ListRow({
   return (
     <li
       aria-current={isActive || undefined}
-      // group은 스타일이 없는 표시다. 바깥이 그림 위에 얹은 것을 Tailwind group-hover로 바꿀 때 찾는다
+      // group은 스타일이 없는 표시다. 줄에 올렸을 때 안쪽을 바꾸는 모듈이 :global(.group):hover로 찾는다
       className={['group', styles.row, className].filter(Boolean).join(' ')}
       {...rest}
     >

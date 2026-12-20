@@ -1,8 +1,8 @@
 /*
  * 버튼의 모양. 변형과 크기는 버튼의 data-variant·data-size를 보고 정한다.
  * src/ui 부품의 규칙은 components.ui 층에 둔다. 부르는 쪽이 className으로 준 클래스가 같은 속성을 늘 덮게 하려는 것이다.
- * 부품이 다른 부품에 넘기는 클래스(SearchField의 지우기 버튼 자리)는 components 층, Tailwind 클래스는 그 위 utilities 층이라
- * 파일이 로드되는 순서와 상관없이 이긴다. 같은 층끼리는 로드 순서로 정해지고, 층 밖에 두면 어떤 Tailwind 클래스보다도 이긴다.
+ * 부품이 다른 부품에 넘기는 클래스(SearchField의 지우기 버튼 자리)와 화면의 클래스는 components 층이라 파일이 로드되는 순서와
+ * 상관없이 이긴다. 같은 층끼리는 로드 순서로 정해지고, 층 밖에 두면 어느 층의 규칙보다도 이긴다.
  */
 @layer components.ui {
   .button {

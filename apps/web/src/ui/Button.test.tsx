@@ -63,7 +63,7 @@ describe('Button', () => {
     expect(screen.getByRole('button')).toBeInTheDocument();
   });
 
-  it('className은 버튼의 클래스에 더한다(같은 속성에서는 className이 이긴다: 버튼의 스타일이 Tailwind보다 낮은 층에 있다)', () => {
+  it('className은 버튼의 클래스에 더한다(같은 속성에서는 className이 이긴다: 버튼의 스타일이 화면의 클래스보다 낮은 층에 있다)', () => {
     render(<Button className="hidden w-full lg:inline-flex">저장</Button>);
 
     const button = screen.getByRole('button', { name: '저장' });

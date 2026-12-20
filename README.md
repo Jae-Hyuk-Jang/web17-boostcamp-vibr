@@ -8,7 +8,7 @@ Originally started as a team project at Naver Boostcamp ([web17-Busy](https://gi
 
 ## Tech stack
 
-- **Frontend**: Next.js 16, React 19, Tailwind CSS, Zustand, TanStack Query
+- **Frontend**: Next.js 16, React 19, CSS Modules, Zustand, TanStack Query
 - **Backend**: NestJS, TypeORM, MySQL, Redis
 - **Tooling**: TypeScript, pnpm workspaces, Turborepo, Jest, ESLint, Prettier, Husky
 - **CI**: GitHub Actions
