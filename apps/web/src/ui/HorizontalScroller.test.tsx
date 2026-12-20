@@ -39,7 +39,7 @@ describe('HorizontalScroller — 좌우 버튼', () => {
     expect(screen.getByRole('button', { name: '지금 인기 이전' })).toBeDisabled();
     expect(screen.getByRole('button', { name: '지금 인기 다음' })).toBeEnabled();
 
-    const scroller = container.querySelector('.overflow-x-auto')!;
+    const scroller = container.querySelector('.scroller')!;
     act(() => {
       scroller.scrollLeft = 700;
       fireEvent.scroll(scroller);

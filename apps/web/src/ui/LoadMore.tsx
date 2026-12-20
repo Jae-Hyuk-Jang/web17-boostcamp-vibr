@@ -5,6 +5,7 @@ import { useInView } from 'react-intersection-observer';
 import Button from './Button';
 import LoadingSpinner from './LoadingSpinner';
 import StateMessage from './StateMessage';
+import styles from './LoadMore.module.css';
 
 interface LoadMoreProps {
   hasNextPage: boolean;
@@ -36,13 +37,13 @@ export default function LoadMore({ hasNextPage, isFetching, isError, onLoadMore,
 
   if (direction === 'horizontal') {
     return (
-      <div ref={ref} className="flex w-20 shrink-0 items-center justify-center">
+      <div ref={ref} className={styles.horizontal}>
         {isError && !isFetching ? (
           <Button variant="secondary" size="sm" onClick={onLoadMore} aria-label="더 불러오지 못했습니다. 다시 시도">
             다시 시도
           </Button>
         ) : (
-          <LoadingSpinner hStyle="h-20" />
+          <LoadingSpinner hStyle={styles.horizontalSpinner} />
         )}
       </div>
     );
@@ -52,7 +53,7 @@ export default function LoadMore({ hasNextPage, isFetching, isError, onLoadMore,
 
   return (
     <div ref={ref}>
-      <LoadingSpinner hStyle="py-6" />
+      <LoadingSpinner hStyle={styles.verticalSpinner} />
     </div>
   );
 }

@@ -4,6 +4,7 @@ import { CircleAlert } from 'lucide-react';
 import { useRouter } from 'next/navigation';
 import { startTransition } from 'react';
 import Button from './Button';
+import styles from './ErrorScreen.module.css';
 
 interface ErrorScreenProps {
   error: Error;
@@ -18,7 +19,7 @@ interface ErrorScreenProps {
  * 드로어·시트·모달이 함께 쓴다(<ErrorBoundary FallbackComponent={ErrorScreen}>).
  * 다시 시도는 서버에서 받은 화면도 새로 받고(router.refresh) 오류 상태를 비운다. reset만 하면 서버에서 난 오류는 그대로 다시 보인다.
  */
-export default function ErrorScreen({ error, resetErrorBoundary, className = '' }: ErrorScreenProps) {
+export default function ErrorScreen({ error, resetErrorBoundary, className }: ErrorScreenProps) {
   const router = useRouter();
 
   const handleRetry = () => {
@@ -29,11 +30,11 @@ export default function ErrorScreen({ error, resetErrorBoundary, className = '' 
   };
 
   return (
-    <div className={`flex flex-col items-center justify-center gap-4 overflow-hidden p-6 text-center ${className}`}>
-      <CircleAlert className="text-gray-1" />
-      <h2 className="text-lg font-bold text-error">오류가 발생했습니다</h2>
-      <p className="text-sm text-gray-600">{error.message}</p>
-      <Button className="mt-2" onClick={handleRetry}>
+    <div className={className ? `${styles.screen} ${className}` : styles.screen}>
+      <CircleAlert className={styles.icon} />
+      <h2 className={styles.title}>오류가 발생했습니다</h2>
+      <p className={styles.message}>{error.message}</p>
+      <Button className={styles.retry} onClick={handleRetry}>
         다시 시도
       </Button>
     </div>

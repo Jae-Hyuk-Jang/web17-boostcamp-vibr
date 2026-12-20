@@ -80,7 +80,7 @@ export default function MobileBottomNav() {
       </MobileBottomSheet>
 
       {/* 하단 네비게이션 바 (flex 흐름 안에 위치) */}
-      <nav className={`lg:hidden relative ${NAV_Z_INDEX} w-full h-16 bg-white border-t-1 border-primary flex`}>
+      <nav className="lg:hidden relative w-full h-16 bg-white border-t-1 border-primary flex" style={{ zIndex: NAV_Z_INDEX }}>
         {navItems.map(({ key, icon: Icon, label, special }) => {
           const isActive = key === activeItem || (key === SidebarItemType.SEARCH && isSearchOpen);
           return (

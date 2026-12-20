@@ -1,4 +1,5 @@
 import type { ReactNode } from 'react';
+import styles from './Checkbox.module.css';
 
 type Props = {
   checked: boolean;
@@ -12,14 +13,8 @@ type Props = {
 /** 체크박스. 옆의 글자를 눌러도 켜고 끈다. 브라우저의 체크박스를 앱 색으로만 바꿔, 키보드와 스크린리더에서 그대로 쓸 수 있다 */
 export default function Checkbox({ checked, onChange, children, 'aria-label': ariaLabel }: Props) {
   return (
-    <label className="flex cursor-pointer items-center gap-3">
-      <input
-        type="checkbox"
-        checked={checked}
-        onChange={(e) => onChange(e.target.checked)}
-        aria-label={ariaLabel}
-        className="size-5 shrink-0 cursor-pointer accent-primary"
-      />
+    <label className={styles.checkbox}>
+      <input type="checkbox" checked={checked} onChange={(e) => onChange(e.target.checked)} aria-label={ariaLabel} className={styles.input} />
       {children}
     </label>
   );

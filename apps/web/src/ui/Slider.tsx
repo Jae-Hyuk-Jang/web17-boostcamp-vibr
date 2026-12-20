@@ -1,8 +1,8 @@
 'use client';
 
 import { useState, type PointerEvent } from 'react';
-import { twMerge } from 'tailwind-merge';
 import { clamp, clamp01 } from '@/utils/clamp';
+import styles from './Slider.module.css';
 
 interface SliderProps {
   value: number;
@@ -82,14 +82,11 @@ export default function Slider({
       onPointerMove={handlePointerMove}
       onPointerUp={handlePointerUp}
       onPointerCancel={() => setDraft(null)}
-      className={twMerge(
-        'group/slider relative flex h-6 w-full touch-pan-y select-none items-center',
-        disabled ? 'cursor-not-allowed opacity-50' : 'cursor-pointer',
-        className,
-      )}
+      data-disabled={disabled || undefined}
+      className={className ? `${styles.slider} ${className}` : styles.slider}
     >
-      <div className="h-2 w-full overflow-hidden rounded-full border border-primary bg-gray-3 group-has-focus-visible/slider:outline-2 group-has-focus-visible/slider:outline-offset-2 group-has-focus-visible/slider:outline-primary">
-        <div className="h-full rounded-full bg-accent-cyan" style={{ width: `${percent}%` }} />
+      <div className={styles.track}>
+        <div className={styles.fill} style={{ width: `${percent}%` }} />
       </div>
       {/* 키보드와 스크린리더용. 보이지 않고 누를 수 없다(끄기는 바깥 div가 받는다) */}
       <input
@@ -102,7 +99,7 @@ export default function Slider({
         onChange={(e) => handleKeyboardChange(Number(e.target.value))}
         aria-label={ariaLabel}
         aria-valuetext={valueText}
-        className="pointer-events-none absolute inset-0 h-full w-full opacity-0"
+        className={styles.input}
       />
     </div>
   );

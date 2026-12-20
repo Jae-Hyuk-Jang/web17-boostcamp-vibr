@@ -7,22 +7,10 @@ import { X } from 'lucide-react';
 import { MODAL_Z_INDEX } from '@/constants';
 import { dismissWith, useCloseOnBackOrEscape } from '@/hooks/useCloseOnBackOrEscape';
 import Button from './Button';
+import styles from './ModalShell.module.css';
 
-/** 패널 너비. 높이는 내용만큼이고, 화면 높이의 85%를 넘으면 패널 안에서 스크롤한다 */
-const SIZE_CLASS = {
-  /** 확인창 */
-  xs: 'max-w-xs',
-  /** 로그인, 목록(플레이리스트 선택, 팔로워, 좋아요) */
-  sm: 'max-w-md',
-  /** 약관 동의, 플레이리스트 상세 */
-  md: 'max-w-lg',
-  /** 글쓰기 */
-  lg: 'max-w-2xl',
-  /** 게시글 상세. 사진과 댓글을 나란히 놓으므로 높이를 고정한다 */
-  xl: 'max-w-5xl h-[85dvh]',
-} as const;
-
-export type ModalSize = keyof typeof SIZE_CLASS;
+/** 패널 너비. 크기마다 쓰는 곳과 높이는 ModalShell.module.css에 있다 */
+export type ModalSize = 'xs' | 'sm' | 'md' | 'lg' | 'xl';
 
 export interface ModalShellProps {
   onClose: () => void;
@@ -49,23 +37,20 @@ export default function ModalShell({ onClose, title, ariaLabel, size = 'sm', clo
     <Dialog.Root open onOpenChange={dismissWith(onClose)} disablePointerDismissal={!closeOnBackdrop}>
       <Dialog.Portal>
         {/* forceRender: 알림 화면 안에서 연 확인창처럼 다른 대화상자 안에서 열려도 배경을 그린다 */}
-        <Dialog.Backdrop forceRender className={`fixed inset-0 bg-primary/40 backdrop-blur-sm animate-fade-in ${MODAL_Z_INDEX}`} />
+        <Dialog.Backdrop forceRender className={styles.backdrop} style={{ zIndex: MODAL_Z_INDEX }} />
         {/* 다른 곳에 그려도 React의 클릭은 감싼 항목으로 올라가므로 막는다(게시글 카드는 눌리면 상세를 연다) */}
-        <Dialog.Viewport className={`fixed inset-0 flex items-center justify-center p-4 ${MODAL_Z_INDEX}`} onClick={(e) => e.stopPropagation()}>
+        <Dialog.Viewport className={styles.viewport} style={{ zIndex: MODAL_Z_INDEX }} onClick={(e) => e.stopPropagation()}>
           <Dialog.Popup
             ref={panelRef}
             // 첫 버튼이 닫기라서, 열자마자 Enter를 눌러 닫히지 않게 패널에 포커스를 둔다. 안에 autoFocus가 있으면 그것이 우선이다
             initialFocus={panelRef}
             aria-label={title ? undefined : ariaLabel}
-            className={[
-              'relative flex w-full max-h-[85dvh] flex-col overflow-hidden rounded-3xl border-2 border-primary bg-white outline-none',
-              'shadow-[8px_8px_0px_0px_var(--color-primary)] animate-scale-up',
-              SIZE_CLASS[size],
-            ].join(' ')}
+            data-size={size}
+            className={styles.panel}
           >
             {title && (
-              <div className="flex shrink-0 items-center justify-between border-b-2 border-primary px-6 py-4">
-                <Dialog.Title className="text-xl font-black text-primary">{title}</Dialog.Title>
+              <div className={styles.header}>
+                <Dialog.Title className={styles.title}>{title}</Dialog.Title>
                 <Button variant="ghost" size="icon" onClick={onClose} aria-label="닫기">
                   <X />
                 </Button>

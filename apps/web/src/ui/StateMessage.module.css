@@ -1,0 +1,59 @@
+@layer components.ui {
+  .message {
+    display: flex;
+    width: 100%;
+    min-height: 100%;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    color: var(--color-gray-1);
+  }
+
+  /* 드롭다운 안 */
+  .message[data-size='sm'] {
+    padding: 1rem;
+  }
+
+  /* 목록, 모달, 드로어 안 */
+  .message[data-size='md'] {
+    padding: 2.5rem 1rem;
+  }
+
+  /* 페이지 전체 */
+  .message[data-size='lg'] {
+    padding: 4rem 1rem;
+  }
+
+  .icon {
+    width: 2.5rem;
+    height: 2.5rem;
+    margin-bottom: 0.75rem;
+    color: var(--color-gray-2);
+  }
+
+  .title {
+    font-size: 0.875rem;
+    line-height: 1.25rem;
+    font-weight: 700;
+  }
+
+  .message[data-size='lg'] .title {
+    font-size: 1rem;
+    line-height: 1.5rem;
+    color: var(--color-primary);
+  }
+
+  .description {
+    margin-top: 0.25rem;
+    font-size: 0.875rem;
+    line-height: 1.25rem;
+  }
+}
+
+/* Button에 넘기는 자리. 넘겨받는 부품보다 한 층 위에 둔다 */
+@layer components {
+  .retry {
+    margin-top: 0.75rem;
+  }
+}

@@ -70,7 +70,7 @@ describe('ListRow — 목록의 한 줄', () => {
         <ListRow media={<span />} title="곡 제목" />
       </ul>,
     );
-    expect(screen.getByRole('listitem').querySelector('.cursor-grab')).toBeNull();
+    expect(screen.getByRole('listitem').querySelector('.grip')).toBeNull();
 
     rerender(
       <ul>
@@ -78,6 +78,6 @@ describe('ListRow — 목록의 한 줄', () => {
       </ul>,
     );
     expect(screen.getByRole('listitem')).toHaveAttribute('draggable', 'true');
-    expect(screen.getByRole('listitem').querySelector('.cursor-grab')).toHaveAttribute('aria-hidden', 'true');
+    expect(screen.getByRole('listitem').querySelector('.grip')).toHaveAttribute('aria-hidden', 'true');
   });
 });

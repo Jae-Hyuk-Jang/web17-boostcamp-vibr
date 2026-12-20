@@ -1,10 +1,10 @@
 import Image from 'next/image';
-import { twMerge } from 'tailwind-merge';
 import { DEFAULT_IMAGES } from '@/constants/defaultImages';
 import { coalesceImageSrc } from '@/utils/image';
+import styles from './Avatar.module.css';
 
+/** 받아 올 이미지 크기. 그리는 크기는 Avatar.module.css가 data-size로 정한다 */
 const SIZE_PX = { sm: 36, md: 40, lg: 48 } as const;
-const SIZE_CLASSNAME = { sm: 'size-9', md: 'size-10', lg: 'size-12' } as const;
 
 interface AvatarProps {
   src: string | null | undefined;
@@ -22,7 +22,8 @@ export default function Avatar({ src, alt, size = 'md', className }: AvatarProps
       alt={alt}
       width={SIZE_PX[size]}
       height={SIZE_PX[size]}
-      className={twMerge('shrink-0 rounded-full border border-primary object-cover', SIZE_CLASSNAME[size], className)}
+      data-size={size}
+      className={className ? `${styles.avatar} ${className}` : styles.avatar}
     />
   );
 }

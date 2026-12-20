@@ -131,23 +131,23 @@ describe('ModalShell', () => {
       </ModalShell>,
     );
     const panel = () => screen.getByTestId('content').parentElement as HTMLElement;
-    expect(panel()).toHaveClass('max-w-md');
+    expect(panel()).toHaveAttribute('data-size', 'sm');
 
     rerender(
       <ModalShell onClose={jest.fn()} size="lg">
         <div data-testid="content">panel</div>
       </ModalShell>,
     );
-    expect(panel()).toHaveClass('max-w-2xl');
+    expect(panel()).toHaveAttribute('data-size', 'lg');
   });
 
-  it('z-index 클래스가 MODAL_Z_INDEX 상수와 일치한다', () => {
+  it('모달 층(MODAL_Z_INDEX)에 그린다', () => {
     render(
       <ModalShell onClose={jest.fn()}>
         <div>panel</div>
       </ModalShell>,
     );
 
-    expect(screen.getByRole('dialog').parentElement).toHaveClass(MODAL_Z_INDEX);
+    expect(screen.getByRole('dialog').parentElement).toHaveStyle({ zIndex: String(MODAL_Z_INDEX) });
   });
 });

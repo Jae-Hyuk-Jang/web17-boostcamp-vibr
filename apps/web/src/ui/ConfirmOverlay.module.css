@@ -1,0 +1,32 @@
+@layer components.ui {
+  .body {
+    padding: 1.25rem;
+  }
+
+  .title {
+    font-size: 0.875rem;
+    line-height: 1.25rem;
+    font-weight: 900;
+    color: var(--color-primary);
+  }
+
+  .description {
+    margin-top: 0.25rem;
+    font-size: 0.75rem;
+    line-height: 1rem;
+    color: var(--color-gray-1);
+  }
+
+  .actions {
+    display: flex;
+    gap: 0.5rem;
+    margin-top: 1rem;
+  }
+}
+
+/* Button에 넘기는 자리. 넘겨받는 부품보다 한 층 위에 둔다 */
+@layer components {
+  .action {
+    flex: 1;
+  }
+}

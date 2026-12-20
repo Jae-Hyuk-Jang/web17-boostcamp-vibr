@@ -23,7 +23,7 @@ describe('TextField', () => {
     const textarea = screen.getByRole('textbox', { name: '댓글' });
     expect(textarea.tagName).toBe('TEXTAREA');
     expect(ref.current).toBe(textarea);
-    expect(screen.getByText('댓글')).toHaveClass('sr-only');
+    expect(screen.getByText('댓글')).toHaveClass('hiddenLabel');
   });
 
   it('오류가 있으면 입력칸이 오류 상태가 되고, 스크린리더가 오류 문구를 설명으로 읽는다', () => {
@@ -38,11 +38,9 @@ describe('TextField', () => {
     expect(textarea).toHaveAccessibleDescription('최대 255자까지 쓸 수 있습니다.');
   });
 
-  it('글자 크기는 16px(text-base)이 기본이고, className으로 바꾼 값이 이긴다', () => {
+  it('바깥에서 준 className을 입력칸에 함께 준다(글자 크기처럼 바꾼 값은 층이 높아 이긴다)', () => {
     render(<TextField label="제목" isLabelHidden value="" onChange={jest.fn()} className="text-2xl font-black" />);
 
-    const input = screen.getByRole('textbox', { name: '제목' });
-    expect(input).toHaveClass('text-2xl', 'font-black');
-    expect(input).not.toHaveClass('text-base', 'font-medium');
+    expect(screen.getByRole('textbox', { name: '제목' })).toHaveClass('field', 'text-2xl', 'font-black');
   });
 });

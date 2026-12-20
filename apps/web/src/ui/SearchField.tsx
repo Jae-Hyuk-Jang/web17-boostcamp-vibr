@@ -3,7 +3,8 @@
 import { useRef } from 'react';
 import { Search, XCircle } from 'lucide-react';
 import Button from './Button';
-import { FIELD_CLASSNAME } from './TextField';
+import styles from './SearchField.module.css';
+import fieldStyles from './TextField.module.css';
 
 interface SearchFieldProps {
   value: string;
@@ -24,7 +25,7 @@ export default function SearchField({ value, onChange, placeholder, id, onFocus 
   };
 
   return (
-    <div className="relative">
+    <div className={styles.root}>
       <input
         ref={inputRef}
         id={id}
@@ -33,11 +34,11 @@ export default function SearchField({ value, onChange, placeholder, id, onFocus 
         onChange={(e) => onChange(e.target.value)}
         onFocus={onFocus}
         placeholder={placeholder}
-        className={`${FIELD_CLASSNAME} py-2.5 pl-10 pr-11`}
+        className={`${fieldStyles.field} ${styles.input}`}
       />
-      <Search className="pointer-events-none absolute left-3 top-1/2 size-5 -translate-y-1/2 text-gray-2" />
+      <Search className={styles.icon} />
       {value && (
-        <Button variant="ghost" size="icon-sm" className="absolute right-2 top-1/2 -translate-y-1/2" onClick={handleClear} aria-label="검색어 지우기">
+        <Button variant="ghost" size="icon-sm" className={styles.clear} onClick={handleClear} aria-label="검색어 지우기">
           <XCircle />
         </Button>
       )}

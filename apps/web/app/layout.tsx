@@ -79,7 +79,7 @@ export default function RootLayout({
 
           {/* 모바일 알림 오버레이 (스와이프 제스처 포함) */}
           <MobileNotiOverlay />
-          <ToastContainer position="top-right" autoClose={3000} closeOnClick className={TOAST_Z_INDEX} />
+          <ToastContainer position="top-right" autoClose={3000} closeOnClick style={{ zIndex: TOAST_Z_INDEX }} />
         </Providers>
       </body>
     </html>

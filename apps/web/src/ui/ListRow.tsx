@@ -1,8 +1,8 @@
 import type { ComponentProps, ReactNode } from 'react';
 import Link from 'next/link';
 import { GripVertical } from 'lucide-react';
-import { twMerge } from 'tailwind-merge';
 import TickerText from './TickerText';
+import styles from './ListRow.module.css';
 
 interface ListRowProps extends Omit<ComponentProps<'li'>, 'title' | 'onClick'> {
   /** 왼쪽 그림(앨범 표지, 프로필 사진) */
@@ -44,51 +44,47 @@ export default function ListRow({
   const content = (
     <>
       {media}
-      <div className="min-w-0 flex-1">
-        <TickerText text={title} className={`text-sm font-bold ${isActive ? 'text-accent-pink' : 'text-primary'}`} />
-        {subtitle && <TickerText text={subtitle} className="text-xs text-gray-1" />}
+      <div className={styles.text}>
+        <TickerText text={title} className={styles.title} />
+        {subtitle && <TickerText text={subtitle} className={styles.subtitle} />}
       </div>
     </>
   );
-  const contentClassName = 'flex min-w-0 flex-1 items-center gap-3 rounded-xl p-2 text-left';
 
   const renderContent = () => {
     if (href) {
       // 새 탭으로 열 때(Ctrl·가운데 클릭)는 onNavigate가 불리지 않아, 지금 화면의 모달이 닫히지 않는다
       return (
-        <Link href={href} onNavigate={onClick} title={actionTitle} className={contentClassName}>
+        <Link href={href} onNavigate={onClick} title={actionTitle} className={styles.content}>
           {content}
         </Link>
       );
     }
     if (onClick) {
       return (
-        <button type="button" onClick={onClick} title={actionTitle} className={contentClassName}>
+        <button type="button" onClick={onClick} title={actionTitle} className={styles.content}>
           {content}
         </button>
       );
     }
-    return <div className={contentClassName}>{content}</div>;
+    return <div className={styles.content}>{content}</div>;
   };
 
   return (
     <li
       aria-current={isActive || undefined}
-      className={twMerge(
-        'group flex items-center rounded-xl border-2 border-transparent transition-colors hover:bg-gray-4',
-        isActive && 'border-primary bg-white',
-        className,
-      )}
+      // group은 스타일이 없는 표시다. 바깥이 그림 위에 얹은 것을 Tailwind group-hover로 바꿀 때 찾는다
+      className={['group', styles.row, className].filter(Boolean).join(' ')}
       {...rest}
     >
       {(isDraggable || before) && (
-        <div className="flex shrink-0 items-center gap-2 pl-2">
-          {isDraggable && <GripVertical aria-hidden className="size-4 cursor-grab text-gray-2 active:cursor-grabbing" />}
+        <div className={styles.before}>
+          {isDraggable && <GripVertical aria-hidden className={styles.grip} />}
           {before}
         </div>
       )}
       {renderContent()}
-      {after && <div className="flex shrink-0 items-center gap-2 pr-2">{after}</div>}
+      {after && <div className={styles.after}>{after}</div>}
     </li>
   );
 }

@@ -31,7 +31,7 @@ export default function MobileNotiOverlay() {
   return (
     <Drawer.Root open={isShown} onOpenChange={dismissWith(close)} swipeDirection="right" modal={false} disablePointerDismissal>
       <Drawer.Portal>
-        <Drawer.Viewport className={`fixed inset-0 ${NOTI_OVERLAY_Z_INDEX}`}>
+        <Drawer.Viewport className="fixed inset-0" style={{ zIndex: NOTI_OVERLAY_Z_INDEX }}>
           <Drawer.Popup className="flex h-full transform-[translateX(var(--drawer-swipe-movement-x))] flex-col bg-white outline-none transition-transform duration-300 ease-out data-ending-style:transform-[translateX(100%)] data-starting-style:transform-[translateX(100%)] data-swiping:select-none data-swiping:duration-0">
             <div className="flex items-center gap-3 px-4 py-4 border-b-2 border-primary flex-shrink-0">
               <Button variant="ghost" size="icon" onClick={close} aria-label="뒤로">

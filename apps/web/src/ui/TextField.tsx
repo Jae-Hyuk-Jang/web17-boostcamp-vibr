@@ -1,17 +1,7 @@
 'use client';
 
 import { useId, type ComponentProps } from 'react';
-import { twMerge } from 'tailwind-merge';
-
-/**
- * 입력칸의 테두리, 글자, 포커스 모양. 검색 입력칸(SearchField)도 쓴다.
- * 글자 크기가 16px보다 작으면 iOS Safari가 포커스할 때 화면을 확대하므로 text-base보다 작게 하지 않는다.
- */
-export const FIELD_CLASSNAME = [
-  'w-full rounded-xl border-2 border-primary bg-white text-base font-medium text-primary transition-shadow placeholder:text-gray-2',
-  'focus:outline-none focus:ring-2 focus:ring-accent-cyan disabled:cursor-not-allowed disabled:opacity-60',
-  'aria-invalid:border-error aria-invalid:focus:ring-error/40',
-].join(' ');
+import styles from './TextField.module.css';
 
 type CommonProps = {
   value: string;
@@ -45,12 +35,12 @@ export default function TextField(props: TextFieldProps) {
     value,
     'aria-invalid': error ? true : undefined,
     'aria-describedby': errorId,
-    className: twMerge(FIELD_CLASSNAME, 'px-3 py-2', rest.rows !== undefined && 'resize-none', className),
+    className: [styles.field, styles.input, className].filter(Boolean).join(' '),
   };
 
   return (
-    <div className="w-full min-w-0">
-      <label htmlFor={id} className={isLabelHidden ? 'sr-only' : 'mb-2 block text-sm font-bold text-gray-1'}>
+    <div className={styles.root}>
+      <label htmlFor={id} className={isLabelHidden ? styles.hiddenLabel : styles.label}>
         {label}
       </label>
       {rest.rows === undefined ? (
@@ -59,7 +49,7 @@ export default function TextField(props: TextFieldProps) {
         <textarea {...rest} {...fieldProps} onChange={(e) => onChange(e.target.value)} />
       )}
       {/* 비어 있어도 그려 둔다. 문구가 생기면 스크린리더가 바로 읽는다(aria-live) */}
-      <p id={errorId} aria-live="polite" className="mt-1 text-xs font-bold text-error empty:hidden">
+      <p id={errorId} aria-live="polite" className={styles.error}>
         {error}
       </p>
     </div>

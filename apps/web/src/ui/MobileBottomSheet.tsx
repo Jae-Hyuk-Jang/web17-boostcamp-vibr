@@ -10,6 +10,7 @@ import { dismissWith, useCloseOnBackOrEscape } from '@/hooks/useCloseOnBackOrEsc
 import useIsMobile from '@/hooks/useIsMobile';
 import Button from './Button';
 import ErrorScreen from './ErrorScreen';
+import styles from './MobileBottomSheet.module.css';
 
 type MobileBottomSheetProps = PropsWithChildren<{
   isOpen: boolean;
@@ -31,28 +32,23 @@ export default function MobileBottomSheet({ isOpen, title, onClose, className, c
   return (
     <Drawer.Root open={isShown} onOpenChange={dismissWith(onClose)} swipeDirection="down">
       <Drawer.Portal>
-        <Drawer.Backdrop
-          className={`fixed inset-0 ${PANEL_Z_INDEX} bg-primary/20 opacity-[calc(1-var(--drawer-swipe-progress))] backdrop-blur-[2px] transition-opacity duration-300 data-ending-style:opacity-0 data-starting-style:opacity-0 data-swiping:duration-0`}
-        />
-        <Drawer.Viewport className={`fixed inset-0 ${PANEL_Z_INDEX} flex items-end`}>
-          <Drawer.Popup
-            className={`flex w-full transform-[translateY(var(--drawer-swipe-movement-y))] flex-col rounded-t-2xl border-x-2 border-t-2 border-primary bg-white outline-none transition-transform duration-300 ease-out data-ending-style:transform-[translateY(100%)] data-starting-style:transform-[translateY(100%)] data-swiping:select-none data-swiping:duration-0 ${className ?? ''}`}
-          >
+        <Drawer.Backdrop className={styles.backdrop} style={{ zIndex: PANEL_Z_INDEX }} />
+        <Drawer.Viewport className={styles.viewport} style={{ zIndex: PANEL_Z_INDEX }}>
+          <Drawer.Popup className={className ? `${styles.popup} ${className}` : styles.popup}>
             {/* 드래그 핸들 */}
-            <div className="flex justify-center pt-3 pb-1 flex-shrink-0">
-              <div className="w-10 h-1 rounded-full bg-gray-3" />
+            <div className={styles.dragArea}>
+              <div className={styles.dragBar} />
             </div>
 
             {/* 타이틀 + 닫기 */}
-            <div className="flex items-center px-6 py-3 border-b-2 border-primary/10 flex-shrink-0">
-              <Drawer.Title className="text-xl font-black text-primary flex-1">{title}</Drawer.Title>
+            <div className={styles.header}>
+              <Drawer.Title className={styles.title}>{title}</Drawer.Title>
               <Button variant="ghost" size="icon" onClick={onClose} aria-label="닫기">
                 <X />
               </Button>
             </div>
 
-            {/* 콘텐츠. 안에서 스크롤할 영역(댓글 목록 등)이 남은 높이를 채우도록 세로로 쌓는다 */}
-            <Drawer.Content className="flex min-h-0 flex-1 flex-col overflow-y-auto">
+            <Drawer.Content className={styles.content}>
               <ErrorBoundary FallbackComponent={ErrorScreen}>{children}</ErrorBoundary>
             </Drawer.Content>
           </Drawer.Popup>

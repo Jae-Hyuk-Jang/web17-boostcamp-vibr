@@ -53,7 +53,7 @@ describe('MobileBottomSheet', () => {
   it('패널 층에 그려, 시트에서 연 모달이 시트 위에 보인다', () => {
     renderSheet();
 
-    expect(screen.getByRole('dialog', { name: '댓글' }).parentElement).toHaveClass(PANEL_Z_INDEX);
+    expect(screen.getByRole('dialog', { name: '댓글' }).parentElement).toHaveStyle({ zIndex: String(PANEL_Z_INDEX) });
   });
 
   it('내용에서 오류가 나면 시트 안에 오류 화면을 그리고, 시트는 닫을 수 있다', () => {

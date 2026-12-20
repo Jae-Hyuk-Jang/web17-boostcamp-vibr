@@ -1,6 +1,7 @@
 'use client';
 
 import { useEffect, useRef, useState } from 'react';
+import styles from './TickerText.module.css';
 
 type Props = {
   text: string;
@@ -14,7 +15,8 @@ type Props = {
   playOnHover?: boolean;
 };
 
-export default function TickerText({ text, className = '', title, durationSec = 8, gapPx = 24, playOnHover = true }: Props) {
+export default function TickerText({ text, className, title, durationSec = 8, gapPx = 24, playOnHover = true }: Props) {
+  const tickerClassName = className ? `${styles.ticker} ${className}` : styles.ticker;
   const wrapRef = useRef<HTMLDivElement | null>(null);
   const measureRef = useRef<HTMLSpanElement | null>(null);
   const trackRef = useRef<HTMLDivElement | null>(null);
@@ -67,8 +69,8 @@ export default function TickerText({ text, className = '', title, durationSec = 
   // overflow 아니면 그냥 truncate
   if (!isOverflowed) {
     return (
-      <div ref={wrapRef} className={`overflow-hidden whitespace-nowrap ${className}`} title={title ?? text}>
-        <span ref={measureRef} className="block truncate">
+      <div ref={wrapRef} className={tickerClassName} title={title ?? text}>
+        <span ref={measureRef} className={styles.text}>
           {text}
         </span>
       </div>
@@ -78,7 +80,7 @@ export default function TickerText({ text, className = '', title, durationSec = 
   return (
     <div
       ref={wrapRef}
-      className={`overflow-hidden whitespace-nowrap ${className}`}
+      className={tickerClassName}
       title={title ?? text}
       // 모바일: 탭으로 토글
       onClick={() => {
@@ -95,7 +97,7 @@ export default function TickerText({ text, className = '', title, durationSec = 
 
       <div
         ref={trackRef}
-        className="inline-flex items-center will-change-transform"
+        className={styles.track}
         style={{
           animationName: 'vibr-ticker',
           animationDuration: `${Math.max(2, durationSec)}s`,
@@ -123,12 +125,12 @@ export default function TickerText({ text, className = '', title, durationSec = 
           });
         }}
       >
-        <div className="flex items-center" style={{ paddingRight: gapPx }}>
+        <div className={styles.copy} style={{ paddingRight: gapPx }}>
           <span ref={measureRef}>{text}</span>
           <span style={{ width: gapPx, display: 'inline-block' }} />
         </div>
 
-        <div className="flex items-center" aria-hidden="true" style={{ paddingRight: gapPx }}>
+        <div className={styles.copy} aria-hidden="true" style={{ paddingRight: gapPx }}>
           <span>{text}</span>
           <span style={{ width: gapPx, display: 'inline-block' }} />
         </div>

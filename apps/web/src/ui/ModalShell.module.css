@@ -1,0 +1,100 @@
+/* 층(z-index)은 constants/modal.ts에서 정해 style로 준다 */
+@layer components.ui {
+  .backdrop {
+    position: fixed;
+    inset: 0;
+    background-color: color-mix(in oklab, var(--color-primary) 40%, transparent);
+    -webkit-backdrop-filter: blur(8px);
+    backdrop-filter: blur(8px);
+    animation: fade-in 0.2s ease-out;
+  }
+
+  .viewport {
+    position: fixed;
+    inset: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 1rem;
+  }
+
+  /* 높이는 내용만큼이고, 화면 높이의 85%를 넘으면 패널 안에서 스크롤한다 */
+  .panel {
+    position: relative;
+    display: flex;
+    width: 100%;
+    max-height: 85dvh;
+    flex-direction: column;
+    overflow: hidden;
+    border: 2px solid var(--color-primary);
+    border-radius: 1.5rem;
+    background-color: var(--color-white);
+    outline-style: none;
+    box-shadow: 8px 8px 0 0 var(--color-primary);
+    animation: scale-up 0.2s ease-out;
+  }
+
+  /* 확인창 */
+  .panel[data-size='xs'] {
+    max-width: 20rem;
+  }
+
+  /* 로그인, 목록(플레이리스트 선택, 팔로워, 좋아요) */
+  .panel[data-size='sm'] {
+    max-width: 28rem;
+  }
+
+  /* 약관 동의, 플레이리스트 상세 */
+  .panel[data-size='md'] {
+    max-width: 32rem;
+  }
+
+  /* 글쓰기 */
+  .panel[data-size='lg'] {
+    max-width: 42rem;
+  }
+
+  /* 게시글 상세. 사진과 댓글을 나란히 놓으므로 높이를 고정한다 */
+  .panel[data-size='xl'] {
+    max-width: 64rem;
+    height: 85dvh;
+  }
+
+  .header {
+    display: flex;
+    flex-shrink: 0;
+    align-items: center;
+    justify-content: space-between;
+    border-width: 0 0 2px;
+    border-style: solid;
+    border-color: var(--color-primary);
+    padding: 1rem 1.5rem;
+  }
+
+  .title {
+    font-size: 1.25rem;
+    line-height: 1.75rem;
+    font-weight: 900;
+    color: var(--color-primary);
+  }
+}
+
+@keyframes fade-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes scale-up {
+  from {
+    transform: scale(0.95);
+    opacity: 0;
+  }
+  to {
+    transform: scale(1);
+    opacity: 1;
+  }
+}

@@ -2,6 +2,7 @@
 
 import Button from './Button';
 import ModalShell from './ModalShell';
+import styles from './ConfirmOverlay.module.css';
 
 type Props = {
   open: boolean;
@@ -27,15 +28,15 @@ export default function ConfirmOverlay({
 
   return (
     <ModalShell onClose={onCancel} ariaLabel={title} size="xs">
-      <div className="p-5">
-        <div className="text-sm font-black text-primary">{title}</div>
-        {description && <div className="text-xs text-gray-500 mt-1">{description}</div>}
+      <div className={styles.body}>
+        <div className={styles.title}>{title}</div>
+        {description && <div className={styles.description}>{description}</div>}
 
-        <div className="flex gap-2 mt-4">
-          <Button variant="secondary" size="sm" className="flex-1" onClick={onCancel}>
+        <div className={styles.actions}>
+          <Button variant="secondary" size="sm" className={styles.action} onClick={onCancel}>
             {cancelLabel}
           </Button>
-          <Button variant="danger" size="sm" className="flex-1" onClick={onConfirm}>
+          <Button variant="danger" size="sm" className={styles.action} onClick={onConfirm}>
             {confirmLabel}
           </Button>
         </div>

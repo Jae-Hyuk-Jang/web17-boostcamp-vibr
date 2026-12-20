@@ -4,6 +4,7 @@ import { useRef, type ReactNode } from 'react';
 import { ChevronLeft, ChevronRight } from 'lucide-react';
 import { useHorizontalScrollEdges } from '@/hooks/useHorizontalScrollEdges';
 import Button from './Button';
+import styles from './HorizontalScroller.module.css';
 
 interface HorizontalScrollerProps {
   /** 줄 위 왼쪽에 놓을 제목 */
@@ -35,10 +36,10 @@ export default function HorizontalScroller({ heading, label, children }: Horizon
 
   return (
     <>
-      <div className="mb-3 flex items-center justify-between px-4 md:px-8">
+      <div className={styles.header}>
         {heading}
         {isScrollable && (
-          <div className="hidden lg:flex gap-2">
+          <div className={styles.buttons}>
             <Button variant="secondary" size="icon-sm" onClick={() => handleScroll(-1)} disabled={!hasPrev} aria-label={`${label} 이전`}>
               <ChevronLeft aria-hidden />
             </Button>
@@ -49,11 +50,8 @@ export default function HorizontalScroller({ heading, label, children }: Horizon
         )}
       </div>
 
-      <div
-        ref={scrollerRef}
-        className="snap-x snap-mandatory overflow-x-auto scroll-px-4 md:scroll-px-8 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
-      >
-        <div ref={contentRef} className="flex w-max gap-4 px-4 md:px-8 pt-1 pb-3">
+      <div ref={scrollerRef} className={styles.scroller}>
+        <div ref={contentRef} className={styles.items}>
           {children}
         </div>
       </div>

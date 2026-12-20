@@ -174,7 +174,7 @@ function SelectedMusicList({ musics, onRemove, onMove }: SelectedMusicListProps)
             {musics.map((music, idx) => (
               <ListRow
                 key={music.id}
-                className="border border-primary/10 bg-white shadow-sm"
+                className="border border-primary/10 bg-white shadow-sm hover:bg-gray-4"
                 media={<AlbumCover src={music.albumCoverUrl} />}
                 title={music.title}
                 subtitle={music.artistName}

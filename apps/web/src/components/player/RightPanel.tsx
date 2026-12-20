@@ -83,10 +83,9 @@ export default function RightPanel() {
   const section = (
     <section
       className={
-        isFullPlayerOpen
-          ? `lg:hidden flex flex-col bg-white fixed inset-0 ${PANEL_Z_INDEX} animate-slide-up`
-          : 'hidden lg:flex flex-col h-full w-full bg-white'
+        isFullPlayerOpen ? 'lg:hidden flex flex-col bg-white fixed inset-0 animate-slide-up' : 'hidden lg:flex flex-col h-full w-full bg-white'
       }
+      style={isFullPlayerOpen ? { zIndex: PANEL_Z_INDEX } : undefined}
       onTouchStart={isFullPlayerOpen ? handleTouchStart : undefined}
       onTouchMove={isFullPlayerOpen ? handleTouchMove : undefined}
     >
