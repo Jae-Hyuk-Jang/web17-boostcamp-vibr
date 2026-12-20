@@ -60,9 +60,13 @@ export default function TickerText({ text, className, title, durationSec = 8, ga
     if (ro && wrapRef.current) ro.observe(wrapRef.current);
 
     window.addEventListener('resize', measure);
+    // 웹 폰트를 받기 전에 잰 넓이는 대신 그린 글꼴의 넓이다. 받은 뒤에 다시 재지 않으면 칸에 들어가는 글자도 흐른다
+    const fonts = typeof document.fonts === 'undefined' ? null : document.fonts;
+    fonts?.addEventListener('loadingdone', measure);
     return () => {
       ro?.disconnect();
       window.removeEventListener('resize', measure);
+      fonts?.removeEventListener('loadingdone', measure);
     };
   }, [text]);
 
