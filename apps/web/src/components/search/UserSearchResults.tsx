@@ -6,6 +6,7 @@ import { useToggleFollow } from '@/services/cache/follow';
 import Avatar from '@/ui/Avatar';
 import Button from '@/ui/Button';
 import ListRow from '@/ui/ListRow';
+import styles from './UserSearchResults.module.css';
 
 type Props = {
   users: SearchUserDto[];
@@ -15,7 +16,7 @@ type Props = {
 
 function UserSearchResults({ users, meId, isAuthenticated }: Props) {
   return (
-    <ul className="space-y-1">
+    <ul className={styles.list}>
       {users.map((u) => (
         <UserItem key={u.id} user={u} isMe={u.id === meId} disabledFollow={!isAuthenticated} />
       ))}

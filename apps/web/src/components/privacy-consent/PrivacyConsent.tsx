@@ -4,6 +4,7 @@ import { useRecentConsents } from '@/services/cache/privacy';
 import PrivacyConsentForm from './PrivacyConsentForm';
 import LoadingSpinner from '@/ui/LoadingSpinner';
 import StateMessage from '@/ui/StateMessage';
+import styles from './PrivacyConsent.module.css';
 
 export default function PrivacyConsent() {
   // 저장한 뒤의 기준값도 이 캐시에서 온다(저장 훅이 캐시를 고친다). 화면 상태로 복사해 두지 않는다
@@ -15,8 +16,8 @@ export default function PrivacyConsent() {
   if (!consents) return <StateMessage size="lg" title="동의 정보를 불러오는 데 실패했습니다." onRetry={() => void refetch()} />;
 
   return (
-    <div className="mx-auto px-8 py-14 max-w-4xl">
-      <h1 className="mb-12 text-2xl font-semibold text-center">서비스 이용 약관 확인 및 철회</h1>
+    <div className={styles.consent}>
+      <h1 className={styles.title}>서비스 이용 약관 확인 및 철회</h1>
       <PrivacyConsentForm submitButtonText="동의 변경하기" initialConsents={consents} />
     </div>
   );

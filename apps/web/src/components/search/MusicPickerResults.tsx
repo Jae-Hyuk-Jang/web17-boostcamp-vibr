@@ -12,6 +12,7 @@ import FilterTabs from '@/ui/FilterTabs';
 import ListRow from '@/ui/ListRow';
 import LoadingSpinner from '@/ui/LoadingSpinner';
 import StateMessage from '@/ui/StateMessage';
+import styles from './MusicPickerResults.module.css';
 
 const SEARCH_MODES = [
   { value: 'music', label: '음원' },
@@ -40,12 +41,12 @@ export default function MusicPickerResults({ query, onSelect }: MusicPickerResul
 
   const renderResults = () => {
     if (active.status === 'idle') return hintMessage ? <StateMessage size="sm" title={hintMessage} /> : null;
-    if (active.status === 'loading') return <LoadingSpinner hStyle="py-4" label="검색 중..." />;
+    if (active.status === 'loading') return <LoadingSpinner hStyle={styles.loading} label="검색 중..." />;
     if (active.status === 'error') return <StateMessage size="sm" title={active.errorMessage ?? '검색 중 오류가 발생했습니다.'} />;
     if (active.status === 'empty') return <StateMessage size="sm" title="검색 결과가 없습니다." />;
 
     return (
-      <ul className="max-h-60 overflow-y-auto p-1">
+      <ul className={styles.list}>
         {active.results.map((music) => (
           <ListRow
             key={music.id}

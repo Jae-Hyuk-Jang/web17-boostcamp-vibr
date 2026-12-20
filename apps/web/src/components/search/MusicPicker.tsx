@@ -13,6 +13,7 @@ import LoadingSpinner from '@/ui/LoadingSpinner';
 import SearchField from '@/ui/SearchField';
 import StateMessage from '@/ui/StateMessage';
 import MusicPickerResults from './MusicPickerResults';
+import styles from './MusicPicker.module.css';
 
 interface MusicPickerProps {
   /** 고른 곡(플레이리스트를 고르면 그 안의 곡 전부). 서버에 등록된 곡(DB id)만 넘긴다 */
@@ -46,8 +47,8 @@ export default function MusicPicker({ onAddMusics }: MusicPickerProps) {
   };
 
   return (
-    <div ref={containerRef} className="relative mb-6">
-      <label htmlFor="musicQuery" className="text-sm font-bold text-gray-1 mb-2 block">
+    <div ref={containerRef} className={styles.picker}>
+      <label htmlFor="musicQuery" className={styles.label}>
         음악 검색
       </label>
 
@@ -60,7 +61,7 @@ export default function MusicPicker({ onAddMusics }: MusicPickerProps) {
       />
 
       {isOpen && (
-        <div className="absolute top-full left-0 right-0 mt-2 bg-white border-2 border-primary rounded-xl shadow-lg max-h-60 overflow-y-auto overscroll-contain z-20 py-2">
+        <div className={styles.dropdown}>
           {query.trim() ? (
             <MusicPickerResults query={query} onSelect={(music) => void handleSelectMusic(music)} />
           ) : (
@@ -93,13 +94,13 @@ function MyPlaylists({ onSelect }: { onSelect: (musics: Music[]) => void }) {
   };
 
   const renderList = () => {
-    if (isPending) return <LoadingSpinner hStyle="py-4" label="불러오는 중..." />;
+    if (isPending) return <LoadingSpinner hStyle={styles.loading} label="불러오는 중..." />;
     // 받지 못한 것을 "보관함이 비어있습니다"로 보여 주지 않는다
     if (!playlists) return <StateMessage size="sm" title="플레이리스트를 불러오지 못했습니다." onRetry={() => void refetch()} />;
     if (playlists.length === 0) return <StateMessage size="sm" title="보관함이 비어있습니다." />;
 
     return (
-      <div className="space-y-1">
+      <div className={styles.playlists}>
         {playlists.map((playlist) => (
           <PlaylistBriefItem
             key={playlist.id}
@@ -114,12 +115,12 @@ function MyPlaylists({ onSelect }: { onSelect: (musics: Music[]) => void }) {
 
   return (
     <>
-      <div className="px-4 py-2 flex items-center text-xs font-bold text-accent-cyan uppercase tracking-wider bg-gray-4/50 border-b border-gray-3 mb-1">
-        <Sparkles className="w-3 h-3 mr-1" />
+      <div className={styles.playlistsHeader}>
+        <Sparkles className={styles.playlistsIcon} />
         추천 (내 플레이리스트)
       </div>
       {renderList()}
-      {hasDetailError && <p className="px-4 py-2 text-[11px] text-gray-1">플레이리스트 상세를 불러오지 못했습니다.</p>}
+      {hasDetailError && <p className={styles.detailError}>플레이리스트 상세를 불러오지 못했습니다.</p>}
     </>
   );
 }

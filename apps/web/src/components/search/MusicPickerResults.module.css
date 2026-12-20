@@ -1,0 +1,11 @@
+@layer components {
+  .loading {
+    padding-block: 1rem;
+  }
+
+  .list {
+    max-height: 15rem;
+    overflow-y: auto;
+    padding: 0.25rem;
+  }
+}

@@ -1,0 +1,11 @@
+@layer components {
+  /* 페이지에서 난 오류: 본문 영역 */
+  .page {
+    height: 90vh;
+  }
+
+  /* 레이아웃에서 난 오류(global-error): 화면 전체 */
+  .global {
+    height: 100dvh;
+  }
+}

@@ -1,0 +1,42 @@
+@layer components {
+  .body {
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+    padding: 5rem 2.5rem;
+  }
+
+  .error {
+    padding: 0.75rem 1rem;
+    border: 1px solid color-mix(in oklab, var(--color-error) 40%, transparent);
+    border-radius: 0.75rem;
+    background-color: color-mix(in oklab, var(--color-error) 5%, transparent);
+    font-size: 0.875rem;
+    line-height: 1.25rem;
+    font-weight: 700;
+    color: var(--color-error);
+  }
+
+  .button {
+    width: 100%;
+  }
+
+  .googleIcon {
+    flex-shrink: 0;
+  }
+
+  .dev {
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+    padding-top: 1rem;
+    border-top: 1px dashed color-mix(in oklab, var(--color-primary) 30%, transparent);
+  }
+
+  .devLabel {
+    font-size: 0.75rem;
+    line-height: 1rem;
+    font-weight: 700;
+    color: var(--color-gray-1);
+  }
+}

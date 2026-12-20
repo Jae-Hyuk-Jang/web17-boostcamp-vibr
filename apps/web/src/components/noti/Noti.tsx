@@ -12,6 +12,7 @@ import ConfirmOverlay from '@/ui/ConfirmOverlay';
 import Button from '@/ui/Button';
 import LoadingSpinner from '@/ui/LoadingSpinner';
 import StateMessage from '@/ui/StateMessage';
+import styles from './Noti.module.css';
 
 export default function Noti({ onNavigate }: { onNavigate?: () => void }) {
   const openModal = useModalStore((s) => s.openModal);
@@ -48,7 +49,7 @@ export default function Noti({ onNavigate }: { onNavigate?: () => void }) {
     if (!notis) return isError ? <StateMessage title="알림을 불러오지 못했습니다." /> : <LoadingSpinner label="알림을 불러오는 중..." />;
     if (notis.length === 0) return <StateMessage title="알림이 없습니다." />;
     return (
-      <div className="space-y-4 p-2">
+      <div className={styles.list}>
         {notis.map((noti) => (
           <NotiItem key={noti.id} noti={noti} onClick={handleClickNoti} onMarkRead={handleMarkRead} onNavigate={onNavigate} />
         ))}
@@ -60,9 +61,9 @@ export default function Noti({ onNavigate }: { onNavigate?: () => void }) {
   const hasUnread = Boolean(notis?.some((noti) => !noti.isRead));
 
   return (
-    <div className="flex flex-col h-full">
+    <div className={styles.noti}>
       {hasNotis && (
-        <div className="flex justify-end gap-4 px-3 py-2">
+        <div className={styles.actions}>
           <Button size="sm" onClick={() => readAllNotis()} disabled={!hasUnread}>
             <CheckCheck />
             모두 읽음
@@ -73,7 +74,7 @@ export default function Noti({ onNavigate }: { onNavigate?: () => void }) {
           </Button>
         </div>
       )}
-      <div className="flex-1 overflow-y-auto p-2">{renderBody()}</div>
+      <div className={styles.body}>{renderBody()}</div>
 
       <ConfirmOverlay
         open={isConfirmOpen}

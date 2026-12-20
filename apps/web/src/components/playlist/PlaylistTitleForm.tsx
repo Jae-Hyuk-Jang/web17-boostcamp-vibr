@@ -8,6 +8,7 @@ import { useRenamePlaylist } from '@/services/cache/playlist';
 import Button from '@/ui/Button';
 import TextField from '@/ui/TextField';
 import { getLengthError } from '@/utils/textLength';
+import styles from './PlaylistTitleForm.module.css';
 
 interface PlaylistTitleFormProps {
   playlistId: string;
@@ -22,7 +23,7 @@ interface PlaylistTitleFormProps {
 }
 
 /** 플레이리스트 제목을 고치는 입력칸. 고치기 시작할 때 그린다. Enter는 저장, Escape는 취소다 */
-export default function PlaylistTitleForm({ playlistId, title, onClose, hasButtons = false, className = '' }: PlaylistTitleFormProps) {
+export default function PlaylistTitleForm({ playlistId, title, onClose, hasButtons = false, className }: PlaylistTitleFormProps) {
   const { renamePlaylist, isPending } = useRenamePlaylist(playlistId);
   const [draft, setDraft] = useState(title);
   const nextTitle = draft.trim();
@@ -50,8 +51,8 @@ export default function PlaylistTitleForm({ playlistId, title, onClose, hasButto
   };
 
   return (
-    <div className="flex w-full items-start gap-2">
-      <div className="min-w-0 flex-1">
+    <div className={styles.form}>
+      <div className={styles.field}>
         <TextField
           label="플레이리스트 제목"
           isLabelHidden
@@ -61,7 +62,7 @@ export default function PlaylistTitleForm({ playlistId, title, onClose, hasButto
           onBlur={hasButtons ? undefined : handleSave}
           onKeyDown={handleKeyDown}
           error={error}
-          className={`py-1 font-black ${className}`}
+          className={className ? `${styles.input} ${className}` : styles.input}
         />
       </div>
 

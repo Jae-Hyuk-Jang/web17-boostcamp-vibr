@@ -1,0 +1,159 @@
+@layer components {
+  .summary {
+    display: flex;
+    align-items: center;
+    gap: 1.5rem;
+    padding: 1.5rem;
+    border-bottom: 2px solid var(--color-primary);
+  }
+
+  .cover {
+    position: relative;
+    width: 7rem;
+    height: 7rem;
+    flex-shrink: 0;
+  }
+
+  /* 표지 뒤로 비켜 놓은 남색 판 */
+  .coverShadow {
+    position: absolute;
+    inset: 0;
+    background-color: var(--color-primary);
+    translate: 0.25rem 0.25rem;
+  }
+
+  .coverImage {
+    z-index: 10;
+    object-fit: cover;
+  }
+
+  .count {
+    position: absolute;
+    right: -0.5rem;
+    bottom: -0.5rem;
+    z-index: 20;
+    padding: 0.125rem 0.5rem;
+    border: 1px solid var(--color-primary);
+    border-radius: calc(infinity * 1px);
+    background-color: var(--color-accent-pink);
+    font-size: 0.75rem;
+    line-height: 1rem;
+    font-weight: 700;
+    color: var(--color-white);
+  }
+
+  .info {
+    min-width: 0;
+    flex: 1 1 0%;
+  }
+
+  .titleRow {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 0.5rem;
+    margin-bottom: 0.25rem;
+  }
+
+  .title {
+    font-size: 1.5rem;
+    line-height: 1.875rem;
+    font-weight: 900;
+    color: var(--color-primary);
+  }
+
+  .titleInput {
+    font-size: 1.5rem;
+    line-height: 2rem;
+  }
+
+  .creator {
+    margin-bottom: 0.75rem;
+    font-size: 0.875rem;
+    line-height: 1.25rem;
+    font-weight: 700;
+    color: var(--color-gray-1);
+  }
+
+  .playAll {
+    width: 100%;
+  }
+
+  .playIcon {
+    fill: currentColor;
+  }
+
+  .search {
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+    padding: 1rem;
+    border-bottom: 2px solid var(--color-primary);
+  }
+
+  .selectedBar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0.5rem 1.5rem;
+    border-bottom: 1px solid color-mix(in oklab, var(--color-accent-pink) 20%, transparent);
+    background-color: color-mix(in oklab, var(--color-accent-pink) 10%, transparent);
+  }
+
+  .selectedCount {
+    font-size: 0.75rem;
+    line-height: 1rem;
+    font-weight: 700;
+    color: var(--color-accent-pink);
+  }
+
+  .songs {
+    flex: 1 1 0%;
+    overflow-y: auto;
+    padding: 0.5rem;
+    background-color: var(--color-white);
+  }
+
+  .list {
+    display: flex;
+    flex-direction: column;
+    gap: 0.25rem;
+  }
+
+  .media {
+    position: relative;
+    width: 2.5rem;
+    height: 2.5rem;
+    flex-shrink: 0;
+  }
+
+  /* 줄에 올리면 표지 위에 재생 표시를 띄운다(group은 ListRow가 붙인다) */
+  .mediaOverlay {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition-property: color, background-color, border-color, outline-color, text-decoration-color, fill, stroke;
+    transition-duration: 150ms;
+    transition-timing-function: cubic-bezier(0.4, 0, 0.2, 1);
+  }
+
+  .mediaPlay {
+    width: 1rem;
+    height: 1rem;
+    color: var(--color-white);
+    fill: currentColor;
+    opacity: 0;
+  }
+
+  @media (hover: hover) {
+    :global(.group):hover .mediaOverlay {
+      background-color: color-mix(in oklab, var(--color-black) 30%, transparent);
+    }
+
+    :global(.group):hover .mediaPlay {
+      opacity: 1;
+    }
+  }
+}

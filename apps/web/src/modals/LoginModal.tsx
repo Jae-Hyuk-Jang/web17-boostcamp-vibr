@@ -9,6 +9,7 @@ import { useTmpLogin } from '@/services/cache/auth';
 import { MODAL_TYPES, useModalProps, useModalStore } from '@/stores/useModalStore';
 import Button from '@/ui/Button';
 import ModalShell from '@/ui/ModalShell';
+import styles from './LoginModal.module.css';
 
 export default function LoginModal() {
   const closeModal = useModalStore((s) => s.closeModal);
@@ -17,8 +18,8 @@ export default function LoginModal() {
 
   return (
     <ModalShell onClose={closeModal} title="로그인">
-      <div className="px-10 py-20 flex flex-col gap-4">
-        {errorMessage && <div className="text-sm font-bold text-error border border-error/40 bg-error/5 rounded-xl px-4 py-3">{errorMessage}</div>}
+      <div className={styles.body}>
+        {errorMessage && <div className={styles.error}>{errorMessage}</div>}
         <GoogleLoginButton />
         {process.env.NODE_ENV !== 'production' && <TmpLoginButtons />}
       </div>
@@ -36,8 +37,8 @@ function GoogleLoginButton() {
   };
 
   return (
-    <Button variant="secondary" size="lg" className="w-full" onClick={handleGoogleLogin} isLoading={isLoading} loadingText="Google로 이동 중…">
-      <Image src="/Google.svg" alt="" width={24} height={24} className="shrink-0" />
+    <Button variant="secondary" size="lg" className={styles.button} onClick={handleGoogleLogin} isLoading={isLoading} loadingText="Google로 이동 중…">
+      <Image src="/Google.svg" alt="" width={24} height={24} className={styles.googleIcon} />
       Google로 로그인
     </Button>
   );
@@ -66,13 +67,13 @@ function TmpLoginButtons() {
   };
 
   return (
-    <div className="flex flex-col gap-2 border-t border-dashed border-primary/30 pt-4">
-      <span className="text-xs font-bold text-gray-1">DEV 임시 로그인</span>
+    <div className={styles.dev}>
+      <span className={styles.devLabel}>DEV 임시 로그인</span>
       {DEV_USERS.map((user) => (
         <Button
           key={user.id}
           variant="secondary"
-          className="w-full"
+          className={styles.button}
           onClick={() => handleTmpLogin(user.id)}
           isLoading={isBusy && requestedUserId === user.id}
           loadingText="로그인 중…"

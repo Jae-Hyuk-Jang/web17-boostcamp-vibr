@@ -21,6 +21,7 @@ import useYoutubeSearch from '@/hooks/search/useYoutubeSearch';
 import type { ContentSearchMode, SearchMode } from '@/hooks/search/search.types';
 import useMusicActions from '@/hooks/useMusicActions';
 import { useAuthMe } from '@/hooks/useAuthMe';
+import styles from './Search.module.css';
 
 const SEARCH_MODES = [
   { value: 'music', label: '음원' },
@@ -66,13 +67,13 @@ export default function Search({ enabled = true }: SearchProps) {
   };
 
   return (
-    <div className="flex flex-col h-full">
-      <div className="p-6">
+    <div className={styles.search}>
+      <div className={styles.field}>
         <SearchField value={query} onChange={setQuery} placeholder="음악 검색, 사용자 검색" />
       </div>
 
       <FilterTabs label="검색 대상" options={SEARCH_MODES} value={mode} onChange={setMode} />
-      <div className="flex-1 overflow-y-auto p-2">{renderBody()}</div>
+      <div className={styles.body}>{renderBody()}</div>
     </div>
   );
 }
@@ -86,7 +87,7 @@ type MusicSearchResultsProps = {
 // 이 목록은 부모의 그리기 함수 안에서 만들어져 컴파일러가 캐시하지 못한다. 결과가 그대로면 항목을 다시 그리지 않는다
 const MusicSearchResults = memo(function MusicSearchResults({ mode, items }: MusicSearchResultsProps) {
   return (
-    <ul className="space-y-1">
+    <ul className={styles.list}>
       {items.map((item) => (
         <TrackItem key={`${mode}-${item.id}`} mode={mode} item={item} />
       ))}

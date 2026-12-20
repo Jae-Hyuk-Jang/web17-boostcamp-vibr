@@ -11,6 +11,7 @@ import { MODAL_TYPES, useModalProps, useModalStore } from '@/stores';
 import { useAuthMe } from '@/hooks/useAuthMe';
 import { useFollowList } from '@/services/cache/follow';
 import type { FollowListType } from '@/services/cache/follow';
+import styles from './UserListModal.module.css';
 
 interface UserListModalProps {
   /** 팔로워 목록인지 팔로잉 목록인지 */
@@ -36,11 +37,11 @@ export default function UserListModal({ type }: UserListModalProps) {
       {isPending ? (
         <LoadingSpinner />
       ) : (
-        <div className="flex-1 overflow-y-auto p-2">
+        <div className={styles.body}>
           {/* 받지 못한 것을 "사용자가 없습니다"로 보여 주지 않는다 */}
           {!data && <StateMessage title="목록을 불러오지 못했습니다." onRetry={() => void refetch()} />}
           {data && items.length === 0 && <StateMessage title="사용자가 없습니다." />}
-          <ul className="space-y-1">
+          <ul className={styles.list}>
             {items.map((user) => (
               <ListRow
                 key={user.id}

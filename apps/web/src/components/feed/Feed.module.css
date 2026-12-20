@@ -1,0 +1,138 @@
+@layer components {
+  .loading {
+    padding-block: 4rem;
+  }
+
+  .shelves {
+    display: flex;
+    flex-direction: column;
+    gap: 2rem;
+    padding-block: 1.5rem;
+  }
+
+  .shelfTitle {
+    font-size: 1.25rem;
+    line-height: 1.75rem;
+    font-weight: 900;
+    color: var(--color-primary);
+  }
+
+  /* 폭을 바꾸면 constants/feed.ts의 FEED_SHELF_CARD_IMAGE_SIZES도 같은 값으로 바꾼다 */
+  .card {
+    width: 9rem;
+    flex-shrink: 0;
+    scroll-snap-align: start;
+  }
+
+  .coverArea {
+    position: relative;
+  }
+
+  .open {
+    display: block;
+    width: 100%;
+    overflow: hidden;
+    transition: all 200ms cubic-bezier(0.4, 0, 0.2, 1);
+  }
+
+  .open:focus-visible {
+    outline-style: none;
+    box-shadow: 0 0 0 4px var(--color-accent-cyan);
+  }
+
+  .play {
+    position: absolute;
+    right: 0.5rem;
+    bottom: 0.5rem;
+    display: flex;
+    width: 2.5rem;
+    height: 2.5rem;
+    align-items: center;
+    justify-content: center;
+    border: 2px solid var(--color-primary);
+    border-radius: calc(infinity * 1px);
+    background-color: var(--color-accent-yellow);
+    color: var(--color-primary);
+    box-shadow: 2px 2px 0 0 var(--color-primary);
+    transition: opacity 150ms cubic-bezier(0.4, 0, 0.2, 1);
+  }
+
+  .playIcon {
+    width: 1.25rem;
+    height: 1.25rem;
+    fill: currentColor;
+  }
+
+  .title {
+    display: -webkit-box;
+    overflow: hidden;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+    margin-top: 0.5rem;
+    font-size: 0.875rem;
+    line-height: 1.375;
+    font-weight: 700;
+    color: var(--color-primary);
+  }
+
+  .owner {
+    display: block;
+    max-width: 100%;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    font-size: 0.75rem;
+    line-height: 1rem;
+    color: var(--color-gray-1);
+  }
+
+  @media (hover: hover) {
+    .open:hover {
+      translate: 0 -0.25rem;
+      box-shadow: 6px 6px 0 0 var(--color-accent-cyan);
+    }
+
+    .open:hover:focus-visible {
+      box-shadow:
+        0 0 0 4px var(--color-accent-cyan),
+        6px 6px 0 0 var(--color-accent-cyan);
+    }
+
+    .owner:hover {
+      color: var(--color-accent-pink);
+    }
+  }
+
+  @media (min-width: 48rem) {
+    .shelves {
+      gap: 2.5rem;
+      padding-block: 2rem;
+    }
+
+    .shelfTitle {
+      font-size: 1.5rem;
+      line-height: 2rem;
+    }
+
+    .card {
+      width: 11rem;
+    }
+  }
+
+  /* 넓은 화면에서는 커버에 올렸을 때만 재생 버튼을 보인다 */
+  @media (min-width: 64rem) {
+    .play {
+      opacity: 0;
+    }
+  }
+
+  @media (hover: hover) and (min-width: 64rem) {
+    .coverArea:hover .play {
+      opacity: 1;
+    }
+  }
+
+  .play:focus-visible {
+    opacity: 1;
+  }
+}

@@ -14,6 +14,7 @@ import Button from '@/ui/Button';
 import LoadingSpinner from '@/ui/LoadingSpinner';
 import ModalShell from '@/ui/ModalShell';
 import StateMessage from '@/ui/StateMessage';
+import styles from './PlaylistPickerModal.module.css';
 
 export default function PlaylistPickerModal() {
   const closeModal = useModalStore((s) => s.closeModal);
@@ -93,22 +94,22 @@ export default function PlaylistPickerModal() {
 
   return (
     <ModalShell onClose={closeModal} title="플레이리스트 선택">
-      <div className="px-6 py-3 border-b border-gray-100">
-        <Button variant="secondary" onClick={() => void handleCreateAndSave()} disabled={!isSubmittable} className="w-full">
+      <div className={styles.create}>
+        <Button variant="secondary" onClick={() => void handleCreateAndSave()} disabled={!isSubmittable} className={styles.createButton}>
           <Plus />
           {isCreating ? '생성/저장 중…' : '새 플레이리스트 만들고 저장'}
         </Button>
       </div>
 
-      <div className="flex-1 overflow-y-auto p-2">
+      <div className={styles.body}>
         {isLoading ? (
-          <LoadingSpinner hStyle="py-10" />
+          <LoadingSpinner hStyle={styles.loading} />
         ) : errorMsg ? (
           <StateMessage title={errorMsg} />
         ) : playlists.length === 0 ? (
           <StateMessage title="플레이리스트가 없습니다." />
         ) : (
-          <ul className="space-y-1">
+          <ul className={styles.list}>
             {playlists.map((pl) => (
               <li key={pl.id}>
                 <PlaylistBriefItem
@@ -123,7 +124,7 @@ export default function PlaylistPickerModal() {
         )}
       </div>
 
-      <div className="px-6 py-4 border-t border-gray-100 text-[11px] text-gray-2">저장할 플레이리스트를 선택하세요.</div>
+      <div className={styles.hint}>저장할 플레이리스트를 선택하세요.</div>
     </ModalShell>
   );
 }

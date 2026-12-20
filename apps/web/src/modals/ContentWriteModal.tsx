@@ -20,6 +20,7 @@ import TextField from '@/ui/TextField';
 import { moveItem, uniqueById } from '@/utils';
 import { getLengthError } from '@/utils/textLength';
 import { musicToRequestDto } from '@/mappers/musicToRequestDto';
+import styles from './ContentWriteModal.module.css';
 
 export default function ContentWriteModal() {
   const modalProps = useModalProps(MODAL_TYPES.WRITE);
@@ -69,27 +70,25 @@ function ContentWriteForm({ initialMusics = [] }: { initialMusics?: Music[] }) {
 
   return (
     <ModalShell onClose={closeModal} closeOnBackdrop={false} title="새 게시물 만들기" size="lg">
-      <div className="flex-1 overflow-y-auto p-6 flex flex-col">
-        <div className="flex flex-col md:flex-row gap-6 mb-8">
+      <div className={styles.body}>
+        <div className={styles.top}>
           <CoverImgUploader fallbackCover={selectedMusics[0]?.albumCoverUrl || DEFAULT_IMAGES.ALBUM} onSelectFile={setCoverFile} />
           <SelectedMusicList musics={selectedMusics} onRemove={handleRemoveMusic} onMove={handleMoveMusic} />
         </div>
 
         <MusicPicker onAddMusics={handleAddMusics} />
 
-        <div className="mb-2">
-          <TextField
-            label="내용"
-            rows={4}
-            value={content}
-            onChange={setContent}
-            error={contentError}
-            placeholder="이 음악에 대한 이야기를 들려주세요..."
-          />
-        </div>
+        <TextField
+          label="내용"
+          rows={4}
+          value={content}
+          onChange={setContent}
+          error={contentError}
+          placeholder="이 음악에 대한 이야기를 들려주세요..."
+        />
       </div>
 
-      <div className="p-6 border-t-2 border-primary bg-white shrink-0 flex items-center flex-row-reverse">
+      <div className={styles.footer}>
         <Button disabled={isSubmitDisabled} onClick={handleSubmit}>
           등록
         </Button>
@@ -127,25 +126,20 @@ function CoverImgUploader({ fallbackCover, onSelectFile }: CoverImgUploaderProps
   };
 
   return (
-    <div className="w-full md:w-1/3 shrink-0">
+    <div className={styles.coverArea}>
       {/* 키보드로도 고를 수 있게 버튼이 숨은 파일 입력칸을 연다 */}
-      <button
-        type="button"
-        aria-label="표지 이미지 변경"
-        className="group relative block w-full aspect-square rounded-xl border-2 border-primary overflow-hidden cursor-pointer shadow-sm hover:shadow-md transition-all bg-gray-4"
-        onClick={() => fileInputRef.current?.click()}
-      >
+      <button type="button" aria-label="표지 이미지 변경" className={styles.cover} onClick={() => fileInputRef.current?.click()}>
         {/* currentCover는 URL.createObjectURL(file)의 blob: URL일 수 있어 next/image의
             기본 로더가 지원하지 않음 — 로컬 파일 미리보기이므로 img 유지 */}
         {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img src={currentCover} alt="" className="w-full h-full object-cover" />
+        <img src={currentCover} alt="" className={styles.coverImage} />
 
-        <div className="absolute inset-0 bg-black/40 opacity-0 group-hover:opacity-100 group-focus-visible:opacity-100 transition-opacity flex flex-col items-center justify-center text-white">
-          <ImageIcon className="w-8 h-8 mb-2" />
-          <span className="text-xs font-bold">이미지 변경</span>
+        <div className={styles.coverOverlay}>
+          <ImageIcon className={styles.coverOverlayIcon} />
+          <span className={styles.coverOverlayText}>이미지 변경</span>
         </div>
       </button>
-      <input type="file" ref={fileInputRef} className="hidden" accept="image/*" onChange={handleFileChange} />
+      <input type="file" ref={fileInputRef} className={styles.fileInput} accept="image/*" onChange={handleFileChange} />
     </div>
   );
 }
@@ -158,20 +152,20 @@ type SelectedMusicListProps = {
 
 function SelectedMusicList({ musics, onRemove, onMove }: SelectedMusicListProps) {
   return (
-    <div className="flex-1 min-w-0 flex flex-col">
-      <p className="text-sm font-bold text-gray-1 mb-2">
-        선택된 음악 <span className="text-accent-cyan">*</span> ({musics.length})
+    <div className={styles.selected}>
+      <p className={styles.selectedLabel}>
+        선택된 음악 <span className={styles.required}>*</span> ({musics.length})
       </p>
 
-      <div className="h-37.5 overflow-y-auto rounded-xl border-2 border-primary/20 bg-gray-4/50 p-2">
+      <div className={styles.selectedBox}>
         {musics.length === 0 ? (
           <StateMessage icon={MusicIcon} title="검색 또는 내 보관함에서 추가해주세요" size="sm" />
         ) : (
-          <ul className="space-y-2">
+          <ul className={styles.selectedList}>
             {musics.map((music, idx) => (
               <ListRow
                 key={music.id}
-                className="border border-primary/10 bg-white shadow-sm hover:bg-gray-4"
+                className={styles.selectedRow}
                 media={<AlbumCover src={music.albumCoverUrl} />}
                 title={music.title}
                 subtitle={music.artistName}

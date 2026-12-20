@@ -1,0 +1,27 @@
+@layer components {
+  .setting {
+    display: flex;
+    padding: 4rem 2rem;
+  }
+
+  .row {
+    display: flex;
+    width: 100%;
+    align-items: center;
+    gap: 0.5rem;
+    padding-block: 1rem;
+    border-bottom: 1px solid color-mix(in oklab, var(--color-primary) 20%, transparent);
+  }
+
+  .title {
+    font-weight: 700;
+  }
+
+  @media (min-width: 64rem) {
+    .title,
+    .link {
+      font-size: 1.125rem;
+      line-height: 1.75rem;
+    }
+  }
+}

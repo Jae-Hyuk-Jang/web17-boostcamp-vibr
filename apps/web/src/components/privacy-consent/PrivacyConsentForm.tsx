@@ -8,6 +8,7 @@ import type { ConsentItemDto } from '@repo/dto';
 import { PRIVACY_POLICY_TEXT, TERMS_OF_SERVICE_TEXT } from '@/constants';
 import Button from '@/ui/Button';
 import Checkbox from '@/ui/Checkbox';
+import styles from './PrivacyConsentForm.module.css';
 
 interface ConsentState {
   terms: boolean;
@@ -68,32 +69,30 @@ export default function PrivacyConsentForm({ onSuccess, submitButtonText = '동�
   };
 
   return (
-    <div className="flex flex-col gap-6">
+    <div className={styles.form}>
       {/* 전체 동의 섹션 */}
-      <div className="flex justify-center rounded-xl border-2 border-primary/20 bg-primary/5 p-4">
+      <div className={styles.all}>
         <Checkbox checked={isAllAgreed} onChange={() => setAgreements({ terms: !isAllAgreed, privacy: !isAllAgreed })}>
-          <span className="text-lg font-bold text-primary">약관 전체 동의</span>
+          <span className={styles.allLabel}>약관 전체 동의</span>
         </Checkbox>
       </div>
 
       {/* 개별 항목 섹션 */}
-      <div className="flex flex-col gap-5">
+      <div className={styles.items}>
         {TERMS.map(({ key, label, text }) => (
-          <div key={key} className="flex flex-col gap-2">
+          <div key={key} className={styles.item}>
             <Checkbox checked={agreements[key]} onChange={() => setAgreements((prev) => ({ ...prev, [key]: !prev[key] }))}>
-              <span className="text-sm text-primary">{label}</span>
+              <span className={styles.itemLabel}>{label}</span>
             </Checkbox>
-            <div className="h-32 overflow-y-auto whitespace-pre-line rounded-lg border border-gray-200 bg-gray-50 p-3 text-[12px] leading-relaxed text-gray-500">
-              {text}
-            </div>
+            <div className={styles.text}>{text}</div>
           </div>
         ))}
 
-        <span className="text-xs">* 약관에 전체 동의하는 경우에만 개인화 추천 서비스가 제공됩니다.</span>
+        <span className={styles.note}>* 약관에 전체 동의하는 경우에만 개인화 추천 서비스가 제공됩니다.</span>
       </div>
 
       {/* 제출 버튼 */}
-      <Button size="lg" className="w-full" onClick={handleSubmit} disabled={!isChanged} isLoading={isLoading}>
+      <Button size="lg" className={styles.submit} onClick={handleSubmit} disabled={!isChanged} isLoading={isLoading}>
         {submitButtonText}
       </Button>
     </div>
