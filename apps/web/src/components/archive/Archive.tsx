@@ -14,9 +14,9 @@ import ConfirmOverlay from '@/ui/ConfirmOverlay';
 import LoadingSpinner from '@/ui/LoadingSpinner';
 import Menu from '@/ui/Menu';
 import StateMessage from '@/ui/StateMessage';
-import styles from './ArchiveView.module.css';
+import styles from './Archive.module.css';
 
-export default function ArchiveView() {
+export default function Archive() {
   const { isAuthenticated, isLoading: isAuthLoading } = useAuthMe();
   // 내 플레이리스트라 로그인한 것을 확인한 뒤에 받는다
   const { data: playlists, isPending, isError, refetch } = usePlaylists(isAuthenticated);
@@ -25,7 +25,7 @@ export default function ArchiveView() {
 
   return (
     <div className={styles.page}>
-      <ArchiveViewHeader />
+      <ArchiveHeader />
 
       {/* 받지 못하면 알리고 다시 시도하게 한다. 이미 받은 목록이 있으면 그대로 둔다 */}
       {isError && <StateMessage size="lg" title="플레이리스트를 불러오지 못했습니다." onRetry={() => void refetch()} />}
@@ -47,7 +47,7 @@ export default function ArchiveView() {
   );
 }
 
-function ArchiveViewHeader() {
+function ArchiveHeader() {
   const createPlaylist = useCreatePlaylist();
 
   // 실패 알림은 공용 오류 처리가 띄운다

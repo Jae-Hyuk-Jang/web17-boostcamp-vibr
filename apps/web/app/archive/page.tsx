@@ -1,5 +1,5 @@
-import { ArchiveView } from '@/components/archive';
+import { Archive } from '@/components/archive';
 
-export default async function Archive() {
-  return <ArchiveView />;
+export default async function ArchivePage() {
+  return <Archive />;
 }

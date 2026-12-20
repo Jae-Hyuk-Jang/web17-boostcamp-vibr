@@ -2,7 +2,7 @@ import { act, fireEvent, render, screen, waitFor, within } from '@testing-librar
 import type { PlaylistBriefResDto } from '@repo/dto';
 import { PlaylistVisibility } from '@repo/dto/values';
 
-import ArchiveView from './ArchiveView';
+import Archive from './Archive';
 import { MAX_PLAYLIST_TITLE_LENGTH } from '@/constants';
 import { playlistKeys } from '@/queryKeys';
 import { MODAL_TYPES, useModalStore } from '@/stores/useModalStore';
@@ -41,7 +41,7 @@ const playlist = (n: number, overrides: Partial<PlaylistBriefResDto> = {}): Play
 const renderArchive = async (playlists: PlaylistBriefResDto[] = [playlist(1), playlist(2)]) => {
   getAllPlaylists.mockResolvedValue(playlists);
   const queryClient = createTestQueryClient();
-  const utils = render(<ArchiveView />, { wrapper: createQueryClientWrapper(queryClient) });
+  const utils = render(<Archive />, { wrapper: createQueryClientWrapper(queryClient) });
   if (playlists.length > 0) await screen.findByText(playlists[0]!.title);
   return { ...utils, queryClient };
 };
@@ -70,7 +70,7 @@ const openedModal = () => {
   return isOpen ? { modalType, modalProps } : null;
 };
 
-describe('ArchiveView', () => {
+describe('Archive', () => {
   beforeEach(() => {
     jest.clearAllMocks();
     useModalStore.setState({ isOpen: false, modalType: null, modalProps: {} });
@@ -140,7 +140,7 @@ describe('ArchiveView', () => {
 
     it('받는 동안에는 불러오는 중으로 보여 준다', async () => {
       getAllPlaylists.mockReturnValue(new Promise(() => undefined));
-      render(<ArchiveView />, { wrapper: createQueryClientWrapper() });
+      render(<Archive />, { wrapper: createQueryClientWrapper() });
 
       expect(await screen.findByRole('status')).toHaveTextContent('플레이리스트를 불러오는 중...');
       expect(screen.queryByText('아직 플레이리스트가 없어요.')).not.toBeInTheDocument();
@@ -154,7 +154,7 @@ describe('ArchiveView', () => {
 
     it('받지 못하면 오류 문구와 다시 시도를 보여 주고, 다시 시도하면 목록을 받는다', async () => {
       getAllPlaylists.mockRejectedValueOnce(new Error('fail')).mockResolvedValue([playlist(1)]);
-      render(<ArchiveView />, { wrapper: createQueryClientWrapper() });
+      render(<Archive />, { wrapper: createQueryClientWrapper() });
 
       expect(await screen.findByText('플레이리스트를 불러오지 못했습니다.')).toBeInTheDocument();
       expect(screen.queryByText('아직 플레이리스트가 없어요.')).not.toBeInTheDocument();

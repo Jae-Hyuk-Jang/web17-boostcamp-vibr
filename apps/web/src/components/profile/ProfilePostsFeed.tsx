@@ -7,7 +7,7 @@ import { ArrowLeft } from 'lucide-react';
 import { useProfilePosts } from '@/queries/profile';
 import useIsMobile from '@/hooks/useIsMobile';
 import { useModalStore, MODAL_TYPES, usePlayerStore } from '@/stores';
-import { PostCard } from '@/components/post';
+import { PostCard } from '@/components/post-card';
 import LoadingSpinner from '@/ui/LoadingSpinner';
 import LoadMore from '@/ui/LoadMore';
 import type { PostResponseDto as Post, MusicResponseDto as Music } from '@repo/dto';

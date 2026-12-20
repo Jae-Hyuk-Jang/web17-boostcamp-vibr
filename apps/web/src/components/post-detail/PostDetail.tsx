@@ -6,7 +6,7 @@ import { toast } from 'react-toastify';
 import type { MusicResponseDto as Music, PostResponseDto as Post } from '@repo/dto';
 import { PLAYLIST_DESCRIPTION_MAX_LENGTH } from '@repo/dto/values';
 
-import { PostHeader, PostMedia } from '@/components/post';
+import { PostHeader, PostMedia } from '@/components/post-card';
 import { usePostCommentThread } from '@/hooks/post-detail/usePostCommentThread';
 import { usePostDetailMobileRedirect } from '@/hooks/post-detail/usePostDetailMobileRedirect';
 import usePostDetailUxLog from '@/hooks/post-detail/usePostDetailUxLog';
@@ -24,9 +24,9 @@ import { getLengthError } from '@/utils/textLength';
 import PostDetailActions from './PostDetailActions';
 import PostDetailBody from './PostDetailBody';
 import PostDetailCommentComposer from './PostDetailCommentComposer';
-import styles from './PostDetailView.module.css';
+import styles from './PostDetail.module.css';
 
-interface PostDetailViewProps {
+interface PostDetailProps {
   postId: string;
   /** 목록에서 곧바로 편집으로 열었는지(PostCard의 수정 메뉴) */
   isInitiallyEditing: boolean;
@@ -36,7 +36,7 @@ interface PostDetailViewProps {
  * 넓은 화면에서는 사진과 댓글을 나란히, 좁은 화면에서는 댓글만 아래 시트로 보여 준다.
  * 댓글 목록과 입력 중인 댓글은 여기에 둬서, 창 폭이 바뀌어 둘이 서로 바뀌어도 쓰던 댓글이 남는다.
  */
-export default function PostDetailView({ postId, isInitiallyEditing }: PostDetailViewProps) {
+export default function PostDetail({ postId, isInitiallyEditing }: PostDetailProps) {
   const router = useRouter();
   const closeModal = useModalStore((s) => s.closeModal);
   const playMusic = usePlayerStore((s) => s.playMusic);

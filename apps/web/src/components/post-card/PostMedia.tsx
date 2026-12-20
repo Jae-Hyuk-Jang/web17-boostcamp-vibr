@@ -2,7 +2,7 @@
 
 import Image from 'next/image';
 import { ChevronLeft, ChevronRight, Pause, Play } from 'lucide-react';
-import { usePostMedia } from '@/hooks/post/usePostMedia';
+import { usePostMedia } from '@/hooks/post-card/usePostMedia';
 import type { MusicResponseDto as Music, PostResponseDto as Post } from '@repo/dto';
 import TickerText from '@/ui/TickerText';
 import styles from './PostMedia.module.css';

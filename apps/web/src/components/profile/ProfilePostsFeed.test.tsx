@@ -28,7 +28,7 @@ jest.mock('@/api/internal/post', () => ({
   getUserProfilePosts: jest.fn(),
 }));
 
-jest.mock('@/components/post', () => ({
+jest.mock('@/components/post-card', () => ({
   PostCard: ({ post, onPlayAll, onOpenDetail }: { post: Post; onPlayAll: () => void; onOpenDetail: (post: Post) => void }) => (
     <div data-testid={`post-${post.id}`}>
       {post.id}
