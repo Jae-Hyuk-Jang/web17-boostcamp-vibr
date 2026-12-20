@@ -62,7 +62,7 @@ function ArchiveViewHeader() {
         <p className={styles.subtitle}>나만의 플레이리스트를 관리하세요</p>
       </div>
 
-      <Button className={styles.addButton} onClick={handleCreatePlaylist} isLoading={createPlaylist.isPending}>
+      <Button onClick={handleCreatePlaylist} isLoading={createPlaylist.isPending}>
         <Plus />
         플레이리스트 추가
       </Button>

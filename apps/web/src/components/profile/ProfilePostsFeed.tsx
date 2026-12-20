@@ -125,8 +125,8 @@ export default function ProfilePostsFeed({ userId, initialPostId }: Props) {
       onTouchMove={handleTouchMove}
       onTouchEnd={handleTouchEnd}
     >
-      <div className="max-w-2xl mx-auto">
-        <Button variant="ghost" className="mb-4" onClick={() => router.back()}>
+      <div className="max-w-2xl mx-auto space-y-4">
+        <Button variant="ghost" onClick={() => router.back()}>
           <ArrowLeft />
           프로필로 돌아가기
         </Button>

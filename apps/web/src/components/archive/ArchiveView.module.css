@@ -1,4 +1,4 @@
-/* Button, LoadingSpinner, TextField에 넘기는 클래스가 부품 자신의 규칙(components.ui)을 이기도록 한 층 위에 둔다 */
+/* LoadingSpinner, TextField에 넘기는 클래스가 부품 자신의 규칙(components.ui)을 이기도록 한 층 위에 둔다 */
 @layer components {
   .page {
     max-width: 56rem;
@@ -21,6 +21,7 @@
     display: flex;
     flex-direction: column;
     justify-content: space-between;
+    gap: 1rem;
     margin-bottom: 2rem;
   }
 
@@ -38,10 +39,6 @@
     margin-top: 0.25rem;
     font-weight: 500;
     color: var(--color-gray-1);
-  }
-
-  .addButton {
-    margin-top: 1rem;
   }
 
   /* 항목마다 쌓임 맥락을 따로 두고(isolate), 메뉴가 열린 항목만 다음 항목들 위로 올린다 */
@@ -170,10 +167,6 @@
     .header {
       flex-direction: row;
       align-items: center;
-    }
-
-    .addButton {
-      margin-top: 0;
     }
 
     .cover {

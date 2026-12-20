@@ -14,9 +14,9 @@ export default function PostContentPreview({ content, onClickMore }: Props) {
   };
 
   return (
-    <div className="text-primary">
+    <div className="flex flex-col items-start gap-2 text-primary">
       <p className="text-sm sm:text-base font-medium leading-relaxed line-clamp-3">{content}</p>
-      <Button variant="link" size="sm" className="mt-2" onClick={handleMore}>
+      <Button variant="link" size="sm" onClick={handleMore}>
         더보기...
       </Button>
     </div>
