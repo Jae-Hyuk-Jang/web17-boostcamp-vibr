@@ -9,6 +9,7 @@ import { useModalStore, MODAL_TYPES } from '@/stores';
 import { useRequireLogin } from '@/hooks/useAuthMe';
 import LoadingSpinner from '@/ui/LoadingSpinner';
 import MobileBottomSheet from '@/ui/MobileBottomSheet';
+import styles from './MobileBottomNav.module.css';
 
 const Search = lazy(() => import('@/components/search/Search'));
 
@@ -73,14 +74,14 @@ export default function MobileBottomNav() {
 
   return (
     <>
-      <MobileBottomSheet isOpen={isSearchOpen} title="검색" onClose={handleCloseSearch} className="h-[90vh]">
+      <MobileBottomSheet isOpen={isSearchOpen} title="검색" onClose={handleCloseSearch} className={styles.searchSheet}>
         <Suspense fallback={<LoadingSpinner />}>
           <Search enabled={isSearchOpen} />
         </Suspense>
       </MobileBottomSheet>
 
       {/* 하단 네비게이션 바 (flex 흐름 안에 위치) */}
-      <nav className="lg:hidden relative w-full h-16 bg-white border-t-1 border-primary flex" style={{ zIndex: NAV_Z_INDEX }}>
+      <nav className={styles.nav} style={{ zIndex: NAV_Z_INDEX }}>
         {navItems.map(({ key, icon: Icon, label, special }) => {
           const isActive = key === activeItem || (key === SidebarItemType.SEARCH && isSearchOpen);
           return (
@@ -88,19 +89,12 @@ export default function MobileBottomNav() {
               key={key}
               type="button"
               onClick={() => handleItemClick(key)}
-              className={`
-                flex-1 flex flex-col items-center justify-center gap-0.5 transition-all duration-150
-                ${
-                  special
-                    ? 'text-white bg-primary mx-2 my-2 rounded-xl hover:shadow-[2px_2px_0px_0px_#00ebc7]'
-                    : isActive
-                      ? 'text-primary'
-                      : 'text-gray-2 hover:text-primary'
-                }
-              `}
+              className={styles.item}
+              data-variant={special ? 'create' : undefined}
+              data-active={isActive}
             >
-              <Icon className="w-5 h-5" />
-              <span className="text-[10px] font-bold">{label}</span>
+              <Icon className={styles.icon} />
+              <span className={styles.label}>{label}</span>
             </button>
           );
         })}

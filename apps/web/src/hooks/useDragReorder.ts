@@ -17,7 +17,8 @@ export function useDragReorder(onMove: (from: number, to: number) => void) {
 
   return (index: number) => ({
     draggable: true,
-    className: overIndex === index ? 'border-accent-cyan bg-accent-cyan/10' : undefined,
+    // 끌어 놓을 자리. ListRow가 테두리와 배경으로 보여 준다
+    'data-drop-target': overIndex === index || undefined,
     onDragStart: (event: DragEvent) => {
       setDraggedIndex(index);
       event.dataTransfer.effectAllowed = 'move';

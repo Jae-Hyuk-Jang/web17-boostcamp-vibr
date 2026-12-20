@@ -15,6 +15,7 @@ import TickerText from '@/ui/TickerText';
 import { formatMs, formatMsInWords } from '@/utils';
 import NowPlayingControlsStatic from './NowPlayingControlsStatic';
 import { PlaybackProvider, usePlaybackProgress, usePlaybackRefs } from './PlaybackProvider';
+import styles from './NowPlaying.module.css';
 
 export default function NowPlaying() {
   const { currentMusic, isPlaying, isPrevAvailable, isNextAvailable, onTogglePlay, onPrev, onNext } = usePlayerNavigation();
@@ -52,8 +53,8 @@ export default function NowPlaying() {
   const currentMusics = currentMusic ? [currentMusic] : [];
 
   return (
-    <div className="p-4 py-8 border-b-2 border-primary">
-      <h2 className="text-xs font-bold text-accent-pink tracking-widest uppercase mb-4 text-center">Now Playing</h2>
+    <div className={styles.nowPlaying}>
+      <h2 className={styles.heading}>Now Playing</h2>
 
       <PlaybackProvider>
         <NowPlayingCoverPlayback currentMusic={currentMusic} isYouTube={isYouTube} />
@@ -91,9 +92,9 @@ function NowPlayingCoverPlayback({ currentMusic, isYouTube }: NowPlayingCoverPla
   const { containerRef } = usePlaybackRefs();
 
   return (
-    <div className="relative mx-auto w-full max-w-55 aspect-square overflow-hidden bg-gray-4 mb-2 flex items-center justify-center">
-      <div className={`w-full h-full ${isYouTube ? '' : 'hidden'}`}>
-        <div ref={isYouTube ? (containerRef ?? undefined) : undefined} className="w-full h-full" />
+    <div className={styles.cover}>
+      <div className={styles.video} data-shown={isYouTube}>
+        <div ref={isYouTube ? (containerRef ?? undefined) : undefined} className={styles.videoMount} />
       </div>
 
       <Image
@@ -101,10 +102,11 @@ function NowPlayingCoverPlayback({ currentMusic, isYouTube }: NowPlayingCoverPla
         alt={currentMusic?.title ?? '현재 재생 음악 없음'}
         fill
         sizes="220px"
-        className={`object-cover ${!currentMusic || isYouTube ? 'hidden' : ''}`}
+        className={styles.coverImage}
+        data-shown={Boolean(currentMusic) && !isYouTube}
       />
 
-      {!currentMusic && <span className="text-sm font-bold text-gray-2">No Music</span>}
+      {!currentMusic && <span className={styles.noMusic}>No Music</span>}
     </div>
   );
 }
@@ -122,26 +124,24 @@ function NowPlayingMetaActions({ currentMusic, playError, onPost, onSave }: NowP
 
   return (
     <>
-      <div className="text-center mb-2">
+      <div className={styles.meta}>
         {currentMusic ? (
           <>
-            <TickerText text={currentMusic.title} className="text-lg font-black text-primary" />
-            <TickerText text={currentMusic.artistName} className="text-xs font-bold text-gray-1" />
+            <TickerText text={currentMusic.title} className={styles.title} />
+            <TickerText text={currentMusic.artistName} className={styles.artist} />
           </>
         ) : (
           <>
-            <p className="font-bold text-gray-1">재생 중인 음악이 없습니다.</p>
-            <p className="text-sm text-gray-2 mt-1">피드/검색에서 음악을 선택해보세요.</p>
+            <p className={styles.empty}>재생 중인 음악이 없습니다.</p>
+            <p className={styles.emptyHint}>피드/검색에서 음악을 선택해보세요.</p>
           </>
         )}
       </div>
 
-      {isEnabled && playError ? (
-        <div className="mb-3 rounded-xl border border-error/40 bg-error/5 px-3 py-2 text-sm font-bold text-error">{playError}</div>
-      ) : null}
+      {isEnabled && playError ? <div className={styles.error}>{playError}</div> : null}
 
       {isEnabled && (
-        <div className="flex items-center justify-center gap-2 mb-3">
+        <div className={styles.actions}>
           <Button variant="secondary" size="sm" onClick={onSave} title="보관함에 추가">
             <Box />
             저장
@@ -173,8 +173,7 @@ function NowPlayingProgressTick({ currentMusic }: NowPlayingProgressTickProps) {
   const durationText = formatMs(durationMs);
 
   return (
-    <div className={`mb-3${isEnabled ? '' : ' opacity-50'}`}>
-      {/* 막대 위아래로 누르는 자리가 8px씩 있다. 위로는 그만큼 당기고 시간 글자는 그만큼 덜 띄워, 막대와 글자를 전과 같은 자리에 둔다 */}
+    <div className={styles.progress} data-enabled={isEnabled}>
       <Slider
         value={positionMs}
         max={durationMs}
@@ -183,9 +182,9 @@ function NowPlayingProgressTick({ currentMusic }: NowPlayingProgressTickProps) {
         valueText={`${formatMsInWords(positionMs)} / ${formatMsInWords(durationMs)}`}
         onCommit={seekToMs}
         disabled={!isEnabled || durationMs <= 0}
-        className="-mt-2"
+        className={styles.slider}
       />
-      <div className="flex justify-between text-[11px] font-bold text-gray-2 mt-1">
+      <div className={styles.times}>
         <span>{isEnabled ? currentText : '0:00'}</span>
         <span>{isEnabled ? durationText : '0:00'}</span>
       </div>

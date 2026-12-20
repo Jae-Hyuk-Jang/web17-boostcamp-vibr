@@ -11,6 +11,7 @@ import { Suspense } from 'react';
 import { ToastContainer } from 'react-toastify';
 import { TOAST_Z_INDEX } from '@/constants';
 import Providers from './Providers';
+import styles from './layout.module.css';
 
 export const metadata: Metadata = {
   title: 'VIBR - Sharing your Music Vibe',
@@ -55,18 +56,18 @@ export default function RootLayout({
           <ModalContainer />
           <PrivacyConsentGate />
 
-          <div className="flex h-dvh overflow-hidden">
+          <div className={styles.app}>
             {/* 좌측 사이드바 (데스크탑 전용) */}
-            <div className="hidden lg:flex h-full">
+            <div className={styles.sidebar}>
               <Sidebar />
             </div>
 
-            {/* 모바일: flex-col(위→아래), 데스크탑: flex-row(좌→우). min-w-0: 가로로 긴 콘텐츠(피드 선반)가 이 영역을 넓혀 우측 패널을 밀어내지 않게 한다 */}
-            <div className="flex flex-1 flex-col lg:flex-row min-h-0 min-w-0">
+            {/* min-width 0: 가로로 긴 콘텐츠(피드 선반)가 이 영역을 넓혀 우측 패널을 밀어내지 않게 한다 */}
+            <div className={styles.body}>
               {/* 중앙 컨텐츠 */}
-              <div className="flex-1 flex flex-col min-h-0 min-w-0">
+              <div className={styles.center}>
                 <Header />
-                <main className="flex-1 overflow-y-auto min-w-0">{children}</main>
+                <main className={styles.main}>{children}</main>
               </div>
 
               {/* 플레이어: 모바일 하단 스트립 / 데스크탑 우측 패널 (너비 드래그 조절) */}

@@ -12,6 +12,7 @@ import Button from '@/ui/Button';
 import ListRow from '@/ui/ListRow';
 import ListRowControls from '@/ui/ListRowControls';
 import StateMessage from '@/ui/StateMessage';
+import styles from './QueueList.module.css';
 
 export default function QueueList() {
   const queue = usePlayerStore((s) => s.queue);
@@ -32,14 +33,14 @@ export default function QueueList() {
   };
 
   return (
-    <div className="flex-1 flex flex-col p-6 overflow-hidden bg-gray-4/30">
-      <div className="flex items-center justify-between mb-4">
-        <h3 className="font-black text-primary flex items-center gap-2">
-          <ListPlus className="w-5 h-5 text-accent-pink" />
+    <div className={styles.queue}>
+      <div className={styles.header}>
+        <h3 className={styles.title}>
+          <ListPlus className={styles.titleIcon} />
           재생 목록
         </h3>
 
-        <div className="flex items-center gap-2">
+        <div className={styles.actions}>
           <Button
             variant="secondary"
             size="icon-sm"
@@ -64,13 +65,13 @@ export default function QueueList() {
       {isEmpty ? (
         <StateMessage title="재생목록이 비어있습니다." description="음악을 추가하면 여기에서 관리할 수 있어요." />
       ) : (
-        <ul className="flex-1 overflow-y-auto space-y-2 pr-1">
+        <ul className={styles.list}>
           {queue.map((music, index) => (
             <ListRow
               key={`${music.id}-${index}`}
               {...getDragProps(index)}
               isActive={currentMusicId === music.id}
-              before={<span className="w-6 text-center text-sm font-bold text-gray-1">{index + 1}</span>}
+              before={<span className={styles.index}>{index + 1}</span>}
               media={<AlbumCover src={music.albumCoverUrl} />}
               title={music.title}
               subtitle={music.artistName}

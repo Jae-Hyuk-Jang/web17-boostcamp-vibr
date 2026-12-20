@@ -1,0 +1,76 @@
+@layer components {
+  .bar {
+    position: relative;
+    z-index: 20;
+    display: flex;
+    height: 100%;
+    align-items: center;
+    gap: 0.75rem;
+    padding-inline: 1rem;
+    background-color: var(--color-white);
+  }
+
+  .open {
+    display: flex;
+    min-width: 0;
+    flex: 1 1 0%;
+    align-items: center;
+    gap: 0.75rem;
+  }
+
+  .info {
+    min-width: 0;
+    flex: 1 1 0%;
+    text-align: left;
+  }
+
+  .title {
+    font-size: 0.875rem;
+    line-height: 1.25rem;
+    font-weight: 900;
+    color: var(--color-primary);
+  }
+
+  .artist {
+    font-size: 0.75rem;
+    line-height: 1rem;
+    font-weight: 700;
+    color: var(--color-gray-1);
+  }
+
+  .controls {
+    display: flex;
+    flex-shrink: 0;
+    align-items: center;
+    gap: 0.25rem;
+  }
+
+  /* 재생 삼각형이 가운데로 보이게 조금 오른쪽으로 */
+  .playIcon {
+    margin-left: 0.125rem;
+  }
+
+  /* 폭이 좁으면 재생 목록, 보관함, 글쓰기 순으로 숨긴다 */
+  .queue,
+  .wide {
+    display: none;
+  }
+
+  @media (min-width: 390px) {
+    .queue {
+      display: inline-flex;
+    }
+  }
+
+  @media (min-width: 40rem) {
+    .wide {
+      display: inline-flex;
+    }
+  }
+
+  @media (min-width: 64rem) {
+    .bar {
+      display: none;
+    }
+  }
+}

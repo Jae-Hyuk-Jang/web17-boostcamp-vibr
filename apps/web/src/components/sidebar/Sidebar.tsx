@@ -4,7 +4,7 @@ import { usePathname, useRouter } from 'next/navigation';
 import { useState, lazy, useEffect, useRef } from 'react';
 import { LogIn, LogOut, Menu, Plus } from 'lucide-react';
 
-import { menuItems, SIDEBAR_WIDTH_EXPANDED, SIDEBAR_WIDTH_SHRINKED } from '@/constants';
+import { menuItems } from '@/constants';
 import { drawerTypes, SidebarItemType, type SidebarItemTypeValues } from '@/constants';
 import { useModalStore, usePlayerStore, MODAL_TYPES } from '@/stores';
 import { useAuthMe, useRequireLogin } from '@/hooks/useAuthMe';
@@ -20,6 +20,7 @@ import { Noti } from '@/components/noti';
 import { APP_ACCESS_TOKEN_STORAGE_KEY } from '@/constants/auth';
 import { removeStorage } from '@/utils/storage';
 import { useUnreadNotiCount } from '@/services/cache/noti';
+import styles from './Sidebar.module.css';
 
 const Search = lazy(() => import('@/components/search/Search'));
 const isDrawerItem = (type: SidebarItemTypeValues): boolean => (drawerTypes as readonly SidebarItemTypeValues[]).includes(type);
@@ -148,33 +149,23 @@ export default function Sidebar() {
   }, [activeDrawer]);
 
   return (
-    <div className="flex h-full relative z-30" ref={sidebarRef}>
+    <div className={styles.sidebar} ref={sidebarRef}>
       {/* 메뉴 버튼 영역 */}
-      <nav
-        className={`
-          h-full bg-white border-r-2 border-primary flex flex-col justify-between py-6 transition-all duration-200 ease-in-out relative z-40
-          ${isExpanded ? SIDEBAR_WIDTH_EXPANDED : SIDEBAR_WIDTH_SHRINKED}
-        `}
-      >
-        <div>
-          <div className="px-4 mb-8 flex items-center justify-between">
-            <button
-              type="button"
-              onClick={handleToggleSidebar}
-              className="p-2 rounded-lg transition-colors border-2 border-transparent hover:bg-accent-cyan hover:border-primary"
-              title={isExpanded ? '사이드바 닫기' : '사이드바 열기'}
-            >
-              <Menu className="sidebar-icon" />
+      <nav className={styles.nav} data-expanded={isExpanded}>
+        <div className={styles.top}>
+          <div className={styles.topRow}>
+            <button type="button" onClick={handleToggleSidebar} className={styles.toggle} title={isExpanded ? '사이드바 닫기' : '사이드바 열기'}>
+              <Menu className={styles.icon} />
             </button>
 
             {isExpanded && (
               <button type="button" onClick={() => handleNavigate(SidebarItemType.HOME)}>
-                <span className="font-black text-xl tracking-tighter text-accent-pink animate-fade-in">VIBR</span>
+                <span className={styles.logo}>VIBR</span>
               </button>
             )}
           </div>
 
-          <div className="flex flex-col px-3 gap-4">
+          <div className={styles.menu}>
             {menuItems.map((item) => (
               <MenuButton
                 key={item.type}
@@ -186,26 +177,16 @@ export default function Sidebar() {
                 shouldShowSpan={isExpanded}
               >
                 {item.type === SidebarItemType.NOTIFICATION && unreadNotiCount > 0 && (
-                  <span className="absolute top-1 left-6 min-w-5 h-5 px-1 rounded-full bg-accent-pink text-white text-[10px] flex items-center justify-center">
-                    {unreadNotiCount > 99 ? '99+' : unreadNotiCount}
-                  </span>
+                  <span className={styles.badge}>{unreadNotiCount > 99 ? '99+' : unreadNotiCount}</span>
                 )}
               </MenuButton>
             ))}
 
-            <div className="h-0.5 bg-gray-4 mx-2 my-4" />
+            <div className={styles.divider} />
 
-            <button
-              type="button"
-              onClick={handleOpenWriteModal}
-              className={`
-              flex items-center p-3 rounded-xl transition-all duration-150 mb-2
-              bg-primary text-white hover:bg-accent-pink hover:shadow-[2px_2px_0px_0px_#00ebc7]
-            `}
-              title="추천"
-            >
-              <Plus className="sidebar-icon" />
-              {isExpanded && <span className="ml-4 font-bold text-sm md:text-base whitespace-nowrap overflow-hidden">추천</span>}
+            <button type="button" onClick={handleOpenWriteModal} className={styles.write} title="추천">
+              <Plus className={styles.icon} />
+              {isExpanded && <span className={styles.label}>추천</span>}
             </button>
           </div>
         </div>
@@ -215,14 +196,12 @@ export default function Sidebar() {
           type="button"
           onClick={handleLoginButtonClick}
           disabled={isLoading}
-          className="flex items-center p-6 disabled:opacity-60 disabled:cursor-not-allowed"
+          className={styles.login}
           title={isAuthenticated ? '로그아웃' : '로그인'}
         >
-          {isAuthenticated ? <LogOut className="sidebar-icon" /> : <LogIn className="sidebar-icon" />}
+          {isAuthenticated ? <LogOut className={styles.icon} /> : <LogIn className={styles.icon} />}
           {isExpanded && (
-            <span className="ml-4 font-medium text-sm md:text-base hover:font-bold whitespace-nowrap overflow-hidden">
-              {isLoading ? '...' : isAuthenticated ? '로그아웃' : '로그인'}
-            </span>
+            <span className={`${styles.label} ${styles.loginLabel}`}>{isLoading ? '...' : isAuthenticated ? '로그아웃' : '로그인'}</span>
           )}
         </button>
       </nav>

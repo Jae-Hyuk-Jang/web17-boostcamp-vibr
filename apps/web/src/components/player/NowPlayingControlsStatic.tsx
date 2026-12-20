@@ -5,6 +5,7 @@ import { Pause, Play, SkipBack, SkipForward, VolumeX, Volume1, Volume2 } from 'l
 import { useOutsideMouseDown } from '@/hooks/useOutsideMouseDown';
 import Slider from '@/ui/Slider';
 import Button from '@/ui/Button';
+import styles from './NowPlayingControlsStatic.module.css';
 
 type Props = {
   enabled: boolean;
@@ -35,8 +36,8 @@ export default function NowPlayingControlsStatic({
   onVolumeChange,
 }: Props) {
   return (
-    <div className="relative flex items-center justify-center gap-4">
-      <div className="w-5 aspect-square" />
+    <div className={styles.controls}>
+      <div className={styles.balance} />
       <Button
         variant="ghost"
         size="icon"
@@ -59,7 +60,7 @@ export default function NowPlayingControlsStatic({
         disabled={!enabled}
         aria-label={isPlaying ? '일시정지' : '재생'}
       >
-        {enabled && isPlaying ? <Pause /> : <Play className="ml-0.5" />}
+        {enabled && isPlaying ? <Pause /> : <Play className={styles.playIcon} />}
       </Button>
 
       <Button
@@ -105,24 +106,11 @@ function VolumeControl({ value, onChange, disabled = false }: VolumeControlProps
   };
 
   return (
-    <div ref={wrapRef} className="relative">
-      {/* layout 안 밀리게: wrapper는 아이콘 크기만 차지 */}
-      <div className="w-5 h-5" />
+    <div ref={wrapRef} className={styles.volume}>
+      <div className={styles.volumeSpace} />
 
-      {/* pill 전체를 absolute로 띄움(아이콘+슬라이더가 한 덩어리) */}
-      <div
-        className={[
-          'absolute left-0 top-1/2 -translate-y-1/2',
-          'rounded-full overflow-hidden',
-          'transition-[width,opacity] duration-200 ease-out',
-          isOpen ? `w-24 opacity-100` : `w-10 opacity-100`,
-          // isOpen/hover일 때만 배경이 생김 (닫힌 기본 상태는 투명)
-          isOpen ? 'bg-darkblue/15 backdrop-blur-sm' : 'bg-transparent',
-          // hover 시에만 아이콘 색이 primary로 변경
-          isOpen ? 'text-primary' : 'text-gray-2 hover:text-primary',
-        ].join(' ')}
-      >
-        <div className="flex items-center">
+      <div className={styles.pill} data-open={isOpen}>
+        <div className={styles.pillRow}>
           {/* 아이콘 버튼: 기본은 배경 없음(요구사항) */}
           <button
             type="button"
@@ -131,14 +119,14 @@ function VolumeControl({ value, onChange, disabled = false }: VolumeControlProps
             aria-label="볼륨"
             aria-expanded={isOpen}
             title="볼륨"
-            className="p-2 disabled:opacity-50 disabled:cursor-not-allowed"
+            className={styles.volumeButton}
           >
-            <Icon className="w-5 h-5" />
+            <Icon className={styles.volumeIcon} />
           </button>
 
           {/* 열었을 때만 그린다. 닫힌 채로 남겨 두면 보이지 않는 막대로 Tab이 간다 */}
           {isOpen && (
-            <div className="pr-3 animate-fade-in">
+            <div className={styles.volumeSlider}>
               <Slider
                 value={value}
                 max={1}
@@ -147,7 +135,7 @@ function VolumeControl({ value, onChange, disabled = false }: VolumeControlProps
                 valueText={`${Math.round(value * 100)}%`}
                 onChange={onChange}
                 disabled={disabled}
-                className="w-12"
+                className={styles.volumeSliderBar}
               />
             </div>
           )}

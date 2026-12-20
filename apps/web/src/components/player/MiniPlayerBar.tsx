@@ -7,6 +7,7 @@ import { usePlayerNavigation } from '@/hooks/player/usePlayerNavigation';
 import AlbumCover from '@/ui/AlbumCover';
 import TickerText from '@/ui/TickerText';
 import Button from '@/ui/Button';
+import styles from './MiniPlayerBar.module.css';
 
 interface MiniPlayerBarProps {
   onOpenQueue: () => void;
@@ -58,26 +59,26 @@ export default function MiniPlayerBar({ onOpenQueue, onOpenFullPlayer }: MiniPla
   const queueTitle = '재생목록 보기';
 
   return (
-    <section className="relative z-20 flex lg:hidden h-full items-center gap-3 px-4 bg-white">
-      <button type="button" onClick={onOpenFullPlayer} className="flex items-center gap-3 min-w-0 flex-1">
+    <section className={styles.bar}>
+      <button type="button" onClick={onOpenFullPlayer} className={styles.open}>
         <AlbumCover src={currentMusic?.albumCoverUrl} />
 
-        <div className="min-w-0 flex-1 text-left">
+        <div className={styles.info}>
           {currentMusic ? (
             <>
-              <TickerText text={currentMusic.title} className="text-sm font-black text-primary" />
-              <TickerText text={currentMusic.artistName} className="text-xs font-bold text-gray-1" />
+              <TickerText text={currentMusic.title} className={styles.title} />
+              <TickerText text={currentMusic.artistName} className={styles.artist} />
             </>
           ) : (
             <>
-              <p className="text-sm font-black text-primary">재생 중인 음악 없음</p>
-              <p className="text-xs font-bold text-gray-1"> </p>
+              <p className={styles.title}>재생 중인 음악 없음</p>
+              <p className={styles.artist}> </p>
             </>
           )}
         </div>
       </button>
 
-      <div className="flex items-center gap-1 shrink-0">
+      <div className={styles.controls}>
         <Button
           variant="ghost"
           size="icon"
@@ -94,7 +95,7 @@ export default function MiniPlayerBar({ onOpenQueue, onOpenFullPlayer }: MiniPla
           disabled={!isPlayable}
           aria-label={!isPlayable ? '재생할 음악이 없습니다' : isPlaying ? '일시정지' : '재생'}
         >
-          {isPlaying ? <Pause /> : <Play className="ml-0.5" />}
+          {isPlaying ? <Pause /> : <Play className={styles.playIcon} />}
         </Button>
 
         <Button
@@ -108,27 +109,15 @@ export default function MiniPlayerBar({ onOpenQueue, onOpenFullPlayer }: MiniPla
         </Button>
 
         {/* 재생목록 열기/닫기 */}
-        <Button variant="ghost" size="icon" className="hidden 2xs:inline-flex" onClick={handleOpenQueueClick} aria-label={queueTitle}>
+        <Button variant="ghost" size="icon" className={styles.queue} onClick={handleOpenQueueClick} aria-label={queueTitle}>
           <ListPlus />
         </Button>
 
-        <Button
-          variant="ghost"
-          size="icon"
-          className="hidden sm:inline-flex"
-          onClick={() => void addToArchive(currentMusics)}
-          aria-label="보관함에 추가"
-        >
+        <Button variant="ghost" size="icon" className={styles.wide} onClick={() => void addToArchive(currentMusics)} aria-label="보관함에 추가">
           <Box />
         </Button>
 
-        <Button
-          variant="ghost"
-          size="icon"
-          className="hidden sm:inline-flex"
-          onClick={() => void openWriteModal(currentMusics)}
-          aria-label="추천 글 작성"
-        >
+        <Button variant="ghost" size="icon" className={styles.wide} onClick={() => void openWriteModal(currentMusics)} aria-label="추천 글 작성">
           <Plus />
         </Button>
       </div>

@@ -14,6 +14,7 @@ import { useVolumePersistence } from '@/hooks/player/useVolumePersistence';
 import { useAuthMe } from '@/hooks/useAuthMe';
 import Button from '@/ui/Button';
 import { PANEL_Z_INDEX } from '@/constants';
+import styles from './RightPanel.module.css';
 
 export default function RightPanel() {
   const { isAuthenticated, isLoading } = useAuthMe();
@@ -84,18 +85,17 @@ export default function RightPanel() {
 
   const section = (
     <section
-      className={
-        isFullPlayerOpen ? 'lg:hidden flex flex-col bg-white fixed inset-0 animate-slide-up' : 'hidden lg:flex flex-col h-full w-full bg-white'
-      }
+      className={styles.panel}
+      data-full={isFullPlayerOpen}
       style={isFullPlayerOpen ? { zIndex: PANEL_Z_INDEX } : undefined}
       onTouchStart={isFullPlayerOpen ? handleTouchStart : undefined}
       onTouchMove={isFullPlayerOpen ? handleTouchMove : undefined}
     >
       {isFullPlayerOpen && (
-        <div className="flex items-center justify-between px-4 pt-3 pb-1 flex-shrink-0">
-          <div className="flex-1" />
-          <div className="w-10 h-1 rounded-full bg-gray-3" />
-          <div className="flex-1 flex justify-end">
+        <div className={styles.fullHeader}>
+          <div className={styles.fullHeaderSide} />
+          <div className={styles.dragBar} />
+          <div className={styles.fullHeaderSide}>
             <Button variant="ghost" size="icon" onClick={handleCloseFullPlayer} aria-label="닫기">
               <X />
             </Button>
@@ -103,7 +103,7 @@ export default function RightPanel() {
         </div>
       )}
 
-      <div ref={scrollAreaRef} className="flex-1 overflow-y-auto min-h-0">
+      <div ref={scrollAreaRef} className={styles.scrollArea}>
         <NowPlaying />
 
         <div ref={queueSectionRef}>

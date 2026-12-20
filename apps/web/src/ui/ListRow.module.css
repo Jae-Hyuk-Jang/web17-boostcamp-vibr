@@ -22,6 +22,12 @@
     }
   }
 
+  /* 끌어서 놓을 자리(useDragReorder) */
+  .row[data-drop-target] {
+    border-color: var(--color-accent-cyan);
+    background-color: color-mix(in oklab, var(--color-accent-cyan) 10%, transparent);
+  }
+
   /* 그림과 글자 영역(링크, 버튼 또는 div) */
   .content {
     display: flex;

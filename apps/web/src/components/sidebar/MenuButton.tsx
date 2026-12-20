@@ -1,6 +1,7 @@
 import { SidebarItemTypeValues } from '@/constants';
 import { LucideProps } from 'lucide-react';
 import { ForwardRefExoticComponent, RefAttributes } from 'react';
+import styles from './MenuButton.module.css';
 
 interface MenuButtonProps {
   Icon: ForwardRefExoticComponent<Omit<LucideProps, 'ref'> & RefAttributes<SVGSVGElement>>;
@@ -19,21 +20,10 @@ export default function MenuButton({ type, Icon, label, onClick, isActive, shoul
 
   return (
     // 이름은 늘 label이다. 접힌 사이드바에서는 버튼 안의 글자가 알림 수("2")뿐이라 그것이 이름이 됐다
-    <button
-      type="button"
-      aria-label={label}
-      title={label}
-      onClick={handleClick}
-      className={`relative w-full flex items-center p-3 rounded-xl transition-all duration-200
-                  border-2 ${
-                    isActive
-                      ? 'bg-white border-primary shadow-[2px_2px_0px_0px_#00214D]'
-                      : 'border-transparent hover:bg-gray-4 hover:border-primary/30'
-                  }`}
-    >
-      <Icon className="sidebar-icon" />
+    <button type="button" aria-label={label} title={label} onClick={handleClick} className={styles.menuButton} data-active={isActive}>
+      <Icon className={styles.icon} />
       {children}
-      {shouldShowSpan && <span className="ml-4 text-sm md:text-base font-bold whitespace-nowrap overflow-hidden">{label}</span>}
+      {shouldShowSpan && <span className={styles.label}>{label}</span>}
     </button>
   );
 }

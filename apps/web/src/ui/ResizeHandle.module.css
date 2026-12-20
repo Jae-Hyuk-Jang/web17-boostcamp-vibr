@@ -1,0 +1,32 @@
+@layer components.ui {
+  /* 패널 가장자리에 반쯤 걸친 얇은 세로 막대 */
+  .handle {
+    position: absolute;
+    top: 0;
+    z-index: 50;
+    width: 0.5rem;
+    height: 100%;
+    cursor: col-resize;
+    transition-property: color, background-color, border-color, outline-color, text-decoration-color, fill, stroke;
+    transition-duration: 150ms;
+    transition-timing-function: cubic-bezier(0.4, 0, 0.2, 1);
+  }
+
+  .handle[data-side='right'] {
+    right: -0.25rem;
+  }
+
+  .handle[data-side='left'] {
+    left: -0.25rem;
+  }
+
+  .handle[data-dragging='true'] {
+    background-color: color-mix(in oklab, var(--color-primary) 30%, transparent);
+  }
+
+  @media (hover: hover) {
+    .handle[data-dragging='false']:hover {
+      background-color: color-mix(in oklab, var(--color-primary) 20%, transparent);
+    }
+  }
+}

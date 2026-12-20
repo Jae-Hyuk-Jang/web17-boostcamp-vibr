@@ -4,6 +4,7 @@ import { useEffect } from 'react';
 import { MODAL_TYPES, useModalStore } from '@/stores';
 import { BadgeAlert } from 'lucide-react';
 import Button from '@/ui/Button';
+import styles from './LoginRequestScreen.module.css';
 
 /** 로그인해야 쓸 수 있는 화면에 비로그인으로 들어왔을 때 보여 준다. 들어오자마자 로그인 창을 띄운다. */
 export default function LoginRequestScreen() {
@@ -19,9 +20,9 @@ export default function LoginRequestScreen() {
   const handleOpenLoginModal = () => openModal(MODAL_TYPES.LOGIN);
 
   return (
-    <div className="h-full flex flex-col justify-center items-center">
-      <BadgeAlert className="h-24 w-24" />
-      <h2 className="text-2xl font-bold mt-8 mb-12">로그인이 필요합니다.</h2>
+    <div className={styles.screen}>
+      <BadgeAlert className={styles.icon} />
+      <h2 className={styles.title}>로그인이 필요합니다.</h2>
       <Button size="lg" title="로그인" onClick={handleOpenLoginModal}>
         로그인하러 가기
       </Button>

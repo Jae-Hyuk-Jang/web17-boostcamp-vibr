@@ -1,11 +1,10 @@
 'use client';
 
 import RightPanel from './RightPanel';
-import { ResizeHandle } from '@/components/layout';
+import ResizeHandle from '@/ui/ResizeHandle';
 import { useResizable } from '@/hooks/useResizable';
 import useIsMobile from '@/hooks/useIsMobile';
-
-const MINI_PLAYER_BAR_HEIGHT = 'h-16';
+import styles from './Player.module.css';
 
 /**
  * 우측 플레이어 패널 래퍼 (클라이언트).
@@ -24,10 +23,7 @@ export default function Player() {
   });
 
   return (
-    <aside
-      style={isMobile ? undefined : { width }}
-      className={`relative flex-shrink-0 min-w-0 w-full ${MINI_PLAYER_BAR_HEIGHT} border-t-1 border-primary lg:h-full lg:border-t-0 lg:border-l-2`}
-    >
+    <aside style={isMobile ? undefined : { width }} className={styles.player}>
       {!isMobile && <ResizeHandle side="left" onPointerDown={onPointerDown} isDragging={isDragging} />}
       <RightPanel />
     </aside>

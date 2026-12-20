@@ -1,0 +1,19 @@
+@layer components {
+  /* 좁은 화면에서는 아래에 붙는 미니 플레이어 줄, 넓은 화면에서는 오른쪽 패널(너비는 끌어서 바꾸고 style로 준다) */
+  .player {
+    position: relative;
+    width: 100%;
+    min-width: 0;
+    height: 4rem;
+    flex-shrink: 0;
+    border-top: 1px solid var(--color-primary);
+  }
+
+  @media (min-width: 64rem) {
+    .player {
+      height: 100%;
+      border-top-width: 0;
+      border-left: 2px solid var(--color-primary);
+    }
+  }
+}

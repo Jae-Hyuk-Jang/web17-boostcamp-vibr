@@ -1,5 +1,7 @@
 'use client';
 
+import styles from './ResizeHandle.module.css';
+
 type ResizeHandleProps = {
   onPointerDown: (e: React.PointerEvent) => void;
   /** 핸들이 붙는 가장자리 */
@@ -17,11 +19,9 @@ export default function ResizeHandle({ onPointerDown, side, isDragging }: Resize
       onPointerDown={onPointerDown}
       role="separator"
       aria-orientation="vertical"
-      className={`
-        absolute top-0 ${side === 'right' ? '-right-1' : '-left-1'} w-2 h-full z-50
-        cursor-col-resize transition-colors
-        ${isDragging ? 'bg-primary/30' : 'hover:bg-primary/20'}
-      `}
+      className={styles.handle}
+      data-side={side}
+      data-dragging={Boolean(isDragging)}
     />
   );
 }
