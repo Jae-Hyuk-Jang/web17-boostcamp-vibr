@@ -40,11 +40,11 @@ type SearchYoutubeParams = {
   signal?: AbortSignal;
 };
 
+/** YouTube 영상 검색. API 키가 서버에만 있어서 Next 서버의 프록시(app/youtube/search/route.ts)를 거친다 */
 export const searchYoutubeVideos = async ({ keyword, signal }: SearchYoutubeParams): Promise<YoutubeVideoResult[]> => {
   if (!keyword) return [];
 
-  // next 서버 내부 API 경로로 요청
-  const url = `/api/youtube-search?keyword=${encodeURIComponent(keyword)}`;
+  const url = `/youtube/search?keyword=${encodeURIComponent(keyword)}`;
 
   const res = await fetch(url, {
     method: 'GET',
