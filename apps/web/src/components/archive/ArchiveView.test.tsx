@@ -49,7 +49,7 @@ const renderArchive = async (playlists: PlaylistBriefResDto[] = [playlist(1), pl
 // 요청은 한 틱 뒤에 나간다. "요청하지 않았다"는 이만큼 기다린 뒤에 확인한다
 const flushRequests = () => act(async () => new Promise((resolve) => setTimeout(resolve, 0)));
 
-const itemOf = (title: string) => screen.getByText(title).closest('.group') as HTMLElement;
+const itemOf = (title: string) => screen.getByText(title).closest('li') as HTMLElement;
 const menuButtonOf = (title: string) => within(itemOf(title)).getByLabelText('더보기');
 const openMenu = (title: string) => {
   fireEvent.mouseDown(menuButtonOf(title));
@@ -361,7 +361,7 @@ describe('ArchiveView', () => {
       const input = startRename('플리1');
 
       fireEvent.click(input);
-      fireEvent.click(input.closest('.group') as HTMLElement);
+      fireEvent.click(input.closest('li') as HTMLElement);
 
       expect(openedModal()).toBeNull();
     });
