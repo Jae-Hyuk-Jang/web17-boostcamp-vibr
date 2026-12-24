@@ -26,11 +26,12 @@ const setViewportWidth = (width: number) => {
 };
 
 const renderVisiblePlayback = (isFullPlayerOpen = false) => {
-  const isFullPlayerOpenRef = { current: isFullPlayerOpen };
   const openFullPlayer = jest.fn();
-  const { result } = renderHook(() => useYouTubeVisiblePlayback({ isFullPlayerOpenRef, openFullPlayer }));
+  const { result, rerender } = renderHook((props: { isFullPlayerOpen: boolean }) => useYouTubeVisiblePlayback({ ...props, openFullPlayer }), {
+    initialProps: { isFullPlayerOpen },
+  });
 
-  return { result, openFullPlayer };
+  return { result, rerender, openFullPlayer };
 };
 
 describe('useYouTubeVisiblePlayback', () => {
@@ -127,6 +128,19 @@ describe('useYouTubeVisiblePlayback', () => {
       });
 
       expect(usePlayerStore.getState().isPlaying).toBe(true);
+    });
+
+    it('닫으면서 일시정지하므로, 닫힌 풀 플레이어를 다시 열지 않는다', () => {
+      setViewportWidth(MOBILE_WIDTH);
+      usePlayerStore.setState({ currentMusic: youtubeSong, isPlaying: true });
+      const { result, rerender, openFullPlayer } = renderVisiblePlayback(true);
+
+      act(() => {
+        result.current.pauseIfHiddenYouTube();
+        rerender({ isFullPlayerOpen: false });
+      });
+
+      expect(openFullPlayer).not.toHaveBeenCalled();
     });
 
     it('데스크톱에서는 YouTube 곡도 계속 재생한다', () => {

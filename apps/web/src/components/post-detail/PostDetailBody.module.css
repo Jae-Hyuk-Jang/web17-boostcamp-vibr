@@ -1,0 +1,67 @@
+@layer components {
+  .body {
+    flex: 1 1 0%;
+    overflow-y: auto;
+    padding: 1rem;
+  }
+
+  /* 본문, 구분선, 댓글 목록 사이와 댓글 사이의 간격 */
+  .body > :not(:last-child),
+  .comments > :not(:last-child) {
+    margin-block-end: 1.5rem;
+  }
+
+  .row {
+    display: flex;
+    gap: 0.75rem;
+  }
+
+  .text {
+    min-width: 0;
+    font-size: 0.875rem;
+    line-height: 1.25rem;
+  }
+
+  .commentText {
+    flex: 1 1 0%;
+  }
+
+  .name {
+    margin-bottom: 0.25rem;
+    font-weight: 700;
+    color: var(--color-primary);
+  }
+
+  /* 댓글은 작성자 옆에 쓴 시각을 붙인다 */
+  .commentName {
+    display: inline-block;
+    margin-right: 0.5rem;
+  }
+
+  .time {
+    font-size: 10px;
+    font-weight: 700;
+    color: var(--color-gray-1);
+  }
+
+  .content {
+    font-weight: 500;
+    white-space: pre-wrap;
+    color: color-mix(in oklab, var(--color-primary) 80%, transparent);
+  }
+
+  .postContent {
+    line-height: 1.625;
+  }
+
+  .commentContent {
+    margin-top: 0.5rem;
+    overflow-wrap: break-word;
+    color: color-mix(in oklab, var(--color-primary) 70%, transparent);
+  }
+
+  .divider {
+    height: 1px;
+    background-color: var(--color-gray-4);
+  }
+}

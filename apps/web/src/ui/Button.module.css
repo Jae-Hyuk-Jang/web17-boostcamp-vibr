@@ -1,0 +1,182 @@
+/*
+ * 버튼의 모양. 변형과 크기는 버튼의 data-variant·data-size를 보고 정한다.
+ * src/ui 부품의 규칙은 components.ui 층에 둔다. 부르는 쪽이 className으로 준 클래스가 같은 속성을 늘 덮게 하려는 것이다.
+ * 부품이 다른 부품에 넘기는 클래스(SearchField의 지우기 버튼 자리)와 화면의 클래스는 components 층이라 파일이 로드되는 순서와
+ * 상관없이 이긴다. 같은 층끼리는 로드 순서로 정해지고, 층 밖에 두면 어느 층의 규칙보다도 이긴다.
+ */
+@layer components.ui {
+  .button {
+    position: relative;
+    display: inline-flex;
+    flex-shrink: 0;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    white-space: nowrap;
+    -webkit-user-select: none;
+    user-select: none;
+    border-radius: calc(infinity * 1px);
+    font-weight: 700;
+    transition-property: all;
+    transition-duration: 150ms;
+    transition-timing-function: cubic-bezier(0.4, 0, 0.2, 1);
+  }
+
+  .button:focus-visible {
+    outline: 2px solid var(--color-primary);
+    outline-offset: 2px;
+  }
+
+  .button:enabled:active {
+    scale: 0.97;
+  }
+
+  /* 커서는 globals.css의 button:disabled가 정한다(층 밖이라 여기서 바꿔도 이기지 못한다) */
+  .button:disabled {
+    opacity: 0.5;
+  }
+
+  .button svg {
+    pointer-events: none;
+    flex-shrink: 0;
+  }
+
+  /* 변형. 테두리가 있는 버튼은 올려 두면 청록 그림자가 생긴다(앱 전체의 버튼 반응) */
+  .button:is([data-variant='primary'], [data-variant='secondary'], [data-variant='danger']) {
+    border: 2px solid var(--color-primary);
+  }
+
+  .button[data-variant='primary'] {
+    background-color: var(--color-primary);
+    color: var(--color-white);
+  }
+
+  .button[data-variant='secondary'] {
+    background-color: var(--color-white);
+    color: var(--color-primary);
+  }
+
+  .button[data-variant='danger'] {
+    background-color: var(--color-accent-pink);
+    color: var(--color-white);
+  }
+
+  .button[data-variant='ghost'] {
+    border: 2px solid transparent;
+    color: var(--color-primary);
+  }
+
+  .button[data-variant='link'] {
+    color: var(--color-primary);
+    text-decoration-line: underline;
+    text-underline-offset: 4px;
+  }
+
+  /* 마우스가 있는 화면에서만. 터치 화면에서는 누른 뒤에 올린 모양이 남는다 */
+  @media (hover: hover) {
+    .button:is([data-variant='primary'], [data-variant='secondary'], [data-variant='danger']):enabled:hover {
+      box-shadow: 2px 2px 0 0 var(--color-accent-cyan);
+    }
+
+    .button[data-variant='ghost']:enabled:hover {
+      background-color: var(--color-gray-4);
+    }
+
+    .button[data-variant='link']:enabled:hover {
+      color: var(--color-accent-pink);
+    }
+  }
+
+  /* 크기. 글자 크기는 글자 링크에도 쓰고, 높이·안쪽 여백·아이콘 크기는 글자 링크에 쓰지 않는다 */
+  .button[data-size='sm'] {
+    font-size: 0.75rem;
+    line-height: 1rem;
+  }
+
+  .button[data-size='md'] {
+    font-size: 0.875rem;
+    line-height: 1.25rem;
+  }
+
+  .button[data-size='lg'] {
+    font-size: 1rem;
+    line-height: 1.5rem;
+  }
+
+  .button:not([data-variant='link'])[data-size='sm'] {
+    height: 2rem;
+    padding-inline: 0.75rem;
+  }
+
+  .button:not([data-variant='link'])[data-size='md'] {
+    height: 2.5rem;
+    padding-inline: 1.25rem;
+  }
+
+  .button:not([data-variant='link'])[data-size='lg'] {
+    height: 3rem;
+    padding-inline: 1.5rem;
+  }
+
+  .button:not([data-variant='link'])[data-size='icon-sm'] {
+    width: 2rem;
+    height: 2rem;
+  }
+
+  .button:not([data-variant='link'])[data-size='icon'] {
+    width: 2.5rem;
+    height: 2.5rem;
+  }
+
+  .button:not([data-variant='link'])[data-size='icon-lg'] {
+    width: 3rem;
+    height: 3rem;
+  }
+
+  /* 아이콘 크기도 버튼 크기가 정한다. 아이콘에 size-* 클래스를 직접 주면 그 크기를 쓴다 */
+  .button:not([data-variant='link']):is([data-size='sm'], [data-size='md'], [data-size='icon-sm']) svg:not([class*='size-']) {
+    width: 1rem;
+    height: 1rem;
+  }
+
+  .button:not([data-variant='link']):is([data-size='lg'], [data-size='icon']) svg:not([class*='size-']) {
+    width: 1.25rem;
+    height: 1.25rem;
+  }
+
+  .button:not([data-variant='link'])[data-size='icon-lg'] svg:not([class*='size-']) {
+    width: 1.5rem;
+    height: 1.5rem;
+  }
+
+  /* 요청 중: 글자는 자리만 남기고(버튼 너비가 바뀌지 않게) 그 위에 스피너를 둔다 */
+  .loadingContent {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    opacity: 0;
+  }
+
+  .spinnerSlot {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .spinner {
+    width: 1rem;
+    height: 1rem;
+    border: 2px solid currentColor;
+    border-top-color: transparent;
+    border-radius: calc(infinity * 1px);
+    animation: spin 1s linear infinite;
+  }
+}
+
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}

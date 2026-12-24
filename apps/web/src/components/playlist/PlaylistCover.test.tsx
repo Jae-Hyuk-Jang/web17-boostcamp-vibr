@@ -15,7 +15,7 @@ describe('PlaylistCover — 커버 이미지 개수대로 그린다', () => {
     const { container: first } = render(<PlaylistCover title="비 오는 날" coverImageUrls={[]} sizes="100px" />);
     const { container: second } = render(<PlaylistCover title="비 오는 날" coverImageUrls={[]} sizes="100px" />);
 
-    expect(first.firstElementChild!.className).toBe(second.firstElementChild!.className);
+    expect(first.firstElementChild!.getAttribute('data-gradient')).toBe(second.firstElementChild!.getAttribute('data-gradient'));
   });
 
   it('이미지가 하나면 한 장을 그린다', () => {
@@ -28,7 +28,7 @@ describe('PlaylistCover — 커버 이미지 개수대로 그린다', () => {
   it('이미지가 넷이면 2×2로 네 장을 그린다', () => {
     const { container } = render(<PlaylistCover title="모자이크" coverImageUrls={urls(4)} sizes="100px" />);
 
-    expect(screen.getByRole('img', { name: '모자이크 커버' })).toHaveClass('grid-cols-2');
+    expect(screen.getByRole('img', { name: '모자이크 커버' })).toHaveAttribute('data-layout', 'mosaic');
     expect(container.querySelectorAll('img')).toHaveLength(4);
   });
 });

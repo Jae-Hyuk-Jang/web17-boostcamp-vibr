@@ -4,13 +4,10 @@ import {
   NotFoundException,
 } from '@nestjs/common';
 import { InjectDataSource, InjectRepository } from '@nestjs/typeorm';
-import { DataSource, Repository } from 'typeorm';
-import {
-  MusicRequestDto,
-  MusicProvider,
-  PostResponseDto,
-  FindByUserDto,
-} from '@repo/dto';
+import { DataSource, In, Repository } from 'typeorm';
+import { MusicRequestDto, MusicProvider, PostResponseDto } from '@repo/dto';
+import type { CursorPageDto } from '@repo/dto';
+import { toCursorPage } from 'src/common/cursor-page';
 import { PlaylistVisibility } from '@repo/dto/values';
 import { PostRepository } from './post.repository';
 import { Post } from './entities/post.entity';
@@ -19,10 +16,6 @@ import { Like } from '../like/entities/like.entity';
 import { Playlist } from '../playlist/entities/playlist.entity';
 import { PlaylistMusic } from '../playlist/entities/playlist-music.entity';
 import { toAutoPlaylistTitle } from '../playlist/playlist.rules';
-import {
-  toCoverImageUrlsOf,
-  toOrderedMusicResponses,
-} from '../playlist/playlist.mapper';
 import { toPostResponseDto } from './post.mapper';
 
 @Injectable()
@@ -61,12 +54,8 @@ export class PostService {
       );
 
     musics.forEach((m) => (m.provider ??= MusicProvider.ITUNES));
-    const musicIds = await Promise.all(
-      musics.map(async (m) => {
-        if (m.id) return m.id;
-        const { id } = await this.musicService.addMusic(m);
-        return id;
-      }),
+    const musicIds = (await this.musicService.addMusics(musics)).map(
+      (m) => m.id,
     );
 
     await this.ds.transaction(async (manager) => {
@@ -171,12 +160,16 @@ export class PostService {
     return post?.playlist.id ?? null;
   }
 
-  /** 사용자의 공개 플레이리스트(반응 기록) 목록 */
+  /**
+   * 사용자의 공개 플레이리스트(반응 기록) 목록. 프로필의 격자와 세로 피드가 함께 쓰므로 게시글 상세와 같은 모양으로 준다.
+   * 보는 사람이 좋아요했는지는 한 번에 조회한다(게시글마다 따로 묻지 않는다).
+   */
   async getByUserId(
     userId: string,
+    viewerId: string | null,
     limit: number,
     cursor?: string,
-  ): Promise<FindByUserDto> {
+  ): Promise<CursorPageDto<PostResponseDto>> {
     const { date: cursorDate } = this.decodeCursor(cursor);
 
     const posts = await this.postRepository.getPublicPostsByUser(
@@ -185,28 +178,30 @@ export class PostService {
       cursorDate,
     );
 
-    const hasNext = posts.length > limit;
-    const targetPosts = hasNext ? posts.slice(0, limit) : posts;
+    const { items: targetPosts, nextCursor } = toCursorPage(
+      posts,
+      limit,
+      (last) => `${last.createdAt.toISOString()}_${last.id}`,
+    );
 
-    let nextCursor: string | undefined = undefined;
-
-    if (hasNext && targetPosts.length > 0) {
-      const lastPost = targetPosts[targetPosts.length - 1]!;
-      nextCursor = `${lastPost.createdAt.toISOString()}_${lastPost.id}`;
-    }
+    const likedPostIds = new Set(
+      viewerId && targetPosts.length > 0
+        ? (
+            await this.likeRepo.find({
+              select: { postId: true },
+              where: {
+                userId: viewerId,
+                postId: In(targetPosts.map((post) => post.id)),
+              },
+            })
+          ).map((like) => like.postId)
+        : [],
+    );
 
     return {
-      posts: targetPosts.map((post) => {
-        const musics = toOrderedMusicResponses(post.playlist);
-        return {
-          postId: post.id,
-          coverImgUrl: toCoverImageUrlsOf(post.playlist, musics)[0] ?? '',
-          likeCount: post.likeCount,
-          commentCount: post.commentCount,
-          isMoreThanOneMusic: musics.length > 1,
-        };
-      }),
-      hasNext,
+      items: targetPosts.map((post) =>
+        toPostResponseDto(post, likedPostIds.has(post.id)),
+      ),
       nextCursor,
     };
   }

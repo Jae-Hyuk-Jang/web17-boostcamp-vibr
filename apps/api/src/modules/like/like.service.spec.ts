@@ -1,5 +1,5 @@
-import { ConflictException, NotFoundException } from '@nestjs/common';
 import { Test, TestingModule } from '@nestjs/testing';
+import { NotFoundException } from '@nestjs/common';
 import { DataSource, EntityManager } from 'typeorm';
 import { LikeService } from './like.service';
 import { LikeRepository } from './like.repository';
@@ -26,8 +26,7 @@ describe('LikeService', () => {
   };
 
   const mockLikeRepository = {
-    checkIsLiked: jest.fn(),
-    createLike: jest.fn(),
+    createLikeIfAbsent: jest.fn(),
     deleteLike: jest.fn(),
   };
 
@@ -59,14 +58,17 @@ describe('LikeService', () => {
   });
 
   describe('addLike', () => {
-    it('좋아요를 반영한 같은 트랜잭션에서 좋아요 수를 읽어, 반영된 직후의 상태를 돌려준다', async () => {
-      mockLikeRepository.checkIsLiked.mockResolvedValue(false);
+    it('새로 누른 좋아요는 같은 트랜잭션에서 수를 올린 뒤 읽어, 반영된 직후의 상태를 돌려주고 알린다', async () => {
+      mockLikeRepository.createLikeIfAbsent.mockResolvedValue(true);
       mockPostRepository.findLikeCount.mockResolvedValue(8);
 
       const result = await service.addLike(USER_ID, { postId: POST_ID });
 
-      expect(result).toEqual({ postId: POST_ID, isLiked: true, likeCount: 8 });
-      expect(mockLikeRepository.createLike).toHaveBeenCalledWith(
+      expect(result).toEqual({
+        state: { postId: POST_ID, isLiked: true, likeCount: 8 },
+        isChanged: true,
+      });
+      expect(mockLikeRepository.createLikeIfAbsent).toHaveBeenCalledWith(
         manager,
         USER_ID,
         POST_ID,
@@ -75,55 +77,56 @@ describe('LikeService', () => {
         POST_ID,
         manager,
       );
+      // 숫자를 늘린 뒤에 같은 트랜잭션에서 읽어야 이 요청이 반영된 값이다
       expect(mockPostRepository.findLikeCount).toHaveBeenCalledWith(
         POST_ID,
         manager,
       );
-      // 숫자를 늘린 뒤에 읽어야 이 요청이 반영된 값이다
       expect(
         firstCallOrder(mockPostRepository.incrementLikeCount),
       ).toBeLessThan(firstCallOrder(mockPostRepository.findLikeCount));
+      expect(mockNotiService.create).toHaveBeenCalledTimes(1);
     });
 
-    it('이미 좋아요한 게시글이면 409로 거절하고 좋아요 수를 바꾸지 않는다', async () => {
-      mockLikeRepository.checkIsLiked.mockResolvedValue(true);
+    it('이미 좋아요한 게시글이면 거절하지 않고, 수를 바꾸거나 알리지 않은 채 지금 상태를 돌려준다', async () => {
+      mockLikeRepository.createLikeIfAbsent.mockResolvedValue(false);
+      mockPostRepository.findLikeCount.mockResolvedValue(5);
 
-      await expect(
-        service.addLike(USER_ID, { postId: POST_ID }),
-      ).rejects.toBeInstanceOf(ConflictException);
+      const result = await service.addLike(USER_ID, { postId: POST_ID });
 
-      expect(mockLikeRepository.createLike).not.toHaveBeenCalled();
+      expect(result).toEqual({
+        state: { postId: POST_ID, isLiked: true, likeCount: 5 },
+        isChanged: false,
+      });
       expect(mockPostRepository.incrementLikeCount).not.toHaveBeenCalled();
       expect(mockNotiService.create).not.toHaveBeenCalled();
     });
 
-    it('동시에 들어온 요청으로 기본 키가 겹치면(MySQL ER_DUP_ENTRY) 500이 아니라 409로 거절한다', async () => {
-      mockLikeRepository.checkIsLiked.mockResolvedValue(false);
-      mockLikeRepository.createLike.mockRejectedValue(
-        Object.assign(new Error('Duplicate entry'), { code: 'ER_DUP_ENTRY' }),
+    it('없는 게시글이면 외래 키 오류를 404로 돌려주고, 수를 바꾸거나 알리지 않는다(예전에는 500)', async () => {
+      mockLikeRepository.createLikeIfAbsent.mockRejectedValue(
+        Object.assign(new Error('fk'), { code: 'ER_NO_REFERENCED_ROW_2' }),
       );
 
       await expect(
         service.addLike(USER_ID, { postId: POST_ID }),
-      ).rejects.toBeInstanceOf(ConflictException);
-
+      ).rejects.toBeInstanceOf(NotFoundException);
       expect(mockPostRepository.incrementLikeCount).not.toHaveBeenCalled();
+      expect(mockNotiService.create).not.toHaveBeenCalled();
     });
   });
 
   describe('removeLike', () => {
-    it('취소를 반영한 같은 트랜잭션에서 좋아요 수를 읽어, 반영된 직후의 상태를 돌려준다', async () => {
+    it('취소를 반영한 같은 트랜잭션에서 수를 줄인 뒤 읽어, 반영된 직후의 상태를 돌려준다', async () => {
       mockLikeRepository.deleteLike.mockResolvedValue(true);
       mockPostRepository.findLikeCount.mockResolvedValue(7);
 
       const result = await service.removeLike(USER_ID, POST_ID);
 
-      expect(result).toEqual({ postId: POST_ID, isLiked: false, likeCount: 7 });
+      expect(result).toEqual({
+        state: { postId: POST_ID, isLiked: false, likeCount: 7 },
+        isChanged: true,
+      });
       expect(mockPostRepository.decrementLikeCount).toHaveBeenCalledWith(
-        POST_ID,
-        manager,
-      );
-      expect(mockPostRepository.findLikeCount).toHaveBeenCalledWith(
         POST_ID,
         manager,
       );
@@ -132,15 +135,17 @@ describe('LikeService', () => {
       ).toBeLessThan(firstCallOrder(mockPostRepository.findLikeCount));
     });
 
-    it('좋아요한 적이 없거나 이미 취소했으면 404로 거절하고 좋아요 수를 바꾸지 않는다', async () => {
+    it('좋아요하지 않은 게시글이면 거절하지 않고, 수를 바꾸지 않은 채 지금 상태를 돌려준다', async () => {
       mockLikeRepository.deleteLike.mockResolvedValue(false);
+      mockPostRepository.findLikeCount.mockResolvedValue(7);
 
-      await expect(service.removeLike(USER_ID, POST_ID)).rejects.toBeInstanceOf(
-        NotFoundException,
-      );
+      const result = await service.removeLike(USER_ID, POST_ID);
 
+      expect(result).toEqual({
+        state: { postId: POST_ID, isLiked: false, likeCount: 7 },
+        isChanged: false,
+      });
       expect(mockPostRepository.decrementLikeCount).not.toHaveBeenCalled();
-      expect(mockPostRepository.findLikeCount).not.toHaveBeenCalled();
     });
   });
 });

@@ -1,4 +1,4 @@
-import type { ItunesSongResult } from '@/api/itunes/searchSongs';
+import type { ItunesSongResult } from '@/services/api/itunes/searchSongs';
 import type { MusicResponseDto as Music } from '@repo/dto';
 import { MusicProvider } from '@repo/dto/values';
 import { DEFAULT_IMAGES } from '@/constants';

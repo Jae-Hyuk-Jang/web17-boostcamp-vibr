@@ -1,4 +1,4 @@
-import type { YoutubeVideoResult } from '@/api/youtube/searchVideos';
+import type { YoutubeVideoResult } from '@/services/api/youtube/searchVideos';
 import { MusicProvider } from '@repo/dto/values';
 import type { MusicResponseDto as Music } from '@repo/dto';
 

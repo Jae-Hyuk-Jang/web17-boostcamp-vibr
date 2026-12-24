@@ -1,6 +1,6 @@
-import { ProfileView } from '@/components/profile';
+import { Profile } from '@/components/profile';
 
-export default async function Profile({ params }: { params: { id: string } }) {
+export default async function ProfilePage({ params }: { params: { id: string } }) {
   const { id } = await Promise.resolve(params);
-  return <ProfileView userId={id} />;
+  return <Profile userId={id} />;
 }

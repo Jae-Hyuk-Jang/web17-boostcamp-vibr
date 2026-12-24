@@ -1,0 +1,23 @@
+@layer components.ui {
+  .cover {
+    flex-shrink: 0;
+    background-color: var(--color-gray-4);
+    object-fit: cover;
+  }
+
+  .cover[data-size='md'] {
+    width: 2.5rem;
+    height: 2.5rem;
+  }
+
+  .cover[data-size='lg'] {
+    width: 3rem;
+    height: 3rem;
+  }
+
+  /* 유튜브 섬네일(16:9) */
+  .cover[data-size='wide'] {
+    width: 5.375rem;
+    height: 3rem;
+  }
+}

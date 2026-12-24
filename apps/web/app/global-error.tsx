@@ -1,7 +1,8 @@
 'use client';
 
 import './globals.css';
-import ErrorScreen from '@/components/ui/ErrorScreen';
+import ErrorScreen from '@/ui/ErrorScreen';
+import styles from './error.module.css';
 
 /**
  * 루트 레이아웃(헤더, 사이드바, 플레이어, 하단 내비)에서 난 오류를 받는다. app/error.tsx는 페이지만 감싸서 이 오류를 받지 못한다.
@@ -11,7 +12,7 @@ export default function GlobalError({ error, reset }: { error: Error; reset: () 
   return (
     <html lang="ko">
       <body>
-        <ErrorScreen error={error} reset={reset} className="h-dvh" />
+        <ErrorScreen error={error} resetErrorBoundary={reset} className={styles.global} />
       </body>
     </html>
   );

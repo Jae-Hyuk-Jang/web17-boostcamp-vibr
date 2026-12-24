@@ -60,7 +60,7 @@ describe('RecentSource', () => {
     const page = await source.getPage({ requestUserId: null, limit: 3 });
 
     expect(qb.take).toHaveBeenCalledWith(4);
-    expect(page.posts.map((p) => p.id)).toEqual([4, 3, 2].map(postIdOf));
+    expect(page.items.map((p) => p.id)).toEqual([4, 3, 2].map(postIdOf));
     expect(page.nextCursor).toBe(postIdOf(2));
   });
 

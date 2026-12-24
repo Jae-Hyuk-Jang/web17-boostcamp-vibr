@@ -1,12 +1,13 @@
-import { render, screen, fireEvent, act } from '@testing-library/react';
+import { render, screen, fireEvent } from '@testing-library/react';
 
 import RightPanel from './RightPanel';
 import { usePlayerStore } from '@/stores/usePlayerStore';
 import { seedAuthMe } from '@/test-utils/authMeTestUtils';
 import { createTestQueryClient, createQueryClientWrapper } from '@/test-utils/QueryClientWrapper';
 import type { MusicResponseDto as Music } from '@repo/dto';
+import { pressBack } from '@/test-utils/layerTestUtils';
 
-jest.mock('@/api/internal/auth', () => ({
+jest.mock('@/services/api/internal/auth', () => ({
   authMe: jest.fn(),
 }));
 
@@ -57,13 +58,11 @@ describe('RightPanel — 풀플레이어 오버레이 열기/닫기 특성화 �
     expect(screen.queryByTitle('닫기')).not.toBeInTheDocument();
   });
 
-  it('뒤로가기(popstate)를 하면 풀플레이어 오버레이가 닫힌다', () => {
+  it('뒤로가기를 하면 풀플레이어 오버레이가 닫힌다', async () => {
     render(<RightPanel />, { wrapper: createQueryClientWrapper(queryClient) });
     fireEvent.click(screen.getByRole('button', { name: /Test Song/ }));
 
-    act(() => {
-      window.dispatchEvent(new PopStateEvent('popstate'));
-    });
+    await pressBack();
 
     expect(screen.queryByTitle('닫기')).not.toBeInTheDocument();
   });

@@ -1,138 +1,55 @@
 'use client';
 
-import { useState, useRef, useEffect, Suspense } from 'react';
-import { createPortal } from 'react-dom';
+import { Suspense, useEffect } from 'react';
+import { Drawer } from '@base-ui/react/drawer';
+import { ErrorBoundary } from 'react-error-boundary';
 import { ArrowLeft } from 'lucide-react';
 import { usePathname } from 'next/navigation';
 
 import { useNotiOverlayStore } from '@/stores/useNotiOverlayStore';
-import { useCloseOnBackOrEscape } from '@/hooks/useCloseOnBackOrEscape';
-import { NotiDrawerContent } from '@/components/noti';
-import LoadingSpinner from '@/components/ui/LoadingSpinner';
-import Button from '@/components/ui/Button';
+import { dismissWith, useCloseOnBackOrEscape } from '@/hooks/useCloseOnBackOrEscape';
+import useIsMobile from '@/hooks/useIsMobile';
+import { Noti } from '@/components/noti';
+import ErrorScreen from '@/ui/ErrorScreen';
+import LoadingSpinner from '@/ui/LoadingSpinner';
+import Button from '@/ui/Button';
 import { NOTI_OVERLAY_Z_INDEX } from '@/constants';
+import styles from './MobileNotiOverlay.module.css';
 
+/**
+ * 오른쪽에서 들어오는 모바일 알림 화면. 오른쪽으로 밀면 닫힌다.
+ * 하단 내비로 다른 화면에 갈 수 있어야 해서 포커스를 가두지 않고(modal={false}) 바깥을 눌러도 닫지 않는다. 화면을 옮기면 닫힌다.
+ */
 export default function MobileNotiOverlay() {
   const isOpen = useNotiOverlayStore((s) => s.isOpen);
   const close = useNotiOverlayStore((s) => s.close);
-  const [isVisible, setIsVisible] = useState(false);
-  const panelRef = useRef<HTMLDivElement>(null);
-  const isAnimatingClose = useRef(false);
-  const isVisibleRef = useRef(isVisible);
+  const isShown = useIsMobile() && isOpen;
   const pathname = usePathname();
 
-  useEffect(() => {
-    isVisibleRef.current = isVisible;
-  }, [isVisible]);
+  useEffect(() => close(), [pathname, close]);
+  useCloseOnBackOrEscape({ isOpen: isShown, onClose: close });
 
-  // 스토어 참조를 ref로 유지 (클로저 stale 방지)
-  const closeRef = useRef(close);
-  useEffect(() => {
-    closeRef.current = close;
-  }, [close]);
-
-  const snapClose = () => {
-    if (isAnimatingClose.current) return;
-    isAnimatingClose.current = true;
-    if (panelRef.current) {
-      panelRef.current.style.transition = 'transform 0.3s ease-out';
-      panelRef.current.style.transform = 'translateX(100%)';
-    }
-    setTimeout(() => {
-      closeRef.current();
-      setIsVisible(false);
-      isAnimatingClose.current = false;
-    }, 300);
-  };
-  const snapCloseRef = useRef(snapClose);
-  snapCloseRef.current = snapClose;
-
-  // 라우트 변경 시 닫기
-  useEffect(() => {
-    if (isVisibleRef.current) snapCloseRef.current();
-  }, [pathname]);
-
-  useCloseOnBackOrEscape({ isOpen, onClose: snapClose, layer: 'noti' });
-
-  // 스토어에서 isOpen = true가 되면 (벨 버튼 클릭) 패널 애니메이션 열기
-  useEffect(() => {
-    if (isOpen && !isVisibleRef.current) {
-      setIsVisible(true);
-      requestAnimationFrame(() =>
-        requestAnimationFrame(() => {
-          if (panelRef.current) {
-            panelRef.current.style.transition = 'transform 0.3s ease-out';
-            panelRef.current.style.transform = 'translateX(0)';
-          }
-        }),
-      );
-    }
-  }, [isOpen]);
-
-  // 패널 터치: 오른쪽 스와이프 → 닫기
-  const closeGesture = useRef({ startX: 0, startY: 0, isHorizontal: null as boolean | null });
-
-  const handlePanelTouchStart = (e: React.TouchEvent) => {
-    closeGesture.current = {
-      startX: e.touches[0]?.clientX ?? 0,
-      startY: e.touches[0]?.clientY ?? 0,
-      isHorizontal: null,
-    };
-  };
-
-  const handlePanelTouchMove = (e: React.TouchEvent) => {
-    const { startX, startY } = closeGesture.current;
-    const dx = (e.touches[0]?.clientX ?? startX) - startX;
-    const dy = (e.touches[0]?.clientY ?? startY) - startY;
-
-    if (closeGesture.current.isHorizontal === null) {
-      if (Math.abs(dx) < 8 && Math.abs(dy) < 8) return;
-      closeGesture.current.isHorizontal = Math.abs(dx) > Math.abs(dy);
-    }
-    if (!closeGesture.current.isHorizontal) return;
-
-    const clamped = Math.max(0, dx);
-    if (panelRef.current) {
-      panelRef.current.style.transition = 'none';
-      panelRef.current.style.transform = `translateX(${clamped}px)`;
-    }
-  };
-
-  const handlePanelTouchEnd = (e: React.TouchEvent) => {
-    const dx = (e.changedTouches[0]?.clientX ?? closeGesture.current.startX) - closeGesture.current.startX;
-    if (dx > window.innerWidth * 0.3) {
-      snapCloseRef.current();
-    } else {
-      if (panelRef.current) {
-        panelRef.current.style.transition = 'transform 0.3s ease-out';
-        panelRef.current.style.transform = 'translateX(0)';
-      }
-    }
-  };
-
-  if (!isVisible) return null;
-
-  return createPortal(
-    <div
-      ref={panelRef}
-      className={`fixed inset-0 ${NOTI_OVERLAY_Z_INDEX} bg-white flex flex-col`}
-      style={{ transform: 'translateX(100%)' }}
-      onTouchStart={handlePanelTouchStart}
-      onTouchMove={handlePanelTouchMove}
-      onTouchEnd={handlePanelTouchEnd}
-    >
-      <div className="flex items-center gap-3 px-4 py-4 border-b-2 border-primary bg-white/95 backdrop-blur-sm flex-shrink-0">
-        <Button variant="ghost" size="icon" onClick={() => snapCloseRef.current()} aria-label="뒤로">
-          <ArrowLeft />
-        </Button>
-        <h2 className="text-xl font-black text-primary">알림</h2>
-      </div>
-      <div className="flex-1 overflow-y-auto">
-        <Suspense fallback={<LoadingSpinner />}>
-          <NotiDrawerContent />
-        </Suspense>
-      </div>
-    </div>,
-    document.body,
+  return (
+    <Drawer.Root open={isShown} onOpenChange={dismissWith(close)} swipeDirection="right" modal={false} disablePointerDismissal>
+      <Drawer.Portal>
+        <Drawer.Viewport className={styles.viewport} style={{ zIndex: NOTI_OVERLAY_Z_INDEX }}>
+          <Drawer.Popup className={styles.popup}>
+            <div className={styles.header}>
+              <Button variant="ghost" size="icon" onClick={close} aria-label="뒤로">
+                <ArrowLeft />
+              </Button>
+              <Drawer.Title className={styles.title}>알림</Drawer.Title>
+            </div>
+            <Drawer.Content className={styles.content}>
+              <ErrorBoundary FallbackComponent={ErrorScreen}>
+                <Suspense fallback={<LoadingSpinner />}>
+                  <Noti />
+                </Suspense>
+              </ErrorBoundary>
+            </Drawer.Content>
+          </Drawer.Popup>
+        </Drawer.Viewport>
+      </Drawer.Portal>
+    </Drawer.Root>
   );
 }

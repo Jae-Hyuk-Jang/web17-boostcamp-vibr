@@ -1,0 +1,71 @@
+/* 더보기 메뉴. 여는 방향은 data-placement, 지우기 같은 항목은 data-danger를 보고 정한다. 층을 나누는 이유는 Button.module.css 참고 */
+@layer components.ui {
+  .area {
+    position: relative;
+    flex-shrink: 0;
+  }
+
+  .panel {
+    position: absolute;
+    right: 0;
+    z-index: 30;
+    width: 9rem;
+    overflow: hidden;
+    border: 2px solid var(--color-primary);
+    border-radius: 0.5rem;
+    background-color: var(--color-white);
+    padding: 0.5rem 0.25rem;
+    box-shadow: 4px 4px 0 0 var(--color-primary);
+    animation: fade-in 0.2s ease-out;
+  }
+
+  .panel[data-placement='above'] {
+    bottom: 100%;
+    margin-bottom: 0.5rem;
+  }
+
+  .panel[data-placement='below'] {
+    top: 100%;
+    margin-top: 0.5rem;
+  }
+
+  .item {
+    display: flex;
+    width: 100%;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 0.5rem 0.75rem;
+    font-size: 0.875rem;
+    line-height: 1.25rem;
+    font-weight: 700;
+    color: var(--color-primary);
+  }
+
+  .item svg {
+    width: 1rem;
+    height: 1rem;
+  }
+
+  .item[data-danger] {
+    color: var(--color-accent-pink);
+  }
+
+  @media (hover: hover) {
+    .item:hover {
+      background-color: var(--color-gray-4);
+    }
+
+    .item[data-danger]:hover {
+      background-color: color-mix(in oklab, var(--color-accent-pink) 10%, transparent);
+    }
+  }
+}
+
+@keyframes fade-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}

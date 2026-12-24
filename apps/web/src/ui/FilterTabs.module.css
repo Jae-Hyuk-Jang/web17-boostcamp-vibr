@@ -1,0 +1,39 @@
+/* 고른 버튼은 aria-pressed로 알리고, 모양도 그것을 보고 정한다. 층을 나누는 이유는 Button.module.css 참고 */
+@layer components.ui {
+  .tabs {
+    display: flex;
+    border-bottom: 2px solid color-mix(in oklab, var(--color-primary) 10%, transparent);
+  }
+
+  .tab {
+    flex: 1;
+    margin-bottom: -0.125rem;
+    border-bottom: 2px solid transparent;
+    padding: 0.5rem;
+    font-size: 0.875rem;
+    line-height: 1.25rem;
+    color: var(--color-gray-1);
+    transition-property: color, background-color, border-color, outline-color, text-decoration-color, fill, stroke;
+    transition-duration: 150ms;
+    transition-timing-function: cubic-bezier(0.4, 0, 0.2, 1);
+  }
+
+  @media (width >= 40rem) {
+    .tab {
+      font-size: 1rem;
+      line-height: 1.5rem;
+    }
+  }
+
+  @media (hover: hover) {
+    .tab:hover {
+      color: var(--color-primary);
+    }
+  }
+
+  .tab[aria-pressed='true'] {
+    border-bottom-color: var(--color-accent-pink);
+    font-weight: 700;
+    color: var(--color-primary);
+  }
+}

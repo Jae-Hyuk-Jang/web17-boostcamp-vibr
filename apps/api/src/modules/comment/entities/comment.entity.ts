@@ -1,3 +1,4 @@
+import { COMMENT_MAX_LENGTH } from '@repo/dto/values';
 import { Post } from 'src/modules/post/entities/post.entity';
 import { User } from 'src/modules/user/entities/user.entity';
 import {
@@ -32,7 +33,7 @@ export class Comment {
   @JoinColumn({ name: 'post_id' })
   post: Post;
 
-  @Column('varchar', { length: 2300, nullable: false })
+  @Column('varchar', { length: COMMENT_MAX_LENGTH, nullable: false })
   content: string;
 
   // 생성: INSERT 시각만

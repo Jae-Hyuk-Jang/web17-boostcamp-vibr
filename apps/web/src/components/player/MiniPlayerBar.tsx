@@ -1,15 +1,13 @@
 'use client';
 
-import Image from 'next/image';
 import { Box, Pause, Play, Plus, SkipBack, SkipForward, ListPlus } from 'lucide-react';
-import { useModalStore, MODAL_TYPES } from '@/stores/useModalStore';
-import { useMusicActions, usePlayerNavigation } from '@/hooks';
-import { enqueueLog } from '@/utils';
-import { makeArchiveAddMusicLog, makePostAddMusicLog } from '@/utils/logEvents';
-import { useAuthMe } from '@/hooks/auth/client';
+import useMusicActions from '@/hooks/useMusicActions';
+import { usePlayerNavigation } from '@/hooks/player/usePlayerNavigation';
 
-import TickerText from '@/components/ui/TickerText';
-import Button from '@/components/ui/Button';
+import AlbumCover from '@/ui/AlbumCover';
+import TickerText from '@/ui/TickerText';
+import Button from '@/ui/Button';
+import styles from './MiniPlayerBar.module.css';
 
 interface MiniPlayerBarProps {
   onOpenQueue: () => void;
@@ -27,11 +25,9 @@ export default function MiniPlayerBar({ onOpenQueue, onOpenFullPlayer }: MiniPla
    * - 사용자가 보관함 추가와 컨텐츠 생성 버튼을 누를 때 로그인 유무로 지원한다.
    * - 보관함을 누르면 로그인한 사용자 Id로 보관함 리스트 모달을 불러온다.
    */
-  const { isAuthenticated } = useAuthMe();
-  const openModal = useModalStore((s) => s.openModal);
 
   /** 보관함 추가와 컨텐츠 생성을 위한 함수  */
-  const { openWriteModalWithMusic, addMusicToArchive } = useMusicActions();
+  const { openWriteModal, addToArchive } = useMusicActions();
 
   const handleTogglePlayClick = () => {
     if (!isPlayable) {
@@ -58,63 +54,37 @@ export default function MiniPlayerBar({ onOpenQueue, onOpenFullPlayer }: MiniPla
     onOpenQueue();
   };
 
-  const handlePostClick = async () => {
-    if (!isAuthenticated) {
-      openModal(MODAL_TYPES.LOGIN);
-      return;
-    }
-    if (!currentMusic) return;
-
-    enqueueLog(makePostAddMusicLog({ musicIds: [currentMusic.id] }));
-
-    // DB upsert 포함(내부 ensureMusicInDb)
-    await openWriteModalWithMusic(currentMusic);
-  };
-
-  const handleSaveClick = async () => {
-    if (!isAuthenticated) {
-      openModal(MODAL_TYPES.LOGIN);
-      return;
-    }
-    if (!currentMusic) return;
-
-    enqueueLog(makeArchiveAddMusicLog({ musicIds: [currentMusic.id] }));
-    // DB upsert 포함(내부 ensureMusicInDb)
-    await addMusicToArchive(currentMusic);
-  };
+  const currentMusics = currentMusic ? [currentMusic] : [];
 
   const queueTitle = '재생목록 보기';
 
   return (
-    <section className="relative z-20 flex lg:hidden h-full items-center gap-3 px-4 bg-white">
-      <button type="button" onClick={onOpenFullPlayer} className="flex items-center gap-3 min-w-0 flex-1">
-        <div className="relative w-10 h-10 overflow-hidden bg-gray-4 shrink-0">
-          {currentMusic ? <Image src={currentMusic.albumCoverUrl} alt={currentMusic.title} fill sizes="40px" className="object-cover" /> : null}
-        </div>
+    <section className={styles.bar}>
+      <button type="button" onClick={onOpenFullPlayer} className={styles.open}>
+        <AlbumCover src={currentMusic?.albumCoverUrl} />
 
-        <div className="min-w-0 flex-1 text-left">
+        <div className={styles.info}>
           {currentMusic ? (
             <>
-              <TickerText text={currentMusic.title} className="text-sm font-black text-primary" />
-              <TickerText text={currentMusic.artistName} className="text-xs font-bold text-gray-1" />
+              <TickerText text={currentMusic.title} className={styles.title} />
+              <TickerText text={currentMusic.artistName} className={styles.artist} />
             </>
           ) : (
             <>
-              <p className="text-sm font-black text-primary">재생 중인 음악 없음</p>
-              <p className="text-xs font-bold text-gray-1"> </p>
+              <p className={styles.title}>재생 중인 음악 없음</p>
+              <p className={styles.artist}> </p>
             </>
           )}
         </div>
       </button>
 
-      <div className="flex items-center gap-1 shrink-0">
+      <div className={styles.controls}>
         <Button
           variant="ghost"
           size="icon"
           onClick={handlePrevClick}
           disabled={!isPrevAvailable}
           aria-label={isPrevAvailable ? '이전 곡' : '이전 곡 없음'}
-          title={isPrevAvailable ? '이전 곡' : '이전 곡 없음'}
         >
           <SkipBack />
         </Button>
@@ -124,9 +94,8 @@ export default function MiniPlayerBar({ onOpenQueue, onOpenFullPlayer }: MiniPla
           onClick={handleTogglePlayClick}
           disabled={!isPlayable}
           aria-label={!isPlayable ? '재생할 음악이 없습니다' : isPlaying ? '일시정지' : '재생'}
-          title={!isPlayable ? '재생할 음악이 없습니다' : isPlaying ? '일시정지' : '재생'}
         >
-          {isPlaying ? <Pause /> : <Play className="ml-0.5" />}
+          {isPlaying ? <Pause /> : <Play className={styles.playIcon} />}
         </Button>
 
         <Button
@@ -135,42 +104,20 @@ export default function MiniPlayerBar({ onOpenQueue, onOpenFullPlayer }: MiniPla
           onClick={handleNextClick}
           disabled={!isNextAvailable}
           aria-label={isNextAvailable ? '다음 곡' : '다음 곡 없음'}
-          title={isNextAvailable ? '다음 곡' : '다음 곡 없음'}
         >
           <SkipForward />
         </Button>
 
         {/* 재생목록 열기/닫기 */}
-        <Button
-          variant="ghost"
-          size="icon"
-          className="hidden 2xs:inline-flex"
-          onClick={handleOpenQueueClick}
-          aria-label={queueTitle}
-          title={queueTitle}
-        >
+        <Button variant="ghost" size="icon" className={styles.queue} onClick={handleOpenQueueClick} aria-label={queueTitle}>
           <ListPlus />
         </Button>
 
-        <Button
-          variant="ghost"
-          size="icon"
-          className="hidden sm:inline-flex"
-          onClick={handleSaveClick}
-          aria-label="보관함에 추가"
-          title="보관함에 추가"
-        >
+        <Button variant="ghost" size="icon" className={styles.wide} onClick={() => void addToArchive(currentMusics)} aria-label="보관함에 추가">
           <Box />
         </Button>
 
-        <Button
-          variant="ghost"
-          size="icon"
-          className="hidden sm:inline-flex"
-          onClick={handlePostClick}
-          aria-label="추천 글 작성"
-          title="추천 글 작성"
-        >
+        <Button variant="ghost" size="icon" className={styles.wide} onClick={() => void openWriteModal(currentMusics)} aria-label="추천 글 작성">
           <Plus />
         </Button>
       </div>

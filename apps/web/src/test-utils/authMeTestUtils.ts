@@ -1,7 +1,7 @@
 import type { QueryClient } from '@tanstack/react-query';
 import type { UserDto } from '@repo/dto';
 
-import { authKeys } from '@/queryKeys';
+import { authKeys } from '@/services/cache/queryKeys';
 
 /**
  * useAuthMe()가 읽는 authMe 쿼리 캐시를 직접 시딩한다 — 삭제된 useAuthStore.setState(...)를 대체.

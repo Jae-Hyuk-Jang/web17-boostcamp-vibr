@@ -1,0 +1,57 @@
+@layer components {
+  .panel {
+    display: none;
+    flex-direction: column;
+    background-color: var(--color-white);
+  }
+
+  .panel[data-full='false'] {
+    width: 100%;
+    height: 100%;
+  }
+
+  /* 좁은 화면에서 미니 플레이어를 누르면 화면 전체를 덮는다 */
+  .panel[data-full='true'] {
+    position: fixed;
+    inset: 0;
+    display: flex;
+    animation: var(--animate-slide-up);
+  }
+
+  @media (min-width: 64rem) {
+    .panel[data-full='false'] {
+      display: flex;
+    }
+
+    .panel[data-full='true'] {
+      display: none;
+    }
+  }
+
+  .fullHeader {
+    display: flex;
+    flex-shrink: 0;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0.75rem 1rem 0.25rem;
+  }
+
+  .fullHeaderSide {
+    display: flex;
+    flex: 1 1 0%;
+    justify-content: flex-end;
+  }
+
+  .dragBar {
+    width: 2.5rem;
+    height: 0.25rem;
+    border-radius: calc(infinity * 1px);
+    background-color: var(--color-gray-3);
+  }
+
+  .scrollArea {
+    min-height: 0;
+    flex: 1 1 0%;
+    overflow-y: auto;
+  }
+}

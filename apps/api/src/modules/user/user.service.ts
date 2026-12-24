@@ -2,7 +2,9 @@ import { Injectable, NotFoundException } from '@nestjs/common';
 import { UserRepository } from './user.repository';
 import { User } from './entities/user.entity';
 import { AuthProvider } from '../auth/types';
-import { GetUserDto, SearchUsersResDto, UpdateProfileDto } from '@repo/dto';
+import type { CursorPageDto, SearchUserDto } from '@repo/dto';
+import { GetUserDto, UpdateProfileDto } from '@repo/dto';
+import { toCursorPage } from 'src/common/cursor-page';
 import { FollowService } from '../follow/follow.service';
 
 type ProviderProfile = {
@@ -92,14 +94,17 @@ export class UserService {
     limit: number,
     cursor?: string,
     currentUserId?: string,
-  ): Promise<SearchUsersResDto> {
+  ): Promise<CursorPageDto<SearchUserDto>> {
     const users = await this.userRepository.searchByNickname(
       keyword,
       limit + 1,
       cursor,
     );
-    const hasNext = users.length > limit;
-    const targetUsers = hasNext ? users.slice(0, limit) : users;
+    const { items: targetUsers, nextCursor } = toCursorPage(
+      users,
+      limit,
+      (last) => last.id,
+    );
 
     let followedUserIds = new Set<string>();
     // 아이디가 존재하는 경우 isFollowing 탐색
@@ -114,19 +119,13 @@ export class UserService {
       followedUserIds = new Set(followingIds);
     }
 
-    const nextCursor =
-      hasNext && targetUsers.length > 0
-        ? targetUsers[targetUsers.length - 1]!.id
-        : undefined;
-
     return {
-      users: targetUsers.map((user) => ({
+      items: targetUsers.map((user) => ({
         id: user.id,
         nickname: user.nickname,
         profileImgUrl: user.profileImgUrl ?? null,
         isFollowing: followedUserIds.has(user.id),
       })),
-      hasNext,
       nextCursor,
     };
   }

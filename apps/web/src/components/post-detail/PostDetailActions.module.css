@@ -1,0 +1,53 @@
+@layer components {
+  .actions {
+    flex-shrink: 0;
+    padding: 1rem;
+    border-top-width: 2px;
+    border-color: color-mix(in oklab, var(--color-primary) 10%, transparent);
+    background-color: color-mix(in oklab, var(--color-gray-4) 30%, transparent);
+  }
+
+  .row {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+  }
+
+  .likeButton:disabled {
+    opacity: 0.4;
+    cursor: not-allowed;
+  }
+
+  .heart {
+    width: 1.75rem;
+    height: 1.75rem;
+    color: var(--color-primary);
+    transition-property: color, background-color, border-color, outline-color, text-decoration-color, fill, stroke;
+    transition-duration: 150ms;
+    transition-timing-function: cubic-bezier(0.4, 0, 0.2, 1);
+  }
+
+  .likeButton[data-liked='true'] .heart {
+    color: var(--color-accent-pink);
+    fill: var(--color-accent-pink);
+  }
+
+  .count,
+  .share {
+    font-size: 0.875rem;
+    line-height: 1.25rem;
+    font-weight: 900;
+    color: var(--color-primary);
+  }
+
+  @media (hover: hover) {
+    .heart:hover {
+      color: var(--color-accent-pink);
+      fill: var(--color-accent-pink);
+    }
+
+    .share:hover {
+      text-decoration-line: underline;
+    }
+  }
+}

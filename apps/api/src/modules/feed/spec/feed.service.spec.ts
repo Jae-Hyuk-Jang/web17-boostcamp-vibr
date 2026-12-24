@@ -39,9 +39,9 @@ describe('FeedService', () => {
 
   beforeEach(() => {
     jest.clearAllMocks();
-    following.getPage.mockResolvedValue({ posts: [] });
-    trending.getPage.mockResolvedValue({ posts: [] });
-    recent.getPage.mockResolvedValue({ posts: [] });
+    following.getPage.mockResolvedValue({ items: [] });
+    trending.getPage.mockResolvedValue({ items: [] });
+    recent.getPage.mockResolvedValue({ items: [] });
     service = new FeedService(
       following as unknown as FollowingSource,
       trending as unknown as TrendingSource,
@@ -50,12 +50,12 @@ describe('FeedService', () => {
   });
 
   it('선반을 팔로우한 사람, 지금 인기, 새로 올라온 순서로 돌려준다', async () => {
-    following.getPage.mockResolvedValue({ posts: [makePost('f')] });
+    following.getPage.mockResolvedValue({ items: [makePost('f')] });
     trending.getPage.mockResolvedValue({
-      posts: [makePost('t')],
+      items: [makePost('t')],
       nextCursor: 'tc',
     });
-    recent.getPage.mockResolvedValue({ posts: [makePost('r')] });
+    recent.getPage.mockResolvedValue({ items: [makePost('r')] });
 
     const { shelves } = await service.getShelves('me', 12);
 
@@ -73,7 +73,7 @@ describe('FeedService', () => {
   });
 
   it('비어 있는 선반은 뺀다', async () => {
-    recent.getPage.mockResolvedValue({ posts: [makePost('r')] });
+    recent.getPage.mockResolvedValue({ items: [makePost('r')] });
 
     const { shelves } = await service.getShelves(null, 12);
 
@@ -82,7 +82,7 @@ describe('FeedService', () => {
 
   it('카드에 플레이리스트 요약, 소유자, 곡 순서대로의 곡 목록, 반응 기록 id를 담는다', async () => {
     recent.getPage.mockResolvedValue({
-      posts: [makePost('p1', ['a', 'b', 'c', 'd'])],
+      items: [makePost('p1', ['a', 'b', 'c', 'd'])],
     });
 
     const { items } = await service.getShelfPage(FeedShelfKey.RECENT, null, 12);

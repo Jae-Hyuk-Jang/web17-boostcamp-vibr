@@ -1,0 +1,21 @@
+@layer components.ui {
+  /* 가로 목록의 끝 */
+  .horizontal {
+    display: flex;
+    width: 5rem;
+    flex-shrink: 0;
+    align-items: center;
+    justify-content: center;
+  }
+}
+
+/* LoadingSpinner에 넘기는 높이. 넘겨받는 부품보다 한 층 위에 둔다 */
+@layer components {
+  .horizontalSpinner {
+    height: 5rem;
+  }
+
+  .verticalSpinner {
+    padding-block: 1.5rem;
+  }
+}

@@ -85,7 +85,10 @@ export class PostRepository {
 
     return await this.repository.find({
       where: whereOption,
-      relations: { playlist: { playlistMusics: { music: true } } },
+      relations: {
+        author: true,
+        playlist: { playlistMusics: { music: true } },
+      },
       order: { createdAt: 'DESC' },
       take,
     });

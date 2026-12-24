@@ -2,27 +2,16 @@
 
 import { useEffect } from 'react';
 import { usePlayerStore } from '@/stores';
+import { readStorage, writeStorage } from '@/utils/storage';
 
 const VOLUME_STORAGE_KEY = 'vibr:volume';
 
 /** 저장된 볼륨. 없거나 0~1 사이의 숫자가 아니면 null */
 const readSavedVolume = (): number | null => {
-  try {
-    const raw = localStorage.getItem(VOLUME_STORAGE_KEY);
-    if (raw === null || raw.trim() === '') return null;
-    const volume = Number(raw);
-    return Number.isFinite(volume) && volume >= 0 && volume <= 1 ? volume : null;
-  } catch {
-    return null;
-  }
-};
-
-const saveVolume = (volume: number) => {
-  try {
-    localStorage.setItem(VOLUME_STORAGE_KEY, String(volume));
-  } catch {
-    // 저장소를 쓸 수 없으면(사생활 보호 모드 등) 이번 방문 동안만 유지한다
-  }
+  const raw = readStorage('local', VOLUME_STORAGE_KEY);
+  if (raw === null || raw.trim() === '') return null;
+  const volume = Number(raw);
+  return Number.isFinite(volume) && volume >= 0 && volume <= 1 ? volume : null;
 };
 
 /**
@@ -36,7 +25,7 @@ export function useVolumePersistence() {
     if (saved !== null) usePlayerStore.getState().setVolume(saved);
 
     return usePlayerStore.subscribe((state, prev) => {
-      if (state.volume !== prev.volume) saveVolume(state.volume);
+      if (state.volume !== prev.volume) writeStorage('local', VOLUME_STORAGE_KEY, String(state.volume));
     });
   }, []);
 }

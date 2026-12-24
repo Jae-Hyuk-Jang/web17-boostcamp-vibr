@@ -1,0 +1,31 @@
+@layer components.ui {
+  .root {
+    position: relative;
+  }
+
+  /* 입력칸의 테두리와 글자는 TextField.module.css의 .field다. 여기서는 아이콘과 지우기 버튼 자리만 비운다 */
+  .input {
+    padding: 0.625rem 2.75rem 0.625rem 2.5rem;
+  }
+
+  .icon {
+    pointer-events: none;
+    position: absolute;
+    top: 50%;
+    left: 0.75rem;
+    width: 1.25rem;
+    height: 1.25rem;
+    translate: 0 -50%;
+    color: var(--color-gray-2);
+  }
+}
+
+/* Button에 넘기는 자리. 넘겨받는 부품(components.ui)보다 한 층 위에 둬야 Button의 position: relative를 이긴다 */
+@layer components {
+  .clear {
+    position: absolute;
+    top: 50%;
+    right: 0.5rem;
+    translate: 0 -50%;
+  }
+}

@@ -1,5 +1,7 @@
 @import url('https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.8/dist/web/variable/pretendardvariable.css');
-@import 'tailwindcss';
+
+/* 층의 순서. 뒤의 층이 이긴다(부품의 규칙이 기본값을 이긴다). 이 파일이 가장 먼저 로드돼 순서가 여기서 정해진다 */
+@layer base, components;
 
 @keyframes slide-up {
   from {
@@ -19,26 +21,6 @@
   }
 }
 
-@keyframes slide-in-right {
-  from {
-    transform: translateX(100%);
-  }
-  to {
-    transform: translateX(0);
-  }
-}
-
-@keyframes scale-up {
-  from {
-    transform: scale(0.95);
-    opacity: 0;
-  }
-  to {
-    transform: scale(1);
-    opacity: 1;
-  }
-}
-
 /* ⚠️ 리캡 기능 구현 이후 삭제 예정 - 리캡 '준비중' 둥실 안내용 */
 @keyframes float-up {
   from {
@@ -51,11 +33,10 @@
   }
 }
 
-@theme {
+/* 색과 애니메이션. CSS 모듈이 var(--color-*)로 읽는다 */
+:root {
   --animate-slide-up: slide-up 0.3s ease-out;
   --animate-fade-in: fade-in 0.2s ease-out;
-  --animate-slide-in-right: slide-in-right 0.3s ease-out;
-  --animate-scale-up: scale-up 0.2s ease-out;
   --animate-float-up: float-up 1.8s ease-out forwards; /* ⚠️ 리캡 기능 구현 이후 삭제 예정 */
 
   --color-primary: #00214d;
@@ -70,17 +51,121 @@
   --color-white: #fffffe;
   --color-black: #191414;
   --color-error: #ca2a30;
-
-  --breakpoint-2xs: 390px;
-  --breakpoint-xs: 480px;
 }
 
-@utility sidebar-icon {
-  @apply w-6 aspect-square shrink-0;
-}
+/* 브라우저 기본 모양을 지운다. 여백, 테두리, 글자 크기, 목록 표시는 부품이 정한다.
+   Tailwind CSS preflight(MIT)에서 이 앱의 요소에 쓰이는 규칙을 가져왔다 */
+@layer base {
+  *,
+  ::before,
+  ::after,
+  ::backdrop,
+  ::file-selector-button {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+    border: 0 solid;
+  }
 
-* {
-  box-sizing: border-box;
+  html {
+    line-height: 1.5;
+    -webkit-text-size-adjust: 100%;
+    tab-size: 4;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  h1,
+  h2,
+  h3,
+  h4,
+  h5,
+  h6 {
+    font-size: inherit;
+    font-weight: inherit;
+  }
+
+  a {
+    color: inherit;
+    text-decoration: inherit;
+  }
+
+  ol,
+  ul,
+  menu {
+    list-style: none;
+  }
+
+  /* 그림은 글줄에 놓이지 않는 덩어리로 그린다(아래에 글줄 여백이 생기지 않는다) */
+  img,
+  svg,
+  video,
+  canvas,
+  audio,
+  iframe,
+  embed,
+  object {
+    display: block;
+    vertical-align: middle;
+  }
+
+  img,
+  video {
+    max-width: 100%;
+    height: auto;
+  }
+
+  button,
+  input,
+  select,
+  optgroup,
+  textarea,
+  ::file-selector-button {
+    font: inherit;
+    font-feature-settings: inherit;
+    font-variation-settings: inherit;
+    letter-spacing: inherit;
+    color: inherit;
+    border-radius: 0;
+    background-color: transparent;
+    opacity: 1;
+  }
+
+  button,
+  input:where([type='button'], [type='reset'], [type='submit']),
+  ::file-selector-button {
+    appearance: button;
+  }
+
+  button {
+    cursor: pointer;
+  }
+
+  button:disabled {
+    cursor: default;
+  }
+
+  ::placeholder {
+    opacity: 1;
+  }
+
+  /* color-mix에 currentcolor를 넣으면 멈추는 옛 Safari(17 미만)는 뺀다 */
+  @supports (not (-webkit-appearance: -apple-pay-button)) or (contain-intrinsic-size: 1px) {
+    ::placeholder {
+      color: color-mix(in oklab, currentcolor 50%, transparent);
+    }
+  }
+
+  textarea {
+    resize: vertical;
+  }
+
+  :-moz-ui-invalid {
+    box-shadow: none;
+  }
+
+  [hidden]:where(:not([hidden='until-found'])) {
+    display: none !important;
+  }
 }
 
 html,
@@ -107,14 +192,6 @@ body {
     sans-serif;
 }
 
-button {
-  cursor: pointer;
-}
-
-button:disabled {
-  cursor: default;
-}
-
 ::-webkit-scrollbar {
   width: 8px;
 }
@@ -134,46 +211,4 @@ button:disabled {
   * {
     scrollbar-width: none;
   }
-}
-
-/* input 기본 트랙/thumb 정렬을 강제로 맞춤 */
-.volume-range {
-  -webkit-appearance: none;
-  appearance: none;
-  height: 24px; /* 클릭 영역은 넓게 유지 */
-  background: transparent;
-  display: block;
-}
-
-/* WebKit: 트랙 높이를 정의해야 thumb 보정이 정확해짐 */
-.volume-range::-webkit-slider-runnable-track {
-  height: 6px; /* 네 트랙(h-1.5=6px)과 맞춤 */
-  background: transparent;
-}
-
-/* WebKit: thumb를 트랙 중앙으로 내리기 */
-.volume-range::-webkit-slider-thumb {
-  -webkit-appearance: none;
-  appearance: none;
-  width: 14px;
-  height: 14px;
-  border-radius: 9999px;
-  background: #00ebc7;
-  border: 2px solid rgba(0, 33, 77, 0.2);
-
-  margin-top: -4px; /* (thumb 14 - track 6) / 2 = 4 */
-}
-
-/* Firefox */
-.volume-range::-moz-range-track {
-  height: 6px;
-  background: transparent;
-}
-
-.volume-range::-moz-range-thumb {
-  width: 14px;
-  height: 14px;
-  border-radius: 9999px;
-  background: #00ebc7;
-  border: 2px solid rgba(0, 33, 77, 0.2);
 }

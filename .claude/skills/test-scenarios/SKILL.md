@@ -46,9 +46,9 @@ AC(Acceptance Criteria)는 "무엇이 되어야 하는가"만 말하고 "어떤 
 
 **반드시 이 저장소의 실제 기존 패턴을 따르세요.** 일반적인 REST 클라이언트나 Context API 같은 범용 예시를 임의로 가정하지 말고, 저장소 루트 `CLAUDE.md`(특히 "프론트엔드 구현 패턴", "컨벤션" 섹션)와 같은 도메인의 기존 코드를 실제로 읽고 그대로 따르세요. 이 저장소에서 특히 자주 맞닥뜨릴 패턴:
 
-- **API 함수** (`apps/web/src/api/internal/{domain}.ts`): `internalClient`를 감싼 함수. 이름은 `get/create/update/delete/add/remove` + 도메인 명사(`getFeedPosts`, `createPost` 등). 요청/응답 타입은 항상 `@repo/dto`에서 import — 새 타입이 필요하면 `apps/web`이나 `apps/api`에 중복 정의하지 말고 `packages/dto`에 추가해야 한다고 명시하세요.
+- **API 함수** (`apps/web/src/services/api/internal/{domain}.ts`): `internalClient`를 감싼 함수. 이름은 `get/create/update/delete/add/remove` + 도메인 명사(`getFeedShelves`, `createPost` 등). 요청/응답 타입은 항상 `@repo/dto`에서 import — 새 타입이 필요하면 `apps/web`이나 `apps/api`에 중복 정의하지 말고 `packages/dto`에 추가해야 한다고 명시하세요.
 - **상태 동기화**: 여러 컴포넌트가 공유해야 하는 전역 UI/인증 상태나 서버 데이터 오버라이드라면 `apps/web/src/stores/use{Domain}Store.ts` Zustand 스토어(State/Actions 인터페이스 분리 후 교집합 타입, `persist`/`devtools` 미들웨어 미사용) 패턴을 검토하세요. 폼 입력 같은 컴포넌트 로컬 상태까지 스토어로 끌어올리지 마세요.
-- **데이터 페칭 훅**: 로딩/에러 상태 관리나 여러 컴포넌트 재사용이 필요하면 `apps/web/src/hooks/{domain}/use{Domain}{Action}.ts` 커스텀 훅으로 감쌀지 검토하세요(강제 규칙은 아님 — 단순 액션 호출은 컴포넌트가 `api/internal` 함수를 직접 부르는 경우도 많습니다).
+- **서버 데이터 훅**: 조회·변경은 `apps/web/src/services/cache/{entity}.ts`의 TanStack Query 훅(`useQuery`·`useMutation`)으로 하고, 조회 훅은 `useQuery`의 결과를 그대로 돌려줍니다. 컴포넌트는 `services/api/internal` 함수를 직접 부르지 않습니다(좋아요 같은 단순한 쓰기도 훅을 쓴다). 입력 중인 값이나 "이어 받기를 요청했는지" 같은 화면 상태를 함께 다뤄야 할 때만 `apps/web/src/hooks/{domain}/use{Domain}{Action}.ts`에 화면 상태 훅을 두고 그 안에서 `services/cache`의 훅을 조합합니다.
 - **컴포넌트 Props**: 최상위 export 컴포넌트는 `interface {ComponentName}Props`, 내부 보조 컴포넌트는 `type Props = {...}` 경향(강제는 아님 — 같은 폴더의 기존 코드를 우선하세요).
 - **`apps/api`를 다루는 이슈**라면 `*.controller.ts → *.service.ts → *.repository.ts → entities/*.entity.ts` 구조를 따르고, DTO는 `packages/dto`에서만 정의하세요.
 

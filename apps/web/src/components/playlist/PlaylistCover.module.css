@@ -1,0 +1,53 @@
+@layer components {
+  .cover {
+    position: relative;
+    width: 100%;
+    aspect-ratio: 1 / 1;
+    overflow: hidden;
+    background-color: var(--color-gray-4);
+  }
+
+  /* 곡이 없을 때의 기본 커버. 색은 제목으로 고른다(data-gradient) */
+  .cover[data-layout='empty'] {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .cover[data-gradient='0'] {
+    background-image: linear-gradient(to bottom right in oklab, var(--color-accent-pink) 0%, var(--color-accent-yellow) 100%);
+  }
+
+  .cover[data-gradient='1'] {
+    background-image: linear-gradient(to bottom right in oklab, var(--color-accent-cyan) 0%, var(--color-primary) 100%);
+  }
+
+  .cover[data-gradient='2'] {
+    background-image: linear-gradient(to bottom right in oklab, var(--color-primary) 0%, var(--color-accent-pink) 100%);
+  }
+
+  .cover[data-gradient='3'] {
+    background-image: linear-gradient(to bottom right in oklab, var(--color-accent-yellow) 0%, var(--color-accent-cyan) 100%);
+  }
+
+  .emptyIcon {
+    width: 33.333333%;
+    height: 33.333333%;
+    color: color-mix(in oklab, var(--color-white) 90%, transparent);
+  }
+
+  /* 네 장을 2×2로 놓는다 */
+  .cover[data-layout='mosaic'] {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    grid-template-rows: repeat(2, minmax(0, 1fr));
+  }
+
+  .cell {
+    position: relative;
+  }
+
+  .image {
+    object-fit: cover;
+  }
+}

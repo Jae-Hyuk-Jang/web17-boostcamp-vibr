@@ -1,2 +1,2 @@
-export * from './ProfileInfo';
-export { default as ProfileView } from './ProfileView';
+export { default as Profile } from './Profile';
+export { default as ProfileActionButton } from './ProfileActionButton';

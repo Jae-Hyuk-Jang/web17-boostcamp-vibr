@@ -1,0 +1,26 @@
+/* 흐르는 애니메이션(vibr-ticker)과 그 재생·멈춤은 TickerText.tsx가 style로 준다 */
+@layer components.ui {
+  .ticker {
+    overflow: hidden;
+    white-space: nowrap;
+  }
+
+  /* 넘치지 않을 때: 한 줄로 두고 넘치면 말줄임 */
+  .text {
+    display: block;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .track {
+    display: inline-flex;
+    align-items: center;
+    will-change: transform;
+  }
+
+  .copy {
+    display: flex;
+    align-items: center;
+  }
+}

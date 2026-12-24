@@ -41,7 +41,7 @@ jest.mock('./QueueList', () => ({
   },
 }));
 
-jest.mock('@/api/internal/auth', () => ({
+jest.mock('@/services/api/internal/auth', () => ({
   authMe: jest.fn(),
 }));
 

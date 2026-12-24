@@ -1,0 +1,182 @@
+'use client';
+
+import { useEffect, useRef, useState, type ChangeEvent } from 'react';
+import { Image as ImageIcon, Music as MusicIcon } from 'lucide-react';
+import { toast } from 'react-toastify';
+import type { MusicResponseDto as Music } from '@repo/dto';
+import { PLAYLIST_DESCRIPTION_MAX_LENGTH } from '@repo/dto/values';
+
+import { MusicPicker } from '@/components/search';
+import { DEFAULT_IMAGES } from '@/constants';
+import { useCreatePost } from '@/services/cache/post';
+import { MODAL_TYPES, useModalProps, useModalStore } from '@/stores';
+import AlbumCover from '@/ui/AlbumCover';
+import Button from '@/ui/Button';
+import ListRow from '@/ui/ListRow';
+import ListRowControls from '@/ui/ListRowControls';
+import ModalShell from '@/ui/ModalShell';
+import StateMessage from '@/ui/StateMessage';
+import TextField from '@/ui/TextField';
+import { moveItem, uniqueById } from '@/utils';
+import { getLengthError } from '@/utils/textLength';
+import { musicToRequestDto } from '@/mappers/musicToRequestDto';
+import styles from './ContentWriteModal.module.css';
+
+export default function ContentWriteModal() {
+  const modalProps = useModalProps(MODAL_TYPES.WRITE);
+
+  // 열려 있는 동안 다른 곡으로 다시 열리면(openModal이 새 값을 넘기면) 폼을 처음부터 다시 만든다.
+  // 모바일에서는 풀 플레이어가 모달을 가린 채 남아 있어, 다른 곡에서 글쓰기를 또 누를 수 있다
+  const [opened, setOpened] = useState({ modalProps, count: 0 });
+  if (opened.modalProps !== modalProps) setOpened({ modalProps, count: opened.count + 1 });
+
+  return <ContentWriteForm key={opened.count} initialMusics={modalProps?.initialMusics} />;
+}
+
+/**
+ * 고른 곡과 표지 파일은 목록·표지·검색·등록이 함께 쓰므로 여기에 두고 props로 넘긴다.
+ * 검색어와 검색창 열림은 MusicPicker가, 표지 미리보기는 CoverImgUploader가 가진다.
+ */
+function ContentWriteForm({ initialMusics = [] }: { initialMusics?: Music[] }) {
+  const closeModal = useModalStore((s) => s.closeModal);
+  const createPost = useCreatePost();
+
+  const [selectedMusics, setSelectedMusics] = useState<Music[]>(() => uniqueById(initialMusics));
+  const [coverFile, setCoverFile] = useState<File | null>(null);
+  const [content, setContent] = useState('');
+  const contentError = getLengthError(content.trim(), { max: PLAYLIST_DESCRIPTION_MAX_LENGTH });
+
+  // 등록 요청 중에는 다시 누를 수 없다(연달아 눌러 두 번 등록되지 않게)
+  const isSubmitDisabled = selectedMusics.length === 0 || createPost.isPending || Boolean(contentError);
+
+  // 이미 고른 곡은 자리를 지키고, 아직 없는 곡만 뒤에 붙는다
+  const handleAddMusics = (musics: Music[]) => setSelectedMusics((prev) => uniqueById([...prev, ...musics]));
+  const handleRemoveMusic = (id: string) => setSelectedMusics((prev) => prev.filter((m) => m.id !== id));
+  const handleMoveMusic = (from: number, to: number) => setSelectedMusics((prev) => moveItem(prev, from, to));
+
+  const handleSubmit = () => {
+    // 피드·프로필·보관함 갱신은 useCreatePost가 맡고, 갱신이 끝난 뒤 닫는다.
+    // 실패하면 공용 오류 처리가 알리고, 모달과 입력은 그대로 둔다
+    createPost.mutate(
+      { content: content.trim(), musics: selectedMusics.map(musicToRequestDto), cover: coverFile },
+      {
+        onSuccess: () => {
+          toast.success('새 글이 등록되었습니다.');
+          closeModal();
+        },
+      },
+    );
+  };
+
+  return (
+    <ModalShell onClose={closeModal} closeOnBackdrop={false} title="새 게시물 만들기" size="lg">
+      <div className={styles.body}>
+        <div className={styles.top}>
+          <CoverImgUploader fallbackCover={selectedMusics[0]?.albumCoverUrl || DEFAULT_IMAGES.ALBUM} onSelectFile={setCoverFile} />
+          <SelectedMusicList musics={selectedMusics} onRemove={handleRemoveMusic} onMove={handleMoveMusic} />
+        </div>
+
+        <MusicPicker onAddMusics={handleAddMusics} />
+
+        <TextField
+          label="내용"
+          rows={4}
+          value={content}
+          onChange={setContent}
+          error={contentError}
+          placeholder="이 음악에 대한 이야기를 들려주세요..."
+        />
+      </div>
+
+      <div className={styles.footer}>
+        <Button disabled={isSubmitDisabled} onClick={handleSubmit}>
+          등록
+        </Button>
+      </div>
+    </ModalShell>
+  );
+}
+
+type CoverImgUploaderProps = {
+  /** 고른 파일이 없을 때 보여 줄 표지 */
+  fallbackCover: string;
+  onSelectFile: (file: File) => void;
+};
+
+function CoverImgUploader({ fallbackCover, onSelectFile }: CoverImgUploaderProps) {
+  const fileInputRef = useRef<HTMLInputElement>(null);
+  const [previewUrl, setPreviewUrl] = useState<string | null>(null);
+  const currentCover = previewUrl ?? fallbackCover;
+
+  // 미리보기 blob URL은 바뀌거나 화면에서 사라질 때 해제한다(메모리 누수 방지)
+  useEffect(() => {
+    return () => {
+      if (previewUrl) URL.revokeObjectURL(previewUrl);
+    };
+  }, [previewUrl]);
+
+  const handleFileChange = (e: ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+
+    onSelectFile(file);
+    setPreviewUrl(URL.createObjectURL(file));
+    // 같은 파일 다시 선택 가능하게
+    e.target.value = '';
+  };
+
+  return (
+    <div className={styles.coverArea}>
+      {/* 키보드로도 고를 수 있게 버튼이 숨은 파일 입력칸을 연다 */}
+      <button type="button" aria-label="표지 이미지 변경" className={styles.cover} onClick={() => fileInputRef.current?.click()}>
+        {/* currentCover는 URL.createObjectURL(file)의 blob: URL일 수 있어 next/image의
+            기본 로더가 지원하지 않음 — 로컬 파일 미리보기이므로 img 유지 */}
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img src={currentCover} alt="" className={styles.coverImage} />
+
+        <div className={styles.coverOverlay}>
+          <ImageIcon className={styles.coverOverlayIcon} />
+          <span className={styles.coverOverlayText}>이미지 변경</span>
+        </div>
+      </button>
+      <input type="file" ref={fileInputRef} className={styles.fileInput} accept="image/*" onChange={handleFileChange} />
+    </div>
+  );
+}
+
+type SelectedMusicListProps = {
+  musics: Music[];
+  onRemove: (id: string) => void;
+  onMove: (from: number, to: number) => void;
+};
+
+function SelectedMusicList({ musics, onRemove, onMove }: SelectedMusicListProps) {
+  return (
+    <div className={styles.selected}>
+      <p className={styles.selectedLabel}>
+        선택된 음악 <span className={styles.required}>*</span> ({musics.length})
+      </p>
+
+      <div className={styles.selectedBox}>
+        {musics.length === 0 ? (
+          <StateMessage icon={MusicIcon} title="검색 또는 내 보관함에서 추가해주세요" size="sm" />
+        ) : (
+          <ul className={styles.selectedList}>
+            {musics.map((music, idx) => (
+              <ListRow
+                key={music.id}
+                className={styles.selectedRow}
+                media={<AlbumCover src={music.albumCoverUrl} />}
+                title={music.title}
+                subtitle={music.artistName}
+                after={
+                  <ListRowControls index={idx} count={musics.length} onMove={onMove} onRemove={() => onRemove(music.id)} removeLabel="곡 빼기" />
+                }
+              />
+            ))}
+          </ul>
+        )}
+      </div>
+    </div>
+  );
+}

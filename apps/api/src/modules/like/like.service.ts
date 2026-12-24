@@ -1,9 +1,4 @@
-import {
-  Injectable,
-  ConflictException,
-  NotFoundException,
-  InternalServerErrorException,
-} from '@nestjs/common';
+import { Injectable, NotFoundException } from '@nestjs/common';
 import { DataSource, EntityManager } from 'typeorm';
 import { LikeRepository } from './like.repository';
 import { PostRepository } from '../post/post.repository';
@@ -14,6 +9,10 @@ import {
   NotiType,
 } from '@repo/dto';
 import { NotiService } from '../noti/noti.service';
+import { isMissingReferenceError } from 'src/common/db-error';
+
+/** 좋아요의 반영 직후 상태와, 이 요청이 상태를 바꿨는지(이미 그 상태였으면 false) */
+export type LikeChange = { state: LikeStateResDto; isChanged: boolean };
 
 @Injectable()
 export class LikeService {
@@ -24,77 +23,61 @@ export class LikeService {
     private readonly notiService: NotiService,
   ) {}
 
-  // 좋아요 생성
+  /**
+   * 좋아요. 이미 좋아요한 게시글이면 거절하지 않고 지금 상태를 돌려준다(다른 탭에서 먼저 눌렀거나 같은 요청이 겹친 경우).
+   * 새로 누른 좋아요만 수를 올리고 알린다.
+   */
   async addLike(
     userId: string,
-    createLikeDto: CreateLikeDto,
-  ): Promise<LikeStateResDto> {
-    const { postId } = createLikeDto;
-
-    const txResult = await this.dataSource.transaction(async (manager) => {
-      // 좋아요 존재 여부 확인
-      const isLiked = await this.likeRepository.checkIsLiked(userId, postId);
-      if (isLiked) {
-        throw new ConflictException('이미 좋아요를 누른 게시물입니다.');
-      }
-
-      try {
-        await this.likeRepository.createLike(manager, userId, postId);
+    { postId }: CreateLikeDto,
+  ): Promise<LikeChange> {
+    const change = await this.dataSource.transaction(async (manager) => {
+      const isChanged = await this.likeRepository
+        .createLikeIfAbsent(manager, userId, postId)
+        .catch((error: unknown) => {
+          // 없는 게시글은 외래 키가 막는다. 취소와 같이 404로 돌려준다(예전에는 500)
+          if (isMissingReferenceError(error)) {
+            throw new NotFoundException('게시글을 찾을 수 없습니다.');
+          }
+          throw error;
+        });
+      if (isChanged) {
         await this.postRepository.incrementLikeCount(postId, manager);
-      } catch (error) {
-        // 같은 사용자의 요청이 동시에 들어와 기본 키(사용자, 게시글)가 겹친 경우
-        if (
-          error instanceof Error &&
-          'code' in error &&
-          (error.code === 'ER_DUP_ENTRY' || error.code === '23505')
-        ) {
-          throw new ConflictException('이미 좋아요를 누른 게시물입니다.');
-        }
-        throw new InternalServerErrorException('좋아요 처리에 실패했습니다.');
       }
-
-      return this.likeStateAfterChange(manager, postId, true);
+      const state = await this.likeStateAfterChange(manager, postId, true);
+      return { state, isChanged };
     });
 
-    // 알림 생성은 await 안 함 (실패해도 좋아요 기능은 성공해야 함)
-    this.notiService
-      .create({
-        type: NotiType.LIKE,
-        actorId: userId,
-        relatedId: postId,
-      })
-      .catch(() => {});
+    if (change.isChanged) {
+      // 알림 생성은 기다리지 않는다(실패해도 좋아요는 성공해야 한다)
+      this.notiService
+        .create({ type: NotiType.LIKE, actorId: userId, relatedId: postId })
+        .catch(() => {});
+    }
 
-    return txResult;
+    return change;
   }
 
-  // 좋아요 취소
-  async removeLike(userId: string, postId: string): Promise<LikeStateResDto> {
-    const txResult = await this.dataSource.transaction(async (manager) => {
-      const isDeleted = await this.likeRepository.deleteLike(
+  /** 좋아요 취소. 좋아요하지 않은 게시글이면 거절하지 않고 지금 상태를 돌려준다 */
+  async removeLike(userId: string, postId: string): Promise<LikeChange> {
+    return this.dataSource.transaction(async (manager) => {
+      const isChanged = await this.likeRepository.deleteLike(
         manager,
         userId,
         postId,
       );
-
-      if (!isDeleted) {
-        throw new NotFoundException(
-          '좋아요 정보가 없거나 이미 취소되었습니다.',
-        );
+      if (isChanged) {
+        await this.postRepository.decrementLikeCount(postId, manager);
       }
-
-      await this.postRepository.decrementLikeCount(postId, manager);
-
-      return this.likeStateAfterChange(manager, postId, false);
+      const state = await this.likeStateAfterChange(manager, postId, false);
+      return { state, isChanged };
     });
-
-    return txResult;
   }
 
   /**
    * 좋아요 수를 바꾼 같은 트랜잭션에서 읽어, 이 요청이 반영된 직후의 상태를 돌려준다.
    * 바꾼 행은 커밋까지 잠겨 있어 다른 요청이 끼어들지 못하므로 정확한 값이다.
-   * 클라이언트는 먼저 고쳐 둔 값을 이 응답으로 맞춘다.
+   * 웹은 먼저 고쳐 둔 값을 이 응답으로 맞춘다.
    */
   private async likeStateAfterChange(
     manager: EntityManager,

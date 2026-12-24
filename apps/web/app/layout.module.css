@@ -1,0 +1,46 @@
+@layer components {
+  .app {
+    display: flex;
+    height: 100dvh;
+    overflow: hidden;
+  }
+
+  /* 사이드바는 넓은 화면에서만 */
+  .sidebar {
+    display: none;
+    height: 100%;
+  }
+
+  /* 좁은 화면: 위에서 아래로(본문, 미니 플레이어, 하단 내비). 넓은 화면: 왼쪽에서 오른쪽으로(본문, 플레이어 패널) */
+  .body {
+    display: flex;
+    min-width: 0;
+    min-height: 0;
+    flex: 1 1 0%;
+    flex-direction: column;
+  }
+
+  .center {
+    display: flex;
+    min-width: 0;
+    min-height: 0;
+    flex: 1 1 0%;
+    flex-direction: column;
+  }
+
+  .main {
+    min-width: 0;
+    flex: 1 1 0%;
+    overflow-y: auto;
+  }
+
+  @media (min-width: 64rem) {
+    .sidebar {
+      display: flex;
+    }
+
+    .body {
+      flex-direction: row;
+    }
+  }
+}

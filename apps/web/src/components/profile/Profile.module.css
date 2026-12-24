@@ -1,0 +1,21 @@
+@layer components {
+  .layout {
+    display: flex;
+    height: 100%;
+    flex-direction: column;
+    gap: 1.5rem;
+    margin-inline: auto;
+    padding: 1.5rem;
+  }
+
+  .loading {
+    padding-block: 4rem;
+  }
+
+  @media (min-width: 48rem) {
+    .layout {
+      gap: 2rem;
+      padding: 2.5rem;
+    }
+  }
+}

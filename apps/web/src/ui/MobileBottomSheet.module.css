@@ -1,0 +1,103 @@
+/*
+ * 층(z-index)은 constants/modal.ts에서 정해 style로 준다.
+ * 끄는 동안의 위치와 진행 정도(--drawer-swipe-*)와 열고 닫는 상태(data-starting-style 등)는 Base UI Drawer가 준다.
+ */
+@layer components.ui {
+  .backdrop {
+    position: fixed;
+    inset: 0;
+    background-color: color-mix(in oklab, var(--color-primary) 20%, transparent);
+    opacity: calc(1 - var(--drawer-swipe-progress));
+    -webkit-backdrop-filter: blur(2px);
+    backdrop-filter: blur(2px);
+    transition-property: opacity;
+    transition-duration: 300ms;
+    transition-timing-function: cubic-bezier(0.4, 0, 0.2, 1);
+  }
+
+  .backdrop[data-starting-style],
+  .backdrop[data-ending-style] {
+    opacity: 0;
+  }
+
+  .viewport {
+    position: fixed;
+    inset: 0;
+    display: flex;
+    align-items: flex-end;
+  }
+
+  .popup {
+    display: flex;
+    width: 100%;
+    flex-direction: column;
+    border-width: 2px 2px 0;
+    border-style: solid;
+    border-color: var(--color-primary);
+    border-radius: 1rem 1rem 0 0;
+    background-color: var(--color-white);
+    outline-style: none;
+    transform: translateY(var(--drawer-swipe-movement-y));
+    transition-property: transform, translate, scale, rotate;
+    transition-duration: 300ms;
+    transition-timing-function: cubic-bezier(0, 0, 0.2, 1);
+  }
+
+  .popup[data-starting-style],
+  .popup[data-ending-style] {
+    transform: translateY(100%);
+  }
+
+  /* 끄는 동안에는 손을 바로 따라가고 글자가 선택되지 않게 한다 */
+  .backdrop[data-swiping],
+  .popup[data-swiping] {
+    transition-duration: 0ms;
+  }
+
+  .popup[data-swiping] {
+    -webkit-user-select: none;
+    user-select: none;
+  }
+
+  .dragArea {
+    display: flex;
+    flex-shrink: 0;
+    justify-content: center;
+    padding-top: 0.75rem;
+    padding-bottom: 0.25rem;
+  }
+
+  .dragBar {
+    width: 2.5rem;
+    height: 0.25rem;
+    border-radius: calc(infinity * 1px);
+    background-color: var(--color-gray-3);
+  }
+
+  .header {
+    display: flex;
+    flex-shrink: 0;
+    align-items: center;
+    border-width: 0 0 2px;
+    border-style: solid;
+    border-color: color-mix(in oklab, var(--color-primary) 10%, transparent);
+    padding: 0.75rem 1.5rem;
+  }
+
+  .title {
+    flex: 1;
+    font-size: 1.25rem;
+    line-height: 1.75rem;
+    font-weight: 900;
+    color: var(--color-primary);
+  }
+
+  /* 안에서 스크롤할 영역(댓글 목록 등)이 남은 높이를 채우도록 세로로 쌓는다 */
+  .content {
+    display: flex;
+    min-height: 0;
+    flex: 1;
+    flex-direction: column;
+    overflow-y: auto;
+  }
+}

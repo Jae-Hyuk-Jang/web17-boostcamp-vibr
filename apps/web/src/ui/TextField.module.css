@@ -1,0 +1,88 @@
+@layer components.ui {
+  .root {
+    width: 100%;
+    min-width: 0;
+  }
+
+  .label {
+    display: block;
+    margin-bottom: 0.5rem;
+    font-size: 0.875rem;
+    line-height: 1.25rem;
+    font-weight: 700;
+    color: var(--color-gray-1);
+  }
+
+  /* 화면에서는 숨기고 스크린리더는 읽는다 */
+  .hiddenLabel {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    padding: 0;
+    margin: -1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+    border-width: 0;
+  }
+
+  /*
+   * 입력칸의 테두리, 글자, 포커스 모양. 검색 입력칸(SearchField)도 쓴다. 안쪽 여백은 쓰는 쪽이 정한다.
+   * 글자 크기가 16px보다 작으면 iOS Safari가 포커스할 때 화면을 확대하므로 1rem보다 작게 하지 않는다.
+   */
+  .field {
+    width: 100%;
+    border: 2px solid var(--color-primary);
+    border-radius: 0.75rem;
+    background-color: var(--color-white);
+    font-size: 1rem;
+    line-height: 1.5rem;
+    font-weight: 500;
+    color: var(--color-primary);
+    transition-property: box-shadow;
+    transition-duration: 150ms;
+    transition-timing-function: cubic-bezier(0.4, 0, 0.2, 1);
+  }
+
+  .field::placeholder {
+    color: var(--color-gray-2);
+  }
+
+  .field:focus {
+    outline-style: none;
+    box-shadow: 0 0 0 2px var(--color-accent-cyan);
+  }
+
+  .field:disabled {
+    cursor: not-allowed;
+    opacity: 0.6;
+  }
+
+  .field[aria-invalid='true'] {
+    border-color: var(--color-error);
+  }
+
+  .field[aria-invalid='true']:focus {
+    box-shadow: 0 0 0 2px color-mix(in oklab, var(--color-error) 40%, transparent);
+  }
+
+  .input {
+    padding: 0.5rem 0.75rem;
+  }
+
+  textarea.input {
+    resize: none;
+  }
+
+  .error {
+    margin-top: 0.25rem;
+    font-size: 0.75rem;
+    line-height: 1rem;
+    font-weight: 700;
+    color: var(--color-error);
+  }
+
+  .error:empty {
+    display: none;
+  }
+}

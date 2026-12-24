@@ -23,7 +23,7 @@ describe('FollowingSource', () => {
   it('비로그인이면 조회하지 않고 빈 페이지를 돌려준다', async () => {
     const page = await source.getPage({ requestUserId: null, limit: 10 });
 
-    expect(page).toEqual({ posts: [] });
+    expect(page).toEqual({ items: [] });
     expect(repo.createQueryBuilder).not.toHaveBeenCalled();
   });
 
@@ -56,7 +56,7 @@ describe('FollowingSource', () => {
     const page = await source.getPage({ requestUserId: 'me', limit: 2 });
 
     expect(qb.take).toHaveBeenCalledWith(3);
-    expect(page.posts.map((p) => p.id)).toEqual([3, 2].map(postIdOf));
+    expect(page.items.map((p) => p.id)).toEqual([3, 2].map(postIdOf));
     expect(page.nextCursor).toBe(postIdOf(2));
   });
 });

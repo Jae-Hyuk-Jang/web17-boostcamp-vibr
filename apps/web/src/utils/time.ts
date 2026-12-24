@@ -27,6 +27,14 @@ export const formatRelativeTime = (iso: string): string => {
   return `${Math.floor(diff / MS.day)}일 전`;
 };
 
+/** 스크린리더가 읽을 길이(예: 1분 5초, 30초). 0:30 같은 표기는 읽는 방식이 화면 낭독기마다 다르다 */
+export const formatMsInWords = (ms: number): string => {
+  const totalSeconds = Math.floor(Math.max(0, ms) / 1000);
+  const minutes = Math.floor(totalSeconds / 60);
+  const seconds = totalSeconds % 60;
+  return minutes > 0 ? `${minutes}분 ${seconds}초` : `${seconds}초`;
+};
+
 export const formatMs = (ms: number): string => {
   const safe = Math.max(0, ms);
   const totalSeconds = Math.floor(safe / 1000);

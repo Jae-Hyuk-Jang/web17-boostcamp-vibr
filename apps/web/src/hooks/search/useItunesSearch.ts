@@ -1,102 +1,23 @@
 'use client';
 
-import { useEffect, useMemo, useRef, useState } from 'react';
-
-import { searchItunesSongs } from '@/api/itunes/searchSongs';
-import { itunesSongToMusic } from '@/mappers';
-import { useDebouncedValue } from '@/hooks';
 import { ITUNES_SEARCH } from '@/constants';
-import { SearchStatus } from '@/hooks/search/search.types';
-import type { MusicResponseDto as Music } from '@repo/dto';
+import type { SearchOptions } from '@/hooks/search/search.types';
+import useSearchTerm from '@/hooks/search/useSearchTerm';
+import { useItunesSearchQuery } from '@/services/cache/music';
 
-type Options = {
-  query: string;
-  enabled?: boolean;
-  debounceMs?: number;
-  minQueryLength?: number;
-  limit?: number;
-  country?: typeof ITUNES_SEARCH.COUNTRY;
-};
-
-type Result = {
-  status: SearchStatus;
-  results: Music[];
-  errorMessage: string | null;
-  trimmedQuery: string;
-};
-
-const filterPlayable = (musics: Music[]): Music[] => musics.filter((m) => m.trackUri.trim().length > 0);
-
+/** 검색 화면이 쓰는 iTunes 곡 검색 상태. 검색어 규칙은 useSearchTerm, 검색 요청과 결과 캐시는 services/cache/music.ts에 있다 */
 export default function useItunesSearch({
   query,
   enabled = true,
   debounceMs = ITUNES_SEARCH.DEBOUNCE_MS,
   minQueryLength = ITUNES_SEARCH.MIN_QUERY_LENGTH,
-  limit = ITUNES_SEARCH.DEFAULT_LIMIT,
-  country = ITUNES_SEARCH.COUNTRY,
-}: Options): Result {
-  const debounced = useDebouncedValue(query, debounceMs);
-  const trimmedQuery = useMemo(() => debounced.trim(), [debounced]);
+}: SearchOptions) {
+  const { trimmedQuery, isFetchable, statusOf } = useSearchTerm({ query, enabled, debounceMs, minQueryLength });
+  const { data: results = [], isPending, isError, error } = useItunesSearchQuery({ query: trimmedQuery, enabled: isFetchable });
 
-  const [status, setStatus] = useState<SearchStatus>('idle');
-  const [results, setResults] = useState<Music[]>([]);
-  const [errorMessage, setErrorMessage] = useState<string | null>(null);
-
-  const abortRef = useRef<AbortController | null>(null);
-
-  useEffect(() => {
-    abortRef.current?.abort();
-    abortRef.current = null;
-
-    if (!enabled || trimmedQuery.length === 0 || trimmedQuery.length < minQueryLength) {
-      setStatus('idle');
-      setResults([]);
-      setErrorMessage(null);
-      return;
-    }
-
-    const controller = new AbortController();
-    abortRef.current = controller;
-
-    setStatus('loading');
-    setErrorMessage(null);
-
-    let isAlive = true;
-
-    const run = async () => {
-      try {
-        const data = await searchItunesSongs({
-          keyword: trimmedQuery,
-          limit,
-          country,
-          signal: controller.signal,
-        });
-
-        const mapped = filterPlayable(data.results.map(itunesSongToMusic));
-
-        if (!isAlive) return;
-
-        setResults(mapped);
-        setStatus(mapped.length > 0 ? 'success' : 'empty');
-      } catch (e) {
-        if (!isAlive) return;
-
-        const err = e as { name?: string; message?: string };
-        if (err?.name === 'AbortError') return;
-
-        setResults([]);
-        setStatus('error');
-        setErrorMessage(err?.message ?? '검색 중 오류가 발생했습니다.');
-      }
-    };
-
-    void run();
-
-    return () => {
-      isAlive = false;
-      controller.abort();
-    };
-  }, [enabled, trimmedQuery, minQueryLength, limit, country]);
+  const status = statusOf({ isPending, isError, resultCount: results.length });
+  // 요청 함수가 응답 코드에 맞춘 한국어 문구로 실패를 알린다(services/api/itunes/searchSongs.ts)
+  const errorMessage = status === 'error' ? (error?.message ?? null) : null;
 
   return { status, results, errorMessage, trimmedQuery };
 }

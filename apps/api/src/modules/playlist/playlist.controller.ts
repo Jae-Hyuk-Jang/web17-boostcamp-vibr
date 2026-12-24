@@ -20,7 +20,7 @@ import {
   GetPlaylistDetailResDto,
   PlaylistResDto,
   UpdateMusicsOrderOfPlaylistReqDto,
-  UpdateTitlePlaylitReqDto,
+  UpdateTitlePlaylistReqDto,
 } from '@repo/dto';
 
 @UseGuards(AuthGuard)
@@ -64,7 +64,7 @@ export class PlaylistController {
   async patchTitle(
     @UserId() userId: string,
     @Param('id') playlistId: string,
-    @Body() dto: UpdateTitlePlaylitReqDto,
+    @Body() dto: UpdateTitlePlaylistReqDto,
   ): Promise<PlaylistResDto> {
     const { title } = dto;
     const playlist = await this.playlistService.update(

@@ -1,49 +1,36 @@
 'use client';
 
 import { Library } from 'lucide-react';
-import Image from 'next/image';
-import type { PlaylistBrief } from '@/hooks/playlist/usePlaylistRecommendations';
+import type { PlaylistBriefResDto } from '@repo/dto';
+import PlaylistCover from './PlaylistCover';
+import styles from './PlaylistBriefItem.module.css';
 
 type Props = {
-  brief: PlaylistBrief;
-  isLoading: boolean;
+  brief: PlaylistBriefResDto;
   onSelect: (playlistId: string) => void;
+  isDisabled?: boolean;
+  /** 이 플레이리스트를 고른 뒤 기다리는 동안 "선택" 대신 보여 줄 문구 */
+  busyLabel?: string;
 };
 
-export const PlaylistBriefItem = ({ brief, isLoading, onSelect }: Props) => {
-  const coverUrl = brief.firstAlbumCoverUrl;
-
+/** 담을 플레이리스트를 고르는 목록의 한 줄(보관함에 저장, 글쓰기의 내 플레이리스트 추천) */
+export default function PlaylistBriefItem({ brief, onSelect, isDisabled = false, busyLabel }: Props) {
   return (
-    <button
-      type="button"
-      onClick={() => onSelect(brief.id)}
-      disabled={isLoading}
-      className="w-full flex items-center px-4 py-3 hover:bg-gray-4 transition-colors text-left group disabled:opacity-60 disabled:cursor-not-allowed"
-    >
-      <div className="relative mr-4">
-        <div className="absolute top-1 -right-1 w-10 h-10 bg-gray-2 rotate-6" />
-        <div className="absolute top-0.5 -right-0.5 w-10 h-10 bg-gray-3 rotate-3" />
-
-        {coverUrl ? (
-          <Image src={coverUrl} alt="playlist-cover" width={40} height={40} className="relative w-10 h-10 object-cover z-10" />
-        ) : (
-          <div className="relative w-10 h-10 bg-white z-10 flex items-center justify-center">
-            <Library className="w-4 h-4 text-gray-1" />
-          </div>
-        )}
+    <button type="button" onClick={() => onSelect(brief.id)} disabled={isDisabled || busyLabel !== undefined} className={styles.item}>
+      <div className={styles.coverArea}>
+        <div className={styles.coverBack} />
+        <PlaylistCover title={brief.title} coverImageUrls={brief.coverImageUrls} sizes="40px" />
       </div>
 
-      <div className="flex-1 min-w-0">
-        <p className="font-bold text-sm text-primary truncate group-hover:text-accent-cyan transition-colors">{brief.title}</p>
-        <div className="flex items-center text-xs text-gray-1 mt-0.5">
-          <Library className="w-3 h-3 mr-1" />
-          <span>{brief.tracksCount}곡</span>
-        </div>
+      <div className={styles.text}>
+        <p className={styles.title}>{brief.title}</p>
+        <p className={styles.count}>
+          <Library className={styles.countIcon} />
+          {brief.tracksCount}곡
+        </p>
       </div>
 
-      <div className="text-xs font-bold text-gray-2 px-2 py-1 border border-gray-3 rounded group-hover:bg-white group-hover:text-primary group-hover:border-primary transition-colors">
-        {isLoading ? '불러오는 중' : '선택'}
-      </div>
+      <span className={styles.select}>{busyLabel ?? '선택'}</span>
     </button>
   );
-};
+}

@@ -1,0 +1,51 @@
+@layer components.ui {
+  .header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 0.75rem;
+    padding: 0 1rem;
+  }
+
+  /* 좌우 버튼은 데스크톱(lg)에서만 */
+  .buttons {
+    display: none;
+    gap: 0.5rem;
+  }
+
+  /* 항목에 scroll-snap-align: start를 주면 넘길 때 항목 단위로 멈춘다. 스크롤바는 숨긴다 */
+  .scroller {
+    overflow-x: auto;
+    scroll-snap-type: x mandatory;
+    scroll-padding-inline: 1rem;
+    scrollbar-width: none;
+  }
+
+  .scroller::-webkit-scrollbar {
+    display: none;
+  }
+
+  .items {
+    display: flex;
+    width: max-content;
+    gap: 1rem;
+    padding: 0.25rem 1rem 0.75rem;
+  }
+
+  @media (width >= 48rem) {
+    .header,
+    .items {
+      padding-inline: 2rem;
+    }
+
+    .scroller {
+      scroll-padding-inline: 2rem;
+    }
+  }
+
+  @media (width >= 64rem) {
+    .buttons {
+      display: flex;
+    }
+  }
+}

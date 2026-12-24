@@ -1,0 +1,40 @@
+@layer components {
+  .page {
+    flex: 1 1 0%;
+    padding: 1rem;
+  }
+
+  .column,
+  .posts {
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+  }
+
+  .column {
+    max-width: 42rem;
+    margin-inline: auto;
+  }
+
+  /* 버튼이 줄 전체로 늘어나지 않게 */
+  .back {
+    align-self: flex-start;
+  }
+
+  /* 처음 열 때 고른 게시글로 내려가면 위에 붙은 헤더에 가리지 않게 */
+  .post {
+    scroll-margin-top: 5rem;
+  }
+
+  @media (width < 480px) {
+    .page {
+      padding-inline: 0;
+    }
+  }
+
+  @media (min-width: 48rem) {
+    .page {
+      padding: 2rem;
+    }
+  }
+}

@@ -1,15 +1,25 @@
-import { Injectable } from '@nestjs/common';
+import {
+  BadRequestException,
+  Injectable,
+  NotFoundException,
+} from '@nestjs/common';
 import { DataSource } from 'typeorm';
 import { FollowRepository } from './follow.repository';
 import { Follow } from './entities/follow.entity';
 import {
   CreateFollowDto,
   DeleteFollowDto,
-  GetUserFollowDto,
+  FollowStateResDto,
   UserDto,
   NotiType,
 } from '@repo/dto';
+import type { CursorPageDto, UserWithFollowStatusDto } from '@repo/dto';
+import { toCursorPage } from 'src/common/cursor-page';
+import { isMissingReferenceError } from 'src/common/db-error';
 import { NotiService } from '../noti/noti.service';
+
+/** 팔로우의 반영 직후 상태와, 이 요청이 상태를 바꿨는지(이미 그 상태였으면 false) */
+export type FollowChange = { state: FollowStateResDto; isChanged: boolean };
 
 @Injectable()
 export class FollowService {
@@ -19,25 +29,68 @@ export class FollowService {
     private readonly notiService: NotiService,
   ) {}
 
-  async addFollow(userId: string, createFollowDto: CreateFollowDto) {
-    const { otherUserId } = createFollowDto;
-
-    await this.followRepository.createFollow(userId, otherUserId);
-
-    await this.notiService.create({
-      type: NotiType.FOLLOW,
-      receiverId: otherUserId,
-      actorId: userId,
-    });
-
-    return { message: '팔로우 성공' };
+  /**
+   * 팔로우. 이미 팔로우한 사람이면 거절하지 않고 지금 상태를 돌려준다(다른 탭에서 먼저 눌렀거나 같은 요청이 겹친 경우).
+   * 새로 한 팔로우만 알린다. 없는 사용자는 외래 키가 막아 404로 돌려준다(예전에는 500).
+   */
+  async addFollow(
+    userId: string,
+    { otherUserId }: CreateFollowDto,
+  ): Promise<FollowChange> {
+    if (userId === otherUserId) {
+      throw new BadRequestException('자기 자신은 팔로우할 수 없습니다.');
+    }
+    const isChanged = await this.followRepository
+      .createFollowIfAbsent(userId, otherUserId)
+      .catch((error: unknown) => {
+        if (isMissingReferenceError(error)) {
+          throw new NotFoundException('사용자를 찾을 수 없습니다.');
+        }
+        throw error;
+      });
+    if (isChanged) {
+      await this.notiService.create({
+        type: NotiType.FOLLOW,
+        receiverId: otherUserId,
+        actorId: userId,
+      });
+    }
+    const state = await this.followStateAfterChange(userId, otherUserId, true);
+    return { state, isChanged };
   }
 
-  async removeFollow(userId: string, deleteFollowDto: DeleteFollowDto) {
-    const { otherUserId } = deleteFollowDto;
+  /** 팔로우 취소. 팔로우하지 않은 사람이면 거절하지 않고 지금 상태를 돌려준다 */
+  async removeFollow(
+    userId: string,
+    { otherUserId }: DeleteFollowDto,
+  ): Promise<FollowChange> {
+    const isChanged = await this.followRepository.removeFollow(
+      userId,
+      otherUserId,
+    );
+    const state = await this.followStateAfterChange(userId, otherUserId, false);
+    return { state, isChanged };
+  }
 
-    await this.followRepository.removeFollow(userId, otherUserId);
-    return { message: '팔로우 해제 성공' };
+  /**
+   * 팔로우·취소를 반영한 뒤에 센 상대의 팔로워 수와 내 팔로잉 수. 웹은 프로필을 다시 받지 않고 이 값으로 맞춘다
+   * (그 사이 다른 사람의 팔로우도 들어 있다)
+   */
+  private async followStateAfterChange(
+    userId: string,
+    otherUserId: string,
+    isFollowing: boolean,
+  ): Promise<FollowStateResDto> {
+    const [followerCount, myFollowingCount] = await Promise.all([
+      this.followRepository.countFollowers(otherUserId),
+      this.followRepository.countFollowing(userId),
+    ]);
+    return {
+      userId: otherUserId,
+      isFollowing,
+      followerCount,
+      myFollowingCount,
+    };
   }
 
   async getFollowingIds(
@@ -127,9 +180,12 @@ export class FollowService {
     userExtractor: (follow: Follow) => UserDto,
     cursorGenerator: (lastItem: Follow) => string,
     userId?: string,
-  ): Promise<GetUserFollowDto> {
-    const hasNext = follows.length > limit;
-    const targetFollows = hasNext ? follows.slice(0, limit) : follows;
+  ): Promise<CursorPageDto<UserWithFollowStatusDto>> {
+    const { items: targetFollows, nextCursor } = toCursorPage(
+      follows,
+      limit,
+      cursorGenerator,
+    );
 
     // 표시될 유저의 팔로우 여부 확인
     let followingSet = new Set<string>();
@@ -151,16 +207,7 @@ export class FollowService {
       };
     });
 
-    let nextCursor: string | undefined = undefined;
-    if (hasNext && targetFollows.length > 0) {
-      const lastItem = targetFollows[targetFollows.length - 1]!;
-      nextCursor = cursorGenerator(lastItem);
-    }
-    return {
-      users,
-      hasNext,
-      nextCursor,
-    };
+    return { items: users, nextCursor };
   }
 
   async countFollow(userId: string) {

@@ -8,7 +8,11 @@ import {
   Query,
   UseGuards,
 } from '@nestjs/common';
-import type { FeedShelfPageDto, FeedShelvesResponseDto } from '@repo/dto';
+import type {
+  CursorPageDto,
+  FeedShelfItemDto,
+  FeedShelvesResponseDto,
+} from '@repo/dto';
 import { FeedShelfKey } from '@repo/dto/values';
 import { AuthOptionalGuard } from 'src/common/guards/auth.optional-guard';
 import { UserId } from 'src/common/decorators/user-id.decorator';
@@ -38,7 +42,7 @@ export class FeedController {
     @Query('limit', new DefaultValuePipe(FEED_SHELF_DEFAULT_SIZE), ParseIntPipe)
     limit: number,
     @Query('cursor') cursor?: string,
-  ): Promise<FeedShelfPageDto> {
+  ): Promise<CursorPageDto<FeedShelfItemDto>> {
     return this.feedService.getShelfPage(shelf, userId, limit, cursor);
   }
 }

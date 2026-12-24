@@ -1,3 +1,4 @@
+import { CursorPageDto } from './cursor-page.dto';
 import { FeedShelfKey } from './feed.values';
 import { MusicResponseDto } from './music.dto';
 import { PostPlaylistDto } from './post.dto';
@@ -13,14 +14,8 @@ export interface FeedShelfItemDto {
   musics: MusicResponseDto[];
 }
 
-/** 선반 하나의 한 페이지 */
-export interface FeedShelfPageDto {
-  items: FeedShelfItemDto[];
-  /** 이 선반을 이어서 불러올 커서. 없으면 마지막 페이지 */
-  nextCursor?: string;
-}
-
-export interface FeedShelfDto extends FeedShelfPageDto {
+/** 홈 첫 화면의 선반 하나: 첫 페이지와, 이 선반을 이어 받을 커서 */
+export interface FeedShelfDto extends CursorPageDto<FeedShelfItemDto> {
   key: FeedShelfKey;
 }
 

@@ -59,3 +59,47 @@ describe('usePlayerStore.playAll — 전체 재생', () => {
     expect(queueIds()).toEqual(['a', 'b']);
   });
 });
+
+describe('usePlayerStore — 큐 고치기', () => {
+  beforeEach(() => {
+    usePlayerStore.setState(initialState, true);
+  });
+
+  it('저장된 큐와 지금 큐를 합쳐 넣어도 같은 곡은 한 번만 둔다', () => {
+    usePlayerStore.getState().initializeQueue([music('a'), music('b'), music('a'), music('c')]);
+
+    expect(queueIds()).toEqual(['a', 'b', 'c']);
+  });
+
+  it('곡을 옮기고, 없는 자리로는 옮기지 않는다', () => {
+    usePlayerStore.setState({ queue: [music('a'), music('b'), music('c')] });
+
+    usePlayerStore.getState().moveTo(2, 0);
+    expect(queueIds()).toEqual(['c', 'a', 'b']);
+
+    usePlayerStore.getState().moveTo(0, -1);
+    expect(queueIds()).toEqual(['c', 'a', 'b']);
+  });
+});
+
+describe('usePlayerStore.setVolume — 볼륨', () => {
+  beforeEach(() => {
+    usePlayerStore.setState(initialState, true);
+  });
+
+  it('0~1 밖의 값은 끝으로 자른다', () => {
+    usePlayerStore.getState().setVolume(1.5);
+    expect(usePlayerStore.getState().volume).toBe(1);
+
+    usePlayerStore.getState().setVolume(-0.2);
+    expect(usePlayerStore.getState().volume).toBe(0);
+  });
+
+  it('숫자가 아니면 무시하고 지금 볼륨을 둔다(재생 엔진은 볼륨을 다시 검사하지 않는다)', () => {
+    usePlayerStore.getState().setVolume(0.3);
+    usePlayerStore.getState().setVolume(Number.NaN);
+    usePlayerStore.getState().setVolume(Number.POSITIVE_INFINITY);
+
+    expect(usePlayerStore.getState().volume).toBe(0.3);
+  });
+});

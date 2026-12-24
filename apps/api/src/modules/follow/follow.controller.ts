@@ -12,13 +12,21 @@ import {
   DefaultValuePipe,
   ParseIntPipe,
   UseInterceptors,
+  Res,
 } from '@nestjs/common';
+import type { Response } from 'express';
 import { FollowService } from './follow.service';
 import { AuthGuard } from 'src/common/guards/auth.guard';
 import { UserId } from 'src/common/decorators/user-id.decorator';
-import { CreateFollowDto, DeleteFollowDto, GetUserFollowDto } from '@repo/dto';
+import { CreateFollowDto, DeleteFollowDto } from '@repo/dto';
+import type {
+  CursorPageDto,
+  FollowStateResDto,
+  UserWithFollowStatusDto,
+} from '@repo/dto';
 import { AuthOptionalGuard } from 'src/common/guards/auth.optional-guard';
 import { FollowStreamLogInterceptor } from 'src/common/interceptors/follow-stream-log.interceptor';
+import { respondWithChange } from 'src/common/interceptors/logging.utils';
 
 @Controller('follow')
 export class FollowController {
@@ -31,19 +39,27 @@ export class FollowController {
   async createFollow(
     @UserId() userId: string,
     @Body() createFollowDto: CreateFollowDto,
-  ) {
-    return await this.followService.addFollow(userId, createFollowDto);
+    @Res({ passthrough: true }) res: Response,
+  ): Promise<FollowStateResDto> {
+    return respondWithChange(
+      res,
+      await this.followService.addFollow(userId, createFollowDto),
+    );
   }
 
   @Delete()
   @UseGuards(AuthGuard)
-  @HttpCode(HttpStatus.NO_CONTENT)
+  @HttpCode(HttpStatus.OK)
   @UseInterceptors(FollowStreamLogInterceptor)
   async deleteFollow(
     @UserId() userId: string,
     @Body() deleteFollowDto: DeleteFollowDto,
-  ) {
-    return await this.followService.removeFollow(userId, deleteFollowDto);
+    @Res({ passthrough: true }) res: Response,
+  ): Promise<FollowStateResDto> {
+    return respondWithChange(
+      res,
+      await this.followService.removeFollow(userId, deleteFollowDto),
+    );
   }
 
   @Get('following/:userId')
@@ -53,7 +69,7 @@ export class FollowController {
     @Query('limit', new DefaultValuePipe(10), ParseIntPipe) limit: number,
     @Query('cursor') cursor?: string,
     @UserId() userId?: string,
-  ): Promise<GetUserFollowDto> {
+  ): Promise<CursorPageDto<UserWithFollowStatusDto>> {
     return await this.followService.getFollowings(
       targetUserId,
       limit,
@@ -69,7 +85,7 @@ export class FollowController {
     @Query('limit', new DefaultValuePipe(10), ParseIntPipe) limit: number,
     @Query('cursor') cursor?: string,
     @UserId() userId?: string,
-  ): Promise<GetUserFollowDto> {
+  ): Promise<CursorPageDto<UserWithFollowStatusDto>> {
     return await this.followService.getFollowers(
       targetUserId,
       limit,

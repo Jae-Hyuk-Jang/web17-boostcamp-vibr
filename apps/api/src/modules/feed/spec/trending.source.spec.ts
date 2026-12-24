@@ -44,7 +44,7 @@ describe('TrendingSource', () => {
 
     const page = await source.getPage({ requestUserId: null, limit: 10 });
 
-    expect(page.posts.map((p) => p.id)).toEqual([1, 3, 2].map(postIdOf));
+    expect(page.items.map((p) => p.id)).toEqual([1, 3, 2].map(postIdOf));
     expect(page.nextCursor).toBeUndefined();
   });
 
@@ -55,7 +55,7 @@ describe('TrendingSource', () => {
 
     const page = await source.getPage({ requestUserId: null, limit: 2 });
 
-    expect(page.posts.map((p) => p.id)).toEqual([1, 3].map(postIdOf));
+    expect(page.items.map((p) => p.id)).toEqual([1, 3].map(postIdOf));
     expect(page.nextCursor).toBe(`50:${postIdOf(3)}`);
   });
 
@@ -72,7 +72,7 @@ describe('TrendingSource', () => {
     });
 
     expect(trendingService.getByMaxScore).toHaveBeenCalledWith(3);
-    expect(page.posts.map((p) => p.id)).toEqual([7, 6, 5].map(postIdOf));
+    expect(page.items.map((p) => p.id)).toEqual([7, 6, 5].map(postIdOf));
   });
 
   it('비공개로 바뀌어 조회되지 않은 항목은 빠진다', async () => {
@@ -81,7 +81,7 @@ describe('TrendingSource', () => {
 
     const page = await source.getPage({ requestUserId: null, limit: 10 });
 
-    expect(page.posts.map((p) => p.id)).toEqual([postIdOf(2)]);
+    expect(page.items.map((p) => p.id)).toEqual([postIdOf(2)]);
   });
 
   it('인기 항목이 없으면 조회하지 않는다', async () => {
@@ -89,7 +89,7 @@ describe('TrendingSource', () => {
 
     const page = await source.getPage({ requestUserId: null, limit: 10 });
 
-    expect(page).toEqual({ posts: [] });
+    expect(page).toEqual({ items: [] });
     expect(repo.createQueryBuilder).not.toHaveBeenCalled();
   });
 

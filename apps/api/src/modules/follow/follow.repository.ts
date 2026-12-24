@@ -2,6 +2,7 @@ import { Injectable } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Follow } from './entities/follow.entity';
 import { Repository, LessThan, FindOptionsWhere, In } from 'typeorm';
+import { isDuplicateEntryError } from 'src/common/db-error';
 
 @Injectable()
 export class FollowRepository {
@@ -10,24 +11,30 @@ export class FollowRepository {
     private readonly repository: Repository<Follow>,
   ) {}
 
-  async createFollow(
+  /** 팔로우를 만들고, 만들었는지 돌려준다. 이미 있으면(동시에 들어온 같은 요청 포함) 기본 키가 막아 false */
+  async createFollowIfAbsent(
     followingUserId: string,
     followedUserId: string,
-  ): Promise<void> {
-    await this.repository.insert({
-      followingUserId,
-      followedUserId,
-    });
+  ): Promise<boolean> {
+    try {
+      await this.repository.insert({ followingUserId, followedUserId });
+      return true;
+    } catch (error) {
+      if (isDuplicateEntryError(error)) return false;
+      throw error;
+    }
   }
 
+  /** 팔로우를 지우고, 지웠는지 돌려준다 */
   async removeFollow(
     followingUserId: string,
     followedUserId: string,
-  ): Promise<void> {
-    await this.repository.delete({
+  ): Promise<boolean> {
+    const result = await this.repository.delete({
       followingUserId,
       followedUserId,
     });
+    return Boolean(result.affected);
   }
 
   async getFollowings(

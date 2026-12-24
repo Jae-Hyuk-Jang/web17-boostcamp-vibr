@@ -1,1 +1,1 @@
-export { default as NotiDrawerContent } from './NotiDrawerContent';
+export { default as Noti } from './Noti';

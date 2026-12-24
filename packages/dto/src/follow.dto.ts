@@ -13,12 +13,21 @@ export class DeleteFollowDto {
   otherUserId: string;
 }
 
-export interface UserWithFollowStatusDto extends UserDto {
+/** 팔로우·취소가 반영된 직후의 상태. 클라이언트는 먼저 고쳐 둔 프로필의 값을 이 값으로 맞춘다 */
+export class FollowStateResDto {
+  /** 팔로우하거나 취소한 상대 */
+  userId: string;
+
+  /** 요청한 사용자가 상대를 팔로우한 상태인지 */
   isFollowing: boolean;
+
+  /** 상대의 팔로워 수 */
+  followerCount: number;
+
+  /** 요청한 사용자의 팔로잉 수 */
+  myFollowingCount: number;
 }
 
-export class GetUserFollowDto {
-  users: UserWithFollowStatusDto[];
-  hasNext: boolean;
-  nextCursor?: string;
+export interface UserWithFollowStatusDto extends UserDto {
+  isFollowing: boolean;
 }

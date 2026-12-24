@@ -1,6 +1,7 @@
 import { Test, TestingModule } from '@nestjs/testing';
 import { FollowService } from './follow.service';
 import { FollowRepository } from './follow.repository';
+import { BadRequestException, NotFoundException } from '@nestjs/common';
 import { DataSource } from 'typeorm';
 import { CreateFollowDto, DeleteFollowDto } from '@repo/dto';
 import { NotiService } from '../noti/noti.service';
@@ -27,16 +28,22 @@ const mockFollow = (
   followingUser: mockUser(followerId, 'FollowerUser'), // getFollowers용 (나를 팔로우한 사람 정보)
 });
 
+/** mock이 처음 불린 순서. 불린 적이 없으면 -1 */
+const firstCallOrder = (mock: jest.Mock) =>
+  mock.mock.invocationCallOrder[0] ?? -1;
+
 describe('FollowService', () => {
   let service: FollowService;
   let repository: FollowRepository;
 
   // Repository Mock 정의
   const mockFollowRepository = {
-    createFollow: jest.fn(),
+    createFollowIfAbsent: jest.fn(),
     removeFollow: jest.fn(),
     getFollowings: jest.fn(),
     getFollowers: jest.fn(),
+    countFollowers: jest.fn(),
+    countFollowing: jest.fn(),
   };
 
   // DataSource Mock 정의 (Service 생성자에서 요구하므로)
@@ -69,37 +76,118 @@ describe('FollowService', () => {
   });
 
   describe('addFollow', () => {
-    it('should call repository.createFollow and return success message', async () => {
-      const userId = 'user-1';
-      const dto: CreateFollowDto = { otherUserId: 'user-2' };
+    const dto: CreateFollowDto = { otherUserId: 'user-2' };
 
-      mockFollowRepository.createFollow.mockResolvedValue(undefined);
+    it('팔로우를 저장하고 알린 뒤, 반영한 뒤에 센 상대의 팔로워 수와 내 팔로잉 수를 돌려준다', async () => {
+      mockFollowRepository.createFollowIfAbsent.mockResolvedValue(true);
+      mockFollowRepository.countFollowers.mockResolvedValue(4);
+      mockFollowRepository.countFollowing.mockResolvedValue(6);
 
-      const result = await service.addFollow(userId, dto);
+      const result = await service.addFollow('user-1', dto);
 
-      expect(repository.createFollow).toHaveBeenCalledWith(
-        userId,
-        dto.otherUserId,
+      expect(repository.createFollowIfAbsent).toHaveBeenCalledWith(
+        'user-1',
+        'user-2',
       );
-      expect(result).toEqual({ message: '팔로우 성공' });
+      expect(mockFollowRepository.countFollowers).toHaveBeenCalledWith(
+        'user-2',
+      );
+      expect(mockFollowRepository.countFollowing).toHaveBeenCalledWith(
+        'user-1',
+      );
+      expect(
+        firstCallOrder(mockFollowRepository.createFollowIfAbsent),
+      ).toBeLessThan(firstCallOrder(mockFollowRepository.countFollowers));
+      expect(mockNotiService.create).toHaveBeenCalledTimes(1);
+      expect(result).toEqual({
+        state: {
+          userId: 'user-2',
+          isFollowing: true,
+          followerCount: 4,
+          myFollowingCount: 6,
+        },
+        isChanged: true,
+      });
+    });
+
+    it('이미 팔로우한 사람이면 거절하지 않고(예전에는 500), 알리지 않은 채 지금 상태를 돌려준다', async () => {
+      mockFollowRepository.createFollowIfAbsent.mockResolvedValue(false);
+      mockFollowRepository.countFollowers.mockResolvedValue(4);
+      mockFollowRepository.countFollowing.mockResolvedValue(6);
+
+      const result = await service.addFollow('user-1', dto);
+
+      expect(mockNotiService.create).not.toHaveBeenCalled();
+      expect(result).toEqual({
+        state: {
+          userId: 'user-2',
+          isFollowing: true,
+          followerCount: 4,
+          myFollowingCount: 6,
+        },
+        isChanged: false,
+      });
+    });
+
+    it('없는 사용자를 팔로우하면 외래 키 오류를 404로 돌려주고 알리지 않는다(예전에는 500)', async () => {
+      mockFollowRepository.createFollowIfAbsent.mockRejectedValue(
+        Object.assign(new Error('fk'), { code: 'ER_NO_REFERENCED_ROW_2' }),
+      );
+
+      await expect(service.addFollow('user-1', dto)).rejects.toBeInstanceOf(
+        NotFoundException,
+      );
+      expect(mockNotiService.create).not.toHaveBeenCalled();
+    });
+
+    it('다른 저장 오류는 404로 바꾸지 않고 그대로 던진다', async () => {
+      const error = new Error('connection lost');
+      mockFollowRepository.createFollowIfAbsent.mockRejectedValue(error);
+
+      await expect(service.addFollow('user-1', dto)).rejects.toBe(error);
+    });
+
+    it('자기 자신은 팔로우하지 않고 400을 돌려준다', async () => {
+      await expect(
+        service.addFollow('user-1', { otherUserId: 'user-1' }),
+      ).rejects.toBeInstanceOf(BadRequestException);
+      expect(mockFollowRepository.createFollowIfAbsent).not.toHaveBeenCalled();
     });
   });
 
   describe('removeFollow', () => {
-    it('should call repository.removeFollow and return success message', async () => {
-      const userId = 'user-1';
-      const dto: DeleteFollowDto = { otherUserId: 'user-2' };
+    const dto: DeleteFollowDto = { otherUserId: 'user-2' };
 
-      mockFollowRepository.removeFollow.mockResolvedValue(undefined);
+    it.each([
+      ['팔로우를 지운 뒤', true],
+      ['팔로우하지 않은 사람이어도 거절하지 않고', false],
+    ])(
+      '%s 센 수와 함께 팔로우하지 않은 상태를 돌려준다',
+      async (_name, isDeleted) => {
+        mockFollowRepository.removeFollow.mockResolvedValue(isDeleted);
+        mockFollowRepository.countFollowers.mockResolvedValue(2);
+        mockFollowRepository.countFollowing.mockResolvedValue(4);
 
-      const result = await service.removeFollow(userId, dto);
+        const result = await service.removeFollow('user-1', dto);
 
-      expect(repository.removeFollow).toHaveBeenCalledWith(
-        userId,
-        dto.otherUserId,
-      );
-      expect(result).toEqual({ message: '팔로우 해제 성공' });
-    });
+        expect(repository.removeFollow).toHaveBeenCalledWith(
+          'user-1',
+          'user-2',
+        );
+        expect(firstCallOrder(mockFollowRepository.removeFollow)).toBeLessThan(
+          firstCallOrder(mockFollowRepository.countFollowing),
+        );
+        expect(result).toEqual({
+          state: {
+            userId: 'user-2',
+            isFollowing: false,
+            followerCount: 2,
+            myFollowingCount: 4,
+          },
+          isChanged: isDeleted,
+        });
+      },
+    );
   });
 
   describe('getFollowings', () => {
@@ -107,7 +195,7 @@ describe('FollowService', () => {
     const limit = 2;
 
     it('should return paginated follows without cursor (First Page)', async () => {
-      // limit(2) + 1 = 3개의 데이터를 리턴한다고 가정 (hasNext 테스트용)
+      // limit(2) + 1 = 3개의 데이터를 리턴한다고 가정 (다음 페이지가 있는 경우)
       const now = new Date();
       const follows = [
         mockFollow('f1', userId, 'u1', now),
@@ -126,12 +214,9 @@ describe('FollowService', () => {
         null,
       );
 
-      // 2. hasNext 확인
-      expect(result.hasNext).toBe(true);
-
       // 3. 실제 데이터는 limit 개수만큼만 잘려서 와야 함
-      expect(result.users).toHaveLength(limit);
-      expect(result.users[0]!.id).toBe('u1'); // followedUser가 매핑되었는지 확인
+      expect(result.items).toHaveLength(limit);
+      expect(result.items[0]!.id).toBe('u1'); // followedUser가 매핑되었는지 확인
 
       // 4. nextCursor 확인 (마지막 아이템의 createdAt)
       expect(result.nextCursor).toBe(follows[1]!.createdAt.toISOString());
@@ -154,16 +239,15 @@ describe('FollowService', () => {
       );
     });
 
-    it('should handle last page (hasNext: false)', async () => {
+    it('should handle last page (no nextCursor)', async () => {
       const follows = [mockFollow('f1', userId, 'u1', new Date())]; // limit(2)보다 적음
 
       mockFollowRepository.getFollowings.mockResolvedValue(follows);
 
       const result = await service.getFollowings(userId, limit);
 
-      expect(result.hasNext).toBe(false);
       expect(result.nextCursor).toBeUndefined();
-      expect(result.users).toHaveLength(1);
+      expect(result.items).toHaveLength(1);
     });
   });
 
@@ -191,8 +275,8 @@ describe('FollowService', () => {
         null,
       );
 
-      expect(result.hasNext).toBe(true);
-      expect(result.users[0]!.id).toBe('u1'); // followingUser가 매핑되었는지 확인
+      expect(result.nextCursor).toBeDefined();
+      expect(result.items[0]!.id).toBe('u1'); // followingUser가 매핑되었는지 확인
 
       // **중요**: getFollowers는 커서가 "Date_ID" 형태여야 함
       const expectedCursor = `${follows[1]!.createdAt.toISOString()}_${follows[1]!.followingUserId}`;

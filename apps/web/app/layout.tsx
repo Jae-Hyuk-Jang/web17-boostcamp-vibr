@@ -1,18 +1,17 @@
 import type { Metadata, Viewport } from 'next';
 import './globals.css';
 import 'react-toastify/dist/ReactToastify.css';
-import { Header, MobileBottomNav, PwaInstallBanner, PwaRegister } from '@/components/layout';
+import { AuthLoginQueryHandler, Header, MobileBottomNav, PrivacyConsentGate, PwaInstallBanner, PwaRegister } from '@/components/layout';
 import { Sidebar } from '@/components/sidebar';
-import { ResizableRightPanel } from '@/components/player';
-import ModalContainer from '@/components/modals/ModalContainer';
-import LoadingSpinner from '@/components/ui/LoadingSpinner';
+import { Player } from '@/components/player';
+import ModalContainer from '@/modals/ModalContainer';
+import LoadingSpinner from '@/ui/LoadingSpinner';
 import MobileNotiOverlay from '@/components/layout/MobileNotiOverlay';
 import { Suspense } from 'react';
 import { ToastContainer } from 'react-toastify';
-import NotiPollingGate from '@/components/noti/NotiPollingGate';
+import { TOAST_Z_INDEX } from '@/constants';
 import Providers from './Providers';
-import { PrivacyConsentGate } from '@/hooks/privacy/PrivacyConsentGate';
-import AuthLoginQueryHandler from '@/hooks/auth/client/AuthLoginQueryHandler';
+import styles from './layout.module.css';
 
 export const metadata: Metadata = {
   title: 'VIBR - Sharing your Music Vibe',
@@ -56,24 +55,23 @@ export default function RootLayout({
           </Suspense>
           <ModalContainer />
           <PrivacyConsentGate />
-          <NotiPollingGate />
 
-          <div className="flex h-dvh overflow-hidden">
+          <div className={styles.app}>
             {/* 좌측 사이드바 (데스크탑 전용) */}
-            <div className="hidden lg:flex h-full">
+            <div className={styles.sidebar}>
               <Sidebar />
             </div>
 
-            {/* 모바일: flex-col(위→아래), 데스크탑: flex-row(좌→우). min-w-0: 가로로 긴 콘텐츠(피드 선반)가 이 영역을 넓혀 우측 패널을 밀어내지 않게 한다 */}
-            <div className="flex flex-1 flex-col lg:flex-row min-h-0 min-w-0">
+            {/* min-width 0: 가로로 긴 콘텐츠(피드 선반)가 이 영역을 넓혀 우측 패널을 밀어내지 않게 한다 */}
+            <div className={styles.body}>
               {/* 중앙 컨텐츠 */}
-              <div className="flex-1 flex flex-col min-h-0 min-w-0">
+              <div className={styles.center}>
                 <Header />
-                <main className="flex-1 overflow-y-auto min-w-0">{children}</main>
+                <main className={styles.main}>{children}</main>
               </div>
 
               {/* 플레이어: 모바일 하단 스트립 / 데스크탑 우측 패널 (너비 드래그 조절) */}
-              <ResizableRightPanel />
+              <Player />
 
               {/* 모바일 하단 네비게이션 (flex 흐름 안에서 자연스럽게 맨 아래) */}
               <MobileBottomNav />
@@ -82,7 +80,7 @@ export default function RootLayout({
 
           {/* 모바일 알림 오버레이 (스와이프 제스처 포함) */}
           <MobileNotiOverlay />
-          <ToastContainer position="top-right" autoClose={3000} closeOnClick />
+          <ToastContainer position="top-right" autoClose={3000} closeOnClick style={{ zIndex: TOAST_Z_INDEX }} />
         </Providers>
       </body>
     </html>

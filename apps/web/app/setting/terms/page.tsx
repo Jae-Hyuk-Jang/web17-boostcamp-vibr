@@ -1,5 +1,5 @@
-import { PrivacyConsentView } from '@/components/setting';
+import { PrivacyConsent } from '@/components/privacy-consent';
 
 export default function PrivacyConsentPage() {
-  return <PrivacyConsentView />;
+  return <PrivacyConsent />;
 }

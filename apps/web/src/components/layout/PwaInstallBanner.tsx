@@ -1,7 +1,9 @@
 'use client';
 
 import { useEffect, useState } from 'react';
-import Button from '@/components/ui/Button';
+import Button from '@/ui/Button';
+import { readStorage, writeStorage } from '@/utils/storage';
+import styles from './PwaInstallBanner.module.css';
 
 const DISMISSED_KEY = 'pwa-install-dismissed';
 const DISMISS_TTL_MS = 7 * 24 * 60 * 60 * 1000; // 7일
@@ -20,7 +22,7 @@ declare global {
 }
 
 function detectBannerType(): BannerType {
-  const dismissedAt = Number(localStorage.getItem(DISMISSED_KEY) ?? 0);
+  const dismissedAt = Number(readStorage('local', DISMISSED_KEY) ?? 0);
   if (dismissedAt && Date.now() - dismissedAt < DISMISS_TTL_MS) return null;
   if (window.matchMedia('(display-mode: standalone)').matches) return null;
 
@@ -63,7 +65,7 @@ export default function PwaInstallBanner() {
   }, []);
 
   const dismiss = () => {
-    localStorage.setItem(DISMISSED_KEY, String(Date.now()));
+    writeStorage('local', DISMISSED_KEY, String(Date.now()));
     setBannerType(null);
   };
 
@@ -71,7 +73,7 @@ export default function PwaInstallBanner() {
     if (!deferredPrompt) return;
     await deferredPrompt.prompt();
     const { outcome } = await deferredPrompt.userChoice;
-    if (outcome === 'accepted') localStorage.setItem(DISMISSED_KEY, String(Date.now()));
+    if (outcome === 'accepted') writeStorage('local', DISMISSED_KEY, String(Date.now()));
     setBannerType(null);
     setDeferredPrompt(null);
   };
@@ -79,17 +81,16 @@ export default function PwaInstallBanner() {
   if (!bannerType) return null;
 
   return (
-    <div className="fixed top-4 left-1/2 z-50 w-[calc(100%-2rem)] max-w-sm -translate-x-1/2 rounded-2xl border border-gray-3 bg-white p-4 shadow-2xl">
-      <div className="flex items-start gap-3">
+    <div className={styles.banner}>
+      <div className={styles.row}>
         {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img src="/icons/icon-192.png" alt="VIBR" className="h-12 w-12 shrink-0 rounded-xl" />
-        <div className="min-w-0 flex-1">
-          <p className="text-sm font-semibold text-primary">VIBR 앱 설치</p>
-          <p className="mt-0.5 text-xs text-gray-1">
+        <img src="/icons/icon-192.png" alt="VIBR" className={styles.appIcon} />
+        <div className={styles.text}>
+          <p className={styles.title}>VIBR 앱 설치</p>
+          <p className={styles.description}>
             {bannerType === 'ios' ? (
               <>
-                하단 <span className="font-medium text-primary">공유</span> 버튼 → <span className="font-medium text-primary">홈 화면에 추가</span>를
-                탭하세요.
+                하단 <span className={styles.emphasis}>공유</span> 버튼 → <span className={styles.emphasis}>홈 화면에 추가</span>를 탭하세요.
               </>
             ) : (
               '홈 화면에 추가하면 앱처럼 빠르게 실행할 수 있어요.'
@@ -104,11 +105,11 @@ export default function PwaInstallBanner() {
       </div>
 
       {bannerType === 'chromium' && (
-        <div className="mt-3 flex gap-2">
-          <Button variant="secondary" size="sm" className="flex-1" onClick={dismiss}>
+        <div className={styles.actions}>
+          <Button variant="secondary" size="sm" className={styles.action} onClick={dismiss}>
             나중에
           </Button>
-          <Button size="sm" className="flex-1" onClick={install} disabled={!deferredPrompt}>
+          <Button size="sm" className={styles.action} onClick={install} disabled={!deferredPrompt}>
             설치하기
           </Button>
         </div>

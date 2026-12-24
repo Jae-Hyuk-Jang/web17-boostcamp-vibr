@@ -2,6 +2,7 @@ import { Injectable } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { EntityManager, Repository } from 'typeorm';
 import { Like } from './entities/like.entity';
+import { isDuplicateEntryError } from 'src/common/db-error';
 
 @Injectable()
 export class LikeRepository {
@@ -10,12 +11,19 @@ export class LikeRepository {
     private readonly repository: Repository<Like>,
   ) {}
 
-  async createLike(
+  /** 좋아요를 만들고, 만들었는지 돌려준다. 이미 있으면(동시에 들어온 같은 요청 포함) 기본 키가 막아 false */
+  async createLikeIfAbsent(
     manager: EntityManager,
     userId: string,
     postId: string,
-  ): Promise<void> {
-    await manager.insert(Like, { userId, postId });
+  ): Promise<boolean> {
+    try {
+      await manager.insert(Like, { userId, postId });
+      return true;
+    } catch (error) {
+      if (isDuplicateEntryError(error)) return false;
+      throw error;
+    }
   }
 
   async deleteLike(
@@ -42,11 +50,6 @@ export class LikeRepository {
       },
       order: { createdAt: 'DESC' },
     });
-  }
-
-  async checkIsLiked(userId: string, postId: string): Promise<boolean> {
-    const count = await this.repository.count({ where: { userId, postId } });
-    return count > 0;
   }
 
   async isPostLikedByUser(postId: string, userId: string): Promise<boolean> {

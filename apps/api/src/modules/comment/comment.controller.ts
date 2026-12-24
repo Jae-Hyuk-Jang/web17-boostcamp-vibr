@@ -21,8 +21,8 @@ import {
   CreateCommentDto,
   UpdateCommentDto,
   GetCommentsReqDto,
-  GetCommentsResDto,
 } from '@repo/dto';
+import type { CommentDto } from '@repo/dto';
 import { CommentStreamLogInterceptor } from 'src/common/interceptors/comment-stream-log.interceptor';
 
 @Controller('comment')
@@ -36,23 +36,14 @@ export class CommentController {
   async createComment(
     @UserId() userId: string,
     @Body() createCommentDto: CreateCommentDto,
-  ) {
-    const comment = await this.commentService.createComment(
-      userId,
-      createCommentDto,
-    );
-
-    return { message: '댓글이 생성되었습니다.', id: comment.id };
+  ): Promise<CommentDto> {
+    return this.commentService.createComment(userId, createCommentDto);
   }
 
   @Get()
   @HttpCode(HttpStatus.OK)
-  async getComments(
-    @Query() query: GetCommentsReqDto,
-  ): Promise<GetCommentsResDto> {
-    const comments = await this.commentService.getComments(query.postId);
-
-    return comments;
+  async getComments(@Query() query: GetCommentsReqDto): Promise<CommentDto[]> {
+    return this.commentService.getComments(query.postId);
   }
 
   @Patch(':commentId')
